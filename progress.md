@@ -1,5 +1,19 @@
 # Progress Log
 
+### M5 — 31AZ lab version and boot021 checked, November 30
+
+Accepted M1 review `6c1b2a9`. Job 098 now explicitly retains Hyprland 0.56.2-7
+and verifies the installed package profile. Corrected v4 assembly and diskless
+VM boot smoke pass. Job 099 passes 33 offline Aura tests with synthetic USB and
+RAM backends. Physical carrier and handoff remain unverified.
+
+The separate lab mounts at 26.6.2/25G83. The required J716c control is
+27.2.1/26B131; Apple's public catalog continues to list J716cAP. The authorized
+read-only lab check shows exact boot021 inside IMG4. Five rescue and 18 typed
+policy fixtures pass. Physical fallback after a firmware transition remains
+unqualified. No settings changed. Hold restart.
+[Follow-up and next gates](native/boot/attempt31az-readiness-followup-2026-11-30.md).
+
 ### M1 — 31AZ offline review; desktop transaction finding, November 30
 
 Reviewed 6ba4153. Four syntax checks and four independent libarchive alignment

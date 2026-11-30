@@ -17,22 +17,17 @@ Put the separately downloaded package files and their detached signatures in
 `build/j716c-31az-inputs/`:
 
 - Exact Mesa and Vulkan packages from [Aurora ALARM testing-20261110.9](https://github.com/aurora-silicon/alarm-aurora/releases/tag/testing-20261110.9).
-- Vulkan loader, Vulkan Mesa implicit layers, and Hyprland from the
+- Vulkan loader and Vulkan Mesa implicit layers from the
   [Arch Linux ARM extra repository](https://ca.us.mirror.archlinuxarm.org/aarch64/extra/).
-- Aquamarine and Hyprgraphics in the `desktop-deps/` subdirectory. The exact
-  filenames and hashes are in `artifacts.sha256`. The package sources are the
-  [Arch Linux ARM Aquamarine archive](https://pkgmirror.sametimetomorrow.net/aarch64/packages/a/aquamarine/)
-  and the [Arch Linux ARM extra repository](https://ca.us.mirror.archlinuxarm.org/aarch64/extra/).
 - [Aurora's public packaging key](https://github.com/aurora-silicon/alarm-aurora/blob/3a17298c9d6f49be16d8f492beb35eaeb4b06ad9/keys/aurora-alarm.asc).
 
 The guest checks the pinned hashes, applicable signer fingerprints and ALPM
 package signatures. The signed stock-Mesa replacement is limited to the root
 being assembled. The first ALPM transaction must remove exactly one package,
-stock Mesa. A separate transaction selects whether the compositor and its
-dependencies can be upgraded together. Check its receipt for the actual
-installed versions. The root retains its previous compositor when ALPM refuses
-this transaction. The built-in package freeze is then tested by trying to
-reinstall the Vulkan loader on the virtual board. The hook must refuse and the
+stock Mesa. The recipe requires the existing Hyprland 0.56.2-7 and compares
+the five final package versions against the selected profile. Upgrading the
+desktop and its dependencies requires a separate recipe. The built-in package
+freeze is tested by trying to reinstall the Vulkan loader on the virtual board. The hook must refuse and the
 installed loader hash must match the pre-transaction digest.
 
 Run from the iLinux repository with the existing project VM and retained

@@ -76,17 +76,10 @@ printf 'y\ny\n' | "${P[@]}" -U --noscriptlet "${graphics[@]}" > "$O/graphics-tra
 "${P[@]}" -Qq | sort > "$W/after-packages"
 test "$(comm -23 "$W/before-packages" "$W/after-packages")" = mesa
 
-desktop=("$I/hyprland-0.57.2-2-aarch64.pkg.tar.xz"
-         "$I/desktop-deps/aquamarine-0.16.0-1-aarch64.pkg.tar.xz"
-         "$I/desktop-deps/hyprgraphics-0.7.0-1-aarch64.pkg.tar.xz")
-for pkg in "${desktop[@]}"; do
-    verify_signature "$pkg" "$arch_signer"
-done
-if "${P[@]}" -U --noconfirm --noscriptlet "${desktop[@]}" > "$O/desktop-transaction.log" 2>&1; then
-    echo UPDATED > "$O/compositor-status.txt"
-else
-    echo HELD_BY_DEPENDENCIES > "$O/compositor-status.txt"
-fi
+# This image uses the existing desktop ABI. Never try to update it and then
+# continue assembly after an unsuccessful package transaction.
+test "$("${P[@]}" -Q hyprland)" = 'hyprland 0.56.2-7'
+printf '%s\n' RETAINED_OMARCHY_HYPRLAND_0_56_2 > "$O/compositor-status.txt"
 
 tar -xzf "$K/modules.PRIVATE.tar.gz" -C "$W/modules"
 test -d "$W/modules/lib/modules/$release"
@@ -118,7 +111,15 @@ test -z "$(find "$R/etc/ssh" -type f \( -name 'ssh_host_*' -o -name 'authorized_
 
 # The boot probe uses the target root's dynamic loader and libraries.
 chroot "$R" /sbin/ldconfig
-"${P[@]}" -Q hyprland mesa-aurora vulkan-aurora vulkan-icd-loader > "$O/installed-packages.txt"
+"${P[@]}" -Q hyprland mesa-aurora vulkan-aurora vulkan-icd-loader vulkan-mesa-implicit-layers > "$O/installed-packages.txt"
+cat > "$W/expected-packages" <<'EOF'
+hyprland 0.56.2-7
+mesa-aurora 1:26.3.0_devel.202611101320.10161a78e60-1
+vulkan-aurora 1:26.3.0_devel.202611101320.10161a78e60-1
+vulkan-icd-loader 1.4.363.0-1
+vulkan-mesa-implicit-layers 1:26.3.1-3
+EOF
+cmp "$W/expected-packages" "$O/installed-packages.txt"
 for path in /usr/bin/Hyprland /usr/lib/libEGL_mesa.so.0 /usr/lib/libgbm.so.1 \
     /usr/lib/libvulkan_asahi.so /usr/lib/libvulkan.so.1; do
     chroot "$R" /usr/bin/ldd -r "$path" >> "$O/elf-resolution.log"
