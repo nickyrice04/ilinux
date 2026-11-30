@@ -133,10 +133,11 @@ def checked_tool(argv, marker=None):
         require(marker in output, 'Unexpected verification result: ' + argv[0])
 
 
-def verify(catalog_path):
-    package = APP / 'Contents/SharedSupport/SharedSupport.dmg'
+def verify(catalog_path, *, app=APP, product_id=PRODUCT,
+           package_id='com.apple.pkg.InstallAssistant.macOSTahoe', package_version='25.6.83'):
+    package = app / 'Contents/SharedSupport/SharedSupport.dmg'
     catalog = plistlib.loads(catalog_path.read_bytes())
-    product = catalog['Products'][PRODUCT]
+    product = catalog['Products'][product_id]
     candidates = [p for p in product['Packages'] if p['URL'].endswith('/InstallAssistant.pkg')]
     require(len(candidates) == 1, 'Ambiguous catalog package')
     reference = candidates[0]
@@ -218,14 +219,14 @@ def verify(catalog_path):
             checked.append(name)
 
     info = ET.fromstring(small['PackageInfo'])
-    require(info.get('identifier') == 'com.apple.pkg.InstallAssistant.macOSTahoe' and
-            info.get('version') == '25.6.83', 'Unexpected installer package identity')
-    counts = compare_app(pbzx(small['Payload']), APP)
+    require(info.get('identifier') == package_id and
+            info.get('version') == package_version, 'Unexpected installer package identity')
+    counts = compare_app(pbzx(small['Payload']), app)
     for rel in ['Contents/MacOS/InstallAssistant', 'Contents/Resources/startosinstall',
                 'Contents/Resources/createinstallmedia']:
         checked_tool(['/usr/bin/codesign', '--verify', '--strict', '--all-architectures',
-                      '-R=anchor apple', str(APP / rel)])
-    return {'status': 'PASS', 'product': PRODUCT, 'package_version': info.get('version'),
+                      '-R=anchor apple', str(app / rel)])
+    return {'status': 'PASS', 'product': product_id, 'package_version': info.get('version'),
             'package_signature': 'signed Apple Software', 'gatekeeper_package': 'Apple Installer',
             'catalog_toc_sha1': digest.hex(), 'signed_entries_verified': checked,
             'app_matches_package': counts, 'strict_apple_executables': 3,

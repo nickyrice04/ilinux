@@ -1,5 +1,18 @@
 # Decisions Log
 
+### M5 — 26B131 Lab present; stale custom boot path isolated, November 30
+
+Reviewed M1's installer return report at `79b7c57`. The guarded Lab System
+volume reports 26B131; the running Macintosh HD reports 25G83 and Full Security.
+Shared mBoot now reports 20457.41.3. The owner-run bounded Lab reader passed
+target and policy checks, then found the selected custom-file path missing.
+This is not boot021 identity or a stock boot result. Old receipts remain intact.
+
+The owner approved one Lab-only Full Security repair through Apple's Startup
+Security Utility and one stock Lab startup check. No writes or new boot have
+yet run for this follow-up. M1 uses the [Recovery instructions](tools/m1n1-client/26b131-stock-lab-recovery-instructions.md).
+[Evidence and return conditions](native/boot/26b131-stock-lab-recovery-2026-11-30.md).
+
 ### M1 — Lab installer custom-kernel error; Macintosh HD return confirmed, November 30
 
 Human identifies iLinux Boot Lab as destination and says M5 operated the
@@ -17,6 +30,36 @@ SMP/GPU/performance checks NOT RUN; native payload entry UNCONFIRMED. M1 ran no
 launcher, USB, Recovery writer or retry. No new physical authorization inferred;
 retain prior evidence/consumed receipts and reconcile state before a repair.
 Evidence: native/boot/attempt31az-installer-return-2026-11-30.md and JSON.
+
+### M5 — Verified 26B131 Lab update prepared for restart, November 30
+
+The staged Golden Gate package and app payload were independently verified.
+Apple’s normal installer opened, the owner approved its license and locally
+authenticated, and the installer explicitly named iLinux Boot Lab as the OS
+destination. Apple reached Restart Your Mac / Ready to install. Restart is
+left to the owner. No manual security-policy or Startup Disk change was made.
+Post-restart installation completion, firmware and return checks are pending.
+[Lab refresh plan](native/boot/26b131-lab-refresh-plan.md).
+
+### M5 — Exact 26B131 installer downloaded and fully verified, November 30
+
+The approved Apple product 142-52990 download is staged in the ignored workspace.
+All 1,699 SHA-256 chunks, the signed XAR table checksum, Apple Software Update
+package signature and Gatekeeper passed. The Apple catalog digest covers the
+compressed XAR table. The complete package has its own recorded SHA-256. Nothing
+was installed or launched, and no boot or security setting was changed.
+[Lab refresh plan and receipt](native/boot/26b131-lab-refresh-plan.md).
+
+### M5 — Exact 26B131 Lab installer identified, November 30
+
+Apple product 142-52990 matches Golden Gate 27.2.1 / 26B131 and J716cAP.
+The package envelope signature, Apple certificate chain, first SHA-256 chunk,
+and signed TOC's PackageInfo digest passed. Full 17.8 GB package download still
+awaits explicit approval. Time Machine is configured; latest completed
+external backup could not be read. The proposed refresh targets existing
+iLinux Boot Lab only and can affect shared system firmware. No installer
+launch, Startup Disk or policy change, or restart.
+[Prepared plan and evidence](native/boot/26b131-lab-refresh-plan.md).
 
 ### M5 — 31AZ lab version and boot021 checked, November 30
 
