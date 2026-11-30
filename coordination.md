@@ -1,5 +1,15 @@
 # Coordination: agents working in this workspace
 
+### M5 — November 30 community recheck and M1 handoff
+
+M1 starts with [the current J716c review](tools/m1n1-client/j716c-community-review-2026-11-30.md).
+The shared history contains the 31AY build, and its M1 review is still due
+unless M1 already has local results. Review the newer November 30 daily source
+pins, the J716c boot regression fix, the Stage2 cache handoff and Aurora's
+experimental Arch installer metadata. Keep the 31AY reference pins as the
+control. The handoff requests a source and evidence review during the current
+macOS sessions.
+
 ### M5 — 31AY source builds complete; M1 offline review next, November 16
 
 Main accepts ee4f70c and freezes the new J716c manifest/plan/handoff. Kernel
