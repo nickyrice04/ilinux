@@ -1,5 +1,23 @@
 # Coordination: agents working in this workspace
 
+### M5 — 31AZ matched J716c Omarchy root passes offline boot smoke, November 30
+
+Accepted M1's 99-test review at `b040b00`. Retained the 31AY J716c kernel,
+Aura and 26B131 firmware baseline. Job 098 assembled the Omarchy RAM root with
+1,749 matched modules and exact signed Aurora Mesa/Vulkan and Vulkan loader
+package bytes. Hyprland remains 0.56.2 after the 0.57.2 dependency transaction
+was refused. Real ALPM guard refusal and installed-file preservation pass.
+Exact kernel/root boot and software EGL 1.5 pass in the isolated VM.
+Full Omarchy Lua parsed, but the compositor's config-only process then exited
+139, reproduced by a minimal timer fixture. On-screen desktop NOT RUN.
+
+Next gates: lab-local firmware and supported Recovery pairing, matched
+partition-free Aura transport and per-unit device tree, and a verified
+Macintosh HD return/boot021 path on the chosen firmware. No physical cue or
+macOS changes. Native SMP/GPU/NVMe/network/performance NOT RUN.
+[Result](native/boot/attempt31az-offline-2026-11-30.md) ·
+[M1 offline review](tools/m1n1-client/attempt31az-instructions.md).
+
 ### M1 — 31AY offline review PASS with evidence limits; November 30 community comparison
 
 Reviewed e5583b0/5f416a0: 63 AY +22 retained AX source pins exact; all 99 new
