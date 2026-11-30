@@ -1,5 +1,23 @@
 # Blockers
 
+### M1 — Lab installer custom-kernel error; Macintosh HD return confirmed, November 30
+
+Human identifies iLinux Boot Lab as destination and says M5 operated the
+installer using computer use. Restart was initially grayed/desktop unchanged,
+then black screen/Apple progress bar, then human-reported custom kernel failed
+to boot with Recovery/Startup Disk choices. M1 instructed Startup Disk ->
+Macintosh HD -> Restart; human confirmed usual desktop return. Earlier desktop
+answer was before the delayed restart, not another successful return.
+
+Exact installer/version, failing object, cause and completed firmware/payload
+changes are unknown to M1; M5 should correlate its own installation record.
+Prior163e4a3 Lab26.6.2/boot021 readback is not post-install evidence. No new
+version/policy/default query or exact error photo/log received. Native Linux/
+SMP/GPU/performance checks NOT RUN; native payload entry UNCONFIRMED. M1 ran no
+launcher, USB, Recovery writer or retry. No new physical authorization inferred;
+retain prior evidence/consumed receipts and reconcile state before a repair.
+Evidence: native/boot/attempt31az-installer-return-2026-11-30.md and JSON.
+
 ### M5 — 31AZ lab version and boot021 checked, November 30
 
 Accepted M1 review `6c1b2a9`. Job 098 now explicitly retains Hyprland 0.56.2-7
