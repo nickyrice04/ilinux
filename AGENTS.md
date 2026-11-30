@@ -1,5 +1,18 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — Stock Lab Recovery handoff opened, November 30
+
+Pulled 68b969f and read the stock Lab plan/instructions plus the retained
+installer incident. The owner says M5 is restarting. M1 guided Options ->
+Continue and clearly named iLinux Boot Lab, then Startup Security Utility;
+awaiting the displayed Lab target before the approved Full Security action.
+M5's 26B131/mBoot/custom-path findings remain attributed, not new M1 queries.
+
+One Lab-only GUI change and one stock Lab start are the handoff scope. Original
+policy/default remain untouched; Linux/USB/Omarchy/performance NOT RUN. No M1
+restart, server, proxy, enrollment, repeated suite or spent-receipt replay.
+Policy change, stock boot outcome and Macintosh HD return are still NOT RUN.
+
 ### M1 — Lab installer custom-kernel error; Macintosh HD return confirmed, November 30
 
 Human identifies iLinux Boot Lab as destination and says M5 operated the
