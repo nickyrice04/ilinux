@@ -1,0 +1,230 @@
+{
+  "USB_and_control_boundary": {
+    "N1_control_is_separate": true,
+    "neither_stage_qualifies_other": true,
+    "post_kernel": "Linux early receipt/full-root transfer/rebind/control independently unqualified; old gadget and SSH services masked",
+    "pre_kernel": "Matching boot021/Aura CDC or KIS ABI, RAM chainload and upload/readback unqualified"
+  },
+  "community_evidence_reuse": {
+    "additional_link_read": "https://github.com/betizzel/omarchy-m5/issues/12",
+    "exact_pinned_control_review": "native/boot/attempt31ay-m1-offline-2026-11-30.md",
+    "limits": "J716c owner daily-tree pointer is not complete new-stack qualification; issue293 initial page read, targeted follow-up retrieval timed out; no new hardware claim derived"
+  },
+  "date": "2026-11-30",
+  "evidence_limits": {
+    "ALPM_runtime_scope": "Producer reports one Vulkan-loader reinstall refusal on unqualified/unreadable board plus one installed-file hash preserved; no full hook/removal/J716c runtime coverage",
+    "M1_held_actual_archive_kernel_module_or_package_inputs_at_recorded_paths": false,
+    "M5_VM_PID1_16K_8vCPU_software_EGL_smoke": "ATTRIBUTED_NOT_RERUN",
+    "M5_full_config_and_timer_exit139": "ATTRIBUTED_NOT_REPRODUCED_ON_M1",
+    "M5_minimal_config_exit0": "ATTRIBUTED_NOT_REPRODUCED_ON_M1",
+    "artifact_byte_signature_ALPM_VM_console_package_version_verification": "NOT RUN",
+    "expected_VM_prints_versions_but_does_not_assert_exact_expected_versions": true,
+    "new_root_bytes_reported": 2819350209,
+    "new_root_sha256_reported": "e3323a06f42d56d14478ca2d9ea2af4c9dbb955e066db5923b5833809de77184",
+    "on_screen_compositor_session": "NOT RUN"
+  },
+  "findings": [
+    {
+      "actual_M5_artifact_corruption_claimed": false,
+      "actual_pacman_executed": false,
+      "confirmed_source_behavior": "Exact branch with original local stub maps exits1/74/130 to HELD_BY_DEPENDENCIES and branch exit0, without before/after version or file-state comparison",
+      "file": "virtualization/jobs/098-j716c-omarchy-root/run.sh",
+      "fix_recommendation": "Choose explicit retained profile or stop on unsuccessful upgrade; qualified optional continuation needs pre-commit dependency refusal and exact unchanged package/version/file evidence",
+      "id": "AZ-M1-01",
+      "line": 85,
+      "priority": 2,
+      "title": "Do not classify every unsuccessful desktop upgrade as a clean dependency hold"
+    }
+  ],
+  "fresh_checks": {
+    "archive_interoperability": {
+      "cases": [
+        {
+          "embedded_script_exact": true,
+          "entries": 3,
+          "initial_offset_mod4": 0,
+          "libarchive_listing_exit": 0,
+          "prefix_preserved": true,
+          "unit_kernel_gate_and_timeout": true
+        },
+        {
+          "embedded_script_exact": true,
+          "entries": 3,
+          "initial_offset_mod4": 1,
+          "libarchive_listing_exit": 0,
+          "prefix_preserved": true,
+          "unit_kernel_gate_and_timeout": true
+        },
+        {
+          "embedded_script_exact": true,
+          "entries": 3,
+          "initial_offset_mod4": 2,
+          "libarchive_listing_exit": 0,
+          "prefix_preserved": true,
+          "unit_kernel_gate_and_timeout": true
+        },
+        {
+          "embedded_script_exact": true,
+          "entries": 3,
+          "initial_offset_mod4": 3,
+          "libarchive_listing_exit": 0,
+          "prefix_preserved": true,
+          "unit_kernel_gate_and_timeout": true
+        }
+      ],
+      "isolated_function_only": true,
+      "real_compressed_root_or_Linux_unpacker": "NOT RUN"
+    },
+    "caffeinate_i": true,
+    "desktop_failure_branch": {
+      "cases": [
+        {
+          "branch_exit": 0,
+          "classification": "UPDATED",
+          "real_pacman_or_transaction": false,
+          "stub_exit": 0
+        },
+        {
+          "branch_exit": 0,
+          "classification": "HELD_BY_DEPENDENCIES",
+          "real_pacman_or_transaction": false,
+          "stub_exit": 1
+        },
+        {
+          "branch_exit": 0,
+          "classification": "HELD_BY_DEPENDENCIES",
+          "real_pacman_or_transaction": false,
+          "stub_exit": 74
+        },
+        {
+          "branch_exit": 0,
+          "classification": "HELD_BY_DEPENDENCIES",
+          "real_pacman_or_transaction": false,
+          "stub_exit": 130
+        }
+      ],
+      "finding": "ALL_NONZERO_EXITS_CLASSIFIED_AS_DEPENDENCY_REFUSAL_WITHOUT_STATE_COMPARISON"
+    },
+    "full_VM_or_ALPM_tests": "NOT RUN",
+    "python": "3.9.6",
+    "syntax": [
+      {
+        "check": "PYTHON_COMPILE_ONLY_NO_EXEC",
+        "exit": 0,
+        "file": "run-host.py"
+      },
+      {
+        "check": "PYTHON_COMPILE_ONLY_NO_EXEC",
+        "exit": 0,
+        "file": "vm-test.py"
+      },
+      {
+        "check": "BASH_N_ONLY",
+        "exit": 0,
+        "file": "run.sh"
+      },
+      {
+        "check": "BASH_N_ONLY",
+        "exit": 0,
+        "file": "vm-smoke.sh"
+      }
+    ]
+  },
+  "input_bindings": {
+    "all_match": true,
+    "hashes": {
+      "/mnt/gfx/aurora-alarm.asc": "61958de67d68a099bb73075da94b244223d811a80e65edd512403a147734236d",
+      "/mnt/gfx/desktop-deps/aquamarine-0.16.0-1-aarch64.pkg.tar.xz": "1c4c6766b1a56099044cd408b6788855c9d94adcff6409f9c1eafd4d1e650bb4",
+      "/mnt/gfx/desktop-deps/hyprgraphics-0.7.0-1-aarch64.pkg.tar.xz": "a6ddfb5d261f5c9f509c52bd2e7e4d0b6b373725039b6f15a3f136f3b596824b",
+      "/mnt/gfx/hyprland-0.57.2-2-aarch64.pkg.tar.xz": "fb094e82a65dc5fe2a18a743325e9a0d5f1f3cda988490bd97a68adcd70f0262",
+      "/mnt/gfx/mesa-aurora-1_26.3.0_devel.202611101320.10161a78e60-1-aarch64.pkg.tar.xz": "2d024c8d1e3a304ee620f97eb132b00dbcbc6c0fa0e4df58562e9e05167f9825",
+      "/mnt/gfx/vulkan-aurora-1_26.3.0_devel.202611101320.10161a78e60-1-aarch64.pkg.tar.xz": "afa878bf490c895532caffcb8aa644fa4632525562b39855799a77efd5e6df8e",
+      "/mnt/gfx/vulkan-icd-loader-1.4.363.0-1-aarch64.pkg.tar.xz": "aac2d10b977d9a0e7f7e45a4dd0799aa0256f6df2a32baf8231cd027b342e993",
+      "/mnt/gfx/vulkan-mesa-implicit-layers-1:26.3.1-3-aarch64.pkg.tar.xz": "dbbe1d39e04bba53e41f6b572d49179b97ae5b5d2cd3bffe6c80255b680e6225",
+      "/mnt/matched-kernel/Image": "623256d6cb8eeaf9c718a382a2bce59de7ab0b3ffb7c2d399cffc4a979292eae",
+      "/mnt/matched-kernel/modules.PRIVATE.tar.gz": "2a6c6fb4c0b93f310a32300ddf40fdf7a6ccb14d63e916ff2f7d6124b2c856bf",
+      "/mnt/old-root/ramroot.cpio.zst": "5eaa2fdb52dcbbaf20b4a9780f7d23e625535e3f5386f1659ed332fb7826d345"
+    },
+    "matched_prior_root_kernel_modules_and_graphics_pins": 6,
+    "package_signatures_on_M1": "NOT RUN",
+    "records": 11
+  },
+  "native_ready": false,
+  "not_run": [
+    "M1 VM restart or build",
+    "M1 genuine root/archive/package/signature/ALPM execution",
+    "native Linux/SMP/GPU/NVMe/network/performance",
+    "live target version/firmware/policy query",
+    "firmware transition/enrollment/actual watchdog/reset/rescue",
+    "either Mac restart",
+    "server/staging/proxy/install/security/volume/Startup Disk changes"
+  ],
+  "preservation": {
+    "all_unchanged_before_and_after_checks": true,
+    "consumed_transactions_replayed_or_rearmed": false,
+    "prior_evidence_artifact_report_and_closed_receipt_files": 502
+  },
+  "prior_Original_Full_and_Macintosh_HD_default_confirmations": "RETAINED_WITHOUT_REPEAT_QUERY",
+  "recommendation": "M5 repairs recipe error classification and closes desktop/control/firmware/guardian/return gates offline; no physical cue.",
+  "remaining_31AY_gates": [
+    "Exact selected Lab firmware and paired Recovery; any refresh needs supported trusted installer/preservation/authorization",
+    "Matched partition-free Aura RAM transport and CTXR/layout/readback",
+    "Unit-local runtime DT/DROM and selected OS GPU/DCP/N1 firmware",
+    "Real retained-compositor desktop and actual EGL/Vulkan/compositor renderer/input/panel checks",
+    "New early Linux transfer/authenticated collection channel; do not reuse masked old services",
+    "Full ALPM path/removal/qualified-board guard cases",
+    "Physical watchdog prearming/finite preopen feeding/exclusive authenticated renewal/expiry",
+    "Fresh AX kit/post-transition baseline and functional boot021/manual Macintosh HD fallback",
+    "Separate concrete owner-approved single acceptance/return proposal"
+  ],
+  "restart_ready": false,
+  "retained_source_pins": {
+    "AX": 22,
+    "AY": 63,
+    "all_match": true,
+    "prior_99_methods_reused_not_rerun": true
+  },
+  "reviewed_commit": "6ba415334734de0b619d8dd3e42fbbba595b3c9d",
+  "schema": "ilinux31az-m1-offline-review-v1",
+  "selected_control": {
+    "Aura": "9da61857f9d9262bd64c023fbc1b18315b12d0af",
+    "Image_sha256": "623256d6cb8eeaf9c718a382a2bce59de7ab0b3ffb7c2d399cffc4a979292eae",
+    "assembly_package_selections": {
+      "mesa-aurora": "1:26.3.0_devel.202611101320.10161a78e60-1",
+      "vulkan-aurora": "1:26.3.0_devel.202611101320.10161a78e60-1",
+      "vulkan-icd-loader": "1.4.363.0-1",
+      "vulkan-mesa-implicit-layers": "1:26.3.1-3"
+    },
+    "attempted_upgrade_reported_refused": [
+      "hyprland0.57.2-2",
+      "aquamarine0.16.0-1",
+      "hyprgraphics0.7.0-1"
+    ],
+    "graphics_source": "10161a78e60e4057257e116d404a92bd9b78bb3c",
+    "kernel": "a59e709c737777495c84541c6afb6c862bb79227",
+    "kernel_release": "7.3.0-j716c-bringup-unified",
+    "producer_reported_retained_Hyprland": "0.56.2-7",
+    "published_reference_Hyprland": "0.57.2",
+    "required_firmware": [
+      "27.2.1",
+      "26B131",
+      "OS mBoot20457.41.3"
+    ],
+    "same_build_module_count": {
+      "M1_bytes_checked": false,
+      "reported": 1749
+    },
+    "selected_Lab_actual_firmware": "UNKNOWN_NOT_QUERIED"
+  },
+  "source_sha256": {
+    "native/boot/attempt31az-offline-2026-11-30.md": "a31674c3498e067949d4c14b0342915c30e046cfffa56f226934ad1e1e124ee2",
+    "tools/m1n1-client/attempt31az-instructions.md": "8d2a7575c7ab029bca05ff960ace927c036d8a0fac40603620c7a6ab187ad529",
+    "virtualization/jobs/098-j716c-omarchy-root/README.md": "ac4489160d446c1c8c267a570c3cccb769ccbe4e93a73ef874d0d0bd1eefe9e4",
+    "virtualization/jobs/098-j716c-omarchy-root/artifacts.sha256": "117a78876bc82632818b21c4c5e39e5cdbc6955696ff1ac8778e0c5a005bc693",
+    "virtualization/jobs/098-j716c-omarchy-root/run-host.py": "395bff9b3098a635f52727eefa77c6fbfab9c99b9bd476a691da879c96fce6a3",
+    "virtualization/jobs/098-j716c-omarchy-root/run.sh": "b5729f6ac4fdf3226a1c34c3063d19f55d4e491e0d8c215040763d7ec988de9e",
+    "virtualization/jobs/098-j716c-omarchy-root/vm-smoke.sh": "7ea14828abd1649ca01187cf7266fd82fa6a71a209c40e05e270c5039cc80255",
+    "virtualization/jobs/098-j716c-omarchy-root/vm-test.py": "945a2dabf34953ed5c7a9aa750e62274ec92f840a4c159259a6547385070506c"
+  },
+  "status": "SOURCE_BINDINGS_PASS_RECIPE_FINDING_NATIVE_HOLD"
+}
