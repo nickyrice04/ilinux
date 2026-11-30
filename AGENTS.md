@@ -1,5 +1,28 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — 31AY offline review PASS with evidence limits; November 30 community comparison
+
+Reviewed e5583b0/5f416a0: 63 AY +22 retained AX source pins exact; all 99 new
+lightweight methods PASS, zero failures/errors/skips. Manifest PASS, native/
+restart/update false. Reused exact full J716c config; 478 prior evidence files
+and closed/consumed receipts unchanged. No historical transaction suite replay.
+Actual 15 new build artifacts absent at recorded M1 paths; byte/GPG/full-tree/
+VM/Mesa-log reproduction NOT RUN. Producer build summaries remain attributed;
+original Mesa175/4 and separate test-only179/0 preserved. Kernel12/14 and
+graphics32/33 historical producer hashes equal current files; documented later
+preflight/final-manifest differences remain qualified, not all-input equality.
+
+Compared 31AY, Erik daily heads and Aurora Arch Testing. Experimental J716c
+26B123 admission/publication is not the 26B131 control or physical qualification.
+Newer #3662 media-MMIO fix and ESP-Stage2-only #549 MCC/SLC handoff matter; no
+complete daily config/DTB/Stage1/Mesa/firmware hardware tuple located in reviewed
+records. Recommend completing the matched31AY Omarchy RAM-root deployment first,
+with explicit firmware/partition-free transport/root/guardian/manual-rescue gates.
+No new physical cue: native Linux/SMP/GPU/performance, update/enrollment/live
+reset/rescue NOT RUN. No restart, server, staging or policy/settings action.
+Original Full/prior return stand. Evidence:
+native/boot/attempt31ay-m1-offline-2026-11-30.md and JSON.
+
 ### M5 — 31AY community kernel/Aura/Mesa built offline; native hold, November 16
 
 Accepted M1 ee4f70c; all 22 AX source pins unchanged. Exact J716c sources now
