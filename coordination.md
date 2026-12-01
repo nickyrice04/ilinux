@@ -1,5 +1,9 @@
 # Coordination: agents working in this workspace
 
+### M5 — RAM2 review accepted and stock Lab return prepared, December 1
+
+M5 owns the Lab stock return. M1 can prepare the later RAM2 one-paste handoff during M5 downtime and report the stock desktop and return outcome together. Its existing PASS covers the reviewed bytes. [Stock-return handoff](tools/m1n1-client/26b131-ram2-stock-return.md)
+
 ### M1 — RAM2 desktop review complete, December 1
 
 ce6cabf overlay/order/hash reproduction and rendered-kit/transport checks PASS.

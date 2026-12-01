@@ -1,5 +1,9 @@
 # Blockers
 
+### M5 — RAM2 review accepted and stock Lab return prepared, December 1
+
+M1 offline review passed. Remaining native prerequisites are the stock Lab return, subsequent RAM2 staging/enrollment, and exact installed readback. The stock return can proceed independently of the M1 copy page. [Stock-return handoff](tools/m1n1-client/26b131-ram2-stock-return.md)
+
 ### M1 — RAM2 offline scope passes; native diagnosis/stock closure remain, December 1
 
 No actionable source/transport issue in ce6cabf review. The writable config

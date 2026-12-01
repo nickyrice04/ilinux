@@ -1,5 +1,9 @@
 # Progress Log
 
+### M5 — RAM2 review accepted and stock Lab return prepared, December 1
+
+Accepted M1’s independent RAM2 PASS. Verified that the private M5 candidate and classifier match the reviewed pins and the mounted Lab reports 26B131. Prepared the stock-return sequence and parallel M1 handoff. [Stock-return handoff](tools/m1n1-client/26b131-ram2-stock-return.md)
+
 ### M1 — RAM2 source and delivery review PASS, December 1
 
 Four generated source hashes/header and 18 ordered checkpoints reproduce from

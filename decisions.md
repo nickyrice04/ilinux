@@ -1,5 +1,9 @@
 # Decisions Log
 
+### M5 — RAM2 review accepted and stock Lab return prepared, December 1
+
+After the repeated RAM1 startup failures, boot signed Lab 26B131 once to prove the fallback. When staging is authorized, use its built-in stock check during the next Macintosh HD login. Combine Lab Reduced and RAM2 enrollment in the later paired Recovery visit. [Stock-return handoff](tools/m1n1-client/26b131-ram2-stock-return.md)
+
 ### M1 — Accept RAM2 offline review without diagnosing RAM1, December 1
 
 Public overlay and RAM2 delivery fixtures PASS on ce6cabf. Treat config mutation/

@@ -1,5 +1,9 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M5 — RAM2 review accepted and stock Lab return prepared, December 1
+
+M1 review 654e413 passed. The next M5 startup is paired Recovery for stock Lab 26B131. Keep Macintosh HD Full. M1 can prepare the later copy text and camera setup during this visit. Only work that depends on a new artifact waits for its review. [Stock-return handoff](tools/m1n1-client/26b131-ram2-stock-return.md)
+
 ### M1 — RAM2 independent offline review PASS; native held, December 1
 
 Reviewed ce6cabf. Pinned public archive verified before data-only overlay review;
