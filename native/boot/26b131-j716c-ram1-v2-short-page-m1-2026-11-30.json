@@ -1,0 +1,21 @@
+{
+  "schema": "ilinux-ram1-v2-m1-short-copy-page-v1",
+  "date": "2026-11-30",
+  "based_on_main": "18cb948",
+  "reason": "HUMAN_REQUESTED_SHORTER_ADDRESS",
+  "command_source": "3937ae2:tools/ram1-enrollment/ram1-v2-recovery-command.txt",
+  "command_bytes": 546,
+  "command_sha256": "515e38df4662a37b08656581555f1901089a2523872cc672f8abbc0c07e03f2a",
+  "command_unchanged": true,
+  "script_download_still_immutable_https": true,
+  "http_exact_bodies": 2,
+  "http_refusal_checks": 6,
+  "server_lifetime_seconds": 1800,
+  "no_directory_listing_or_private_artifact_served": true,
+  "human_lab_default": "SELECTED_AND_AUTHENTICATED_BEFORE_SHUTDOWN",
+  "human_lab_recovery": "READY",
+  "enrollment_result": "PENDING",
+  "native_linux": "NOT_RUN",
+  "recording": false,
+  "m1_restart": false
+}

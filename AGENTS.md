@@ -1,5 +1,20 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — Short RAM1 v2 copy address ready at human request, November 30
+
+Human confirms Lab selected/authenticated before shutdown and Lab Recovery ready.
+At the request for an easier address, M1 started a fresh restricted 1800-second
+local copy server. The 546-byte single-line command remains exact to 3937ae2;
+it still downloads immutable v2 via HTTPS and requires its reviewed SHA-256,
+bash-n and explicit argument. Only the copy page and raw command are served.
+Two exact HTTP bodies/six refusals PASS; old command routes unavailable.
+Local address stays ignored. Prior closed receipts are not reused or reset.
+
+Recording off. No additional security setting change, M1 restart, target query,
+proxy or native Linux cue. Enrollment result pending; Linux remains NOT RUN.
+Stop the new server after this visit. Evidence:
+native/boot/26b131-j716c-ram1-v2-short-page-m1-2026-11-30.json.
+
 ### M1 — RAM1 v2 handoff/HTTPS transport verified; Recovery preparation, November 30
 
 Pulled 3937ae2 at the human's shutdown cue; reused 1e3a457 review. Two new
