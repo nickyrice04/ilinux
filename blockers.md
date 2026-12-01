@@ -1,5 +1,15 @@
 # Blockers
 
+### M1 — USB1 writer/return confirmed; exact readback next, December 1
+
+Owner clarifies final USB1 writer-finished marker and Macintosh HD desktop/default
+return. Apple exit zero inferred from final branch; no numeric/raw readback.
+M5 next exact USB1/policies and independent saved-default checks. M1 sender
+preparation remains outstanding; physical USB/native NOT RUN. Owner requests
+one recorded trial once ready; no repeated permission needed for that trial.
+Copy server stopped/session frozen; prior consumed evidence unchanged. Result:
+native/boot/26b131-usb1-enrollment-m1-2026-12-01-result.md and JSON.
+
 ### M1 — USB1 approval gate closed; physical result/readback outstanding, December 1
 
 Owner approves one Lab-only enrollment, paired-Recovery/Reduced/default steps
