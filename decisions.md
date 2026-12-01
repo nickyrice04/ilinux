@@ -1,5 +1,14 @@
 # Decisions Log
 
+### M1 — Close v3 enrollment; verify selected bytes before Linux, November 30
+
+Record photo-observed Apple writer completion separately from installed-image
+qualification. Human Macintosh HD return via Startup Disk restart is confirmed;
+M5 independently verifies selected RAM1, policy and saved default next. Keep
+Linux held, do not repeat enrollment, and use reviewed stock-Lab rescue if the
+readback fails. Server stopped; consumed receipts unchanged. Result:
+native/boot/26b131-ram1-v3-recovery-m1-2026-11-30-result.md and JSON.
+
 ### M1 — Use the exact v3 short copy transport, November 30
 
 Independent review PASS on 22bd9eb. Serve only the new verified one-line v3

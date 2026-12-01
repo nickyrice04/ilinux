@@ -1,5 +1,19 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — RAM1 v3 Apple enrollment completed; Macintosh HD return, November 30
+
+Human Recovery photo shows exact-file marker, Apple valid Mach-O/install done,
+RAM1 Apple writer finished and shell prompt. Success exit inferred from the
+reviewed branch; no separate numeric exit or post-install readback. One owner
+invocation observed; no retry or Lab boot instructed/reported. Human confirms
+Macintosh HD desktop via Recovery Startup Disk selection and Restart.
+M5 next: independently verify saved Macintosh HD default and exact selected
+RAM1/Original Full/Lab Permissive/CTRR Enabled. Linux cue remains held.
+Owned server stopped/process absent/listener closed; session closed. All prior
+pinned groups unchanged, no receipt reset. Native Aura/Linux/CPU/RAM/liveness/
+performance NOT RUN. Evidence:
+native/boot/26b131-ram1-v3-recovery-m1-2026-11-30-result.md and JSON.
+
 ### M1 — RAM1 v3 reviewed; fresh copy page ready, November 30
 
 Pulled 22bd9eb. Five focused methods, two bash-n/two compile-only checks PASS;

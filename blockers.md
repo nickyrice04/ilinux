@@ -1,5 +1,13 @@
 # Blockers
 
+### M1 — RAM1 writer completed; selected-image/default gates remain, November 30
+
+V3 passed its guard and Apple writer in the human photo. Macintosh HD desktop
+return is confirmed; selected RAM1 identity, final Original Full/Lab Permissive/
+CTRR Enabled and saved Macintosh HD default still require independent M5 checks.
+No firmware entry/Linux/CPU/RAM result follows from writer success. Result:
+native/boot/26b131-ram1-v3-recovery-m1-2026-11-30-result.md and JSON.
+
 ### M1 — RAM1 v3 offline review has no actionable blocker, November 30
 
 V3 source and transport checks PASS; fresh restricted copy page verified. Native

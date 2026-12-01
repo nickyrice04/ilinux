@@ -1,5 +1,13 @@
 # Coordination: agents working in this workspace
 
+### M1 — RAM1 v3 enrollment/return evidence handed to M5, November 30
+
+Photo confirms Apple writer finished; human confirms Macintosh HD desktop via
+Recovery Startup Disk restart. Server stopped/session closed, prior receipts
+unchanged. M5 owns read-only exact selected RAM1/policy and saved-default checks.
+No new enrollment, Lab selection or Linux cue until qualification. Result:
+native/boot/26b131-ram1-v3-recovery-m1-2026-11-30-result.md and JSON.
+
 ### M1 — RAM1 v3 review and page ready, November 30
 
 M1 reviewed 22bd9eb and serves only the fresh v3 copy page/command after five

@@ -1,5 +1,14 @@
 # Progress Log
 
+### M1 — RAM1 v3 Apple writer success observed, November 30
+
+Exact-file marker, Apple valid Mach-O/install done, writer-finished marker and
+returned shell observed in photo. Numeric exit not separately printed; selected
+installed payload/final policy remain unverified. Human Macintosh HD return via
+Recovery Startup Disk restart confirmed. Owned server closed, all prior pinned
+groups unchanged. M5 read-only selected/default checks next; native Linux held.
+Evidence: native/boot/26b131-ram1-v3-recovery-m1-2026-11-30-result.md and JSON.
+
 ### M1 — RAM1 v3 offline PASS and fresh page ready, November 30
 
 Five focused methods, two bash-n/two compile-only checks PASS. Immutable 9390-byte
