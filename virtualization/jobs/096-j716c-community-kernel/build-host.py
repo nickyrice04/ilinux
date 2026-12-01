@@ -24,6 +24,7 @@ def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--approved-build-window',action='store_true')
+    parser.add_argument('--ram-only',action='store_true',help='Build the diagnostic Image with the Linux block layer excluded')
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--inputs',type=Path,required=True)
     args=parser.parse_args();out=args.output.absolute();inputs=args.inputs.resolve()
@@ -45,7 +46,8 @@ def main():
         for path in HERE.iterdir():
             if path.is_file() and path.suffix in ('.py','.sh','.json'):
                 data=path.read_bytes();(recipe/path.name).write_bytes(data);files[path.name]=hashlib.sha256(data).hexdigest()
-        (job/'run.sh').write_text('#!/bin/bash\nset -e\nmkdir -p /mnt/recipe\nmountpoint -q /mnt/recipe || mount -t virtiofs recipe /mnt/recipe -o ro\nexec bash /mnt/recipe/run.sh\n');(job/'run.sh').chmod(0o700)
+        selection = 'export ILINUX_RAM_ONLY=1\n' if args.ram_only else ''
+        (job/'run.sh').write_text('#!/bin/bash\nset -e\nmkdir -p /mnt/recipe\nmountpoint -q /mnt/recipe || mount -t virtiofs recipe /mnt/recipe -o ro\n'+selection+'exec bash /mnt/recipe/run.sh\n');(job/'run.sh').chmod(0o700)
         command=['/usr/bin/caffeinate','-i',str(SIBLING/'virtualization/bin/vzrun'),'--cpus','8','--mem','48','--no-net',
             '--kernel',str(SIBLING/'virtualization/images/alarm/Image-7.1.6-vzrun2-pkg'),
             '--cmdline','console=hvc0 root=/dev/vda rootflags=subvol=@ rw rootwait quiet loglevel=3',

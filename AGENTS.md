@@ -1,5 +1,9 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M5 — USB1 offline transfer and stock-Lab workflow, December 1
+
+The exact community USB pair passed 26 retained tests and nine simulated transfer cases. The diagnostic Linux Image excludes the block layer. With disposable virtual disks attached, its collector saw zero devices and completed CPU/timer/RAM checks. The storage-enabled control saw the virtio disk and stopped. The stock Lab desktop can now stage USB1 and proceed directly to its paired Recovery on owner approval. M1 needs the private transfer bundle and the two copy pages before the stock-return cue. Macintosh HD stays Full. Physical USB, all 18 CPUs and Omarchy on this path await measurement. [M1 handoff](tools/m1n1-client/26b131-usb1-lab-handoff.md) · [Evidence](native/boot/26b131-usb1-rehearsal.md)
+
 ### M1 — Community USB source identities reviewed; integration held, December 1
 
 985180e: primary Stage-1/sender trees and changed-file Git blobs PASS; sender

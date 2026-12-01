@@ -39,6 +39,10 @@ make LLVM=1 LOCALVERSION= rustavailable > "$O/rustavailable.log" 2>&1
 make LLVM=1 LOCALVERSION= olddefconfig > "$O/olddefconfig.log" 2>&1
 cp .config "$O/kernel.config"
 python3 -I "$R/check_config.py" "$S/kernel.config" .config > "$O/full-config-comparison.json"
+if [[ ${ILINUX_RAM_ONLY:-0} = 1 ]]; then
+    bash "$R/ram-only.sh" "$O"
+    exit 0
+fi
 printf '%s\n' 'J716C_MATCHED_BUILD_START'
 start=$(date +%s)
 make -j6 LLVM=1 LOCALVERSION= Image.gz modules apple/t6050-j716c.dtb > "$O/make.log" 2>&1

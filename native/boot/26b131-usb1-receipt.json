@@ -1,0 +1,127 @@
+{
+  "schema": "ilinux-usb1-offline-rehearsal-v1",
+  "board": "J716c",
+  "lab_build": "26B131",
+  "m1_review": "bffe7ba",
+  "transfer": {
+    "USB1-for-M1.zip": {
+      "bytes": 15177432,
+      "sha256": "caee3b4cb5b9b0694bb58abe53c4f47fdebc31107dc4a17e619dbd2a0dc14f90"
+    },
+    "ilinux-usb1.zip": {
+      "bytes": 696173,
+      "sha256": "bc991c7c1ead9441cb5dcb3e142415d820ddc03a4791f3246a3882b80b19c1e8"
+    },
+    "diagnostic-stage2.bin": {
+      "bytes": 18377034,
+      "sha256": "313cffae2b60a913c6468b722063c1880a233dcd344b78bc75568c733e528f72"
+    }
+  },
+  "lab_kit": {
+    "usb-stage1-layout-only.macho": {
+      "bytes": 153190400,
+      "sha256": "69f90c75f7ba2bb201d90061b235e414db2aacbecd6d474e388afa8122ff9e59"
+    },
+    "enroll.sh": {
+      "bytes": 9390,
+      "sha256": "471af612049e522f9e68368475a60f6c51cdac7dd176afaffa8d3ea86b2cd0a5"
+    },
+    "usb1-classify": {
+      "bytes": 34688,
+      "sha256": "40669043b01c3090c5a35701e21857f672d00156a69aacafd96052fda0de4be3"
+    },
+    "stock-command.txt": {
+      "bytes": 838,
+      "sha256": "3e85633edbbf7d5ea465d67ef311a4e70ab9c6ca7152ce06a215ed1a9b6cb29f"
+    },
+    "recovery-command.txt": {
+      "bytes": 217,
+      "sha256": "c207d7df6dca398ab90c437c3ff6f8a53fe992621d6e8dd056e25b78064277db"
+    }
+  },
+  "producer_vm": {
+    "image_sha256": "d1a7388016291a517328e58fc9b3c1a896104b8fb0718d4f6c515fffb4d9ba75",
+    "embedded_config_sha256": "89e29b8494fe3b756a9a66b29fac48164ab6ec1827954802e1fa2e39d092361e",
+    "supplied_dtb": {
+      "schema": "ilinux-j716c-offline-handoff-dt-v1",
+      "scope": "SUPPLIED_DTB_ONLY",
+      "capture_provenance_verified": false,
+      "hardware_storage_isolation_verified": false,
+      "status": "PASS",
+      "failure": null,
+      "ans_status": "DISABLED",
+      "ans_sart_binding_valid": true,
+      "peripheral_profile_preserved": true,
+      "peripheral_status_counts": {
+        "usb4": {
+          "disabled": 4,
+          "not_explicitly_disabled": 0
+        },
+        "sep": {
+          "disabled": 1,
+          "not_explicitly_disabled": 0
+        },
+        "isp": {
+          "disabled": 4,
+          "not_explicitly_disabled": 0
+        }
+      },
+      "drom_property_count": 0
+    },
+    "controls": {
+      "stock": {
+        "block_class": 9,
+        "block_numbers": 9,
+        "virtual_virtio_disk": true,
+        "virtual_nvme_namespace": false,
+        "canaries_unchanged": true
+      },
+      "ram-only": {
+        "block_class": 0,
+        "block_numbers": 0,
+        "virtual_virtio_disk": false,
+        "virtual_nvme_namespace": false,
+        "canaries_unchanged": true
+      }
+    },
+    "replay": {
+      "backend": "BYTE_BUFFERS_ONLY",
+      "cases": {
+        "bad-bootargs": "REFUSED_BEFORE_ACK",
+        "bad-source": "SOURCE_REFUSED",
+        "corrupt-body": "REFUSED_BEFORE_ACK",
+        "disconnect": "REFUSED_BEFORE_ACK",
+        "good": "ONE_SIMULATED_ACK",
+        "lost-ack": "ACK_UNKNOWN_NO_RETRY",
+        "short": "REFUSED_BEFORE_ACK",
+        "stall": "DEADLINE",
+        "wrong-board": "BOARD_REFUSED"
+      },
+      "file_sha256": "313cffae2b60a913c6468b722063c1880a233dcd344b78bc75568c733e528f72",
+      "full_submitted_bytes_compared": true,
+      "hardware_contact": false
+    },
+    "package": {
+      "bytes": 18377034,
+      "sha256": {
+        "kernel": "d1a7388016291a517328e58fc9b3c1a896104b8fb0718d4f6c515fffb4d9ba75",
+        "dt": "541e7e9c0933c3ca8b7e1df2e992bba86444bb5fb6b8a0a5ad43b62739a547bb",
+        "initramfs": "726dbe443fbb69d112d5177ee98144f4f7f5dd0f10f67f9f5015774e724c5c1a",
+        "stage2": "1d78b7a4679e72c427e5ea0b0b8f460884fe6f732d7afb80d25ce045b914a92b",
+        "package": "313cffae2b60a913c6468b722063c1880a233dcd344b78bc75568c733e528f72"
+      }
+    },
+    "native_tested": false
+  },
+  "checks": {
+    "retained_aura_tests": 26,
+    "device_tree_tests": 13,
+    "stock_role_policy_cases": 10,
+    "copy_envelope_cases": 3,
+    "recovery_tests": 4,
+    "classifier_tests": 7
+  },
+  "boot_object_installed_this_run": false,
+  "macos_settings_changed": false,
+  "physical_usb_tested": false
+}

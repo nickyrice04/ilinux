@@ -1,0 +1,1 @@
+(f="/Volumes/iLinux Boot Lab - Data/iLinux-USB1/enroll.sh"; [ "$(/sbin/sha256 -q "$f")" = "471af612049e522f9e68368475a60f6c51cdac7dd176afaffa8d3ea86b2cd0a5" ] && /bin/bash -n "$f" && /bin/bash "$f" --enroll-approved)
