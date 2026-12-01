@@ -1,5 +1,15 @@
 # Decisions Log
 
+### M1 — Honor owner request to repair publisher without a return loop, December 1
+
+Keep M5 at its stock Lab desktop and deliver new pinned v3 ZIP. Missing UUID is
+confirmed in exact v2 helper; remove omission flag, validate command, prove local
+no-write startup and add target pre-copy launch probe. Preserve exclusive rename
+C logic and image/writer/Stage2. Full kit and publisher checks PASS; no native
+claim. Consume v2 evidence/stop old page; use distinct stock3 page and one new
+owner-requested stock invocation, stop on refusal. No enrollment/Linux cue.
+Report: native/boot/26b131-usb1-stock-v3-m1-repair-2026-12-01.md and v3 receipt.
+
 ### M1 — Use reviewed USB1 v2 while keeping v1 visit consumed, December 1
 
 Verify the new ZIP/renderer/command pins and changed stock/copy tests; reuse the

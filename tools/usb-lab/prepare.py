@@ -6,6 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 import runpy
+import struct
 import subprocess
 import zipfile
 
@@ -14,11 +15,47 @@ ROOT = HERE.parents[1]
 IMAGE = ROOT / "build/j716c-ram2-upstream-comparison/usb-stage1-layout-only.macho"
 IMAGE_SHA = "69f90c75f7ba2bb201d90061b235e414db2aacbecd6d474e388afa8122ff9e59"
 RAM2 = ROOT / "tools/ram2-enrollment"
-STOCK_ARCHIVE = "ilinux-usb1-stock-v2.zip"
+STOCK_ARCHIVE = "ilinux-usb1-stock-v3.zip"
 
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def validate_publisher(data):
+    """Require the ARM64 executable's UUID without exposing its value."""
+    if len(data) < 32:
+        raise ValueError("Publisher header truncated")
+    magic, cpu, _, kind, count, size, _, _ = struct.unpack_from("<8I", data)
+    if (magic, cpu, kind) != (0xfeedfacf, 0x100000c, 2) or not 0 < count <= 128 or size > len(data) - 32:
+        raise ValueError("Publisher must be a bounded ARM64 Mach-O executable")
+    cursor, uuids = 32, 0
+    for _ in range(count):
+        if cursor + 8 > 32 + size:
+            raise ValueError("Publisher load-command header truncated")
+        command, length = struct.unpack_from("<II", data, cursor)
+        if length < 8 or length % 8 or cursor + length > 32 + size:
+            raise ValueError("Publisher load-command bounds")
+        if command == 0x1b:
+            if length != 24 or not any(data[cursor + 8:cursor + 24]):
+                raise ValueError("Publisher UUID command malformed or zero")
+            uuids += 1
+        cursor += length
+    if cursor != 32 + size or uuids != 1:
+        raise ValueError("Publisher requires exactly one LC_UUID")
+
+
+def build_publisher(output):
+    # Keep the linker's default content-derived LC_UUID. Modern dyld rejects
+    # the former -no_uuid build before it can enter the argument guard.
+    subprocess.run(["/usr/bin/xcrun", "clang", "-arch", "arm64", "-mmacosx-version-min=13.0",
+                    "-O2", "-Wall", "-Wextra", "-Werror",
+                    str(HERE / "publish.c"), "-o", str(output)], check=True, timeout=30)
+    validate_publisher(output.read_bytes())
+    # No arguments: original C returns 2 before reaching renamex_np.
+    probe = subprocess.run([str(output)], capture_output=True, timeout=5)
+    if probe.returncode != 2 or probe.stdout or probe.stderr:
+        raise ValueError("Publisher no-write launch probe failed")
 
 
 def prepare(out):
@@ -40,9 +77,7 @@ def prepare(out):
     stock = shared + f"WRITER_SHA='{writer_sha}'\n" + (HERE / "stock-body.sh").read_text()
     for script in (writer, stock):
         subprocess.run(["/bin/bash", "-n"], input=script.encode(), check=True)
-    subprocess.run(["/usr/bin/xcrun", "clang", "-arch", "arm64", "-mmacosx-version-min=13.0",
-                    "-O2", "-Wall", "-Wextra", "-Werror", "-Wl,-no_uuid",
-                    str(HERE / "publish.c"), "-o", str(out / "publish")], check=True)
+    build_publisher(out / "publish")
     for name in ("classify.c", "build_classifier.py"):
         (out / name).write_text(render(name))
     builder = runpy.run_path(str(out / "build_classifier.py"))

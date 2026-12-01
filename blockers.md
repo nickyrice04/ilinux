@@ -1,5 +1,15 @@
 # Blockers
 
+### M1 — UUID helper defect repaired offline; v3 target result pending, December 1
+
+V2 reaches publication but dyld rejects absent LC_UUID. Builder now retains and
+checks UUID, actual local no-write launches PASS; target no-write probe precedes
+Lab scratch/copy. New kit/full original fixture checks PASS, original C logic
+unchanged. Local macOS 26.0.1 acceptance is not M5 26B131 publication proof.
+Owner stays Lab for requested v3 ZIP; no extra return/restart prerequisite.
+Enrollment/readback/native remain pending. Report:
+native/boot/26b131-usb1-stock-v3-m1-repair-2026-12-01.md and v3 receipt.
+
 ### M1 — USB1 v2 closes offline snapshot gap; stock staging unobserved, December 1
 
 New source uses mounted root and explicit running snapshot UUID/name in one row.

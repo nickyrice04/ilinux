@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import plistlib
 import shlex
+import shutil
 import subprocess
 import tempfile
 import uuid
@@ -35,7 +36,7 @@ def fixtures():
                                              SnapshotName=root["APFSSnapshotName"])]})
 
 
-def run(kit):
+def run(kit, stock_only=False):
     with tempfile.TemporaryDirectory(dir=ROOT / "build") as tmp:
         work=Path(tmp)
         stock=(kit/"stage.sh").read_text()
@@ -106,6 +107,15 @@ echo "Security Mode: $LABMODE"; echo "Custom boot (coih): $REF"; else exit 3; fi
                 raise ValueError(f"Stock guard {name}: {result.stderr[-150:]!r}")
             if not expected and (which=="snapshots" or key=="APFSSnapshotUUID") and policy_read.exists():
                 raise ValueError("Failed snapshot check reached the policy read")
+        for status in (2, 0, 6):
+            probe = work / "publisher-probe"
+            probe.write_text(f"#!/bin/bash\nexit {status}\n")
+            probe.chmod(0o700)
+            script = stock[:stock.index('main() {')] + 'publisher_loadable "$PROBE"\n)\n'
+            result = subprocess.run(["/bin/bash"], input=script.encode(),
+                                    env=dict(os.environ, PROBE=str(probe)), capture_output=True, timeout=5)
+            if (result.returncode == 0) != (status == 2):
+                raise ValueError("Publisher launch refusal gate")
         # Exercise the real one-paste decoder, hash and shell quoting with the
         # privileged stage replaced by a harmless receipt. No sudo or disk writes outside scratch.
         command=shlex.split((kit/"stock-command.txt").read_text())[3]
@@ -113,16 +123,19 @@ echo "Security Mode: $LABMODE"; echo "Custom boot (coih): $REF"; else exit 3; fi
         command="set -eu; umask 077; "+command[start:]
         command=command.replace("/private/tmp/ilinux-usb1.",str(work/"decode."))
         command=command.replace('/bin/bash "$t/stage.sh" --stage','printf VERIFIED')
-        packed=(kit/"ilinux-usb1-stock-v2.zip").read_bytes()
+        packed=(kit/"ilinux-usb1-stock-v3.zip").read_bytes()
         for body,ok in ((packed,True),(packed[:-1],False),(packed+b"x",False)):
             with tempfile.TemporaryFile(dir=work) as src:
                 src.write(body);src.seek(0)
                 proc=subprocess.run(["/bin/bash","-c",command],stdin=src,capture_output=True,timeout=15)
             if (proc.returncode==0)!=ok or (proc.stdout==b"VERIFIED")!=ok or list(work.glob("decode.*")):
                 raise ValueError("One-paste decoder or cleanup")
-        with zipfile.ZipFile(kit/"ilinux-usb1-stock-v2.zip") as archive:
+        with zipfile.ZipFile(kit/"ilinux-usb1-stock-v3.zip") as archive:
             assert archive.testzip() is None
             assert hashlib.sha256(archive.read("enroll.sh")).hexdigest() in (kit/"recovery-command.txt").read_text()
+        if stock_only:
+            print(f"{len(cases)} stock cases, unmounted-System regression, 3 publisher probes, 3 one-paste cases passed")
+            return
         # Reuse previous paired Recovery and decoder exercises on the rendered scripts.
         base=ROOT/"tools/ram1-enrollment"
         (work/"enroll_recovery_v3.sh").write_bytes((kit/"enroll.sh").read_bytes())
@@ -132,14 +145,23 @@ echo "Security Mode: $LABMODE"; echo "Custom boot (coih): $REF"; else exit 3; fi
                         "69f90c75f7ba2bb201d90061b235e414db2aacbecd6d474e388afa8122ff9e59")
             (work/name).write_text(s)
         (work/"build_classifier.py").write_bytes((kit/"build_classifier.py").read_bytes())
-        subprocess.run(["/usr/bin/python3","-IB",str(work/"test_enroll_recovery_v3.py"),"-q"],check=True)
+        # Use this delivered candidate, rather than a producer-local build path.
+        candidate = work / "usb1.macho"
+        with zipfile.ZipFile(kit/"ilinux-usb1-stock-v3.zip") as archive:
+            with archive.open("usb1.macho") as source, candidate.open("xb") as output:
+                shutil.copyfileobj(source, output)
+        test_env = dict(os.environ, TMPDIR=str(work))
+        subprocess.run(["/usr/bin/python3","-IB",str(work/"test_enroll_recovery_v3.py"),"-q"],
+                       check=True, timeout=30, env=test_env)
         subprocess.run(["/usr/bin/python3","-IB",str(work/"test_classifier.py"),"--candidate",
-                        str(ROOT/"build/j716c-ram2-upstream-comparison/usb-stage1-layout-only.macho"),
-                        "--classifier",str(kit/"classifier/usb1-classify"),"-q"],check=True)
-    print(f"{len(cases)} stock cases, unmounted-System regression, 3 one-paste cases, Recovery and classifier suites passed")
+                        str(candidate), "--classifier",str(kit/"classifier/usb1-classify"),"-q"],
+                       check=True, timeout=90, env=test_env)
+    print(f"{len(cases)} stock cases, unmounted-System regression, 3 publisher probes, 3 one-paste cases, Recovery and classifier suites passed")
 
 
 if __name__ == "__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("kit",type=Path)
-    run(p.parse_args().kit.resolve())
+    p.add_argument("--stock-only", action="store_true", help="Run stock/publisher-gate/copy cases without unchanged producer-local Recovery/classifier inputs")
+    args = p.parse_args()
+    run(args.kit.resolve(), args.stock_only)

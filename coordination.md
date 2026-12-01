@@ -1,5 +1,15 @@
 # Coordination: agents working in this workspace
 
+### M1 — Direct owner request assigns publisher repair to M1, December 1
+
+Owner remains at stock Lab and requests new ZIP after v2 dyld rejection. M1
+repairs -no_uuid build, validates/launch-probes helper and adds pre-copy target
+probe. Full local kit/publisher checks PASS; unchanged image/writer/Stage2 reused.
+V3 ZIP and distinct stock3 page ready; no M5 return/restart needed before stock
+staging. V2 attempt consumed/server closed; v3 result pending. No enrollment or
+native cue. M5 can use new pins/report without rebuilding the old failed helper.
+Report: native/boot/26b131-usb1-stock-v3-m1-repair-2026-12-01.md and v3 receipt.
+
 ### M1 — USB1 v2 exact stock page ready for owner, December 1
 
 2d3baaa/new ZIP verified; 16 stock cases, unmounted-device regression, three

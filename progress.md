@@ -1,5 +1,16 @@
 # Progress Log
 
+### M1 — USB1 v3 original helper repair built and tested, December 1
+
+Confirmed v2 helper missing UUID/build flag matches photo's dyld error. Owner
+requests repair at existing stock Lab desktop. V3 default UUID and no-write
+pre-copy probe: five publisher methods, 16 stock/one regression/three probe/three
+copy cases, four Recovery/seven classifier methods PASS; four bash-n and two
+exact HTTP pages/eight refusals PASS. New ZIP 696424 bytes; image/writer/Stage2
+unchanged. V2 consumed and substantive files pinned, v3 session open awaiting
+staging. M1 no device contact/restart; enrollment/native NOT RUN. Report:
+native/boot/26b131-usb1-stock-v3-m1-repair-2026-12-01.md and v3 receipt.
+
 ### M1 — USB1 v2 bundle, changed checks and server PASS, December 1
 
 Replacement 696275-byte ZIP/all member pins and rendered stock/writer equality

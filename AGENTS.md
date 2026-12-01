@@ -1,5 +1,19 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — Owner-requested USB1 v3 publisher repair ready, December 1
+
+V2 photo: dyld missing LC_UUID, abort 6, exclusive-publication stop. Delivered
+helper has no UUID; builder used -no_uuid. Both stock guards/Lab copies reached
+by source flow; cleanup uninspected, no staging success/enrollment/native.
+Owner directs M1 to fix/provide ZIP while remaining at Lab. V3 retains default
+UUID, validates it and probes no-write launch before Lab copies; C rename logic
+unchanged. Five publisher methods, 16 stock/one old-target/three probe/three copy
+cases, four Recovery/seven classifier methods and four bash-n PASS. Same-toolchain
+repeat publisher byte-equal; local runtime 26.0.1, M5 staging pending. Image/writer/
+Stage2 unchanged. New ZIP 696424 bytes, two exact pages/eight refusals; distinct
+stock3 route ready, old stock route closed. V2 evidence consumed/pinned, no reset.
+Report: native/boot/26b131-usb1-stock-v3-m1-repair-2026-12-01.md; v3 JSON receipt.
+
 ### M1 — USB1 v2 reviewed and copy pages ready, December 1
 
 Pulled 2d3baaa; replacement ZIP/all four members, current stock/writer renderer,

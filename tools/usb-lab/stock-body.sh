@@ -2,6 +2,14 @@
 DATA=/System/Volumes/Data
 KIT="$DATA/iLinux-USB1"
 
+publisher_loadable() {
+    local status=0
+    # No arguments returns 2 before renamex_np; dyld failures must stop before
+    # any persistent Lab staging scratch or copy is attempted.
+    "$1" || status=$?
+    [ "$status" = 2 ] || stop 'publisher launch preflight'
+}
+
 running_snapshot_uuid() {
     local root="$1" current name snapshots count i row found=0
     current=$(plist "$root" APFSSnapshotUUID string) && [[ "$current" =~ $UUID ]] ||
@@ -85,6 +93,7 @@ main() {
     source=$(cd -P -- "$(dirname -- "$0")" && pwd -P)
     [ "$(/usr/bin/stat -f '%u:%Lp' "$source")" = '0:700' ] || stop 'verified kit directory'
     before=$(guard_stock) || stop 'stock preflight'
+    publisher_loadable "$source/publish"
     umask 077
     temp=$(/usr/bin/mktemp -d "$DATA/.ilinux-usb1.XXXXXXXX") || stop 'private Lab scratch'
     trap '/bin/rm -f "$temp/usb1.macho" "$temp/enroll.sh"; /bin/rmdir "$temp"' EXIT

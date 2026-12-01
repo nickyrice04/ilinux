@@ -1,0 +1,84 @@
+{
+  "schema": "ilinux-usb1-stock-v3-receipt",
+  "date": "2026-12-01",
+  "supersedes_stock_v2": "2d3baaa",
+  "owner_requested_m1_repair_without_macintosh_hd_return": true,
+  "replacement": {
+    "ilinux-usb1-stock-v3.zip": {
+      "bytes": 696424,
+      "sha256": "78acddc3797b00218c487a94273325197a4cbe89e7575712d4a0068aaa8ceb2a"
+    }
+  },
+  "archive_members": {
+    "stage.sh": {
+      "bytes": 11707,
+      "sha256": "a89fabe0b84c75ff4b1fbfde7e648f0010ef96eac2abfd727f2052bc0892c306"
+    },
+    "enroll.sh": {
+      "bytes": 9390,
+      "sha256": "471af612049e522f9e68368475a60f6c51cdac7dd176afaffa8d3ea86b2cd0a5"
+    },
+    "publish": {
+      "bytes": 33576,
+      "sha256": "eac200e18ed54c80ccb0fc7da65b49b55c3be371854bb68ff6d87d3038e09dd1"
+    },
+    "usb1.macho": {
+      "bytes": 153190400,
+      "sha256": "69f90c75f7ba2bb201d90061b235e414db2aacbecd6d474e388afa8122ff9e59"
+    }
+  },
+  "commands": {
+    "stock-command.txt": {
+      "bytes": 847,
+      "sha256": "aae68ee22aed85415e7e50509735899248a4a3cf2f4f927a460a9f30aad36be9"
+    },
+    "recovery-command.txt": {
+      "bytes": 217,
+      "sha256": "c207d7df6dca398ab90c437c3ff6f8a53fe992621d6e8dd056e25b78064277db"
+    }
+  },
+  "retained_diagnostic": {
+    "bytes": 18377034,
+    "sha256": "313cffae2b60a913c6468b722063c1880a233dcd344b78bc75568c733e528f72"
+  },
+  "publisher": {
+    "lc_uuid_count": 1,
+    "uuid_value_published": false,
+    "local_runtime_macos": "26.0.1",
+    "no_argument_launch_exit": 2,
+    "repeated_builds_byte_equal": true,
+    "c_publication_logic_changed": false,
+    "new_stock_no_write_probe_before_lab_scratch": true
+  },
+  "tests": {
+    "publisher_methods": 5,
+    "stock_cases": 16,
+    "unmounted_device_regression": 1,
+    "publisher_probe_cases": 3,
+    "copy_cases": 3,
+    "recovery_methods": 4,
+    "classifier_methods": 7,
+    "result": "PASS"
+  },
+  "m5_v3_staging": false,
+  "enrollment": false,
+  "native_boot": false,
+  "source_sha256": {
+    "tools/usb-lab/prepare.py": "993c69f1bc7c3a3b0e1ea7dee83e6d27e0aa16d2cce96b148476a9c6e032c6bc",
+    "tools/usb-lab/stock-body.sh": "16626460c73ad065ca6e9600216a442bd7c81fc0e0bd4e0d62843acbb6212230",
+    "tools/usb-lab/publish.c": "3b09c249dbfab3af0e3e7e1295f66c6e321bcf9b59c5ceea34822a7bb0a7e4c6",
+    "tools/usb-lab/test_kit.py": "ae683ba5d9d5dcc5554c4768eb9fd2165e98d244936015cb95014e597cfe6a29",
+    "tools/usb-lab/test_publisher.py": "aafc1b410d5df7d935cf14275beff5a2832908ba38af9a6f64cb3be5a6953687",
+    "tools/usb-lab/pages.py": "1e3de11e195d33ed2380b014168d6081678a6e54d1afd7145c9fe670974620f4",
+    "tools/usb-lab/stock-command.txt": "aae68ee22aed85415e7e50509735899248a4a3cf2f4f927a460a9f30aad36be9",
+    "tools/usb-lab/recovery-command.txt": "c207d7df6dca398ab90c437c3ff6f8a53fe992621d6e8dd056e25b78064277db"
+  },
+  "copy_pages": {
+    "http_exact_bodies_and_textareas": 2,
+    "http_refusals": 8,
+    "old_stock_route_closed": true,
+    "lifetime_seconds": 1800,
+    "binary_served": false
+  },
+  "m1_review_scope": "M1_AUTHORED_REPAIR_AND_LOCAL_VALIDATION_NO_INDEPENDENT_PEER_REVIEW_CLAIM"
+}
