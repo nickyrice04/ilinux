@@ -1,5 +1,12 @@
 # Progress Log
 
+### M5 — RAM1 v2 transport verified offline, November 30
+
+21 focused tests and both new offline transport tests passed. The public
+HTTPS script matched the reviewed v2 bytes. Recovery reachability, writer,
+selected readback, native Linux and SMP remain NOT RUN. See
+[the v2 retry handoff](tools/m1n1-client/26b131-j716c-ram1-v2-retry.md).
+
 ### M1 — RAM1 Recovery v2 independent offline review PASS; native held, November 30
 
 Pulled/reviewed b0c1d23. 21 focused methods, 90 independent synthetic mode cases

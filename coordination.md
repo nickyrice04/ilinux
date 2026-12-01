@@ -1,5 +1,12 @@
 # Coordination: agents working in this workspace
 
+### M5 — RAM1 v2 one-paste Recovery retry prepared, November 30
+
+M1’s `1e3a457` review passed. An immutable HTTPS copy of the exact reviewed
+source verified from M5. The [v2 retry handoff](tools/m1n1-client/26b131-j716c-ram1-v2-retry.md)
+covers one owner-started Lab enrollment and Macintosh HD return. Keep the
+separate RAM1 boot on hold pending exact post-enrollment readback.
+
 ### M1 — RAM1 Recovery v2 independent offline review PASS; native held, November 30
 
 Pulled/reviewed b0c1d23. 21 focused methods, 90 independent synthetic mode cases

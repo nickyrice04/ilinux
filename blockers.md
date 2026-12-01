@@ -1,5 +1,12 @@
 # Blockers
 
+### M5 — RAM1 v2 Recovery trial, November 30
+
+M1 review and desktop preflight passed. Recovery HTTPS, pairing and the
+Apple writer remain native observations. A separate Linux observation needs
+exact selected-payload readback with Macintosh HD Full and saved as default.
+See [the v2 retry handoff](tools/m1n1-client/26b131-j716c-ram1-v2-retry.md).
+
 ### M1 — RAM1 Recovery v2 independent offline review PASS; native held, November 30
 
 Pulled/reviewed b0c1d23. 21 focused methods, 90 independent synthetic mode cases
