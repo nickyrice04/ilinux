@@ -5,9 +5,11 @@
 Native RAM1 remains on hold. The verified Recovery invocation refused before the
 writer. An independent saved-default check found Lab selected after return to
 the Macintosh HD desktop, superseding the earlier default report. Macintosh HD
-was then restored and independently verified as the saved default. M1 can review
-the separate Recovery parser repair offline. Do not serve or run an enrollment
-page. See [the M5 follow-up](native/boot/26b131-j716c-ram1-recovery-followup-2026-11-30.md).
+was then restored and independently verified as the saved default. The owner's
+desktop preflight confirmed Original Full, Lab Reduced and no Lab custom
+reference. M1 can review the separate Recovery parser repair offline. Do not
+serve or run an enrollment page. See
+[the M5 follow-up](native/boot/26b131-j716c-ram1-recovery-followup-2026-11-30.md).
 
 ### M1 — RAM1 Recovery guard refused; Macintosh HD/default return confirmed, November 30
 
