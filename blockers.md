@@ -1,5 +1,13 @@
 # Blockers
 
+### M1 — RAM2 installed-image/default qualification outstanding, December 1
+
+Writer-finished and Macintosh HD desktop/default are human-reported; completion
+does not qualify selected RAM2 or final policies. M5 must independently verify
+exact RAM2 (length equals RAM1), Original Full/Lab Permissive/CTRR Enabled and
+saved Macintosh HD default before any native cue. No retry requested; server
+closed. Result: native/boot/26b131-ram2-enrollment-m1-2026-12-01-result.md and JSON.
+
 ### M1 — RAM2 page ready; result and exact readback outstanding, December 1
 
 Reviewed one-line RAM2 copy transport active at explicit owner request. Current

@@ -1,5 +1,14 @@
 # Decisions Log
 
+### M1 — Close RAM2 enrollment; distinguish completion from readback, December 1
+
+Accept the human-reported final RAM2 marker as writer-completion evidence with
+source-inferred success, without inventing numeric exits or installed readback.
+Record Macintosh HD desktop/default confirmation separately from M5's pending
+saved-default check. Stop server, freeze session and preserve consumed receipts.
+M5 exact RAM2/policy/default qualification is next; no automatic retry/Lab cue.
+Result: native/boot/26b131-ram2-enrollment-m1-2026-12-01-result.md and JSON.
+
 ### M1 — Honor direct server request with previously reviewed bytes, December 1
 
 Serve the exact RAM2 transport from 654e413 after the owner reports M5 direction

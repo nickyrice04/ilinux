@@ -1,5 +1,14 @@
 # Progress Log
 
+### M1 — RAM2 writer completion and safe return reported, December 1
+
+Human reports RAM2 final writer marker and Macintosh HD desktop/default after
+instructed Startup Disk restart. Writer success inferred from source branch;
+no photo/raw/numeric result. Exact selected RAM2/final policy/saved default
+qualification pending M5. Server exit 0, process/listener closed; 14 ignored
+session files frozen and 833 preservation checks unchanged. Native RAM2 NOT RUN.
+Result: native/boot/26b131-ram2-enrollment-m1-2026-12-01-result.md and JSON.
+
 ### M1 — RAM2 reviewed page served, December 1
 
 Owner explicitly requested server after reported M5 direction/security step.

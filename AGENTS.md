@@ -1,5 +1,17 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — RAM2 writer/return reported; independent readback next, December 1
+
+Human reports RAM2 writer-finished marker, then Macintosh HD desktop/default
+after instructed Recovery Startup Disk restart. No photo/raw output/numeric exit;
+writer success and preflight inferred from reviewed branch, installed identity
+and final policy not independently measured. Server stopped/process absent/
+listener closed; 14 session files frozen, 833 prior preservation checks unchanged.
+M5 next read-only exact selected RAM2 (same length as RAM1), Original Full/Lab
+Permissive/CTRR Enabled and saved Macintosh HD default. No retry or Lab cue;
+RAM2 native/Linux/CPU/RAM/performance NOT RUN. Result:
+native/boot/26b131-ram2-enrollment-m1-2026-12-01-result.md and JSON.
+
 ### M1 — Reviewed RAM2 copy server ready at owner request, December 1
 
 Owner reports M5 directed this visit/security step and explicitly asks to serve.

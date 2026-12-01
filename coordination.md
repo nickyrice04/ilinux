@@ -1,5 +1,14 @@
 # Coordination: agents working in this workspace
 
+### M1 — RAM2 enrollment/return handed to M5 for readback, December 1
+
+Human writer-finished and Macintosh HD desktop/default confirmed. Completion is
+human-reported, numeric exit/raw output absent; selected identity/policy remain
+unverified. M5 owns exact selected RAM2, required final policies and independent
+saved-default checks. Server closed, session frozen, prior receipts unchanged.
+No repeat enrollment or native cue. Result:
+native/boot/26b131-ram2-enrollment-m1-2026-12-01-result.md and JSON.
+
 ### M1 — RAM2 short copy URL active, December 1
 
 At direct owner request, serving only reviewed RAM2 copy page/command using
