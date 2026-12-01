@@ -1,0 +1,66 @@
+{
+  "schema": "ilinux-ram1-policy-v2-m1-offline-review-v1",
+  "date": "2026-11-30",
+  "reviewed_main": "b0c1d23",
+  "repair_source_commit": "133d8f2",
+  "status": "OFFLINE_PASS_NATIVE_HOLD",
+  "actionable_findings": [],
+  "focused_methods": 21,
+  "focused_suites": 4,
+  "failures": 0,
+  "errors": 0,
+  "skips": 0,
+  "independent_policy_cases": {
+    "positive": 78,
+    "negative": 12,
+    "pass": true
+  },
+  "syntax_checks": {
+    "python_compile_only": 6,
+    "bash_n": 2
+  },
+  "source_sha256": {
+    "tools/ram1-enrollment/enroll_recovery.sh": "d9304131e8271b7f38cd28667dbeb96201aec518e9172abaf6a5d10e32bd0b17",
+    "tools/ram1-enrollment/enroll_recovery_v2.sh": "c711c8ae802cd9f79b09ea328889f954cf770ce1256981458dd6e56f01819a67",
+    "tools/ram1-enrollment/test_enroll_recovery.py": "80af4e5fe51bbafeb5622ac0597c520791893e094568da93a96c7db5cf832d6c",
+    "tools/ram1-enrollment/test_enroll_recovery_v2.py": "7599a08ab87ad63227bec98cea3eba124804d3845e1b96db3aaff45b3d0df917",
+    "tools/ram1-enrollment/verify_selected.py": "8e9e4e8a1af11c58a52fafb77048eeeb8411f61a16dddcc9babf362fa12f5e09",
+    "tools/ram1-enrollment/test_verify_selected.py": "1c24f351f9a9ab6620b4f98fcf81ac93e38216a0bdc89e6c355a13ca9291c31d",
+    "tools/ram1-enrollment/stage_candidate.py": "5204597832f5e3f74d694ab5831922c7abd1d65b988bbe9e2a08e49b90d03117",
+    "tools/ram1-enrollment/test_stage_candidate.py": "f7e6544535fd4bfd033f7c9d970bf281f8df954ba776ae6a77e96ba9bcfadc9d",
+    "native/boot/26b131-j716c-ram1-recovery-followup-2026-11-30.md": "e26efc1dafdd31bf59b1dd42c1b22938559ac80b51488dc4141f066bcf4006b8"
+  },
+  "guard_comparison": {
+    "unchanged_helpers": 6,
+    "candidate_and_named_target_constants": "UNCHANGED",
+    "single_apple_writer_line": "UNCHANGED",
+    "v2_default_invocation": "REFUSED_BEFORE_MAIN",
+    "reduced_preflight_does_not_release_ram1_boot": true
+  },
+  "m5_attributed_current_state": {
+    "original_security": "Full",
+    "lab_security": "Reduced",
+    "lab_custom_reference": "ABSENT",
+    "lab_ctrr": "UNKNOWN",
+    "saved_default": "Macintosh HD_INDEPENDENTLY_VERIFIED_AFTER_CORRECTION",
+    "native_recovery_format": "NOT_CAPTURED"
+  },
+  "preservation": {
+    "prior_groups": {
+      "legacy": 523,
+      "closed": 17,
+      "prior_ram1_review": 36
+    },
+    "closed_recovery_inventory_files_verified": 56,
+    "closure_metadata_files_newly_pinned": 2,
+    "all_existing_baseline_hashes_match": true
+  },
+  "server_started": false,
+  "listener_closed": true,
+  "recording": false,
+  "restart": false,
+  "live_target_query_on_m1": false,
+  "native_enrollment": "NOT_RUN",
+  "native_linux": "NOT_RUN",
+  "next_scope": "SEPARATE_REVIEWED_HANDOFF_NO_AUTOMATIC_RECOVERY_OR_BOOT"
+}

@@ -1,5 +1,25 @@
 # Progress Log
 
+### M1 — RAM1 Recovery v2 independent offline review PASS; native held, November 30
+
+Pulled/reviewed b0c1d23. 21 focused methods, 90 independent synthetic mode cases
+and 8 syntax checks PASS. Six helper bodies, named targets/candidate pins and
+single Apple writer line unchanged. Original script frozen; exact 8676-byte v2
+pin verified. Default invocation refuses before main; future reviewed handoff
+must supply explicit approval argument. Reduced desktop phase is preflight only;
+RAM1 still requires exact decoded selected payload, Permissive and Enabled CTRR.
+
+M5 attributes Original Full/Lab Reduced/no custom reference, CTRR UNKNOWN. Its
+later saved-default read found Lab selected, then corrected and independently
+verified Macintosh HD; this supersedes the earlier human-only default report.
+Actual prior Recovery format/cause remains Unknown. No actionable offline blocker.
+523 earlier/17 closed/36 RAM1-review/56 closed Recovery files verify unchanged;
+2 closure metadata files separately pinned. No server,
+recording, restart, target/policy/default action or spent-receipt replay. Native
+enrollment/Linux/PID1/CPU/RAM/liveness/performance NOT RUN. Separate reviewed
+handoff next; no automatic continuation. Evidence:
+native/boot/26b131-j716c-ram1-policy-v2-m1-offline-2026-11-30.md and JSON.
+
 ### M5 — RAM1 policy parser repair tested offline, November 30
 
 The Recovery review copy recognizes the desktop’s Full `false` spelling and
