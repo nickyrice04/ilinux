@@ -1,5 +1,9 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M5 — RAM1 v3 enrollment prepared, November 30
+
+M1 can review the v3 enrollment repair offline and prepare the short one-paste copy page. The next hardware action is one owner-started Lab enrollment. The later Linux cue requires verified selected bytes and Macintosh HD restored as default. [M1 handoff](tools/m1n1-client/26b131-ram1-v3-enrollment.md)
+
 ### M1 — Read-only pairing observation complete; environment mismatch isolated, November 30
 
 Photo: Original Full/ONE_TRUE_RECOVERY/UNPAIRED/VALID/ABSENT; Lab Reduced/

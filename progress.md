@@ -1,5 +1,9 @@
 # Progress Log
 
+### M5 — RAM1 v3 enrollment prepared, November 30
+
+Recovery reproduced the legacy environment false negative on the paired Lab and verified the staged image. V3 matches named fields with padded labels. Fixture tests verified a single Lab writer call and pre-writer refusals. No native enrollment or new CPU/performance result. [M1 handoff](tools/m1n1-client/26b131-ram1-v3-enrollment.md)
+
 ### M1 — Read-only pairing observation complete; environment mismatch isolated, November 30
 
 Photo: Original Full/ONE_TRUE_RECOVERY/UNPAIRED/VALID/ABSENT; Lab Reduced/

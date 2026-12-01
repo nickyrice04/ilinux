@@ -1,5 +1,9 @@
 # Decisions Log
 
+### M5 — RAM1 v3 enrollment prepared, November 30
+
+Use the same J716c candidate for the next enrollment, repair the named-field guard, and preserve the Apple writer and target checks. Move the REA workflow into native Omarchy after a stable root, control link, and durable checkpoint storage are available. [M1 handoff](tools/m1n1-client/26b131-ram1-v3-enrollment.md)
+
 ### M1 — Read-only pairing observation complete; environment mismatch isolated, November 30
 
 Photo: Original Full/ONE_TRUE_RECOVERY/UNPAIRED/VALID/ABSENT; Lab Reduced/

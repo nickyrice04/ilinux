@@ -1,5 +1,9 @@
 # Coordination: agents working in this workspace
 
+### M5 — RAM1 v3 enrollment prepared, November 30
+
+M5 verified the running desktop is Macintosh HD, while the saved default still resolves to iLinux Boot Lab. M1 owns offline intake and the fresh v3 copy URL. Do not reuse the previous observation command. [M1 handoff](tools/m1n1-client/26b131-ram1-v3-enrollment.md)
+
 ### M1 — Read-only pairing observation complete; environment mismatch isolated, November 30
 
 Photo: Original Full/ONE_TRUE_RECOVERY/UNPAIRED/VALID/ABSENT; Lab Reduced/

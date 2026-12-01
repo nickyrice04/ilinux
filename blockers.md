@@ -1,5 +1,9 @@
 # Blockers
 
+### M5 — RAM1 v3 enrollment prepared, November 30
+
+The v3 parser repair is tested offline. Its next native milestone is enrollment, followed by exact selected-image readback. The saved startup default still pointed to the Lab after the owner returned to Macintosh HD. [M1 handoff](tools/m1n1-client/26b131-ram1-v3-enrollment.md)
+
 ### M1 — Read-only pairing observation complete; environment mismatch isolated, November 30
 
 Photo: Original Full/ONE_TRUE_RECOVERY/UNPAIRED/VALID/ABSENT; Lab Reduced/
