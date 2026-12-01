@@ -1,5 +1,13 @@
 # Progress Log
 
+### M5 — Macintosh HD default verified; RAM1 native test ready, November 30
+
+After owner selection, System Settings showed Macintosh HD and the independent
+saved-device read matched only the Original installation. The installed RAM1
+and policy readback also passed. M1 may prepare the camera and timer for the
+single owner-started Lab test. Native execution remains NOT RUN.
+[M1 native test handoff](tools/m1n1-client/26b131-ram1-native-test.md)
+
 ### M5 — Installed RAM1 readback passed, November 30
 
 The owner-authenticated desktop readback matched the selected 153,190,400-byte RAM1 with all required policy values. Eight desktop verifier tests and seven classifier tests passed. Firmware entry and native CPU/RAM results await the one-shot test. [M1 native test handoff](tools/m1n1-client/26b131-ram1-native-test.md)

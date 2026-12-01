@@ -1,5 +1,13 @@
 # Coordination: agents working in this workspace
 
+### M5 — Macintosh HD default verified; RAM1 native test ready, November 30
+
+After owner selection, System Settings showed Macintosh HD and the independent
+saved-device read matched only the Original installation. The installed RAM1
+and policy readback also passed. M1 may prepare the camera and timer for the
+single owner-started Lab test. Native execution remains NOT RUN.
+[M1 native test handoff](tools/m1n1-client/26b131-ram1-native-test.md)
+
 ### M5 — Installed RAM1 readback passed, November 30
 
 M5 qualified the installed bytes and policies. Its first independent default check still found Lab selected after return to the Original desktop. M1 owns camera, 120-second timing and the native report once M5 confirms the Original default. [M1 native test handoff](tools/m1n1-client/26b131-ram1-native-test.md)
