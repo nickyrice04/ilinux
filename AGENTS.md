@@ -1,5 +1,17 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — Stock Lab boot and Macintosh HD return reported, December 1
+
+Human reports Full Security change and Lab macOS desktop, then bounded volume/
+build outputs “ilinux boot” / “26b131”; expected build 26B131 matches, full Lab
+label not verbatim. No separate named-target GUI confirmation/raw policy capture.
+Human confirms Macintosh HD desktop/default after instructed Startup Disk restart.
+M5 next independently qualifies saved default and both Full/absent Lab custom
+reference. Reused 654e413; later RAM2 copy text prepared privately, server/camera
+off. No staging/enrollment/native RAM2 or repeated suites. Prior receipts unchanged;
+RAM1 stays consumed. Combined result:
+native/boot/26b131-stock-lab-return-m1-2026-12-01.md and JSON.
+
 ### M5 — RAM2 review accepted and stock Lab return prepared, December 1
 
 M1 review 654e413 passed. The next M5 startup is paired Recovery for stock Lab 26B131. Keep Macintosh HD Full. M1 can prepare the later copy text and camera setup during this visit. Only work that depends on a new artifact waits for its review. [Stock-return handoff](tools/m1n1-client/26b131-ram2-stock-return.md)

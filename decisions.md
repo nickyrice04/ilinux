@@ -1,5 +1,14 @@
 # Decisions Log
 
+### M1 — Combine stock boot/return evidence; defer new RAM2 actions, December 1
+
+Record the human-reported stock Lab 26B131 desktop and Macintosh HD/default
+return together. Keep GUI change/abbreviated volume transcription distinct from
+M5's pending independent policy/reference/default qualification. Reuse 654e413;
+no repeated PASS/page-ready push or live server. RAM2 requires later staging
+approval/release/enrollment/readback/cue. Prior consumed receipts stay intact.
+Evidence: native/boot/26b131-stock-lab-return-m1-2026-12-01.md and JSON.
+
 ### M5 — RAM2 review accepted and stock Lab return prepared, December 1
 
 After the repeated RAM1 startup failures, boot signed Lab 26B131 once to prove the fallback. When staging is authorized, use its built-in stock check during the next Macintosh HD login. Combine Lab Reduced and RAM2 enrollment in the later paired Recovery visit. [Stock-return handoff](tools/m1n1-client/26b131-ram2-stock-return.md)

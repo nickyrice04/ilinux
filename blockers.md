@@ -1,5 +1,13 @@
 # Blockers
 
+### M1 — Stock boot reported; final stock/readback gates remain, December 1
+
+Human reports Lab 26B131 boot and Macintosh HD desktop/default return. Lab Full
+change reported, but final both-Full/custom-reference-absent and saved-default
+qualification still needs M5. RAM2 staging/enrollment/readback/native not run;
+no new physical cue follows. Evidence:
+native/boot/26b131-stock-lab-return-m1-2026-12-01.md and JSON.
+
 ### M5 — RAM2 review accepted and stock Lab return prepared, December 1
 
 M1 offline review passed. Remaining native prerequisites are the stock Lab return, subsequent RAM2 staging/enrollment, and exact installed readback. The stock return can proceed independently of the M1 copy page. [Stock-return handoff](tools/m1n1-client/26b131-ram2-stock-return.md)

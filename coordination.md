@@ -1,5 +1,13 @@
 # Coordination: agents working in this workspace
 
+### M1 — Stock Lab/Original return handoff to M5, December 1
+
+Human reports Lab stock macOS/build 26B131 and Macintosh HD desktop/default via
+Startup Disk restart. Full Security change reported; final independent both-Full/
+absent-reference/saved-default check remains M5 work. Later copy text prepared
+offline; no server, second PASS or RAM2 physical operation. Prior receipts intact.
+Evidence: native/boot/26b131-stock-lab-return-m1-2026-12-01.md and JSON.
+
 ### M5 — RAM2 review accepted and stock Lab return prepared, December 1
 
 M5 owns the Lab stock return. M1 can prepare the later RAM2 one-paste handoff during M5 downtime and report the stock desktop and return outcome together. Its existing PASS covers the reviewed bytes. [Stock-return handoff](tools/m1n1-client/26b131-ram2-stock-return.md)

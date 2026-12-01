@@ -1,5 +1,14 @@
 # Progress Log
 
+### M1 — Stock fallback desktop/build observed by human, December 1
+
+Human reports applying Full Security and booting Lab; volume/build transcription
+“ilinux boot” / “26b131.” Macintosh HD desktop/default return confirmed after
+Startup Disk restart. Independent final stock policy/reference/default pending M5.
+Reviewed RAM2 text prepared privately with server/recording off; no repeated
+tests, native RAM2 or receipt reset. Evidence:
+native/boot/26b131-stock-lab-return-m1-2026-12-01.md and JSON.
+
 ### M5 — RAM2 review accepted and stock Lab return prepared, December 1
 
 Accepted M1’s independent RAM2 PASS. Verified that the private M5 candidate and classifier match the reviewed pins and the mounted Lab reports 26B131. Prepared the stock-return sequence and parallel M1 handoff. [Stock-return handoff](tools/m1n1-client/26b131-ram2-stock-return.md)
