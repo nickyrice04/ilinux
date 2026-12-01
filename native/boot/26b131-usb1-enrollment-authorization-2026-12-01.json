@@ -1,0 +1,26 @@
+{
+  "schema": "ilinux-usb1-enrollment-authorization-v1",
+  "date": "2026-12-01",
+  "evidence": "EXPLICIT_OWNER_REPLY",
+  "owner_answer": "Approve Lab-only USB1 enrollment",
+  "reviewed_repair": "3a33571",
+  "staging_result": "0427a27_HUMAN_REPORTED_SUCCESS",
+  "image_bytes": 153190400,
+  "image_sha256": "69f90c75f7ba2bb201d90061b235e414db2aacbecd6d474e388afa8122ff9e59",
+  "writer_sha256": "471af612049e522f9e68368475a60f6c51cdac7dd176afaffa8d3ea86b2cd0a5",
+  "authorized_scope": [
+    "TEMPORARY_LAB_STARTUP_DEFAULT",
+    "LAB_PAIRED_RECOVERY",
+    "LAB_REDUCED_SECURITY_BOTH_OPTIONAL_EXTENSION_BOXES_UNCHECKED",
+    "ONE_EXACT_GUARDED_USB1_CUSTOM_BOOT_ENROLLMENT",
+    "MACINTOSH_HD_DESKTOP_AND_DEFAULT_RETURN",
+    "READONLY_EXACT_INSTALLED_IMAGE_AND_POLICY_READBACK"
+  ],
+  "original_macintosh_hd_security": "MUST_REMAIN_FULL",
+  "enrollment_at_publication": "NOT_RUN",
+  "recovery_arrival_at_publication": "NOT_CONFIRMED",
+  "enrollment_page_http_and_command_pin_reverified": true,
+  "native_linux_boot": "NOT_AUTHORIZED_BY_THIS_REPLY",
+  "retry_after_refusal": false,
+  "older_consumed_receipts_reset": false
+}

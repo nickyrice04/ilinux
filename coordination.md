@@ -1,5 +1,14 @@
 # Coordination: agents working in this workspace
 
+### M1 — Authorized USB1 enrollment guidance begins, December 1
+
+Owner explicitly approves one exact Lab enrollment and required temporary-default/
+paired-Recovery/Reduced steps plus Macintosh HD return/default/readback. Original
+stays Full, optional extension boxes unchecked; no retry/native cue. Copy page
+remains exact/reachable; M1 guides owner, no M1 target action. Recovery arrival
+and enrollment pending. Authorization:
+native/boot/26b131-usb1-enrollment-authorization-2026-12-01.json.
+
 ### M1 — Stock staging complete by owner report, December 1
 
 V3 staged-and-verified marker reported; no independent target readback. Exact

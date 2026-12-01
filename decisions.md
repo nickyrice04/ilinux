@@ -1,5 +1,13 @@
 # Decisions Log
 
+### M1 — Proceed within explicit one-enrollment approval, December 1
+
+Use the staged, unchanged USB1 image/writer and verified copy page. Guide the
+approved Lab-only paired-Recovery/Reduced flow and single writer, then Macintosh
+HD/default return/readback. Do not repeat approval, reset receipts, retry after
+refusal or infer a Linux boot authorization. Original stays Full. Authorization:
+native/boot/26b131-usb1-enrollment-authorization-2026-12-01.json.
+
 ### M1 — Separate reported staging success from enrollment authorization, December 1
 
 Accept the owner-reported v3 marker with source-inferred success, without

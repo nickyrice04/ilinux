@@ -1,5 +1,13 @@
 # Blockers
 
+### M1 — USB1 approval gate closed; physical result/readback outstanding, December 1
+
+Owner approves one Lab-only enrollment, paired-Recovery/Reduced/default steps
+and Macintosh HD return/readback. No repeat approval needed within that scope.
+Guarded writer result, exact installed identity/policies and default return
+remain unobserved. No Linux trial follows before readback and separate release.
+Authorization: native/boot/26b131-usb1-enrollment-authorization-2026-12-01.json.
+
 ### M1 — Staging reported successful; enrollment approval/readback remain, December 1
 
 The v3 success marker is human-reported, resolving the prior staging stop at

@@ -1,5 +1,13 @@
 # Progress Log
 
+### M1 — USB1 enrollment authorization recorded, December 1
+
+Explicit owner approval closes the approval gate. Exact image/writer pins and
+authorized Lab-only scope recorded; enrollment HTTP page reverified. Next is
+owner's temporary Lab default/paired Recovery/Reduced and one guarded writer.
+Physical phases not yet observed, Original Full retained, native NOT RUN.
+Authorization: native/boot/26b131-usb1-enrollment-authorization-2026-12-01.json.
+
 ### M1 — USB1 stock v3 success marker reported, December 1
 
 Human reports staged/verified on stock Lab after v3 copy command. Branch implies

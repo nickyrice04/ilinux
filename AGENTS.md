@@ -1,5 +1,14 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — Owner approves one Lab-only USB1 enrollment, December 1
+
+Explicit approval received for temporary Lab default/paired Recovery, Lab Reduced
+with both optional extension boxes unchecked, exact guarded USB1 enrollment and
+Macintosh HD/default return/readback. Original stays Full; no native boot or retry
+authorized. Exact enrollment page reverified reachable. Physical Recovery/security/
+enrollment remain unconfirmed/NOT RUN; earlier pending fields stay historical.
+Authorization: native/boot/26b131-usb1-enrollment-authorization-2026-12-01.json.
+
 ### M1 — USB1 v3 staging success reported; enrollment pending, December 1
 
 Owner reports staged-and-verified stock Lab marker after v3 handoff. No new
