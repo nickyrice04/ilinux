@@ -1,0 +1,39 @@
+{
+  "schema": "ilinux-ram1-m1-transport-v1",
+  "date": "2026-11-30",
+  "based_on_main": "76ec913",
+  "status": "SHORT_TRANSPORT_READY_ENROLLMENT_PENDING",
+  "source_block": {
+    "bytes": 7892,
+    "sha256": "d9304131e8271b7f38cd28667dbeb96201aec518e9172abaf6a5d10e32bd0b17",
+    "unchanged": true,
+    "control_bytes_tab_cr_esc_nul": 0
+  },
+  "human_lab_reduced_security": "COMPLETED_BOTH_OPTIONAL_BOXES_UNCHECKED",
+  "human_prior_paste_observation": "NO_VERIFICATION_MARKER_OR_APPLE_WRITER_PROMPT_OR_FINISH_MARKER",
+  "photos": "REPEATED_FRAGMENT_DISPLAY",
+  "cause": "UNKNOWN_INPUT_OR_RENDERING",
+  "prior_paste_cancel_and_window_close_instructed": true,
+  "short_launcher": {
+    "logical_lines": 1,
+    "bytes_without_newline": 480,
+    "fresh_temporary_download": true,
+    "exact_sha256_required": true,
+    "bash_n_required": true,
+    "original_script_unchanged": true,
+    "offline_fixture_cases_passed": 5,
+    "real_recovery_script_executed_on_m1": false
+  },
+  "http_exact_bodies": 3,
+  "http_refusal_checks": 5,
+  "preserved_files": {
+    "legacy": 523,
+    "closed": 17,
+    "prior_ram1_review": 36
+  },
+  "enrollment_result": "PENDING",
+  "post_enrollment_readback": "NOT_RUN",
+  "native_linux": "NOT_RUN",
+  "macintosh_hd_current_visit_return": "NOT_RUN",
+  "m1_restart": false
+}

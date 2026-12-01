@@ -1,5 +1,22 @@
 # Decisions Log
 
+### M1 — RAM1 short verified transport ready; enrollment pending, November 30
+
+Human confirms Lab Reduced completed, optional boxes both unchecked. Three
+paste photos show repeated fragments; input versus rendering cause Unknown.
+Human reports no verification/Apple-writer/finish marker. Prior paste cancellation
+and Terminal-window closure instructed. The original 7892-byte Recovery block
+remains Git-exact; no guard, scope or writer argument changed.
+
+One short 480-byte logical line downloads to a fresh Recovery temporary directory,
+requires exact SHA-256 and bash-n, then runs the unchanged script. Five harmless
+fixture cases PASS; no real Recovery script executed on M1. Replacement restricted
+server: three exact bodies/five refusals PASS. Enrollment outcome pending;
+post-return selected-payload readback/native Linux/stock rescue/current return
+NOT RUN. Recording off; no restart/repeat cue. 523 earlier, 17 closed and 36
+RAM1 review files unchanged. Evidence:
+native/boot/26b131-j716c-ram1-m1-transport-2026-11-30.md and JSON.
+
 ### M1 — RAM1 Recovery copy page ready; Linux held, November 30
 
 Pulled 4826b24 and read the authorized enrollment/observation/stock-return
