@@ -1,5 +1,24 @@
 # Progress Log
 
+### M1 — Embedded J716c CPU/RAM offline review complete, November 30
+
+Reviewed 6afbb25: six DT methods, four syntax checks and one supplemental
+synthetic scope probe PASS. Thirteen source/document hashes pinned. Inherited
+sanitizer additionally disables USB4/SEP/ISP matches; include that set in the
+final profile description. Actual Image/DT/archive/collector absent at recorded
+M1 paths; real projection/parser and kernel VM/placement not reproduced. M5
+producer results remain attributed. 523 prior files and nine closed stock-session
+files unchanged; no consumed state replay or source repair.
+
+Stock 26B131 plus owner-run ABSENT baseline is correctly scoped; Original loader
+is not Lab loader identity. Camera receipt/readability/brightness limits reused,
+no recording or retest. Exact candidate markers, runtime storage exclusion,
+watchdog/deadline and Lab firmware evidence remain gates. Keep Macintosh HD
+return distinct from stock Lab rescue and include any temporary-default scope
+in a fresh proposal. boot021 unqualified. No server, camera, VM, proxy, settings,
+restart or target command. Linux/SMP/GPU/performance NOT RUN; native HOLD.
+Evidence: native/boot/26b131-j716c-inline-m1-offline-2026-11-30.md and JSON.
+
 ### M5 — 26B131 stock baseline reconciled, November 30
 
 Post-return guarded read reports the Lab custom reference absent. Mounted
