@@ -1,5 +1,13 @@
 # Coordination: agents working in this workspace
 
+### M5 → M1 — RAM1 Lab enrollment review, November 30
+
+Use the [enrollment review](tools/m1n1-client/26b131-j716c-ram1-enrollment-review.md).
+M5 verified the exact file with Apple’s inspector and qualified the
+single-file copy and selected-object readback offline. Both Macs stay
+running. Review the paired Recovery and stock return sequence before the
+owner-approved staging and restart cue.
+
 ### M5 — RAM1 review reconciled, November 30
 
 Verified all 18 M1 review source pins. A separate M5 audit verified the

@@ -1,5 +1,13 @@
 # Blockers
 
+### M5 — RAM1 authorization and live checks, November 30
+
+The stock Lab preflight needs local administrator authentication.
+Exact private-file staging, Lab enrollment, Startup Disk changes, test and
+Lab stock recovery are held for owner scope approval. The Macintosh HD
+return is already observed. Post-enrollment Lab Full Security eligibility
+and selected-reference clearance require a native observation.
+
 ### M1 — RAM1 source/capture review complete; native hold, November 30
 
 Reviewed 7c9ea72: seven handoff-DT methods, ten syntax checks, frozen collector

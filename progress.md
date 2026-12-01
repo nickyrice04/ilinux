@@ -1,5 +1,14 @@
 # Progress Log
 
+### M5 — RAM1 enrollment preparation, November 30
+
+Apple’s file inspection returned the expected boot geometry. Read-only
+disk metadata confirms internal and distinct Lab/Original groups and the
+Lab Data pairing. The exact readback classifier passed seven tests
+normally and under ASan/UBSan. Desktop phase guard and copy passed seven
+additional tests. Live policy verification needs local authentication.
+[Enrollment and return proposal](native/boot/26b131-j716c-ram1-enrollment.md).
+
 ### M1 — RAM1 source/capture review complete; native hold, November 30
 
 Reviewed 7c9ea72: seven handoff-DT methods, ten syntax checks, frozen collector
