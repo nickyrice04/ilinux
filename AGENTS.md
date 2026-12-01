@@ -1,5 +1,17 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — USB1 stock preflight refused; no persistent staging, December 1
+
+Photo shows snapshot inventory error -69854: mounted target required, followed
+by stock-preflight refusal and returned prompt. Source passes underlying System
+device; mock permits snapshot listing despite empty System mount point. Guard
+fails before role/policy checks and persistent Lab scratch/copy/publication.
+Outer temporary ZIP unpack occurred; cleanup source-defined, not inspected.
+No Apple writer, USB1 enrollment or native. Read-only mounted-root query result
+and Macintosh HD/default return pending. Old pages stopped/listener closed;
+no retry. M5 owns qualified snapshot-binding fix and regenerated pins. Evidence:
+native/boot/26b131-usb1-stock-refusal-m1-2026-12-01.md and JSON.
+
 ### M1 — USB1 private delivery verified; stock visit ready, December 1
 
 Outer transfer arrived and hash/length PASS. Expanded once; untouched inner ZIP

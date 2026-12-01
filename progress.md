@@ -1,5 +1,13 @@
 # Progress Log
 
+### M1 — USB1 stock query failed before publication, December 1
+
+Photo confirms mount-point-required -69854 at snapshot query, then guarded
+refusal and prompt. Persistent staging/enrollment/native not reached. Source
+and mock gap identified; mounted-root read-only status pending. Old copy server
+exit 0/listener closed, no repeat. Return/default pending. Result:
+native/boot/26b131-usb1-stock-refusal-m1-2026-12-01.md and JSON.
+
 ### M1 — USB1 delivery and inner image verify, December 1
 
 Outer/inner ZIP and Stage2 hashes PASS; inner ZIP stays intact. Exact member

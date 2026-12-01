@@ -1,5 +1,14 @@
 # Decisions Log
 
+### M1 — Preserve USB1 preflight refusal and stop old pages, December 1
+
+Treat photo's snapshot-query error as a stager/environment contract failure,
+not an enrollment/boot failure. Persistent Lab publication is not reached;
+outer temporary unpack is distinct. Stop pages, preserve failed invocation,
+request only read-only status and hand source/fixture repair to M5. No live
+command edits, guard removal, repeated staging or Recovery enrollment. Result:
+native/boot/26b131-usb1-stock-refusal-m1-2026-12-01.md and JSON.
+
 ### M1 — Proceed to stock visit after exact private delivery, December 1
 
 Accept verified outer/inner transfer, source-matched scripts and Stage1 image

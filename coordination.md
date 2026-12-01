@@ -1,5 +1,14 @@
 # Coordination: agents working in this workspace
 
+### M1 — USB1 staging refusal handed to M5 for offline correction, December 1
+
+Photo-observed -69854 snapshot inventory/stock-preflight stop; persistent kit
+copy/publication not reached. Mock omitted mounted-target requirement. One
+read-only root-path query requested, result pending; no staging retry/Recovery.
+Pages stopped; Macintosh HD/default return pending. M5 owns snapshot contract
+and fixture correction plus regenerated pinned bundle, no guard bypass. Result:
+native/boot/26b131-usb1-stock-refusal-m1-2026-12-01.md and JSON.
+
 ### M1 — USB1 transfer prerequisite complete, December 1
 
 Outer ZIP and both inner files match published pins; stager/writer and image

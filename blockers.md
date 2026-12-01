@@ -1,5 +1,14 @@
 # Blockers
 
+### M1 — Stock snapshot argument needs real-environment qualification, December 1
+
+Underlying-System listSnapshots call fails -69854 because mounted target is
+required. Mock allows the same call with empty System mount point. Qualify
+mounted-root query and actual snapshot identifier/membership, add error fixture,
+and regenerate stock-kit/archive/copy pins before another proposal. No bypass
+or retry; USB1 enrollment/native NOT RUN. Evidence:
+native/boot/26b131-usb1-stock-refusal-m1-2026-12-01.md and JSON.
+
 ### M1 — USB1 delivery gap closed; physical phases outstanding, December 1
 
 Private outer bundle and both inner files now verified, including image and
