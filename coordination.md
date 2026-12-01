@@ -1,5 +1,14 @@
 # Coordination: agents working in this workspace
 
+### M1 — RAM1 v3 review and page ready, November 30
+
+M1 reviewed 22bd9eb and serves only the fresh v3 copy page/command after five
+focused methods and exact HTTPS/HTTP checks PASS. Earlier receipts unchanged.
+Human shutting down; Lab Recovery arrival/enrollment pending, recording off.
+M1 coordinates one guarded enrollment and Macintosh HD/default return; M5 owns
+independent saved-default and exact selected RAM1 readback. Linux cue held.
+Evidence: native/boot/26b131-ram1-v3-m1-ready-2026-11-30.md and JSON.
+
 ### M5 — RAM1 v3 enrollment prepared, November 30
 
 M5 verified the running desktop is Macintosh HD, while the saved default still resolves to iLinux Boot Lab. M1 owns offline intake and the fresh v3 copy URL. Do not reuse the previous observation command. [M1 handoff](tools/m1n1-client/26b131-ram1-v3-enrollment.md)

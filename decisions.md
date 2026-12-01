@@ -1,5 +1,14 @@
 # Decisions Log
 
+### M1 — Use the exact v3 short copy transport, November 30
+
+Independent review PASS on 22bd9eb. Serve only the new verified one-line v3
+launcher; do not revive earlier enrollment/observation pages or reset receipts.
+Keep current Lab Reduced and recording off. One owner-started enrollment ends
+with Macintosh HD/default return and exact readback before any separate Linux
+cue. No automatic retry or boot follows from offline PASS.
+Evidence: native/boot/26b131-ram1-v3-m1-ready-2026-11-30.md and JSON.
+
 ### M5 — RAM1 v3 enrollment prepared, November 30
 
 Use the same J716c candidate for the next enrollment, repair the named-field guard, and preserve the Apple writer and target checks. Move the REA workflow into native Omarchy after a stable root, control link, and durable checkpoint storage are available. [M1 handoff](tools/m1n1-client/26b131-ram1-v3-enrollment.md)

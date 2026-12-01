@@ -1,5 +1,15 @@
 # Progress Log
 
+### M1 — RAM1 v3 offline PASS and fresh page ready, November 30
+
+Five focused methods, two bash-n/two compile-only checks PASS. Immutable 9390-byte
+script and 547-byte launcher match Git; source comparison preserves the writer,
+target and candidate checks. Two served bodies/textarea exact, seven refusals
+PASS. Prior pinned groups/20 closed pairing files unchanged, two metadata newly
+pinned. Human shutting down; Recovery/enrollment pending, recording off. No M1
+restart or target query. Selected readback/native Linux/CPU/RAM NOT RUN.
+Evidence: native/boot/26b131-ram1-v3-m1-ready-2026-11-30.md and JSON.
+
 ### M5 — RAM1 v3 enrollment prepared, November 30
 
 Recovery reproduced the legacy environment false negative on the paired Lab and verified the staged image. V3 matches named fields with padded labels. Fixture tests verified a single Lab writer call and pre-writer refusals. No native enrollment or new CPU/performance result. [M1 handoff](tools/m1n1-client/26b131-ram1-v3-enrollment.md)

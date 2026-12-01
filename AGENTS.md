@@ -1,5 +1,19 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — RAM1 v3 reviewed; fresh copy page ready, November 30
+
+Pulled 22bd9eb. Five focused methods, two bash-n/two compile-only checks PASS;
+immutable v3 script/launcher downloads exactly match Git. Named padded fields
+repair the observed environment mismatch; target/image/security requirements
+and one Lab writer unchanged. Two HTTP bodies/textarea exact, seven refusals
+PASS. Fresh bounded page only; old routes closed, private image stays on M5.
+All prior pinned groups and 20 closed pairing files unchanged; two metadata
+files newly pinned, no spent-state reset. Human shutting down; Recovery arrival
+and enrollment pending. Recording off. Return Macintosh HD/default after one
+owner-started enrollment; exact selected readback precedes a separate Linux cue.
+No M1 restart/target query or native Linux. Evidence:
+native/boot/26b131-ram1-v3-m1-ready-2026-11-30.md and JSON.
+
 ### M5 — RAM1 v3 enrollment prepared, November 30
 
 M1 can review the v3 enrollment repair offline and prepare the short one-paste copy page. The next hardware action is one owner-started Lab enrollment. The later Linux cue requires verified selected bytes and Macintosh HD restored as default. [M1 handoff](tools/m1n1-client/26b131-ram1-v3-enrollment.md)

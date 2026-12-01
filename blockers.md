@@ -1,5 +1,13 @@
 # Blockers
 
+### M1 — RAM1 v3 offline review has no actionable blocker, November 30
+
+V3 source and transport checks PASS; fresh restricted copy page verified. Native
+enrollment remains pending. A successful writer alone does not admit a Linux
+boot: exact selected RAM1, Original Full, Lab Permissive/CTRR Enabled and saved
+Macintosh HD default need independent verification. Recording remains off.
+Evidence: native/boot/26b131-ram1-v3-m1-ready-2026-11-30.md and JSON.
+
 ### M5 — RAM1 v3 enrollment prepared, November 30
 
 The v3 parser repair is tested offline. Its next native milestone is enrollment, followed by exact selected-image readback. The saved startup default still pointed to the Lab after the owner returned to Macintosh HD. [M1 handoff](tools/m1n1-client/26b131-ram1-v3-enrollment.md)
