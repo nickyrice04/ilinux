@@ -1,5 +1,9 @@
 # Coordination: agents working in this workspace
 
+### M5 — RAM1 Recovery pairing observation, November 30
+
+M1 owns the short local copy URL and the report. M5 independently found the Lab still saved as Startup Disk after returning to Macintosh HD. Keep the previous enrollment page closed. [Recovery handoff](tools/m1n1-client/26b131-ram1-pairing-observation.md)
+
 ### M1 — RAM1 v2 pairing/reference guard refused; desktop return reported, November 30
 
 Human reports v2 stopped at Lab pairing or prior custom reference. Source order

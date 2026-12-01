@@ -1,5 +1,9 @@
 # Progress Log
 
+### M5 — RAM1 Recovery pairing observation, November 30
+
+The owner confirmed Original Full, Lab Reduced and no custom reference on the desktop. Isolated REA/Ghidra and Mach-O instructions establish a formatter mismatch that reproduces the v2 stop offline. The new observation checks the three legacy predicates and staged image together. [Recovery handoff](tools/m1n1-client/26b131-ram1-pairing-observation.md)
+
 ### M1 — RAM1 v2 pairing/reference guard refused; desktop return reported, November 30
 
 Human reports v2 stopped at Lab pairing or prior custom reference. Source order

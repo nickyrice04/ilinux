@@ -1,5 +1,9 @@
 # Blockers
 
+### M5 — RAM1 Recovery pairing observation, November 30
+
+The prior Recovery environment, target pairing and exact reason for refusal remain unknown. The installed Lab formatter uses a padded OS-type label that the old guard missed. Native RAM1 CPU and RAM remain untested. [Recovery handoff](tools/m1n1-client/26b131-ram1-pairing-observation.md)
+
 ### M1 — RAM1 v2 pairing/reference guard refused; desktop return reported, November 30
 
 Human reports v2 stopped at Lab pairing or prior custom reference. Source order

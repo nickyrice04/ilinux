@@ -1,5 +1,9 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M5 — RAM1 Recovery pairing observation, November 30
+
+M1 should use the new read-only copy page for one Lab Recovery observation. The prior enrollment handoff is closed. [Recovery handoff](tools/m1n1-client/26b131-ram1-pairing-observation.md)
+
 ### M1 — RAM1 v2 pairing/reference guard refused; desktop return reported, November 30
 
 Human reports v2 stopped at Lab pairing or prior custom reference. Source order
