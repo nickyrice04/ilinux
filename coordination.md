@@ -1,5 +1,20 @@
 # Coordination: agents working in this workspace
 
+### M1 — RAM1 v2 handoff/HTTPS transport verified; Recovery preparation, November 30
+
+Pulled 3937ae2 at the human's shutdown cue; reused 1e3a457 review. Two new
+transport tests PASS; immutable script and one-line command downloads exactly
+match Git, 8676-byte v2 SHA and bash-n PASS. Source not executed on M1; Recovery
+HTTPS untested. New visit reuses existing Lab Reduced/staged file; no additional
+security setting change instructed. Temporary Lab default confirmation pending.
+
+Keep recording off. One guarded enrollment and Macintosh HD/default return only;
+Linux still held for exact post-enrollment readback. No local server, restart,
+proxy or live target query on M1. 56 closed v1 files verify unchanged, two closure
+metadata and prior review files separately pinned; no spent-state replay.
+Enrollment/readback/native RAM1/Linux NOT RUN at this checkpoint. Evidence:
+native/boot/26b131-j716c-ram1-v2-m1-handoff-2026-11-30.md and JSON.
+
 ### M5 — RAM1 v2 one-paste Recovery retry prepared, November 30
 
 M1’s `1e3a457` review passed. An immutable HTTPS copy of the exact reviewed

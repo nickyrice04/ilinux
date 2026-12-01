@@ -1,0 +1,27 @@
+{
+  "schema": "ilinux-ram1-v2-m1-handoff-v1",
+  "date": "2026-11-30",
+  "reviewed_main": "3937ae2",
+  "status": "TRANSPORT_VERIFIED_RECOVERY_PREPARATION",
+  "previous_offline_review": "1e3a457_REUSED",
+  "new_transport_tests": 2,
+  "failures": 0,
+  "https_downloads": {
+    "reviewed_script": "EXACT_GIT_8676_BYTES",
+    "script_sha256": "c711c8ae802cd9f79b09ea328889f954cf770ce1256981458dd6e56f01819a67",
+    "one_line_command": "EXACT_GIT"
+  },
+  "script_bash_n": "PASS",
+  "native_recovery_https": "NOT_RUN",
+  "human_message": "SHUTTING_DOWN_M5_AND_GOING_TO_SETTINGS",
+  "temporary_lab_default_confirmation": "PENDING",
+  "new_security_gui_change_instructed": false,
+  "enrollment_result": "NOT_RUN",
+  "native_linux": "NOT_RUN",
+  "local_page_server_started": false,
+  "camera_recording": false,
+  "m1_restart": false,
+  "closed_v1_inventory_verified": 56,
+  "closed_v1_metadata_newly_pinned": 2,
+  "prior_review_files_newly_pinned": 13
+}
