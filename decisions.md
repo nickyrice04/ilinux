@@ -1,5 +1,20 @@
 # Decisions Log
 
+### M1 — Lab recognized; startup-disk prerequisite needs scope clarification, November 30
+
+Human first reported only Macintosh HD available, then clarified that the
+utility explicitly names iLinux Boot Lab and requires it to be the startup
+disk before its security policy can change. Record the clarification, not an
+established missing Lab or a new custom-kernel failure. No screenshot or policy
+change result was received. The earlier return instruction was superseded by
+holding the prompt while checking the handoff.
+
+Apple documents the default-disk prerequisite for paired Recovery. The current
+M5 handoff also says leave the original Startup Disk setting alone; M1 asked
+for a narrowly scoped temporary Lab-default authorization and Macintosh HD
+restoration. This decision is pending. No default/policy change, stock Lab boot,
+new return, target command or retry is claimed. Linux checks remain NOT RUN.
+
 ### M1 — Stock Lab Recovery handoff opened, November 30
 
 Pulled 68b969f and read the stock Lab plan/instructions plus the retained
