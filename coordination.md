@@ -1,5 +1,20 @@
 # Coordination: agents working in this workspace
 
+### M1 — Recovery hash tool confirmed; corrected short transport ready, November 30
+
+Photo: 7892-byte script downloaded, then missing /usr/bin/openssl stopped the
+short command before script execution or Apple enrollment. M1's tool assumption
+was wrong. Human read-only capability check reports /sbin/sha256. The corrected
+466-byte line uses its -q mode and retains exact-hash/bash-n gates. Recovery
+script unchanged; no writer or target guard alteration.
+
+Six harmless transport cases/bash-n PASS, three exact HTTP bodies/six route or
+method refusals PASS. Old launcher routes withdrawn, bounded replacement ready.
+Enrollment result pending; selected-payload readback/native Linux/stock rescue/
+current Macintosh HD return NOT RUN. Recording off; no restart/repeat cue.
+523 earlier, 17 closed and 36 RAM1 review files unchanged. Evidence:
+native/boot/26b131-j716c-ram1-m1-sha256-transport-2026-11-30.md and JSON.
+
 ### M1 — RAM1 short verified transport ready; enrollment pending, November 30
 
 Human confirms Lab Reduced completed, optional boxes both unchecked. Three
