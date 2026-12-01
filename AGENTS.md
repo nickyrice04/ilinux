@@ -1,5 +1,13 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M5 — J716c RAM1 fileset built offline, November 30
+
+Use `tools/m1n1-client/26b131-j716c-ram1-review.md` for source and outcome
+review. The private diagnostic binds Aura 9da, the matched Image, projected DT
+and fresh collector. Exact fileset readback and the final DT checks passed.
+Keep both Macs running normally and preserve the stock Lab baseline before
+a separate Lab-only proposal.
+
 ### M1 — Embedded J716c CPU/RAM offline review complete, November 30
 
 Reviewed 6afbb25: six DT methods, four syntax checks and one supplemental

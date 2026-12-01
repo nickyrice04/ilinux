@@ -1,5 +1,15 @@
 # Progress Log
 
+### M5 — RAM1 integration, November 30
+
+Pinned Aura, the matched Image, projected DT and fresh RAM collector form
+one validated fileset. Five compiled DT gate cases and 128 modeled alignments
+passed. Actual-file readback independently verified its hash, raw input,
+entry layout, identity metadata and zero padding. The exact kernel and
+collector reached both banners and passed four workers, the 64 MiB RAM
+checksum and 60 heartbeats in an isolated diskless VM. [Evidence and native
+limits](native/boot/26b131-j716c-ram1.md).
+
 ### M1 — Embedded J716c CPU/RAM offline review complete, November 30
 
 Reviewed 6afbb25: six DT methods, four syntax checks and one supplemental

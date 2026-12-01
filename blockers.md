@@ -1,5 +1,14 @@
 # Blockers
 
+### M5 — RAM1 native gates after the offline fileset build, November 30
+
+The integrated fileset and diagnostic DT gate passed. Remaining native
+questions include candidate admission, actual Lab OS-loader identity, frame
+readability, manual return under the new Lab enrollment, CPU and RAM behavior.
+Review the exact artifact and rescue procedure before any approval request.
+Native automatic recovery and the boot021 fallback are unverified.
+[RAM1 proposal](native/boot/26b131-j716c-ram1.md).
+
 ### M1 — Embedded J716c CPU/RAM offline review complete, November 30
 
 Reviewed 6afbb25: six DT methods, four syntax checks and one supplemental

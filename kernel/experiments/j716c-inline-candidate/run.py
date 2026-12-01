@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Build a private diagnostic fileset in the retained offline ARM64 Linux VM."""
+import argparse
+from contextlib import ExitStack
+import importlib.util
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+BUILD = ROOT / "build"
+TOOLS = Path("tools/j716c-ram-diagnostic-offline")
+JOBS = Path("virtualization/jobs")
+GUEST = Path("kernel/experiments/j716c-inline-candidate")
+COLLECTOR = "initramfs-j716c-ram1.cpio.gz"
+
+
+def load(relative):
+    spec = importlib.util.spec_from_file_location(relative.stem, ROOT / relative)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def copy(relative, destination):
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(ROOT / relative, destination)
+
+
+def stage(out, collector):
+    job = out / "job"
+    job.mkdir(mode=0o700)
+    inputs = out / "inputs"
+    inputs.mkdir(mode=0o700)
+    tree = job / "tree"
+    graphics = JOBS / "097-j716c-community-graphics"
+    compiler = JOBS / "096-j716c-community-kernel"
+    old = Path("kernel/experiments")
+    for relative in (
+        GUEST / "prepare_aura.py", GUEST / "aura_diag.h", GUEST / "assemble.py",
+        TOOLS / "check_handoff_dt.py", TOOLS / "verify.py", TOOLS / "prepare_dt.py",
+        Path("native/stack/j716c-community/validate.py"),
+        old / "direct31ah/linux/fdt_read.py", old / "direct31ah/linux/check_dtb.py",
+        old / "direct31ah/linux/make_diag_dt.py", old / "direct31ah/aura/pad_boot.py",
+        old / "direct31ai/transport/inline.py", old / "direct31ai/transport/extend_exec.py",
+    ):
+        copy(relative, tree / relative)
+    copy(TOOLS / "test_aura_gate.c", tree / GUEST / "test_aura_gate.c")
+    for name in ("validate_sources.py", "seed_cargo.py", "cargo-inputs.json"):
+        copy(graphics / name, job / name)
+    copy(compiler / "prepare.py", job / "kernel-prepare.py")
+    copy(compiler / "inputs.json", job / "inputs.json")
+    copy(GUEST / "run.sh", job / "run.sh")
+    (job / "run.sh").chmod(0o700)
+    source = json.loads((ROOT / graphics / "sources.json").read_text())["sources"][0]
+    if source["name"] != "aura":
+        raise ValueError("Unexpected source manifest record")
+    (job / "aura-source.json").write_text(json.dumps({"sources": [source]}) + "\n")
+    retained = BUILD / "community31ay-inputs"
+    cargo = json.loads((job / "cargo-inputs.json").read_text())
+    for name in (source["filename"], cargo["cargo_component"]["filename"]):
+        shutil.copyfile(retained / name, inputs / name)
+    shutil.copytree(retained / "crates", inputs / "crates")
+
+    verify = load(TOOLS / "verify.py")
+    stack, _ = verify.manifests()
+    image = verify.read_role(ROOT, stack["components"]["kernel"], "Image")
+    (inputs / "Image").write_bytes(image)
+    dt_report = load(TOOLS / "prepare_dt.py").prepare(out / "projection")
+    shutil.copyfile(out / "projection" / dt_report["filename"],
+                    inputs / "t6050-j716c-diagnostic.PRIVATE.dtb")
+    data = verify.inline.read_regular(collector, verify.inline.MAX_INITRD)
+    verify.inline.initrd_info(data)
+    (inputs / COLLECTOR).write_bytes(data)
+    (inputs / "artifact-pins.json").write_text(json.dumps({
+        "Image": verify.inline.digest(image),
+        "t6050-j716c-diagnostic.PRIVATE.dtb": dt_report["output"]["sha256"],
+        COLLECTOR: verify.inline.digest(data),
+    }, sort_keys=True) + "\n")
+    return job, inputs
+
+
+def run(name, collector):
+    out = BUILD / name
+    runner = load(JOBS / "098-j716c-omarchy-root/run-host.py")
+    owner = f"codex-j716c-ram1-{os.getpid()}"
+    with ExitStack() as held:
+        for repo in (ROOT, runner.SIBLING):
+            for kind in ("quiet", "vm"):
+                lock = ["/bin/bash", str(repo / "tools/lock.sh")]
+                subprocess.run([*lock, "acquire", kind, owner, "J716c RAM1 diagnostic build", "15"], check=True)
+                held.callback(subprocess.run, [*lock, "release", kind, owner], check=True)
+        if subprocess.run(["/usr/bin/pgrep", "-x", "vzrun"], stdout=subprocess.DEVNULL).returncode != 1:
+            raise RuntimeError("Retained VM must be idle")
+        out.mkdir(mode=0o700)
+        job, inputs = stage(out, collector)
+        vm = runner.VM
+        command = [
+            "/usr/bin/caffeinate", "-i", str(vm / "bin/vzrun"), "--cpus", "6", "--mem", "16", "--no-net",
+            "--kernel", str(vm / "images/alarm/Image-7.1.6-vzrun2-pkg"),
+            "--cmdline", "console=hvc0 root=/dev/vda rootflags=subvol=@ rw rootwait quiet loglevel=3",
+            "--disk", str(vm / "images/alarm/root-btrfs.img"),
+        ]
+        dep = BUILD / "direct31ah-deps/job/cargo"
+        for tag, path in (
+            ("job", job), ("inputs", inputs),
+            ("kernel-inputs", BUILD / "j716c-community-kernel/inputs"),
+            ("cargo-crates", dep / "registry/cache/index.crates.io-1949cf8c6b5b557f"),
+            ("fatfs-packs", dep / "git/db/fatfs-0832648bee8099b7/objects/pack"),
+        ):
+            if path.is_symlink() or not path.is_dir():
+                raise ValueError(f"Required build share absent: {tag}")
+            command.extend(("--share", f"{path}:{tag}" + ("" if tag == "job" else ":ro")))
+        vm_status = runner.launch(command, out / "console.log", 900)
+        result = job / "out/guest-exit.txt"
+        receipt = job / "out/candidate.json"
+        success = vm_status == 0 and result.is_file() and result.read_text() == "0\n" and receipt.is_file()
+        if not success:
+            raise RuntimeError(f"Offline build failed. See {name}/job/out/run-detail.log")
+        print(receipt.relative_to(ROOT))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("run_name")
+    parser.add_argument("--collector", type=Path, required=True)
+    args = parser.parse_args()
+    if re.fullmatch(r"j716c-inline-candidate-[A-Za-z0-9-]{1,48}", args.run_name) is None:
+        parser.error("Choose a fresh j716c-inline-candidate-* directory")
+    if args.collector.is_symlink() or not args.collector.resolve().is_relative_to(BUILD.resolve()):
+        parser.error("Use a locally built collector in build/")
+    run(args.run_name, args.collector)
+
+
+if __name__ == "__main__":
+    main()

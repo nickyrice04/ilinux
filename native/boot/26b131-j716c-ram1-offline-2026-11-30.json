@@ -1,0 +1,60 @@
+{
+  "schema": "ilinux-j716c-ram1-offline-evidence-v1",
+  "date": "2026-11-30",
+  "status": "PASS_OFFLINE_NATIVE_HOLD",
+  "m1_review": "b99ea9dd5dd16d970254fb00bd4eff6bde3e7f0e",
+  "profile": "J716C-26B131-RAM1",
+  "kernel_commit": "a59e709c737777495c84541c6afb6c862bb79227",
+  "aura_commit": "9da61857f9d9262bd64c023fbc1b18315b12d0af",
+  "page_size_bytes": 16384,
+  "artifacts": {
+    "fileset_bytes": 153190400,
+    "fileset_sha256": "5a8f3d059a89392c7baad2d56bc53be4b017468df4370a7406daa5148337b578",
+    "raw_inline_bytes": 18939663,
+    "raw_inline_sha256": "1290acfeb82e0ea41aa21dba7afb596c55502a3248a0cf944fecf58d19267609",
+    "aura_runtime_sha256": "cc4d3cba460053376e00c2a4f60c403807ac1c4c62af81a877b700fd1f729018",
+    "image_sha256": "623256d6cb8eeaf9c718a382a2bce59de7ab0b3ffb7c2d399cffc4a979292eae",
+    "dt_sha256": "541e7e9c0933c3ca8b7e1df2e992bba86444bb5fb6b8a0a5ad43b62739a547bb",
+    "initramfs_bytes": 362775,
+    "initramfs_sha256": "2a1cd272132bfb0a4506d5efada5b26015603712360aa5069b8e26b667b7ef58",
+    "private_bytes_published": false
+  },
+  "fileset_readback": {
+    "expected_digest_matches": true,
+    "raw_and_embedded_payload_matches": true,
+    "layout_identity_and_zero_padding_verified": true,
+    "modeled_alignments_passed": 128,
+    "temporary_overlap_cases": 128,
+    "native_placement_measured": false
+  },
+  "compiled_dt_gate": {
+    "cases_passed": 5,
+    "ans_disabled": true,
+    "ans_sart_binding_verified": true,
+    "auxiliary_nodes_disabled": {
+      "usb4": 4,
+      "sep": 1,
+      "isp": 4
+    },
+    "synthetic_drom_values_erased": true,
+    "actual_hardware_isolation_verified": false
+  },
+  "diskless_vm": {
+    "virtual_cpus": 4,
+    "passing_workers": 4,
+    "passing_worker_cpu_ids": [0, 1, 2, 3],
+    "ram_checksum_bytes": 67108864,
+    "ram_checksum_passed": true,
+    "heartbeats_complete": true,
+    "elapsed_monotonic_ns": 60717475903,
+    "pid1_and_completion_markers_on_serial": true,
+    "disk_nic_host_share_attached": false,
+    "host_stopped_at_90_seconds": true,
+    "bootloader_exercised": false
+  },
+  "settings_changed": false,
+  "enrolled": false,
+  "native_linux_gpu_performance": "NOT_RUN",
+  "native_ready": false,
+  "restart_ready": false
+}

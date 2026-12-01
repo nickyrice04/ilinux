@@ -1,5 +1,13 @@
 # Decisions Log
 
+### M5 — Make RAM1 refusal and completion visible, November 30
+
+Use the packaged Aurora/Asahi-derived Aura handoff with fixed diagnostic
+markers drawn without replaying the ordinary console buffer. The final DT
+gate preserves onboard storage exclusion. Give the first authorized custom
+test a manual deadline and collect partial results. Keep independent stock
+Lab rescue and Macintosh HD return in the proposal.
+
 ### M1 — Embedded J716c CPU/RAM offline review complete, November 30
 
 Reviewed 6afbb25: six DT methods, four syntax checks and one supplemental
