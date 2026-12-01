@@ -1,0 +1,82 @@
+{
+  "schema": "ilinux-ram1-pairing-m1-result-v1",
+  "date": "2026-11-30",
+  "based_on_main": "4dc8826",
+  "handoff": "83d1526",
+  "observer_source": "17e0296",
+  "observer_sha256": "344c93349bbeeb07d3bf5507eaf130a053c4add2c409b96a7893a3229d8fb3e3",
+  "status": "READ_ONLY_OBSERVATION_COMPLETE_RETURN_CONFIRMED",
+  "evidence": "HUMAN_PHOTO_OF_CLASSIFIED_OUTPUT",
+  "ORIGINAL": {
+    "mode": "Full",
+    "os": "ONE_TRUE_RECOVERY",
+    "current": "UNSEEN",
+    "pairing": "UNPAIRED",
+    "integrity": "VALID",
+    "coih": "ABSENT",
+    "legacy_env_rows": 0
+  },
+  "LAB": {
+    "mode": "Reduced",
+    "os": "ONE_TRUE_RECOVERY",
+    "current": "UNSEEN",
+    "pairing": "PAIRED",
+    "integrity": "VALID",
+    "coih": "ABSENT",
+    "legacy_env_rows": 0,
+    "v2_guard": "REFUSED",
+    "v2_environment_ok": "NO",
+    "v2_pair_ok": "YES",
+    "v2_reference_ok": "YES"
+  },
+  "RAM1": {
+    "observation": "COMPLETE",
+    "staged_image": "EXACT",
+    "writer_run": "NO"
+  },
+  "interpretation": {
+    "current_boot_legacy_environment_false_negative": "CONFIRMED",
+    "normalized_lab_environment": "ONE_TRUE_RECOVERY",
+    "legacy_exact_environment_prefix_rows": 0,
+    "legacy_pair_and_reference_checks": "PASS",
+    "staged_candidate_validation": "EXACT",
+    "actual_raw_padding": "NOT_PRINTED",
+    "prior_visit_pairing_state": "NOT_RETROACTIVELY_ESTABLISHED",
+    "m5_formatter_research": "ATTRIBUTED_NOT_REPRODUCED_ON_M1"
+  },
+  "expected_staged_image": {
+    "bytes": 153190400,
+    "sha256": "5a8f3d059a89392c7baad2d56bc53be4b017468df4370a7406daa5148337b578",
+    "source": "REVIEWED_OBSERVER_CONSTANTS",
+    "native_result": "STAGED_IMAGE_EXACT",
+    "m1_independent_private_file_hash": "NOT_RUN"
+  },
+  "return": {
+    "macintosh_hd_desktop": "HUMAN_CONFIRMED",
+    "method": "RECOVERY_STARTUP_DISK_MACINTOSH_HD_RESTART",
+    "saved_default_independent_verification": "PENDING_M5"
+  },
+  "observer_writer_present": false,
+  "apple_enrollment": "NOT_RUN",
+  "selected_ram1_readback": "NOT_RUN",
+  "native_linux": "NOT_RUN",
+  "linux_pid1_cpu_ram_liveness_performance": "NOT_RUN",
+  "stock_lab_restore_this_visit": "NOT_RUN",
+  "new_security_gui_change_instructed": false,
+  "recording": false,
+  "m1_restart": false,
+  "server_stopped": true,
+  "listener_closed": true,
+  "closed_observation_files_inventoried": 20,
+  "preserved_groups": {
+    "older/legacy": 523,
+    "older/closed": 17,
+    "older/prior_ram1_review": 36,
+    "v2/closed_v1_inventory": 56,
+    "v2/closed_v1_metadata": 2,
+    "v2/previous_v2_review": 13,
+    "observation/closed_v2_inventory": 21,
+    "observation/closed_v2_metadata": 2
+  },
+  "next_scope": "OFFLINE_PARSER_REPAIR_REVIEW_AND_READ_ONLY_DEFAULT_CHECK_NO_AUTOMATIC_ENROLLMENT"
+}

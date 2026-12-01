@@ -1,5 +1,22 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — Read-only pairing observation complete; environment mismatch isolated, November 30
+
+Photo: Original Full/ONE_TRUE_RECOVERY/UNPAIRED/VALID/ABSENT; Lab Reduced/
+ONE_TRUE_RECOVERY/PAIRED/VALID/ABSENT. Both current UNSEEN, legacy_env_rows=0.
+Lab v2_guard REFUSED, environment NO, pairing YES, reference YES. Staged image
+EXACT, writer_run NO. Current legacy environment false negative reproduced;
+actual raw spacing not printed, prior visit pairing not retroactively proved.
+No enrollment/Lab boot or guard bypass follows. Matched build unchanged.
+
+Human confirms Macintosh HD desktop via Recovery Startup Disk Macintosh HD
+selection and Restart. Saved-default independent check pending M5. Owned server
+stopped/process absent/listener closed; session closed, recording off. All prior
+523/17/36, 56/2/13 and 21/2 pinned groups unchanged; no spent-state reset.
+M5 next: strict offline parser fix/review and read-only default verification.
+Enrollment/readback/native Linux/PID1/CPU/RAM/liveness/performance NOT RUN.
+Evidence: native/boot/26b131-ram1-pairing-m1-2026-11-30-result.md and JSON.
+
 ### M1 — Read-only RAM1 pairing observation copy page ready, November 30
 
 Pulled 83d1526; reviewed complete observer and command. Four focused methods,
