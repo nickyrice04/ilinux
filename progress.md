@@ -1,5 +1,25 @@
 # Progress Log
 
+### M1 — RAM1 Recovery guard refused; Macintosh HD/default return confirmed, November 30
+
+Human confirmed Lab Reduced with optional boxes clear. Long paste display was
+garbled; no Apple prompt/marker reported. First short transport stopped before
+execution at absent openssl. Confirmed /sbin/sha256 transport then ran the exact
+reviewed file and refused at Macintosh HD Full Security, before staged-candidate
+hash/pairing/final target checks and Apple writer. No RAM1 Linux cue or writer
+for that verified invocation. Original current policy/actual output format remain
+unconfirmed; refusal is not proof of a security change.
+
+Human confirms Macintosh HD desktop and default. Owned server stopped/process
+absent/listener closed. Six synthetic policy cases reproduce one desktop versus
+Recovery vocabulary difference for Full (smb0): false; native use of that format
+is unconfirmed, cause Unknown. Production script unchanged. M5 next: bounded
+read-only policy/reference and private-format check, then offline review. No
+repeat, boot or security action follows. Linux/PID1/CPU/RAM/liveness/readback/
+stock Lab rescue this visit NOT RUN. 523 earlier, 17 closed and 36 RAM1 review
+files unchanged; current session closed, consumed receipts intact. Evidence:
+native/boot/26b131-j716c-ram1-recovery-m1-2026-11-30-result.md and JSON.
+
 ### M1 — Recovery hash tool confirmed; corrected short transport ready, November 30
 
 Photo: 7892-byte script downloaded, then missing /usr/bin/openssl stopped the

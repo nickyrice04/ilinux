@@ -1,0 +1,53 @@
+{
+  "schema": "ilinux-ram1-m1-recovery-result-v1",
+  "date": "2026-11-30",
+  "based_on_main": "1d86534",
+  "status": "GUARD_REFUSED_BEFORE_ENROLLMENT_RETURN_CONFIRMED",
+  "human_observations": {
+    "lab_reduced_security": "COMPLETED",
+    "optional_kernel_extension_controls": "BOTH_UNCHECKED",
+    "long_paste": "REPEATED_FRAGMENT_DISPLAY_NO_APPLE_PROMPT_REPORTED",
+    "openssl_transport": "DOWNLOADED_7892_BYTES_MISSING_OPENSSL_STOP_BEFORE_EXECUTION",
+    "available_hash_tool": "/sbin/sha256",
+    "verified_script_stop": "Macintosh HD Full Security",
+    "macintosh_hd_desktop": true,
+    "macintosh_hd_default": true
+  },
+  "verified_file_invocation": {
+    "download_hash_and_bash_n": "PASS",
+    "volume_and_lab_build_guards": "REACHED_PAST",
+    "original_full_security_guard": "REFUSED",
+    "staged_candidate_hash_guard": "NOT_RUN",
+    "apple_enrollment_command": "NOT_RUN"
+  },
+  "current_policy_limits": {
+    "original_mode": "UNCONFIRMED_AFTER_REFUSAL",
+    "lab_reduced": "HUMAN_GUI_REPORTED_NO_FINAL_POLICY_QUERY",
+    "lab_stock_security_restoration": "NOT_RUN",
+    "raw_policy_format": "NOT_RECEIVED",
+    "policy_change_cause": "UNKNOWN"
+  },
+  "offline_followup": {
+    "synthetic_policy_cases": 6,
+    "desktop_accepts_full_smb0_false": true,
+    "recovery_accepts_full_smb0_false": false,
+    "actual_recovery_false_format": "UNCONFIRMED_HYPOTHESIS",
+    "production_source_changed": false,
+    "live_policy_query_on_m1": false
+  },
+  "native_linux": "NOT_RUN",
+  "linux_pid1_cpu_ram_liveness": "NOT_RUN",
+  "selected_ram1_readback": "NOT_RUN",
+  "stock_lab_rescue_this_visit": "NOT_RUN",
+  "server_stopped": true,
+  "listener_closed": true,
+  "preserved_files": {
+    "legacy": 523,
+    "closed": 17,
+    "prior_ram1_review": 36
+  },
+  "closed_session_files_inventoried": 56,
+  "m1_restart": false,
+  "camera_recording": false,
+  "automatic_retry": false
+}
