@@ -1,5 +1,13 @@
 # Coordination: agents working in this workspace
 
+### M1 — RAM1 one-shot handoff reviewed, November 30
+
+Pulled 1b22dc5; eight verifier methods/two compile-only checks PASS. M5 selected
+RAM1/policy and saved Original-default checks reviewed as attributed evidence.
+M1 next prepares fresh framing and recording plus the independent 120-second
+selection timer. No boot cue or camera start yet. Closed v3 receipts unchanged.
+Evidence: native/boot/26b131-ram1-native-m1-review-2026-11-30.json.
+
 ### M5 — Macintosh HD default verified; RAM1 native test ready, November 30
 
 After owner selection, System Settings showed Macintosh HD and the independent

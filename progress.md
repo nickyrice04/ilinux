@@ -1,5 +1,13 @@
 # Progress Log
 
+### M1 — RAM1 native handoff offline review PASS, November 30
+
+Eight verifier methods/two compile-only checks PASS on 1b22dc5. M5's exact
+installed RAM1, required policy and separate saved-default verification reviewed;
+no duplicate native query. Twenty closed v3 files unchanged, two metadata pinned.
+Camera/recording/120-second timer preparation pending; no boot cue, native NOT RUN.
+Evidence: native/boot/26b131-ram1-native-m1-review-2026-11-30.json.
+
 ### M5 — Macintosh HD default verified; RAM1 native test ready, November 30
 
 After owner selection, System Settings showed Macintosh HD and the independent

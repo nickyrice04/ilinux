@@ -1,5 +1,16 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — Installed RAM1 handoff reviewed; native preparation only, November 30
+
+Pulled 1b22dc5. Eight verifier methods/two compile-only checks PASS. Formatter
+repair preserves target/classifier/phase gates; conflicting rows refuse. M5's
+exact selected RAM1/Original Full/Lab Permissive/CTRR Enabled readback and separate
+saved Macintosh HD default check are attributed, not rerun on M1. Twenty closed
+v3 files unchanged; two metadata pinned, no consumed-state reset. Camera framing,
+external-storage removal and independent 120-second timer are next. No preview,
+recording, restart, live target query or boot cue; native NOT RUN. Evidence:
+native/boot/26b131-ram1-native-m1-review-2026-11-30.json.
+
 ### M5 — Macintosh HD default verified; RAM1 native test ready, November 30
 
 After owner selection, System Settings showed Macintosh HD and the independent

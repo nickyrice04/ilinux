@@ -1,5 +1,14 @@
 # Decisions Log
 
+### M1 — Prepare the one-shot RAM1 observation without repeating enrollment, November 30
+
+Review 1b22dc5 PASS with eight verifier methods/two compile-only checks. Use M5's
+qualified installed object and separate saved-default evidence; do not rerun the
+writer or revive Recovery pages. Fresh capture/timer preparation precedes any
+boot cue. One selection, end on completion/refusal/reboot or 120 seconds, then
+Macintosh HD return. No native test or recording started at this milestone.
+Evidence: native/boot/26b131-ram1-native-m1-review-2026-11-30.json.
+
 ### M5 — Macintosh HD default verified; RAM1 native test ready, November 30
 
 After owner selection, System Settings showed Macintosh HD and the independent

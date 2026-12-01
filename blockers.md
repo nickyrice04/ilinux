@@ -1,5 +1,13 @@
 # Blockers
 
+### M1 — RAM1 enrollment/readback gates reported passed; capture pending, November 30
+
+M5 reports exact selected RAM1, Original Full/Lab Permissive/CTRR Enabled and
+independently saved Macintosh HD default. M1 verifier fixtures PASS; no actionable
+offline issue. Fresh camera framing/actual recording, external-storage removal
+and independent 120-second timer remain before a single owner-started boot cue.
+Native NOT RUN. Evidence: native/boot/26b131-ram1-native-m1-review-2026-11-30.json.
+
 ### M5 — Macintosh HD default verified; RAM1 native test ready, November 30
 
 After owner selection, System Settings showed Macintosh HD and the independent
