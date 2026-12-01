@@ -1,5 +1,13 @@
 # Blockers
 
+### M1 — Staging reported successful; enrollment approval/readback remain, December 1
+
+The v3 success marker is human-reported, resolving the prior staging stop at
+that evidence level. Exact enrollment page is ready. Explicit owner approval
+for Lab boot-policy/enrollment is pending; later exact installed identity,
+policies and Macintosh HD/default return remain required. No native cue.
+Evidence: native/boot/26b131-usb1-stock-v3-staged-m1-2026-12-01.json.
+
 ### M1 — UUID helper defect repaired offline; v3 target result pending, December 1
 
 V2 reaches publication but dyld rejects absent LC_UUID. Builder now retains and

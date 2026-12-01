@@ -1,5 +1,13 @@
 # Progress Log
 
+### M1 — USB1 stock v3 success marker reported, December 1
+
+Human reports staged/verified on stock Lab after v3 copy command. Branch implies
+both guards/digests/probe/publication passed; no numeric/raw or independent M1
+policy/file readback. Enrollment HTML and command pin reverified. Await owner
+approval for next boot-policy step; enrollment/native/physical USB NOT RUN.
+Evidence: native/boot/26b131-usb1-stock-v3-staged-m1-2026-12-01.json.
+
 ### M1 — USB1 v3 original helper repair built and tested, December 1
 
 Confirmed v2 helper missing UUID/build flag matches photo's dyld error. Owner

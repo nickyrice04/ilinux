@@ -1,5 +1,13 @@
 # Coordination: agents working in this workspace
 
+### M1 — Stock staging complete by owner report, December 1
+
+V3 staged-and-verified marker reported; no independent target readback. Exact
+enrollment page/pin remain ready. Await explicit owner Lab-only enrollment
+approval before paired-Recovery/default/security steps. Session open; no Linux
+or physical USB cue. Earlier consumed receipts unchanged. Evidence:
+native/boot/26b131-usb1-stock-v3-staged-m1-2026-12-01.json.
+
 ### M1 — Direct owner request assigns publisher repair to M1, December 1
 
 Owner remains at stock Lab and requests new ZIP after v2 dyld rejection. M1

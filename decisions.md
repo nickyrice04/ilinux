@@ -1,5 +1,13 @@
 # Decisions Log
 
+### M1 — Separate reported staging success from enrollment authorization, December 1
+
+Accept the owner-reported v3 marker with source-inferred success, without
+inventing numeric exits/raw readback. Keep verified enrollment page ready;
+request explicit approval for the separate Lab boot-policy/write phase under
+AGENTS host-protection rules. No staging repeat, native or USB cue. Evidence:
+native/boot/26b131-usb1-stock-v3-staged-m1-2026-12-01.json.
+
 ### M1 — Honor owner request to repair publisher without a return loop, December 1
 
 Keep M5 at its stock Lab desktop and deliver new pinned v3 ZIP. Missing UUID is

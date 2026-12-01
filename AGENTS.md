@@ -1,5 +1,14 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — USB1 v3 staging success reported; enrollment pending, December 1
+
+Owner reports staged-and-verified stock Lab marker after v3 handoff. No new
+photo/numeric exit/full build suffix; guards/digests/no-write probe/exclusive
+publication success inferred from reviewed branch. Enrollment page HTTP/pin
+reverified exact, session open. Explicit Lab-only enrollment approval requested;
+no restart/security/write instruction until that reply. Enrollment/native/USB
+NOT RUN. Evidence: native/boot/26b131-usb1-stock-v3-staged-m1-2026-12-01.json.
+
 ### M1 — Owner-requested USB1 v3 publisher repair ready, December 1
 
 V2 photo: dyld missing LC_UUID, abort 6, exclusive-publication stop. Delivered
