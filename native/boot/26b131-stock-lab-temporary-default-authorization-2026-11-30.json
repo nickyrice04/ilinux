@@ -1,0 +1,28 @@
+{
+  "schema": "ilinux26b131-stock-lab-temporary-default-authorization-v1",
+  "date": "2026-11-30",
+  "evidence": "Direct human reply in M1 chat",
+  "reply": "Authorize temporary Lab default and restore Macintosh HD afterward",
+  "supersedes_only": "The current stock Lab handoff prohibition on changing the original Startup Disk setting, for this bounded sequence",
+  "authorized_scope": [
+    "Temporarily select existing iLinux Boot Lab as default to reach its paired Recovery",
+    "Perform the previously approved one Lab-only GUI change to Full Security",
+    "One stock Lab boot after a successful Lab policy change",
+    "Return to Macintosh HD and restore it as default"
+  ],
+  "constraints": [
+    "Macintosh HD security policy unchanged",
+    "No Linux or custom-object enrollment",
+    "No installer retry, erase, volume creation or command-line policy write",
+    "Authentication stays local; camera off during authentication",
+    "Stop on target ambiguity or an error"
+  ],
+  "execution": {
+    "temporary_default": "NOT RUN",
+    "lab_full_security_change": "NOT RUN",
+    "stock_lab_boot": "NOT RUN",
+    "macintosh_hd_return_and_default": "NOT RUN",
+    "linux": "NOT RUN",
+    "m1_target_commands": false
+  }
+}

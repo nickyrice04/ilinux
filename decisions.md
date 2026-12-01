@@ -1,5 +1,20 @@
 # Decisions Log
 
+### M1 — Temporary Lab default explicitly authorized, November 30
+
+Human approved temporarily selecting existing iLinux Boot Lab as default to
+enter its paired Recovery, the already approved Lab-only Full Security change
+and one stock Lab boot, then Macintosh HD return/default restoration. Original
+security is unchanged in scope. This supersedes only the earlier default-disk
+restriction; no repeated permission is needed for that exact sequence.
+
+M1 guided the human to Startup Disk and a clearly named Lab selection, stopping
+before Restart to identify the available control. No completed default/policy
+change, stock boot or return is yet reported. Linux/custom enrollment/USB and
+performance NOT RUN; no M1 target command or installer retry. Prior receipts
+remain intact. Authorization:
+native/boot/26b131-stock-lab-temporary-default-authorization-2026-11-30.json.
+
 ### M1 — Lab recognized; startup-disk prerequisite needs scope clarification, November 30
 
 Human first reported only Macintosh HD available, then clarified that the
