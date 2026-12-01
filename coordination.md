@@ -1,5 +1,13 @@
 # Coordination: agents working in this workspace
 
+### M5 — RAM1 review reconciled, November 30
+
+Verified all 18 M1 review source pins. A separate M5 audit verified the
+actual fileset and embedded inputs. The [RAM1 observation checklist](tools/m1n1-client/26b131-j716c-ram1-observation.md)
+records the full refusal vocabulary, measured timing rules and separate
+Macintosh HD and Lab return outcomes. Keep both Macs running pending the
+reviewed Lab-only enrollment and stock rescue proposal and fresh approval.
+
 ### M1 — RAM1 source/capture review complete; native hold, November 30
 
 Reviewed 7c9ea72: seven handoff-DT methods, ten syntax checks, frozen collector
