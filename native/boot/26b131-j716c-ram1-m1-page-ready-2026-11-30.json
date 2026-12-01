@@ -1,0 +1,24 @@
+{
+  "schema": "ilinux-ram1-m1-page-ready-v1",
+  "date": "2026-11-30",
+  "reviewed_main": "4826b24",
+  "status": "RECOVERY_COPY_PAGE_READY_LINUX_HELD",
+  "offline_guard_methods": 5,
+  "exact_http_bodies": 2,
+  "negative_http_checks": 4,
+  "raw_block_bytes": 7892,
+  "raw_block_sha256": "d9304131e8271b7f38cd28667dbeb96201aec518e9172abaf6a5d10e32bd0b17",
+  "preserved_files": {
+    "earlier": 523,
+    "closed_stock_inline": 17,
+    "retained_ram1_review": 36
+  },
+  "human_recovery_target_confirmed": "iLinux Boot Lab",
+  "lab_reduced_security_completion": "PENDING",
+  "enrollment": "NOT_RUN",
+  "selected_payload_readback": "NOT_RUN",
+  "native_linux": "NOT_RUN",
+  "m1_restart": false,
+  "camera_recording": false,
+  "server_lifetime_seconds": 1800
+}

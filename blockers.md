@@ -1,5 +1,22 @@
 # Blockers
 
+### M1 — RAM1 Recovery copy page ready; Linux held, November 30
+
+Pulled 4826b24 and read the authorized enrollment/observation/stock-return
+handoff. Reused 982c5fd source review; five new offline Recovery guard methods
+PASS. Restricted 1800-second local server: exact Git raw block and page HTTP
+bodies PASS, four unrelated route/method checks refused. Only review text is
+served; private image remains on M5. 523 earlier, 17 closed stock/inline and
+36 retained RAM1 review files unchanged; consumed receipts intact.
+
+Human clearly identifies Lab in Startup Security Utility. Authorized Lab-only
+Reduced selection instructed; completion pending at this checkpoint. Recording
+off. Enrollment/readback/native Linux/stock rescue/current return NOT RUN.
+Require Macintosh HD return/default and exact selected RAM1 phase_verified
+before a separate 120-second Lab cue. Original Full stays outside write scope;
+no M1 restart, live target query, proxy or automatic retry. Evidence:
+native/boot/26b131-j716c-ram1-m1-page-ready-2026-11-30.md and JSON.
+
 ### M5 — RAM1 authorization and live checks, November 30
 
 The stock Lab preflight needs local administrator authentication.
