@@ -1,5 +1,22 @@
 # Progress Log
 
+### M1 — RAM1 v2 pairing/reference guard refused; desktop return reported, November 30
+
+Human reports v2 stopped at Lab pairing or prior custom reference. Source order
+accepts Original Full/Lab Reduced first; failing pairing/reference/format predicate
+Unknown, no raw policy/photo. Candidate hash, final target check and Apple writer
+NOT RUN for this invocation. No guard repair, retry or extra policy action.
+Human confirms Macintosh HD desktop and Startup Disk selection/authentication;
+independent saved-default verification remains pending M5.
+
+Owned short-page server stopped/process absent/listener closed. Session closed,
+recording off, no M1 restart/proxy/target query. Prior 523/17/36 and v2-baseline
+56/2/13 pinned files unchanged; no spent-state replay. M5 next: independent
+default and bounded read-only policy/reference checks, then finite offline guard
+analysis/read-only diagnostic proposal. No automatic Recovery or Linux cue.
+Linux/PID1/CPU/RAM/liveness/readback/stock Lab restore this visit NOT RUN. Evidence:
+native/boot/26b131-j716c-ram1-v2-recovery-m1-2026-11-30-result.md and JSON.
+
 ### M1 — Short RAM1 v2 copy address ready at human request, November 30
 
 Human confirms Lab selected/authenticated before shutdown and Lab Recovery ready.
