@@ -1,5 +1,15 @@
 # Progress Log
 
+### M1 — RAM2 source and delivery review PASS, December 1
+
+Four generated source hashes/header and 18 ordered checkpoints reproduce from
+the exact public Aura archive. Five-file RAM2 kit rendered; immutable writer
+equals rendering. 14 fixture methods/five transport cases/nine Python/three Bash
+checks PASS. No actual candidate/private helper or native runtime reproduction.
+82 consumed video files unchanged, two metadata pinned. Stock-Lab return and
+RAM2 staging/enrollment/native NOT RUN. Evidence:
+native/boot/26b131-ram2-m1-offline-2026-12-01.md and JSON.
+
 ### M5 — Replayed the J716c payload and built RAM2, November 30
 
 In the offline ARM64 VM, the pinned Aura code selected the board DT and decoded the exact kernel and initramfs. RAM2’s parser passed with a read-only input at a guard page. Five final-tree cases and Apple’s file inspection passed. RAM2 exposes the secondary-start return and other stage boundaries for a later physical test. CPU counts, RAM throughput and energy on this boot path remain unmeasured. [RAM2 handoff](tools/m1n1-client/26b131-ram2-review.md)

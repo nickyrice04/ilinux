@@ -1,5 +1,20 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — RAM2 independent offline review PASS; native held, December 1
+
+Reviewed ce6cabf. Pinned public archive verified before data-only overlay review;
+four source hashes/header, config offset and 18 ordered labels exactly match M5.
+Five-file kit rendered; published/immutable writer byte-exact. Four Recovery,
+two staging/eight readback methods and five transport cases PASS; nine Python/
+three Bash syntax checks PASS. M5 private build/parser/replay/inspector/classifier
+evidence attributed, not reproduced; actual candidate/helper unavailable on M1.
+Highest risk: native fault/mappings/heap/hardware state remain unconfirmed;
+RAM1 reset cause Unknown. Eighty-two closed video files unchanged, two metadata
+pinned; no reset. Server/camera/VM/restart/native idle. Next physical operation
+is reviewed stock-Lab return; RAM2 requires later release and exact enrollment/
+readback before a separate cue. Evidence:
+native/boot/26b131-ram2-m1-offline-2026-12-01.md and JSON.
+
 ### M5 — RAM2 built offline after native Aura entry, November 30
 
 Macintosh HD is running, saved as default and Full. The Lab still has exact RAM1, Permissive with Kernel CTRR Enabled. The consumed RAM1 visit reached Aura five times. M1 can independently review RAM2 now. The next planned physical operation is the existing RAM1 stock-Lab return. [RAM2 handoff](tools/m1n1-client/26b131-ram2-review.md)

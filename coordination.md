@@ -1,5 +1,14 @@
 # Coordination: agents working in this workspace
 
+### M1 — RAM2 desktop review complete, December 1
+
+ce6cabf overlay/order/hash reproduction and rendered-kit/transport checks PASS.
+14 fixture methods/five transport cases, nine Python/three Bash checks PASS.
+Private M5 runtime/artifact evidence remains attributed. RAM1 consumed evidence
+unchanged; camera/server/restarts idle. M5/owner next complete reviewed stock-Lab
+return; RAM2 native stays held for a separate release/enrollment/readback/cue.
+Evidence: native/boot/26b131-ram2-m1-offline-2026-12-01.md and JSON.
+
 ### M5 — RAM2 ready for M1 offline review, November 30
 
 M1 owns the public overlay comparison and review of the checkpoint interpretation. M5 owns the private build, Apple file inspection and future exact-image qualification. The owner restored the Macintosh HD startup default. Keep the consumed RAM1 test closed. The next owner-operated physical step is returning the named Lab to stock. [RAM2 handoff](tools/m1n1-client/26b131-ram2-review.md)

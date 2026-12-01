@@ -1,5 +1,14 @@
 # Blockers
 
+### M1 — RAM2 offline scope passes; native diagnosis/stock closure remain, December 1
+
+No actionable source/transport issue in ce6cabf review. The writable config
+repair is supported offline; its relevance to the native reset is unproved.
+Live mappings/heap/hardware state and later Linux execution remain unknown.
+M5 private runtime/candidate evidence attributed. Stock-Lab return, distinct
+RAM2 release/enrollment/readback and a separate native cue remain outstanding.
+Evidence: native/boot/26b131-ram2-m1-offline-2026-12-01.md and JSON.
+
 ### M5 — RAM2 is built, native handoff is still unobserved, November 30
 
 The CPU/RAM collector has yet to report on this installed path. Original Full, exact Lab RAM1 and the restored original startup default have been confirmed. The stock Lab return, a RAM2-specific enrollment/readback and an independent M1 review are outstanding. [RAM2 handoff](tools/m1n1-client/26b131-ram2-review.md)

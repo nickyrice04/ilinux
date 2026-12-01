@@ -1,5 +1,14 @@
 # Decisions Log
 
+### M1 — Accept RAM2 offline review without diagnosing RAM1, December 1
+
+Public overlay and RAM2 delivery fixtures PASS on ce6cabf. Treat config mutation/
+lifetime as a supported software lead; do not infer the native reset location
+from file permissions or userspace tests. Preserve RAM1 consumed receipts.
+Keep camera/server/boot controls idle. Complete reviewed stock-Lab return before
+RAM2-specific release, enrollment/readback and a separate physical cue.
+Evidence: native/boot/26b131-ram2-m1-offline-2026-12-01.md and JSON.
+
 ### M5 — Keep the matched kernel and isolate the loader handoff, November 30
 
 Carry the identical RAM1 inline stream forward. Repair the diagnostic loader’s dependence on mutable config bytes and distinguish CPU startup from later handoff on camera. The Mach-O permissions and repeated entry banner leave the native fault location open. The owner-reported J716c Linux setup supports continuing on this board. [RAM2 handoff](tools/m1n1-client/26b131-ram2-review.md)
