@@ -1,5 +1,22 @@
 # Blockers
 
+### M1 — Read-only RAM1 pairing observation copy page ready, November 30
+
+Pulled 83d1526; reviewed complete observer and command. Four focused methods,
+bash-n/two Python compile checks PASS; immutable 12159-byte source download
+matches Git and declared SHA. Source has no enrollment/policy/default/boot writer;
+summary emits fixed labels/counts, not raw policy or identifiers. M5 private
+formatter research remains attributed, not independently reproduced on M1.
+
+Human confirms Lab Recovery ready. Fresh bounded local copy page serves only
+observation page/unchanged command; two exact HTTP bodies/six refusals PASS.
+Old enrollment routes unavailable. 21 closed v2 files verify unchanged; two
+closure metadata files separately pinned, no spent-state reset. Recording off.
+Observation pending; no M1 target query or restart. No result authorizes enrollment
+or Linux. Finish with Recovery Startup Disk Macintosh HD return and separate
+saved-default check; stop server after visit. Evidence:
+native/boot/26b131-ram1-pairing-m1-ready-2026-11-30.json.
+
 ### M5 — RAM1 Recovery pairing observation, November 30
 
 The prior Recovery environment, target pairing and exact reason for refusal remain unknown. The installed Lab formatter uses a padded OS-type label that the old guard missed. Native RAM1 CPU and RAM remain untested. [Recovery handoff](tools/m1n1-client/26b131-ram1-pairing-observation.md)
