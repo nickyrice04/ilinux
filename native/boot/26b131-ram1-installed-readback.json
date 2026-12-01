@@ -1,0 +1,22 @@
+{
+  "source": "owner-authenticated M5 desktop verifier after RAM1 v3 enrollment",
+  "reviewed_enrollment": "12c83c2",
+  "observed": {
+    "bootability_verified": false,
+    "default_selection_verified": false,
+    "exact_ram1": true,
+    "expected": "ram1",
+    "failed_stage": null,
+    "identifiers_returned": false,
+    "lab_ctrr": "Enabled",
+    "lab_mode": "Permissive",
+    "original_mode": "Full",
+    "phase_verified": true,
+    "read_only": true,
+    "schema": "ilinux-ram1-desktop-selected-v1",
+    "scope": "MACINTOSH_HD_READ_ONLY",
+    "selected_object_state": "PRESENT",
+    "settings_changed": false,
+    "status": "OBSERVED"
+  }
+}

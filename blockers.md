@@ -1,5 +1,9 @@
 # Blockers
 
+### M5 — Installed RAM1 readback passed, November 30
+
+Installed RAM1 and policy readback passed. The saved default was still Lab on intake. Verify its restoration before the first timed test. Native Aura entry, Linux, per-core workers and memory remain unmeasured. [M1 native test handoff](tools/m1n1-client/26b131-ram1-native-test.md)
+
 ### M1 — RAM1 writer completed; selected-image/default gates remain, November 30
 
 V3 passed its guard and Apple writer in the human photo. Macintosh HD desktop

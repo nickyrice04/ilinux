@@ -1,5 +1,9 @@
 # Coordination: agents working in this workspace
 
+### M5 — Installed RAM1 readback passed, November 30
+
+M5 qualified the installed bytes and policies. Its first independent default check still found Lab selected after return to the Original desktop. M1 owns camera, 120-second timing and the native report once M5 confirms the Original default. [M1 native test handoff](tools/m1n1-client/26b131-ram1-native-test.md)
+
 ### M1 — RAM1 v3 enrollment/return evidence handed to M5, November 30
 
 Photo confirms Apple writer finished; human confirms Macintosh HD desktop via

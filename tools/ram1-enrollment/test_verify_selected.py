@@ -29,6 +29,20 @@ class TestVerifySelected(unittest.TestCase):
                          "Permissive")
         self.assertEqual(verify.policy_value(b"Security Mode: Full (smb0): 1\n", "mode"), "UNKNOWN")
 
+    def test_installed_formatter_and_conflicting_annotations(self):
+        lab = (b"Security Mode:               Permissive (smb0 && smb1): 1\r\n"
+               b"Kernel CTRR Status:          Enabled    (sip2): absent\n")
+        self.assertEqual(verify.policy_value(lab, "mode"), "Permissive")
+        self.assertEqual(verify.policy_value(lab, "ctrr"), "Enabled")
+        disabled = lab.replace(b"Enabled    (sip2): absent", b"Disabled   (sip2): 1")
+        self.assertEqual(verify.policy_value(disabled, "ctrr"), "Disabled")
+        for malformed in (lab.replace(b"absent", b"1"), lab.replace(b"sip2", b"sip3"),
+                          lab + b"Kernel CTRR Status   : Disabled\n"):
+            self.assertEqual(verify.policy_value(malformed, "ctrr"), "UNKNOWN")
+        for malformed in (lab.replace(b"&&", b"||"), lab.replace(b"): 1", b"): 0"),
+                          lab + b"Security Mode   : Full\n"):
+            self.assertEqual(verify.policy_value(malformed, "mode"), "UNKNOWN")
+
     def test_stock_requires_full_modes_and_absent_object(self):
         self.assertTrue(verify.phase_passed("stock", "Full", "Full", "UNKNOWN", False, False))
         self.assertFalse(verify.phase_passed("stock", "Full", "Full", "Enabled", True, True))

@@ -1,5 +1,9 @@
 # Progress Log
 
+### M5 — Installed RAM1 readback passed, November 30
+
+The owner-authenticated desktop readback matched the selected 153,190,400-byte RAM1 with all required policy values. Eight desktop verifier tests and seven classifier tests passed. Firmware entry and native CPU/RAM results await the one-shot test. [M1 native test handoff](tools/m1n1-client/26b131-ram1-native-test.md)
+
 ### M1 — RAM1 v3 Apple writer success observed, November 30
 
 Exact-file marker, Apple valid Mach-O/install done, writer-finished marker and

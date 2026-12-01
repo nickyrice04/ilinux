@@ -1,5 +1,9 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M5 — Installed RAM1 readback passed, November 30
+
+The post-installation verifier matched selected RAM1, Original Full, Lab Permissive and Lab CTRR Enabled. Use the timed native observation handoff after M5 confirms the saved Original default. Enrollment is complete. [M1 native test handoff](tools/m1n1-client/26b131-ram1-native-test.md)
+
 ### M1 — RAM1 v3 Apple enrollment completed; Macintosh HD return, November 30
 
 Human Recovery photo shows exact-file marker, Apple valid Mach-O/install done,

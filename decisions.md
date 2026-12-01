@@ -1,5 +1,9 @@
 # Decisions Log
 
+### M5 — Installed RAM1 readback passed, November 30
+
+Use the enrolled v3 object for one native CPU/RAM observation once Macintosh HD is independently confirmed as the saved default. Keep native execution and subsequent Omarchy performance measurements separate. [M1 native test handoff](tools/m1n1-client/26b131-ram1-native-test.md)
+
 ### M1 — Close v3 enrollment; verify selected bytes before Linux, November 30
 
 Record photo-observed Apple writer completion separately from installed-image
