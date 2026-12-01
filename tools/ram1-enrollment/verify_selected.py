@@ -21,8 +21,13 @@ HELPER_SHA256 = "a304532f62aedd21780e77a96ab1194a9ba4837aa19ef9ee7a902b21fc47066
 RAM1_BYTES = 153190400
 BUILD = "26B131"
 POLICY_LINES = {
-    "mode": re.compile(rb"^Security Mode:[ \t]+(Full|Reduced|Permissive)(?: Security)?[ \t]*\r?$", re.MULTILINE),
+    "mode": re.compile(rb"^Security Mode:[ \t]+(Full|Reduced|Permissive)([^\r\n]*)\r?$", re.MULTILINE),
     "ctrr": re.compile(rb"^Kernel CTRR Status:[ \t]+(Enabled|Disabled)[ \t]*\r?$", re.MULTILINE),
+}
+MODE_DETAILS = {
+    b"Full": (b"(smb0): absent", b"(smb0): 0", b"(smb0): false"),
+    b"Reduced": (b"(smb0): 1", b"(smb0): true"),
+    b"Permissive": (b"(smb0, smb1): 1", b"(smb0, smb1): true"),
 }
 FAILURES = (OSError, TypeError, ValueError, KeyError, OverflowError, subprocess.SubprocessError)
 
@@ -32,7 +37,15 @@ def policy_value(raw, field):
     if sum(line.startswith(label) for line in raw.splitlines()) != 1:
         return "UNKNOWN"
     matches = POLICY_LINES[field].findall(raw)
-    return matches[0].decode("ascii") if len(matches) == 1 else "UNKNOWN"
+    if len(matches) != 1:
+        return "UNKNOWN"
+    if field == "ctrr":
+        return matches[0].decode("ascii")
+    mode, detail = matches[0]
+    if detail and not detail.startswith((b" ", b"\t")):
+        return "UNKNOWN"
+    allowed = (b"", b"Security", *MODE_DETAILS[mode])
+    return mode.decode("ascii") if detail.strip() in allowed else "UNKNOWN"
 
 
 def source_reader():

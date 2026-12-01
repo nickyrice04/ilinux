@@ -22,6 +22,13 @@ class TestVerifySelected(unittest.TestCase):
         self.assertEqual(verify.policy_value(b"Kernel CTRR Status: Enabled\n", "ctrr"), "Enabled")
         self.assertEqual(verify.policy_value(b"", "ctrr"), "UNKNOWN")
 
+    def test_detailed_bputil_mode_rows_match_recovery_policy_fixtures(self):
+        self.assertEqual(verify.policy_value(b"Security Mode: Full (smb0): absent\n", "mode"), "Full")
+        self.assertEqual(verify.policy_value(b"Security Mode: Reduced (smb0): 1\n", "mode"), "Reduced")
+        self.assertEqual(verify.policy_value(b"Security Mode: Permissive (smb0, smb1): 1\n", "mode"),
+                         "Permissive")
+        self.assertEqual(verify.policy_value(b"Security Mode: Full (smb0): 1\n", "mode"), "UNKNOWN")
+
     def test_stock_requires_full_modes_and_absent_object(self):
         self.assertTrue(verify.phase_passed("stock", "Full", "Full", "UNKNOWN", False, False))
         self.assertFalse(verify.phase_passed("stock", "Full", "Full", "Enabled", True, True))

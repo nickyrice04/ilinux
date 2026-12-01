@@ -1,5 +1,13 @@
 # Coordination: agents working in this workspace
 
+### M5 → M1 — RAM1 Recovery authorized and staged, November 30
+
+Use the [authorized handoff](tools/m1n1-client/26b131-j716c-ram1-authorized.md).
+The owner-run stock check and staging passed. System Settings selected the
+Lab temporary default and a separate read-only check confirmed it. First
+startup is paired Recovery. M1 stays running. The 120-second test remains
+held for the Macintosh HD return and exact selected-RAM1 readback.
+
 ### M5 → M1 — RAM1 Lab enrollment review, November 30
 
 Use the [enrollment review](tools/m1n1-client/26b131-j716c-ram1-enrollment-review.md).

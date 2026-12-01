@@ -1,0 +1,23 @@
+{
+  "schema": "ilinux-j716c-ram1-staged-handoff-v1",
+  "date": "2026-11-30",
+  "owner_scope_approved": true,
+  "stage": "PAIRED_RECOVERY_PREPARED",
+  "artifact": {
+    "file": "ram1.macho",
+    "bytes": 153190400,
+    "sha256": "5a8f3d059a89392c7baad2d56bc53be4b017468df4370a7406daa5148337b578",
+    "staged_on_lab_data": true
+  },
+  "stock_preflight_passed_by_stager": true,
+  "temporary_default": {
+    "selected": "iLinux Boot Lab",
+    "read_only_default_check_agreed": true
+  },
+  "enrollment": "NOT_RUN",
+  "restarted": false,
+  "boot_security_changed": false,
+  "macintosh_hd_security_policy_change_authorized": false,
+  "ram1_linux_test": "NOT_RUN",
+  "native_linux_test_ready": false
+}

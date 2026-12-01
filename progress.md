@@ -1,5 +1,13 @@
 # Progress Log
 
+### M5 — RAM1 staged and Lab Recovery prepared, November 30
+
+The first copy refused because the desktop policy parser omitted Apple’s
+detailed SMB annotation. After correcting that parser and adding the
+fixture, the owner-run copy staged exactly 153,190,400 verified bytes.
+The temporary Lab default is independently confirmed. Enrollment,
+security-mode transitions, restart and native results remain pending.
+
 ### M5 — RAM1 enrollment preparation, November 30
 
 Apple’s file inspection returned the expected boot geometry. Read-only

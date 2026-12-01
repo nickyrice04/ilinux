@@ -85,16 +85,22 @@ def copy_to_new_kit(base_fd, source_fd, check, recheck):
             os.close(dest)
 
 
-def run():
+def run(result):
+    result["failed_stage"] = "PLATFORM_OR_ROOT"
     if sys.platform != "darwin" or os.geteuid() != 0:
         raise ValueError("Local administrator required")
+    result["failed_stage"] = "STOCK_PREFLIGHT"
     verified = load(HERE / "verify_selected.py")
-    if not verified.inspect("stock", None)["phase_verified"]:
+    stock = verified.inspect("stock", None)
+    if not stock["phase_verified"]:
+        result["stock_check"] = stock
         raise ValueError("Stock desktop verification refused")
+    result["failed_stage"] = "LAB_DATA_BINDING"
     frozen = verified.source_reader()
     staging = load(OLD, OLD_SHA256)
     backend = staging.LiveBackend()
     binding = staging.guard_metadata(backend.observe(frozen), frozen)
+    result["failed_stage"] = "SOURCE_OPEN"
     source = frozen.secure_open(SOURCE)
     try:
         lab = frozen.secure_open(staging.DATA, directory=True)
@@ -109,6 +115,7 @@ def run():
                 finally:
                     os.close(named)
 
+            result["failed_stage"] = "EXCLUSIVE_COPY_OR_READBACK"
             copy_to_new_kit(lab, source, lambda fd: staging.digest_fd(fd, RECORD), recheck)
         finally:
             os.close(lab)
@@ -125,11 +132,11 @@ def main():
     result = {"schema": "ilinux-ram1-lab-data-stage-v1", "staged": False,
               "boot_settings_changed": False, "boot_object_installed": False, "native_ready": False}
     try:
-        run()
+        run(result)
     except Exception:
         print(json.dumps(dict(result, status="REFUSED")))
         return 2
-    print(json.dumps(dict(result, status="STAGED", staged=True, file=NAME, **RECORD)))
+    print(json.dumps(dict(result, status="STAGED", staged=True, failed_stage=None, file=NAME, **RECORD)))
     return 0
 
 

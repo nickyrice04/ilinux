@@ -35,7 +35,7 @@ The published source includes no private file or live policy snapshot. On M5,
 the classifier matched the actual uncompressed RAM1 and exact first-party
 compression fixtures in IM4P and IMG4. A different Mach-O of identical length
 did not match. Seven classifier cases passed normally and with ASan/UBSan.
-Five desktop guard tests and two temporary-directory staging tests passed.
+Six desktop guard tests and two temporary-directory staging tests passed.
 `kmutil inspect` confirmed expected boot properties on the exact file.
 
 The synthetic compression fixtures establish supported decoding and exact
