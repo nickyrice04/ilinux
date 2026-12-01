@@ -8,7 +8,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PAGES = (
-    ("stock", "Stock Lab desktop", "3e85633edbbf7d5ea465d67ef311a4e70ab9c6ca7152ce06a215ed1a9b6cb29f"),
+    ("stock", "Stock Lab desktop · v2", "745d179ecce7401d88be1e882694eb145460d1ba23f691b9683b700ada7fe7ca"),
     ("recovery", "Lab Recovery enrollment", "c207d7df6dca398ab90c437c3ff6f8a53fe992621d6e8dd056e25b78064277db"),
 )
 

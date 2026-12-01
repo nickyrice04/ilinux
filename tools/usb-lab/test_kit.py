@@ -23,6 +23,7 @@ def fixtures():
     system = vol("iLinux Boot Lab", "disk9s2", group, "")
     root = dict(system, DeviceIdentifier="disk9s2s1", VolumeUUID=str(uuid.uuid4()),
                 MountPoint="/", APFSSnapshot=True, WritableVolume=False)
+    root.update(APFSSnapshotUUID=root["VolumeUUID"], APFSSnapshotName="test-stock-snapshot")
     data = vol("Data","disk9s3",group,"/System/Volumes/Data")
     data["WritableVolume"] = True
     original = vol("Macintosh HD", "disk9s5", str(uuid.uuid4()), "")
@@ -30,7 +31,8 @@ def fixtures():
                  APFSVolumeUUID=v["VolumeUUID"]) for v,r in ((system,"System"),(data,"Data"),(original,"System"))]
     return dict(root=root, data=data, system=system, original=original,
                 apfs={"Containers":[dict(ContainerReference="disk9",Volumes=rows)]},
-                snapshots={"Snapshots":[dict(SnapshotUUID=root["VolumeUUID"])]})
+                snapshots={"Snapshots":[dict(SnapshotUUID=root["APFSSnapshotUUID"],
+                                             SnapshotName=root["APFSSnapshotName"])]})
 
 
 def run(kit):
@@ -48,18 +50,21 @@ case "$*" in
  "info -plist disk9s2") f=system;;
  "info -plist disk9s5") f=original;;
  "apfs list -plist") f=apfs;;
- "apfs listSnapshots -plist disk9s2") f=snapshots;;
+ "apfs listSnapshots -plist disk9s2") echo 'A disk with a mount point is required (-69854)' >&2; exit 1;;
+ "apfs listSnapshots -plist /") f=snapshots;;
  *) exit 3;;
 esac
 cat "$FIX/$f"
 ''')
         (work/"bputil").write_text('''#!/bin/bash
+touch "$FIX/policy-read"
 if [ "$3" = "$ORIG" ]; then echo "Security Mode: $ORIGMODE"; elif [ "$3" = "$LABGROUP" ]; then
 echo "Security Mode: $LABMODE"; echo "Custom boot (coih): $REF"; else exit 3; fi
 ''')
         for name in ("bputil","diskutil"):
             (work/name).chmod(0o700)
         base=fixtures()
+        member=base["snapshots"]["Snapshots"][0]
         cases=[("good",None,None,None,True),
                ("wrong running OS","root","VolumeName","Macintosh HD",False),
                ("other data group","data","APFSVolumeGroupID",str(uuid.uuid4()),False),
@@ -67,6 +72,14 @@ echo "Security Mode: $LABMODE"; echo "Custom boot (coih): $REF"; else exit 3; fi
                ("wrong original","original","VolumeName","Other",False),
                ("incorrect system UUID","system","VolumeUUID",str(uuid.uuid4()),False),
                ("snapshot missing","snapshots","Snapshots",[],False),
+               ("missing running UUID","root","APFSSnapshotUUID","",False),
+               ("ordinary volume UUID cannot substitute","root","APFSSnapshotUUID",str(uuid.uuid4()),False),
+               ("duplicate snapshot","snapshots","Snapshots",[member,member],False),
+               ("snapshot name on wrong UUID","snapshots","Snapshots",
+                [dict(member,SnapshotName="different"),dict(member,SnapshotUUID=str(uuid.uuid4()))],False),
+               ("malformed inventory","snapshots","Snapshots","invalid",False),
+               ("other snapshots allowed","snapshots","Snapshots",
+                [dict(member,SnapshotName="different",SnapshotUUID=str(uuid.uuid4())),member],True),
                ("original policy","env","ORIGMODE","Reduced",False),
                ("lab policy","env","LABMODE","Permissive",False),
                ("old custom object","env","REF","present",False)]
@@ -80,9 +93,19 @@ echo "Security Mode: $LABMODE"; echo "Custom boot (coih): $REF"; else exit 3; fi
                 data[which][key]=value
             for f,record in data.items():
                 (work/f).write_bytes(plistlib.dumps(record))
+            policy_read=work/"policy-read"
+            policy_read.unlink(missing_ok=True)
+            if name=="good":
+                old_call=guard.replace("apfs listSnapshots -plist /)", 'apfs listSnapshots -plist "$sysdev")')
+                assert old_call != guard
+                old=subprocess.run(["/bin/bash"],input=old_call.encode(),env=env,capture_output=True,timeout=12)
+                if not old.returncode or b"-69854" not in old.stderr or policy_read.exists():
+                    raise ValueError("Unmounted-System regression failed")
             result=subprocess.run(["/bin/bash"],input=guard.encode(),env=env,capture_output=True,timeout=12)
             if (result.returncode==0)!=expected or result.stdout:
                 raise ValueError(f"Stock guard {name}: {result.stderr[-150:]!r}")
+            if not expected and (which=="snapshots" or key=="APFSSnapshotUUID") and policy_read.exists():
+                raise ValueError("Failed snapshot check reached the policy read")
         # Exercise the real one-paste decoder, hash and shell quoting with the
         # privileged stage replaced by a harmless receipt. No sudo or disk writes outside scratch.
         command=shlex.split((kit/"stock-command.txt").read_text())[3]
@@ -90,14 +113,14 @@ echo "Security Mode: $LABMODE"; echo "Custom boot (coih): $REF"; else exit 3; fi
         command="set -eu; umask 077; "+command[start:]
         command=command.replace("/private/tmp/ilinux-usb1.",str(work/"decode."))
         command=command.replace('/bin/bash "$t/stage.sh" --stage','printf VERIFIED')
-        packed=(kit/"ilinux-usb1.zip").read_bytes()
+        packed=(kit/"ilinux-usb1-stock-v2.zip").read_bytes()
         for body,ok in ((packed,True),(packed[:-1],False),(packed+b"x",False)):
             with tempfile.TemporaryFile(dir=work) as src:
                 src.write(body);src.seek(0)
                 proc=subprocess.run(["/bin/bash","-c",command],stdin=src,capture_output=True,timeout=15)
             if (proc.returncode==0)!=ok or (proc.stdout==b"VERIFIED")!=ok or list(work.glob("decode.*")):
                 raise ValueError("One-paste decoder or cleanup")
-        with zipfile.ZipFile(kit/"ilinux-usb1.zip") as archive:
+        with zipfile.ZipFile(kit/"ilinux-usb1-stock-v2.zip") as archive:
             assert archive.testzip() is None
             assert hashlib.sha256(archive.read("enroll.sh")).hexdigest() in (kit/"recovery-command.txt").read_text()
         # Reuse previous paired Recovery and decoder exercises on the rendered scripts.
@@ -113,7 +136,7 @@ echo "Security Mode: $LABMODE"; echo "Custom boot (coih): $REF"; else exit 3; fi
         subprocess.run(["/usr/bin/python3","-IB",str(work/"test_classifier.py"),"--candidate",
                         str(ROOT/"build/j716c-ram2-upstream-comparison/usb-stage1-layout-only.macho"),
                         "--classifier",str(kit/"classifier/usb1-classify"),"-q"],check=True)
-    print("10 stock role/policy cases, 3 one-paste cases, Recovery and classifier suites passed")
+    print(f"{len(cases)} stock cases, unmounted-System regression, 3 one-paste cases, Recovery and classifier suites passed")
 
 
 if __name__ == "__main__":

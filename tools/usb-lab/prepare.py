@@ -14,6 +14,7 @@ ROOT = HERE.parents[1]
 IMAGE = ROOT / "build/j716c-ram2-upstream-comparison/usb-stage1-layout-only.macho"
 IMAGE_SHA = "69f90c75f7ba2bb201d90061b235e414db2aacbecd6d474e388afa8122ff9e59"
 RAM2 = ROOT / "tools/ram2-enrollment"
+STOCK_ARCHIVE = "ilinux-usb1-stock-v2.zip"
 
 
 def sha(data):
@@ -51,7 +52,7 @@ def prepare(out):
     (out / "verify_selected.py").write_text(render("verify_selected.py").replace(base["M5_HELPER"], helper_sha))
     members = {"stage.sh": stock.encode(), "enroll.sh": writer.encode(),
                "publish": (out / "publish").read_bytes(), "usb1.macho": image}
-    archive = out / "ilinux-usb1.zip"
+    archive = out / STOCK_ARCHIVE
     with zipfile.ZipFile(archive, "x") as zipped:
         for name, data in members.items():
             entry = zipfile.ZipInfo(name)
@@ -74,7 +75,7 @@ def prepare(out):
         '/bin/chmod 700 "$t/publish"; /bin/bash "$t/stage.sh" --stage'
     )
     import shlex
-    stock_command = "/usr/bin/sudo /bin/bash -c " + shlex.quote(shell) + ' < "$HOME/Downloads/ilinux-usb1.zip"'
+    stock_command = "/usr/bin/sudo /bin/bash -c " + shlex.quote(shell) + f' < "$HOME/Downloads/{STOCK_ARCHIVE}"'
     recovery_command = (
         '(f="/Volumes/iLinux Boot Lab - Data/iLinux-USB1/enroll.sh"; '
         f'[ "$(/sbin/sha256 -q "$f")" = "{writer_sha}" ] && /bin/bash -n "$f" && '

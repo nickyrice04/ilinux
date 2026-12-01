@@ -1,5 +1,7 @@
 # Community USB boot rehearsal for J716c
 
+**Stock staging update after the first visit.** The v1 stock kit stopped on an unmounted APFS System device before publishing any files. Use the v2 stock ZIP and stock copy page for the next visit. The USB payload and the storage isolation results below still apply. [M1's report](26b131-usb1-stock-return-m1-2026-12-01.md) · [Replacement stock kit](26b131-usb1-stock-v2.json)
+
 December 1, 2026. The next restart can be used to restore the stock 26B131 Lab and stage USB1 from that same desktop. M1 needs the private transfer bundle and the two copy texts before shutdown. Physical USB contact, loaded firmware, secondary-core work, GPU operation and Omarchy performance are outstanding. [M1 handoff](../../tools/m1n1-client/26b131-usb1-lab-handoff.md) · [Artifact and test receipt](26b131-usb1-receipt.json)
 
 ## What changed after M1's source review

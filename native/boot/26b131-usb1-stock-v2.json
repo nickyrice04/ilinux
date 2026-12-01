@@ -1,0 +1,58 @@
+{
+  "schema": "ilinux-usb1-stock-v2-receipt",
+  "m1_last_report": "de96bc3",
+  "replacement": {
+    "ilinux-usb1-stock-v2.zip": {
+      "bytes": 696275,
+      "sha256": "2c5f0972169d5e6c3d9176de8ff5ef24f15395da15f09d9e99bcd839625ddf79"
+    }
+  },
+  "archive_members": {
+    "stage.sh": {
+      "bytes": 11398,
+      "sha256": "b0f3f89531d504df5917ba596accaf7aa63a14f8e728e2dd8b5c906d3d9928e8"
+    },
+    "enroll.sh": {
+      "bytes": 9390,
+      "sha256": "471af612049e522f9e68368475a60f6c51cdac7dd176afaffa8d3ea86b2cd0a5"
+    },
+    "publish": {
+      "bytes": 33576,
+      "sha256": "1548b23e5f64131d4d6e658d5fb392d171225f02fa4c446b22fd7ad4caeea112"
+    },
+    "usb1.macho": {
+      "bytes": 153190400,
+      "sha256": "69f90c75f7ba2bb201d90061b235e414db2aacbecd6d474e388afa8122ff9e59"
+    }
+  },
+  "commands": {
+    "stock-command.txt": {
+      "bytes": 847,
+      "sha256": "745d179ecce7401d88be1e882694eb145460d1ba23f691b9683b700ada7fe7ca"
+    },
+    "recovery-command.txt": {
+      "bytes": 217,
+      "sha256": "c207d7df6dca398ab90c437c3ff6f8a53fe992621d6e8dd056e25b78064277db"
+    }
+  },
+  "retained_diagnostic": {
+    "bytes": 18377034,
+    "sha256": "313cffae2b60a913c6468b722063c1880a233dcd344b78bc75568c733e528f72"
+  },
+  "snapshot_probe": {
+    "running_volume": "Macintosh HD",
+    "actual_running_root_membership_passed": true,
+    "mounted_lab_plist_list_exit": 0,
+    "stock_lab_running_snapshot_v2_tested": false
+  },
+  "tests": {
+    "stock_cases": 16,
+    "unmounted_device_regression": 1,
+    "copy_cases": 3,
+    "recovery_tests": 4,
+    "classifier_tests": 7
+  },
+  "live_staging": false,
+  "enrollment": false,
+  "native_boot": false
+}

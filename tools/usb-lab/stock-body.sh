@@ -2,9 +2,28 @@
 DATA=/System/Volumes/Data
 KIT="$DATA/iLinux-USB1"
 
+running_snapshot_uuid() {
+    local root="$1" current name snapshots count i row found=0
+    current=$(plist "$root" APFSSnapshotUUID string) && [[ "$current" =~ $UUID ]] ||
+        stop 'running snapshot UUID'
+    name=$(plist "$root" APFSSnapshotName string) && [ -n "$name" ] || stop 'running snapshot name'
+    snapshots=$(/usr/sbin/diskutil apfs listSnapshots -plist /) || stop 'mounted snapshot inventory'
+    count=$(plist "$snapshots" Snapshots array) || stop 'snapshot array'
+    [[ "$count" =~ ^[0-9]{1,3}$ ]] && [ "$count" -le 256 ] || stop 'snapshot count'
+    for ((i=0;i<count;i++)); do
+        row="Snapshots.$i"
+        [ "$(plist "$snapshots" "$row.SnapshotUUID" string)" = "$current" ] || continue
+        [ "$(plist "$snapshots" "$row.SnapshotName" string)" = "$name" ] ||
+            stop 'running snapshot name mismatch'
+        found=$((found+1))
+    done
+    [ "$found" = 1 ] || stop 'running snapshot membership'
+    printf '%s' "$current"
+}
+
 guard_stock() {
-    local root data inventory ct container_index=-1 volume_count container_count n i row dev
-    local sysdev origdev='' sys orig rg dg og snapshots found=0 current raw
+    local root data inventory ct container_index=-1 volume_count container_count i row dev
+    local sysdev origdev='' sys orig rg dg og current raw
     [ "$(/usr/bin/id -u)" = 0 ] && [ "$(/usr/sbin/sysctl -n hw.model)" = Mac17,6 ] &&
         [ "$(/usr/bin/sw_vers -buildVersion)" = 26B131 ] || stop 'stock desktop or build'
     root=$(mount_info /) && data=$(mount_info "$DATA") || stop 'running mounts'
@@ -28,15 +47,7 @@ guard_stock() {
         [ "$(plist "$sys" Internal bool)" = true ] &&
         [ "$(plist "$sys" APFSContainerReference string)" = "$ct" ] &&
         [ "$(plist "$data" APFSContainerReference string)" = "$ct" ] || stop 'signed system group'
-    current=$(plist "$root" VolumeUUID string)
-    [[ "$current" =~ $UUID ]] || stop 'snapshot identity'
-    snapshots=$(/usr/sbin/diskutil apfs listSnapshots -plist "$sysdev") || stop 'snapshot inventory'
-    n=$(plist "$snapshots" Snapshots array)
-    [[ "$n" =~ ^[0-9]{1,3}$ ]] && [ "$n" -le 256 ] || stop 'snapshot count'
-    for ((i=0;i<n;i++)); do
-        if [ "$(plist "$snapshots" "Snapshots.$i.SnapshotUUID" string)" = "$current" ]; then found=$((found+1)); fi
-    done
-    [ "$found" = 1 ] || stop 'running snapshot membership'
+    current=$(running_snapshot_uuid "$root") || stop 'snapshot binding'
     inventory=$(/usr/sbin/diskutil apfs list -plist) || stop 'APFS inventory'
     container_count=$(plist "$inventory" Containers array)
     [[ "$container_count" =~ ^[0-9]{1,3}$ ]] && [ "$container_count" -le 128 ] || stop 'container count'
