@@ -43,3 +43,20 @@ A physical test needs independently visible milestones and bounded recovery.
 The Stage1 fileset structure and separate Stage2 role can be checked offline;
 firmware admission, the live Aura transport, Apple silicon peripherals and
 performance remain physical checks.
+
+## Static ANS exclusion for the embedded diagnostic
+
+Run from the repository root:
+
+```sh
+python3 -I -B tools/j716c-ram-diagnostic-offline/test_prepare_dt.py
+python3 -I -B tools/j716c-ram-diagnostic-offline/prepare_dt.py \
+  --output build/j716c-26b131-diagnostic-dt-v1
+```
+
+Use a fresh output directory. The projection reads only the pinned reference
+DT, removes both DROM properties and disables the exact onboard ANS node.
+It preserves the SART binding, watchdog and the complete 18-CPU topology.
+The private DT and receipt stay in the ignored build directory. Run this only
+for offline preparation. Runtime DT fixups, the Linux driver's probe behavior,
+storage isolation and the physical boot remain untested.

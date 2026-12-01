@@ -1,5 +1,15 @@
 # Progress Log
 
+### M5 — 26B131 stock baseline reconciled, November 30
+
+Post-return guarded read reports the Lab custom reference absent. Mounted
+Lab remains 26B131. Shared firmware is 20457.41.3. The running Original
+OS loader is 18000.161.10. The Lab’s loaded OS firmware is still unmeasured.
+New 9da inline-parser VM tests and private J716c DT projection passed.
+The projection preserves all 18 CPU nodes while excluding the onboard ANS
+node from Linux’s static probe path. Native boot and performance are NOT RUN.
+[Decision and offline evidence](native/boot/26b131-j716c-inline-next.md).
+
 ### M1 — Stock Lab 26B131 boot and Macintosh HD/default return confirmed, November 30
 
 Human confirmed one Lab-only Full Security GUI change. Apple-menu Restart

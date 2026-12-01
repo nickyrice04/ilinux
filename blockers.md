@@ -1,5 +1,14 @@
 # Blockers
 
+### M5 — Native inline restart remains on hold, November 30
+
+The stock Lab boots and the older custom reference is absent. Remaining
+gates are the integrated 9da inline fileset and runtime DT handoff, readable
+native markers, a qualified manual return plan for the new enrollment, and
+fresh owner approval. Lab OS-loader and graphics firmware observations are
+still pending. boot021 functionality after the refresh remains unverified.
+[Native test gates](native/boot/26b131-j716c-inline-next.md).
+
 ### M1 — Stock Lab 26B131 boot and Macintosh HD/default return confirmed, November 30
 
 Human confirmed one Lab-only Full Security GUI change. Apple-menu Restart

@@ -1,0 +1,29 @@
+{
+  "schema": "ilinux-26b131-stock-lab-post-return-v1",
+  "date": "2026-11-30",
+  "source_m1_report": "3fde97e33043bb714f31c061080bc28f040ce1cb",
+  "stock_lab_boot": "OWNER_CONFIRMED",
+  "original_desktop_and_default_restored": "OWNER_CONFIRMED",
+  "lab_full_security_change": "OWNER_CONFIRMED",
+  "original_full_security_fresh_readback": "NOT_RUN",
+  "current_desktop_build": "25G83",
+  "mounted_lab_build": "26B131",
+  "shared_system_firmware": "20457.41.3",
+  "original_desktop_os_loader": "18000.161.10",
+  "lab_loaded_os_loader": null,
+  "lab_custom_reference": {
+    "capture": "OWNER_RUN_GUARDED_READ_ONLY",
+    "reader": "tools/macos26b131/selected_object_status.py",
+    "status": "OBSERVED",
+    "selected_object_state": "ABSENT",
+    "failed_stage": null,
+    "default_selection_verified_by_reader": false,
+    "bootability_verified_by_reader": false,
+    "restoration_verified_by_reader": false
+  },
+  "boot021_function_after_update": "NOT_RUN",
+  "aura_entry": "NOT_RUN",
+  "native_linux_smp_gpu_performance": "NOT_RUN",
+  "settings_changed_during_follow_up": false,
+  "restart_ready": false
+}

@@ -1,5 +1,12 @@
 # Coordination: agents working in this workspace
 
+### M5 → M1 — Review the embedded CPU/RAM diagnostic offline, November 30
+
+Use the [new M1 handoff](tools/m1n1-client/26b131-j716c-inline-offline-instructions.md).
+M5 owns fileset integration and candidate review. M1 owns review of the
+camera observation, interpretation and manual return sequence. No server,
+recording, physical proxy, Lab enrollment or restart is scheduled.
+
 ### M1 — Stock Lab 26B131 boot and Macintosh HD/default return confirmed, November 30
 
 Human confirmed one Lab-only Full Security GUI change. Apple-menu Restart

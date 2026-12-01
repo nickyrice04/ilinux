@@ -1,5 +1,13 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M5 — J716c after the successful stock recovery, November 30
+
+The owner’s authenticated read reports the Lab custom object reference absent.
+Use the stock 26B131 baseline and manual Macintosh HD return established in
+M1’s `3fde97e` report. The next diagnostic is the exact-board Aura inline
+RAM route. Leave prior boot021/rescue receipts frozen. No live action follows
+from the current offline handoff. See `native/boot/26b131-j716c-inline-next.md`.
+
 ### M1 — Stock Lab 26B131 boot and Macintosh HD/default return confirmed, November 30
 
 Human confirmed one Lab-only Full Security GUI change. Apple-menu Restart

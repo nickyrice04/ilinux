@@ -1,5 +1,13 @@
 # Decisions Log
 
+### M5 — Use the first custom restart to measure CPU/RAM, November 30
+
+Reuse exact-board Aura and the matched 16 KiB kernel. Embed a small Linux
+diagnostic in the planned Lab-only candidate. One observation can distinguish
+loader entry, PID 1 and CPU/RAM completion without requiring physical USB.
+Defer the full Omarchy root until this path is qualified. The stock Lab repair
+authorization is complete. [Decision](native/boot/26b131-j716c-inline-next.md).
+
 ### M1 — Stock Lab 26B131 boot and Macintosh HD/default return confirmed, November 30
 
 Human confirmed one Lab-only Full Security GUI change. Apple-menu Restart
