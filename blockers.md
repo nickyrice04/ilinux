@@ -1,5 +1,13 @@
 # Blockers
 
+### M1 — RAM2 page ready; result and exact readback outstanding, December 1
+
+Reviewed one-line RAM2 copy transport active at explicit owner request. Current
+M5 stock/staging/policy readiness attributed to the owner's M5-directed visit,
+not a new M1 live query or visible main release. Guarded enrollment result and
+exact installed/default readback remain outstanding. No native boot cue.
+Evidence: native/boot/26b131-ram2-m1-page-ready-2026-12-01.json.
+
 ### M1 — Stock boot reported; final stock/readback gates remain, December 1
 
 Human reports Lab 26B131 boot and Macintosh HD desktop/default return. Lab Full

@@ -1,5 +1,14 @@
 # Coordination: agents working in this workspace
 
+### M1 — RAM2 short copy URL active, December 1
+
+At direct owner request, serving only reviewed RAM2 copy page/command using
+654e413 bytes. Owner reports M5-directed visit/security step; no newer M5 main
+commit visible at intake. Two bodies/textarea exact and seven refusals PASS.
+Enrollment result pending; recording off, no Linux cue. Stop server at closure,
+then M5 exact installed/default qualification. Consumed stock receipts unchanged.
+Evidence: native/boot/26b131-ram2-m1-page-ready-2026-12-01.json.
+
 ### M1 — Stock Lab/Original return handoff to M5, December 1
 
 Human reports Lab stock macOS/build 26B131 and Macintosh HD desktop/default via

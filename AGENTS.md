@@ -1,5 +1,18 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — Reviewed RAM2 copy server ready at owner request, December 1
+
+Owner reports M5 directed this visit/security step and explicitly asks to serve.
+No new M5 commit visible beyond 46635e9 at intake; reuse 654e413 exact bytes.
+Fresh restricted server: two bodies/textarea exact, seven refusals PASS; old
+RAM1 routes closed. Writer/command unchanged, no repeated offline suites.
+Nine closed stock-session files unchanged, two metadata pinned; no receipt reset.
+Recording off; enrollment result pending. No M1 target query/restart/VM or Linux
+cue. Current M5 staging/policy qualification not independently queried by M1.
+Stop server after visit; Macintosh HD/default return and exact RAM2 readback
+remain before any native cue. Evidence:
+native/boot/26b131-ram2-m1-page-ready-2026-12-01.json.
+
 ### M1 — Stock Lab boot and Macintosh HD return reported, December 1
 
 Human reports Full Security change and Lab macOS desktop, then bounded volume/

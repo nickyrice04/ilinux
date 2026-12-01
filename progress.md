@@ -1,5 +1,14 @@
 # Progress Log
 
+### M1 — RAM2 reviewed page served, December 1
+
+Owner explicitly requested server after reported M5 direction/security step.
+Reused exact reviewed writer/command; no repeated suite. Fresh short page/raw
+command: two exact HTTP bodies/textarea and seven refusals PASS. Nine closed
+stock files unchanged/two metadata pinned. Recording off; enrollment outcome,
+installed readback and native RAM2 pending. No new Linux cue. Evidence:
+native/boot/26b131-ram2-m1-page-ready-2026-12-01.json.
+
 ### M1 — Stock fallback desktop/build observed by human, December 1
 
 Human reports applying Full Security and booting Lab; volume/build transcription

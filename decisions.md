@@ -1,5 +1,14 @@
 # Decisions Log
 
+### M1 — Honor direct server request with previously reviewed bytes, December 1
+
+Serve the exact RAM2 transport from 654e413 after the owner reports M5 direction
+and completed security step. No new suite, source repair or old-receipt reset.
+Keep target/image/policy guards intact, record enrollment result, then return
+Macintosh HD/default and require exact RAM2 readback before any Linux cue.
+Only copy text is served; recording off and native RAM2 NOT RUN at this point.
+Evidence: native/boot/26b131-ram2-m1-page-ready-2026-12-01.json.
+
 ### M1 — Combine stock boot/return evidence; defer new RAM2 actions, December 1
 
 Record the human-reported stock Lab 26B131 desktop and Macintosh HD/default
