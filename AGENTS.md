@@ -1,5 +1,18 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — USB1 readback reported PASS; bounded sender ready, December 1
+
+Owner reports all exact M5 USB1/policy/saved-default checks PASS; raw result not
+received by M1. New original one-shot supervisor: six fake-only methods and 16
+synthetic identity methods PASS, exact source/payload and offline preflight PASS.
+234 upstream/rendered Python files compile as data; no upstream execution or USB
+discovery/open. Whole process group gets 90 seconds, full submitted-image readback,
+filtered events and no resend. 23 closed enrollment files unchanged; old server off.
+Owner already requests one native trial; physical recording/timer/cable readiness
+pending. Arm before one Lab selection/120-second observation; no repeat permission.
+Native remains NOT RUN. Report: native/boot/26b131-usb1-sender-m1-2026-12-01-ready.md
+and JSON. Existing bootstrap includes heap setup/PMU panic-counter reset.
+
 ### M1 — USB1 writer/return confirmed; exact readback next, December 1
 
 Owner clarifies final USB1 writer-finished marker and Macintosh HD desktop/default

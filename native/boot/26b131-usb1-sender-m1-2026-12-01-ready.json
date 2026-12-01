@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-01",
+  "source_python_syntax_files": 234,
+  "supervisor_methods": 6,
+  "usb_identity_methods": 16,
+  "results": "PASS",
+  "offline_check": "PASS",
+  "usb_discovery": false,
+  "port_opened": false,
+  "preserved_closed_enrollment_files": 23,
+  "closed_enrollment_unchanged": true,
+  "schema": "ilinux-usb1-m1-sender-ready-v1",
+  "readback": "HUMAN_REPORTED_M5_CHECK_PASS",
+  "raw_readback_received": false,
+  "readback_fields": {
+    "phase_verified": true,
+    "exact_usb1": true,
+    "original_policy": "Full",
+    "lab_policy": "Permissive",
+    "lab_kernel_ctrr": "Enabled",
+    "saved_default": "Macintosh HD"
+  },
+  "one_shot": true,
+  "sender_deadline_s": 90,
+  "human_observation_limit_s": 120,
+  "native": "NOT_RUN",
+  "physical_readiness": "OWNER_PREPARING",
+  "native_permission_already_explicit": true,
+  "upstream_executed_during_preparation": false
+}
