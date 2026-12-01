@@ -1,0 +1,45 @@
+{
+  "schema": "ilinux26b131-stock-lab-recovery-m1-result-v1",
+  "date": "2026-11-30",
+  "source_handoff": "68b969f",
+  "temporary_default_authorization": "native/boot/26b131-stock-lab-temporary-default-authorization-2026-11-30.json",
+  "status": "STOCK_LAB_BOOT_AND_ORIGINAL_RETURN_HUMAN_CONFIRMED",
+  "evidence_kind": "Human reports in M1 chat; no raw capture or M1 target query",
+  "lab_policy_change": "HUMAN_CONFIRMED_FULL_SECURITY_SUCCESS",
+  "stock_lab_runtime": {
+    "volume_name": "iLinux Boot Lab",
+    "product_version": "27.2.1",
+    "build_version": "26B131",
+    "status": "HUMAN_CONFIRMED"
+  },
+  "original_return": {
+    "desktop": "HUMAN_CONFIRMED",
+    "default_restored": "HUMAN_CONFIRMED",
+    "reply": "Macintosh HD desktop and default restored",
+    "independent_m1_readback": "NOT RUN"
+  },
+  "unknown": [
+    "Intermediate custom-error recurrence",
+    "Independent default-disk and Recovery-pairing readback",
+    "Current selected custom-object reference",
+    "Lab loaded firmware and GPU/DCP identities",
+    "Post-event independent Original policy readback"
+  ],
+  "checks_not_run": [
+    "Linux kernel/PID1",
+    "Online CPUs and Linux liveness",
+    "Native Linux version",
+    "Physical USB",
+    "SMP",
+    "GPU",
+    "Performance",
+    "boot021 function",
+    "Aura entry"
+  ],
+  "m1_target_commands": false,
+  "installer_retry": false,
+  "automatic_retry": false,
+  "prior_receipts": "PRESERVED",
+  "session": "COMPLETE",
+  "next_owner": "M5: reconcile selected-object, Lab runtime-firmware and policy evidence before a separately reviewed custom proposal; no automatic boot."
+}

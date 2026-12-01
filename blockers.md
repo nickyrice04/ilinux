@@ -1,19 +1,23 @@
 # Blockers
 
-### M1 — Temporary Lab default explicitly authorized, November 30
+### M1 — Stock Lab 26B131 boot and Macintosh HD/default return confirmed, November 30
 
-Human approved temporarily selecting existing iLinux Boot Lab as default to
-enter its paired Recovery, the already approved Lab-only Full Security change
-and one stock Lab boot, then Macintosh HD return/default restoration. Original
-security is unchanged in scope. This supersedes only the earlier default-disk
-restriction; no repeated permission is needed for that exact sequence.
+Human confirmed one Lab-only Full Security GUI change. Apple-menu Restart
+returned to Startup Options; one iLinux Boot Lab -> Continue selection reached
+macOS. Bounded human Terminal readback reports running volume iLinux Boot Lab,
+27.2.1/build26B131. Human then explicitly confirmed Macintosh HD desktop and
+default restored. Temporary Lab-default scope was separately authorized; it
+supersedes only the earlier default-change restriction for this completed visit.
 
-M1 guided the human to Startup Disk and a clearly named Lab selection, stopping
-before Restart to identify the available control. No completed default/policy
-change, stock boot or return is yet reported. Linux/custom enrollment/USB and
-performance NOT RUN; no M1 target command or installer retry. Prior receipts
-remain intact. Authorization:
-native/boot/26b131-stock-lab-temporary-default-authorization-2026-11-30.json.
+These are human observations, not new M1 target queries/raw captures. No proof
+of current custom-reference cleanup, boot021/Aura function, loaded Lab firmware
+or exact Recovery pairing is claimed. Original security remains excluded from
+changes; its prior Full observation is not a new post-event policy measurement.
+Linux/native version/SMP/GPU/USB/performance NOT RUN. No M1 restart, server,
+proxy, enrollment, installer retry, volume operation or spent-receipt replay.
+Prior evidence remains intact. M5 owns follow-up readback/analysis before any
+separate custom proposal; no further boot or automatic retry is authorized here.
+Result: native/boot/26b131-stock-lab-recovery-m1-2026-11-30.md and JSON.
 
 ### M1 — Lab recognized; startup-disk prerequisite needs scope clarification, November 30
 
