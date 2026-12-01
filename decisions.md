@@ -1,5 +1,14 @@
 # Decisions Log
 
+### M1 — Close stock refusal without treating root status as repair, December 1
+
+Record human-reported mounted-root query exit 0 and Macintosh HD desktop/default
+return separately from photo-observed split-option usage/exit 1 and original
+unmounted-target -69854. Preserve historical refusal report, close/freeze the
+visit and hand M5 the offline binding/fixture/repinning work. No staging retry,
+Recovery enrollment or Linux cue. Prior receipts unchanged; media stays private.
+Follow-up: native/boot/26b131-usb1-stock-return-m1-2026-12-01.md and JSON.
+
 ### M1 — Preserve USB1 preflight refusal and stop old pages, December 1
 
 Treat photo's snapshot-query error as a stager/environment contract failure,

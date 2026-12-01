@@ -1,5 +1,14 @@
 # Progress Log
 
+### M1 — Mounted-root status and safe USB1 stock return recorded, December 1
+
+Human reports root listSnapshots exit 0 without plist flag; first diagnostic
+photo was split-option usage/exit 1. No metadata captured or repair qualified.
+Macintosh HD desktop/default confirmed, no independent M1 policy/default query.
+Server stopped; 26 private files frozen, 918 checks/26 groups unchanged.
+USB1 staging retry/enrollment/physical USB/native NOT RUN. Follow-up:
+native/boot/26b131-usb1-stock-return-m1-2026-12-01.md and JSON.
+
 ### M1 — USB1 stock query failed before publication, December 1
 
 Photo confirms mount-point-required -69854 at snapshot query, then guarded

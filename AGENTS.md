@@ -1,5 +1,15 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — USB1 read-only root query succeeds; return confirmed, December 1
+
+Owner reports listSnapshots / exit 0 without plist output; earlier split-option
+usage/exit 1 is separate. Snapshot schema/membership and repaired stager remain
+unqualified. Macintosh HD desktop/default human-confirmed; independent final
+readback pending M5. Old server closed, 26 session files frozen, 918 prior checks
+unchanged. No staging retry, enrollment, USB transfer or native USB1. M5 owns
+offline snapshot binding/fixture repair and regenerated pins. Follow-up:
+native/boot/26b131-usb1-stock-return-m1-2026-12-01.md and JSON.
+
 ### M1 — USB1 stock preflight refused; no persistent staging, December 1
 
 Photo shows snapshot inventory error -69854: mounted target required, followed

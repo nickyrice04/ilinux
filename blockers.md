@@ -1,5 +1,14 @@
 # Blockers
 
+### M1 — Root status succeeds; snapshot binding repair still required, December 1
+
+Mounted-root listSnapshots without plist flag returns human-reported 0. This
+does not qualify the required plist schema or running-snapshot identifier/member
+binding. M5 must repair the stager and mock and regenerate pins; no live bypass.
+Macintosh HD desktop/default return confirmed by owner; independent state check
+remains M5 work. USB1 enrollment/native NOT RUN, old pages closed. Follow-up:
+native/boot/26b131-usb1-stock-return-m1-2026-12-01.md and JSON.
+
 ### M1 — Stock snapshot argument needs real-environment qualification, December 1
 
 Underlying-System listSnapshots call fails -69854 because mounted target is

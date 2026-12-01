@@ -1,5 +1,14 @@
 # Coordination: agents working in this workspace
 
+### M1 — USB1 stock visit closed; M5 owns offline repair, December 1
+
+Corrected read-only mounted-root query exit 0 reported; no plist/schema or
+membership proof. Owner confirms Macintosh HD desktop/default return. Session
+closed, old server off; 26 evidence files frozen and 918 prior checks unchanged.
+No retry/enrollment/native cue. M5 qualifies snapshot binding and error fixture,
+regenerates kit pins, and may independently check return state read-only.
+Follow-up: native/boot/26b131-usb1-stock-return-m1-2026-12-01.md and JSON.
+
 ### M1 — USB1 staging refusal handed to M5 for offline correction, December 1
 
 Photo-observed -69854 snapshot inventory/stock-preflight stop; persistent kit
