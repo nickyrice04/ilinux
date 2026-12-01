@@ -1,5 +1,13 @@
 # Coordination: agents working in this workspace
 
+### M1 — USB1 transfer prerequisite complete, December 1
+
+Outer ZIP and both inner files match published pins; stager/writer and image
+verified without execution. Pages reachable, binaries kept separate. M1 guides
+owner's named-Lab Full/stock-desktop visit next; no target action yet. Recording
+off and Original Full retained. No Linux cue or receipt reset. Evidence:
+native/boot/26b131-usb1-m1-delivery-ready-2026-12-01.json.
+
 ### M1 — USB1 preparation awaits private delivery, December 1
 
 d9d8324 copy pages rendered/served byte-exact; writer matches receipt. Required

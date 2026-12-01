@@ -1,5 +1,13 @@
 # Progress Log
 
+### M1 — USB1 delivery and inner image verify, December 1
+
+Outer/inner ZIP and Stage2 hashes PASS; inner ZIP stays intact. Exact member
+names, source-matched stock/writer scripts, two syntax checks and Stage1 image
+digest PASS. Both copy pages reachable. No target script/sender executed;
+stock visit ready for owner, physical outcomes pending. Evidence:
+native/boot/26b131-usb1-m1-delivery-ready-2026-12-01.json.
+
 ### M1 — USB1 pages and writer verified; bundle pending, December 1
 
 Two exact copy-page HTTP bodies/textarea roundtrips, eight refusals and three

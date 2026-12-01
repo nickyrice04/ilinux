@@ -1,5 +1,13 @@
 # Decisions Log
 
+### M1 — Proceed to stock visit after exact private delivery, December 1
+
+Accept verified outer/inner transfer, source-matched scripts and Stage1 image
+as the missing preparation prerequisite. Keep inner ZIP intact for delivery to
+the stock Lab Downloads folder and binaries off the text server. Guide the
+owner-ready named Lab stock return; no sender, Linux trial or receipt reset.
+Evidence: native/boot/26b131-usb1-m1-delivery-ready-2026-12-01.json.
+
 ### M1 — Finish text preparation while awaiting private bundle, December 1
 
 Use d9d8324's exact two pages and source-rendered writer; serve text only. Verify

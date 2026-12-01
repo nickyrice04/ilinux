@@ -1,5 +1,15 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — USB1 private delivery verified; stock visit ready, December 1
+
+Outer transfer arrived and hash/length PASS. Expanded once; untouched inner ZIP
+and diagnostic match receipt. Inner member names, stock/writer source equality,
+two Bash syntax checks and 153190400-byte Stage1 digest PASS. Both exact copy
+pages reachable; binary folder separate, no binary served. No upstream host
+replay/USB contact. Owner-ready named Lab stock return is next; recording off,
+Original Full, no Linux cue. All physical outcomes pending. Evidence:
+native/boot/26b131-usb1-m1-delivery-ready-2026-12-01.json.
+
 ### M1 — USB1 copy pages ready; private bundle still needed, December 1
 
 Pulled d9d8324. Two exact text pages/textarea roundtrips and eight HTTP refusals

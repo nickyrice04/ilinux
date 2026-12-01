@@ -1,5 +1,13 @@
 # Blockers
 
+### M1 — USB1 delivery gap closed; physical phases outstanding, December 1
+
+Private outer bundle and both inner files now verified, including image and
+script/source bindings. Pages reachable. Owner's stock Lab return, staging,
+enrollment, exact readback and separate native release remain unobserved.
+No Linux cue follows from delivery verification. Evidence:
+native/boot/26b131-usb1-m1-delivery-ready-2026-12-01.json.
+
 ### M1 — Private USB1 transfer required before stock-return cue, December 1
 
 Exact copy pages/writer are ready. USB1-for-M1.zip and both expected inner files
