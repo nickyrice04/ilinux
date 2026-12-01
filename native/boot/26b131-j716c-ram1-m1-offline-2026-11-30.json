@@ -1,0 +1,69 @@
+{
+  "schema": "ilinux26b131-j716c-ram1-m1-review-v1",
+  "date": "2026-11-30",
+  "reviewed_main": "7c9ea72",
+  "status": "OFFLINE_SOURCE_CHECKS_PASS_WITH_CAPTURE_NOTES_NATIVE_HOLD",
+  "independent_checks": {
+    "handoff_dt_methods": 7,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "python_compile_only": 8,
+    "bash_n": 2,
+    "collector_composition": "PASS",
+    "pure_evidence_header_probe": "PASS_O2_AND_ASAN_UBSAN_WITH_HOST_CPU_SET_ADAPTER"
+  },
+  "source_sha256": {
+    "kernel/experiments/j716c-inline-candidate/README.md": "b9430c0fdfdf248a4056ebbe798a749200acdddddfcf346470fc706d4961f11f",
+    "kernel/experiments/j716c-inline-candidate/assemble.py": "39f0070f076c47663e30f8222dfc9a7950bd3dc4c4523f27e784980f86e0231d",
+    "kernel/experiments/j716c-inline-candidate/aura_diag.h": "495f8ec8ed0cd35bb5025839dc143b5c0ffae37c9a0ad764ac8804dd53879c0d",
+    "kernel/experiments/j716c-inline-candidate/prepare_aura.py": "129af32c8c92d0b11e2523e0f5126c96098b01902e9d3e640896a00d0d386985",
+    "kernel/experiments/j716c-inline-candidate/run.py": "a45d5cdb43762282c3991f29f23524ce5e23246084fa0a7c663c53544446d74a",
+    "kernel/experiments/j716c-inline-candidate/run.sh": "3f9e46b5cef6b50ebf621e60cd1f6fc752d69c722bf01e873dcb7dadb80ad5f3",
+    "kernel/experiments/j716c-inline-collector/README.md": "95f0410d9fea9c05d760b904729ec13827c4c4f4e0e463c1aa853f0ed7cc34de",
+    "kernel/experiments/j716c-inline-collector/boot_check.py": "620177a5cd8c627bfcd3630253b41101b3b88120bf7eeac6748c4888a3fb79f2",
+    "kernel/experiments/j716c-inline-collector/compose.py": "0427c07ddd47e46dd9088c2cf305647bd17eca9016a7163fd7aeb2dab5c2b2e7",
+    "kernel/experiments/j716c-inline-collector/evidence.h": "5908543b3c67d53942e648d691f25d1a1ff9641ebcc215c51654f4a4fab4ec4f",
+    "kernel/experiments/j716c-inline-collector/run.py": "e4ad4498c1497d92c84cb51bcb68f32ae6865828f775b11803c384ae1140cc59",
+    "kernel/experiments/j716c-inline-collector/run.sh": "7f25a0d1ea82d3ece9cde22597a7c9bed1d3f95c497b52e292d4aa0d3ac881e8",
+    "native/boot/26b131-j716c-ram1-offline-2026-11-30.json": "b5a5b689fd7b46de6967d72d9aadf7b8aab0a9dfb00545dd021ad8050284239e",
+    "native/boot/26b131-j716c-ram1.md": "fdc3f46abecb2a5b4dc32bb172e69a76b4ee52fc21c32b10c94a66a0b149d464",
+    "tools/j716c-ram-diagnostic-offline/check_handoff_dt.py": "dc0673e20399ca2ac53f453671ef1171cf747ce86ae7c4a5766726898620ee6f",
+    "tools/j716c-ram-diagnostic-offline/test_aura_gate.c": "6c3d78205c8cee94098025bc151384e304f804090074b82da5058b1e9910cbfc",
+    "tools/j716c-ram-diagnostic-offline/test_check_handoff_dt.py": "8420b47432af086032a486c3fc74f32db498bd9c3d1aea9e2dad7ff3026a5d1e",
+    "tools/m1n1-client/26b131-j716c-ram1-review.md": "343a1a431d4b0d041f359fe23c084a56c0c1fc5274f0f4a441ba52b20b8ac04a"
+  },
+  "expected_private_fileset": {
+    "bytes": 153190400,
+    "sha256": "5a8f3d059a89392c7baad2d56bc53be4b017468df4370a7406daa5148337b578",
+    "independently_recomputed": false
+  },
+  "artifact_limits": "Current private fileset, collector, Image and DT absent at documented paths in three checked local checkouts; VM/build/compiled-libfdt/placement not reproduced.",
+  "capture_notes": [
+    {
+      "id": "RAM1-M1-C1",
+      "file": "kernel/experiments/j716c-inline-collector/evidence.h",
+      "line": 262,
+      "note": "Displayed completion seconds are a nominal loop count; actual elapsed liveness needs recording/raw timestamp evidence or a reviewed elapsed field."
+    },
+    {
+      "id": "RAM1-M1-C2",
+      "file": "kernel/experiments/j716c-inline-candidate/prepare_aura.py",
+      "line": 76,
+      "note": "Include WRONG BOARD and UNEXPECTED BOOT OPTIONS in final operator stop vocabulary."
+    }
+  ],
+  "public_source_read_only": true,
+  "downloaded_code_executed": false,
+  "prior_evidence_files_unchanged": 523,
+  "closed_evidence_files_unchanged": 17,
+  "prior_review_binding": "13 files unchanged",
+  "native_ready": false,
+  "restart_ready": false,
+  "source_changed": false,
+  "vm_started": false,
+  "camera_opened": false,
+  "server_started": false,
+  "target_commands": false,
+  "physical_linux_smp_gpu_performance": "NOT RUN"
+}

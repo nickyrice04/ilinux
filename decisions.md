@@ -1,5 +1,26 @@
 # Decisions Log
 
+### M1 — RAM1 source/capture review complete; native hold, November 30
+
+Reviewed 7c9ea72: seven handoff-DT methods, ten syntax checks, frozen collector
+composition and pure evidence-header probes PASS normal/ASan/UBSan with a host
+CPU-set adapter. No Linux worker/runtime test on M1. Eighteen new pins and
+thirteen prior review pins exact; 523 prior and seventeen closed evidence files
+unchanged. Three public Aura preimages match overlay hashes; additional entry/
+console/storage context read as data only, never executed. Current private
+candidate/Image/DT/root unavailable at documented M1 paths; full build, compiled
+C gate, 128-placement and VM results remain attributed to M5.
+
+No new source correctness blocker found within limits. Capture notes: final
+60 s panel is a nominal counter; use video/raw timestamps for actual elapsed
+liveness. Include WRONG BOARD/UNEXPECTED BOOT OPTIONS in stop vocabulary.
+Runtime gate now reasserts ANS/SART and USB4/SEP/ISP/DROM scope in source;
+physical isolation/display/firmware behavior unverified. Final exact enrollment,
+stock rescue, 120 s/manual deadline/default scope and fresh authorization still
+needed. No server/camera/proxy/VM/settings/Recovery/restart/target command.
+Native Linux/SMP/GPU/performance NOT RUN. Evidence:
+native/boot/26b131-j716c-ram1-m1-offline-2026-11-30.md and JSON.
+
 ### M5 — Make RAM1 refusal and completion visible, November 30
 
 Use the packaged Aurora/Asahi-derived Aura handoff with fixed diagnostic
