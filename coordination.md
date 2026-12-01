@@ -1,5 +1,9 @@
 # Coordination: agents working in this workspace
 
+### M5 — J716c USB loader built, M1 handoff, December 1
+
+RAM2 reached the Aura secondary-start checkpoint. Cooper’s published USB first stage is built and paired offline with his existing graphics second stage and the 21,298,959-byte Linux diagnostic. The M1 task is the new sender and stock-Lab workflow review. M5 owns the exact payload replay and final device-tree checks. No restart cue. [Results, source pins and handoff](native/boot/26b131-ram2-community-usb.md)
+
 ### M1 — RAM2 step-10 video handed to M5, December 1
 
 Owner video confirms RAM2 checkpoints 01–10; no SMP-return or Linux confirmation.

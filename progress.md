@@ -1,5 +1,9 @@
 # Progress Log
 
+### M5 — Cooper's USB first stage and Linux RAM diagnostic built, December 1
+
+Both stage identities checked. The Cooper loader pair passed 26 VM tests. Bourget's comparison build passed 48. The diagnostic recomposed byte-for-byte and four damaged inputs were rejected. Apple’s read-only file inspector accepted the new first-stage layout. Physical USB, Linux entry and core counts on this route remain unmeasured. [Post-RAM2 build and test record](native/boot/26b131-ram2-community-usb.md)
+
 ### M1 — RAM2 visibly progresses to START CORES, December 1
 
 3629 frames/205 text samples reviewed from private 120.958 s video. Exact RAM2

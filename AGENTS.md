@@ -1,5 +1,9 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M5 — Adopt the exact-board community USB boot path, December 1
+
+The RAM2 visit is consumed. Use Cooper’s published USB first stage and host sender on the 26B131 Lab. The private diagnostic is assembled, and loader/transport component tests passed offline. M1 can review in parallel with M5’s remaining integration work. Macintosh HD is the saved default. [Decision and M1 handoff](native/boot/26b131-ram2-community-usb.md)
+
 ### M1 — Native RAM2 reaches step 10; safe return confirmed, December 1
 
 Private 120.958-second video: exact RAM2 Aura banner, checkpoints 01–10, then
