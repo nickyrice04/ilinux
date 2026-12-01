@@ -1,5 +1,13 @@
 # Blockers
 
+### M5 — RAM1 Recovery policy refusal, November 30
+
+Actual policy output from the refused Recovery session was not captured. The
+desktop read of Macintosh HD Full, Lab Reduced and an absent Lab custom
+reference requires local administrator authentication. The parser repair is
+qualified offline only. Native enrollment and boot remain on hold. See
+[the M5 follow-up](native/boot/26b131-j716c-ram1-recovery-followup-2026-11-30.md).
+
 ### M1 — RAM1 Recovery guard refused; Macintosh HD/default return confirmed, November 30
 
 Human confirmed Lab Reduced with optional boxes clear. Long paste display was

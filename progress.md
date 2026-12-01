@@ -1,5 +1,13 @@
 # Progress Log
 
+### M5 — RAM1 policy parser repair tested offline, November 30
+
+The Recovery review copy recognizes the desktop’s Full `false` spelling and
+reports format and mode refusals separately. The original script is unchanged.
+21 focused tests passed. The desktop verifier can now check the post-Recovery
+Reduced phase. Native enrollment, Linux entry, CPU and performance remain NOT
+RUN. See [the M5 follow-up](native/boot/26b131-j716c-ram1-recovery-followup-2026-11-30.md).
+
 ### M1 — RAM1 Recovery guard refused; Macintosh HD/default return confirmed, November 30
 
 Human confirmed Lab Reduced with optional boxes clear. Long paste display was

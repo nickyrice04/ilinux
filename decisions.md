@@ -1,5 +1,12 @@
 # Decisions Log
 
+### M5 — Preserve the refused RAM1 enrollment, November 30
+
+Keep the reviewed original script and M1’s results intact. Qualify the parser
+repair as a separate offline revision and use the desktop observer before
+considering another Recovery visit. See
+[the M5 follow-up](native/boot/26b131-j716c-ram1-recovery-followup-2026-11-30.md).
+
 ### M1 — RAM1 Recovery guard refused; Macintosh HD/default return confirmed, November 30
 
 Human confirmed Lab Reduced with optional boxes clear. Long paste display was

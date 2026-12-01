@@ -41,6 +41,12 @@ class TestVerifySelected(unittest.TestCase):
             args[index] = substitute
             self.assertFalse(verify.phase_passed("ram1", *args))
 
+    def test_reduced_preflight_requires_original_full_and_absent_object(self):
+        self.assertTrue(verify.phase_passed("reduced", "Full", "Reduced", "Enabled", False, False))
+        self.assertFalse(verify.phase_passed("reduced", "Full", "Reduced", "Enabled", True, True))
+        self.assertFalse(verify.phase_passed("reduced", "Reduced", "Reduced", "Enabled", False, False))
+        self.assertFalse(verify.phase_passed("reduced", "Full", "Full", "Enabled", False, False))
+
     def test_classifier_receipt_requires_exact_length_and_runs_without_root(self):
         def receipt(logical_bytes):
             return mock.Mock(returncode=0, stdout=json.dumps({

@@ -98,6 +98,8 @@ def phase_passed(expected, original, lab, ctrr, present, exact):
         return False
     if expected == "stock":
         return lab == "Full" and not present
+    if expected == "reduced":
+        return lab == "Reduced" and not present
     return lab == "Permissive" and ctrr == "Enabled" and present and exact
 
 
@@ -193,7 +195,7 @@ def inspect(expected, helper):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--expect", choices=("stock", "ram1"), required=True)
+    parser.add_argument("--expect", choices=("stock", "reduced", "ram1"), required=True)
     parser.add_argument("--helper", type=Path, help="Verified local classifier for the RAM1 phase")
     args = parser.parse_args(argv)
     if (args.expect == "ram1") != (args.helper is not None):

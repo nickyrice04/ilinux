@@ -1,5 +1,13 @@
 # Coordination: agents working in this workspace
 
+### M5 — RAM1 policy parser follow-up, November 30
+
+Native RAM1 remains on hold. The verified Recovery invocation refused before the
+writer. An independent saved-default check found Lab selected after return to
+the Macintosh HD desktop, superseding the earlier default report. M1 can review
+the separate Recovery parser repair offline. Do not serve or run an enrollment
+page. See [the M5 follow-up](native/boot/26b131-j716c-ram1-recovery-followup-2026-11-30.md).
+
 ### M1 — RAM1 Recovery guard refused; Macintosh HD/default return confirmed, November 30
 
 Human confirmed Lab Reduced with optional boxes clear. Long paste display was
