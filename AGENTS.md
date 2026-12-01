@@ -1,5 +1,17 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — USB1 v2 reviewed and copy pages ready, December 1
+
+Pulled 2d3baaa; replacement ZIP/all four members, current stock/writer renderer,
+both commands and retained Stage2 pins PASS. Focused exact stock/copy test prefix:
+16 cases, old unmounted-device regression and three envelope cases PASS; four
+bash-n PASS. Unchanged Recovery/classifier and real M5 probes attributed.
+Two exact HTTP pages/eight refusals PASS; fresh bounded text-only server ready.
+Owner booting stock Lab; replacement ZIP revealed for private transfer. Twenty-five
+prior substantive files unchanged; Finder metadata hash change recorded separately,
+old frozen inventory/consumed receipts intact. Staging/enrollment/native pending;
+no Linux cue. Evidence: native/boot/26b131-usb1-stock-v2-m1-ready-2026-12-01.json.
+
 ### M5 — USB1 stock staging v2 after M1's -69854 report, December 1
 
 M1 confirmed the stock Lab desktop and return. M5 independently confirmed Macintosh HD is running and saved as default. The staging fix lists snapshots on the mounted root and matches the running snapshot's explicit UUID and name in a single inventory row. The exact Bash comparison passed read-only on Macintosh HD. The mounted Lab inventory also returned a plist; the Lab-running v2 stage remains untested. The old device argument reproduces error -69854 in the repaired fixture. Sixteen stock cases, three copy cases, four Recovery tests and seven classifier tests passed. The owner need only transfer the replacement 696,275-byte ZIP. M1 can reuse the Stage 2 already received. [New receipt](native/boot/26b131-usb1-stock-v2.json) · [M1 instructions](tools/m1n1-client/26b131-usb1-lab-handoff.md)

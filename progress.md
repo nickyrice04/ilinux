@@ -1,5 +1,15 @@
 # Progress Log
 
+### M1 — USB1 v2 bundle, changed checks and server PASS, December 1
+
+Replacement 696275-byte ZIP/all member pins and rendered stock/writer equality
+PASS; retained diagnostic unchanged. Exact changed test prefix: 16 stock cases,
+one old-target regression and three copy cases PASS; four bash-n PASS. Both
+served textareas/source bodies exact, eight routes/methods refused. Native and
+staging not run. Prior 25 substantive files unchanged; Finder metadata changed,
+recorded separately without altering old inventory. New session/server open.
+Evidence: native/boot/26b131-usb1-stock-v2-m1-ready-2026-12-01.json.
+
 ### M1 — Mounted-root status and safe USB1 stock return recorded, December 1
 
 Human reports root listSnapshots exit 0 without plist flag; first diagnostic

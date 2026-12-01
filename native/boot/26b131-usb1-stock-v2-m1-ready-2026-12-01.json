@@ -1,0 +1,54 @@
+{
+  "schema": "ilinux-usb1-stock-v2-m1-readiness-v1",
+  "date": "2026-12-01",
+  "reviewed_main": "2d3baaac0f7f892141d2ccf3c892eec33e267fd4",
+  "status": "OFFLINE_CHANGED_SCOPE_PASS_COPY_PAGES_READY",
+  "owner_context": "OWNER_BOOTING_EXISTING_STOCK_LAB",
+  "replacement_zip": {
+    "name": "ilinux-usb1-stock-v2.zip",
+    "bytes": 696275,
+    "sha256": "2c5f0972169d5e6c3d9176de8ff5ef24f15395da15f09d9e99bcd839625ddf79",
+    "verified": true,
+    "intact_for_private_owner_transfer": true
+  },
+  "archive_all_four_members": "LENGTH_SHA256_PASS",
+  "stage_script": "EXACT_CURRENT_RENDERER_SHARED_PREFIX_PLUS_STOCK_BODY",
+  "enrollment_script": "EXACT_UNCHANGED_REVIEWED_RENDERER",
+  "retained_stage2": "LENGTH_SHA256_PASS_UNCHANGED",
+  "focused_local_tests": {
+    "stock_cases": 16,
+    "unmounted_system_regression": 1,
+    "copy_envelope_cases": 3,
+    "result": "PASS",
+    "method": "UNCHANGED_STOCK_COPY_PREFIX_OF_COMMITTED_TEST_RUNNER_SUFFIX_OMITTED",
+    "bash_syntax_checks": 4
+  },
+  "unchanged_recovery_and_classifier_suites": "M5_RESULTS_ATTRIBUTED_NOT_RERUN_ON_M1",
+  "m5_real_readonly_snapshot_probes": "ATTRIBUTED_NOT_RERUN_ON_M1",
+  "snapshot_repair_review": "MOUNTED_ROOT_QUERY_EXPLICIT_RUNNING_UUID_AND_NAME_SINGLE_MATCH",
+  "actual_running_lab_v2_staging": "NOT_RUN",
+  "copy_pages": {
+    "rendered_source_and_textarea_exact": true,
+    "http_bodies_exact": 2,
+    "http_route_or_method_refusals": 8,
+    "binaries_served": false,
+    "lifetime_seconds": 1800,
+    "old_session_server_reused": false
+  },
+  "preservation": {
+    "previous_substantive_session_files_unchanged": 25,
+    "previous_closure_metadata_pinned": 2,
+    "finder_ds_store_hash_changed": true,
+    "finder_change_recorded_privately": true,
+    "previous_frozen_inventory_modified": false,
+    "consumed_receipts_reset": false
+  },
+  "usb1_enrollment": "NOT_RUN",
+  "physical_usb_or_sender": "NOT_RUN",
+  "usb1_native_linux": "NOT_RUN",
+  "m1_restart_or_target_query": false,
+  "recording": "OFF_DURING_PREPARATION_AND_AUTHENTICATION",
+  "next": "OWNER_TRANSFERS_V2_ZIP_TO_STOCK_LAB_DOWNLOADS_AND_RUNS_EXACT_STOCK_LINE_ONCE",
+  "failure_rule": "STOP_AND_REPORT_FIRST_ERROR_NO_REPEAT",
+  "linux_observation_cue": false
+}

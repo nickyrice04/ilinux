@@ -1,5 +1,15 @@
 # Decisions Log
 
+### M1 — Use reviewed USB1 v2 while keeping v1 visit consumed, December 1
+
+Verify the new ZIP/renderer/command pins and changed stock/copy tests; reuse the
+unchanged writer and diagnostic identities. Serve fresh exact text pages only
+and privately reveal the intact v2 ZIP for the owner-ready stock Lab visit.
+Do not rerun upstream host replay or infer native readiness. Record the changed
+Finder metadata separately; old diagnostic evidence/inventory/receipts stay
+intact. Stop on stock refusal; no Linux cue. Evidence:
+native/boot/26b131-usb1-stock-v2-m1-ready-2026-12-01.json.
+
 ### M1 — Close stock refusal without treating root status as repair, December 1
 
 Record human-reported mounted-root query exit 0 and Macintosh HD desktop/default

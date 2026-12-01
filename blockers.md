@@ -1,5 +1,14 @@
 # Blockers
 
+### M1 — USB1 v2 closes offline snapshot gap; stock staging unobserved, December 1
+
+New source uses mounted root and explicit running snapshot UUID/name in one row.
+Changed fixtures/regression and exact private replacement/page checks PASS. No
+actionable offline blocker found in changed scope. Real running-Lab staging is
+still untested; first refusal stops. Enrollment, exact readback and separate
+native release remain required. Unchanged suites/M5 probes are attributed, no
+M1 target query. Evidence: native/boot/26b131-usb1-stock-v2-m1-ready-2026-12-01.json.
+
 ### M1 — Root status succeeds; snapshot binding repair still required, December 1
 
 Mounted-root listSnapshots without plist flag returns human-reported 0. This

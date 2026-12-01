@@ -1,5 +1,15 @@
 # Coordination: agents working in this workspace
 
+### M1 — USB1 v2 exact stock page ready for owner, December 1
+
+2d3baaa/new ZIP verified; 16 stock cases, unmounted-device regression, three
+envelope cases/four syntax checks PASS. Two exact pages/eight HTTP refusals PASS.
+Owner booting existing stock Lab; M1 revealed intact replacement ZIP for transfer.
+One exact v2 stock invocation is next, stop on refusal. Enrollment/result/default
+return and later separate native cue remain outstanding. Previous substantive
+evidence unchanged, Finder-only metadata change recorded; no receipt reset.
+Evidence: native/boot/26b131-usb1-stock-v2-m1-ready-2026-12-01.json.
+
 ### M1 — USB1 stock visit closed; M5 owns offline repair, December 1
 
 Corrected read-only mounted-root query exit 0 reported; no plist/schema or
