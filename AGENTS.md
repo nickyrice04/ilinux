@@ -1,5 +1,15 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — USB1 copy pages ready; private bundle still needed, December 1
+
+Pulled d9d8324. Two exact text pages/textarea roundtrips and eight HTTP refusals
+PASS; three Bash syntax checks and rendered USB1 writer hash PASS. No binary is
+served. USB1-for-M1.zip has not been received/verified on M1; inner ZIP/Stage2
+availability remains required before shutdown. M5 transfer/storage controls are
+producer evidence, no host upstream replay. Prior 12 review files unchanged,
+two metadata pinned; no receipt reset. No stock-return cue, target action or
+recording. Evidence: native/boot/26b131-usb1-m1-preparation-2026-12-01.json.
+
 ### M5 — USB1 offline transfer and stock-Lab workflow, December 1
 
 The exact community USB pair passed 26 retained tests and nine simulated transfer cases. The diagnostic Linux Image excludes the block layer. With disposable virtual disks attached, its collector saw zero devices and completed CPU/timer/RAM checks. The storage-enabled control saw the virtio disk and stopped. The stock Lab desktop can now stage USB1 and proceed directly to its paired Recovery on owner approval. M1 needs the private transfer bundle and the two copy pages before the stock-return cue. Macintosh HD stays Full. Physical USB, all 18 CPUs and Omarchy on this path await measurement. [M1 handoff](tools/m1n1-client/26b131-usb1-lab-handoff.md) · [Evidence](native/boot/26b131-usb1-rehearsal.md)

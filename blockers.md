@@ -1,5 +1,12 @@
 # Blockers
 
+### M1 — Private USB1 transfer required before stock-return cue, December 1
+
+Exact copy pages/writer are ready. USB1-for-M1.zip and both expected inner files
+are not received/verified on M1. d9d8324 explicitly requires availability before
+shutdown. No repeat suite, enrollment or physical USB begins to fill this gap.
+Evidence: native/boot/26b131-usb1-m1-preparation-2026-12-01.json.
+
 ### M1 — USB route needs completed integration/workflow, December 1
 
 Source identities pass. Target package/DT not available on M1; M5 retains replay

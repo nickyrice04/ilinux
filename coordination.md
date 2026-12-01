@@ -1,5 +1,13 @@
 # Coordination: agents working in this workspace
 
+### M1 — USB1 preparation awaits private delivery, December 1
+
+d9d8324 copy pages rendered/served byte-exact; writer matches receipt. Required
+private outer bundle and both inner transfer files not yet verified on M1.
+Owner can supply USB1-for-M1.zip before M5 shutdown; no stock-return cue yet.
+Server serves two text pages only. Previous review/consumed receipts intact.
+Evidence: native/boot/26b131-usb1-m1-preparation-2026-12-01.json.
+
 ### M1 — USB sender source review handed back to M5, December 1
 
 Stage-1/sender trees and file identities independently verify; graphics sender

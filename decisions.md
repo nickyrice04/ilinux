@@ -1,5 +1,13 @@
 # Decisions Log
 
+### M1 — Finish text preparation while awaiting private bundle, December 1
+
+Use d9d8324's exact two pages and source-rendered writer; serve text only. Verify
+the owner-supplied outer ZIP, then preserve/verify its inner ZIP and Stage2 before
+the stock-Lab return cue. Do not infer delivery from Git receipts or start a
+restart with required files missing. Earlier consumed sessions remain intact.
+Evidence: native/boot/26b131-usb1-m1-preparation-2026-12-01.json.
+
 ### M1 — Accept source bindings, keep USB integration separate, December 1
 
 Use independently verified Cooper Stage-1/sender identities and reuse M5's

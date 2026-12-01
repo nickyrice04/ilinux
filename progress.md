@@ -1,5 +1,13 @@
 # Progress Log
 
+### M1 — USB1 pages and writer verified; bundle pending, December 1
+
+Two exact copy-page HTTP bodies/textarea roundtrips, eight refusals and three
+Bash syntax checks PASS on d9d8324. USB1 writer renders to receipt hash. No
+binary served or target action. Required private bundle absent from root at
+intake; bundle/inner file checks pending. Prior 12 review files unchanged.
+Evidence: native/boot/26b131-usb1-m1-preparation-2026-12-01.json.
+
 ### M1 — Published USB route source bindings PASS, December 1
 
 Reviewed 985180e. Both public commit/tree identities, changed Git blobs and
