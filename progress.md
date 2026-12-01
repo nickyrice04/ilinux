@@ -1,5 +1,15 @@
 # Progress Log
 
+### M1 — RAM2 visibly progresses to START CORES, December 1
+
+3629 frames/205 text samples reviewed from private 120.958 s video. Exact RAM2
+banner and accumulated 01–10 confirmed; step 10 visible by +19.2 through +120.9.
+No step 11, Linux/PID1/CPU/RAM result or post-entry reset captured. Human reports
+screen persisted beyond timer and confirms Macintosh HD desktop/default return.
+849 earlier checks unchanged; 53 ignored video-session files frozen. M5 offline
+working-path comparison requested; no new native cue. Result:
+native/boot/26b131-ram2-native-m1-2026-12-01-result.md and JSON.
+
 ### M1 — RAM2 writer completion and safe return reported, December 1
 
 Human reports RAM2 final writer marker and Macintosh HD desktop/default after

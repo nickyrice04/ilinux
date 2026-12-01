@@ -1,5 +1,15 @@
 # Blockers
 
+### M1 — RAM2 secondary-start return unobserved, December 1
+
+Step 10 is before smp_start_secondaries; neither step-11 return label is captured.
+Stable framebuffer does not prove a running system or started cores. Investigate
+marker return/SMP/visible-return interval offline; fault source remains Unknown.
+Linux and CPU/RAM results unconfirmed/unmeasured. Human Macintosh HD/default
+confirmed; independent return state pending M5. Compare reported working J716c
+path and document necessary differences before another proposal. Result:
+native/boot/26b131-ram2-native-m1-2026-12-01-result.md and JSON.
+
 ### M1 — RAM2 installed-image/default qualification outstanding, December 1
 
 Writer-finished and Macintosh HD desktop/default are human-reported; completion

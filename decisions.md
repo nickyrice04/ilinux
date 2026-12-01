@@ -1,5 +1,16 @@
 # Decisions Log
 
+### M1 — Preserve step-10 evidence; prioritize working-path comparison, December 1
+
+Record native RAM2 progress through pre-SMP checkpoint separately from successful
+core startup/Linux. The unchanged post-entry display differs from RAM1's repeated
+cycles but is not liveness. Owner explicitly asks to use working 16-inch M5 Max
+repo code: M5 should compare exact loader/SMP/firmware/DT route and explain which
+published J716c code is already adopted and which differences remain necessary.
+Close this visit, preserve receipts/media privately, verify return state read-only;
+no boot retry or speculative installer run. Result:
+native/boot/26b131-ram2-native-m1-2026-12-01-result.md and JSON.
+
 ### M1 — Close RAM2 enrollment; distinguish completion from readback, December 1
 
 Accept the human-reported final RAM2 marker as writer-completion evidence with

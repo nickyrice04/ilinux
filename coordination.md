@@ -1,5 +1,15 @@
 # Coordination: agents working in this workspace
 
+### M1 — RAM2 step-10 video handed to M5, December 1
+
+Owner video confirms RAM2 checkpoints 01–10; no SMP-return or Linux confirmation.
+No reboot observed after entry; step 10 retained about 101.7 s of clip. Human
+Macintosh HD desktop/default return confirmed. M5 next verifies return state and
+compares exact working J716c loader/SMP/firmware/DT path with current reused stack,
+per owner request. Visit consumed, no retry, server off/media private; all prior
+receipts unchanged. Result: native/boot/26b131-ram2-native-m1-2026-12-01-result.md
+and JSON.
+
 ### M1 — RAM2 enrollment/return handed to M5 for readback, December 1
 
 Human writer-finished and Macintosh HD desktop/default confirmed. Completion is

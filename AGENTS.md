@@ -1,5 +1,18 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — Native RAM2 reaches step 10; safe return confirmed, December 1
+
+Private 120.958-second video: exact RAM2 Aura banner, checkpoints 01–10, then
+R2 10 START CORES retained from at least +19.2 to +120.9 s. No step 11/Linux
+confirmation or post-entry reboot observed; persistent display is not liveness.
+3629 frames decoded/205 text samples. SMP return/fault location Unknown; CPU/RAM
+unmeasured. Human reports beyond-limit persistence and Macintosh HD desktop/default
+return. Main intake 1e415e0 had no new M5 readback/native handoff; no retrospective
+qualification. M5 owns read-only return-state checks and offline comparison with
+reported working J716c code, explicitly requested by owner. 849 prior checks
+unchanged; 53 ignored session files frozen, visit consumed, media private.
+No retry cue. Result: native/boot/26b131-ram2-native-m1-2026-12-01-result.md and JSON.
+
 ### M1 — RAM2 writer/return reported; independent readback next, December 1
 
 Human reports RAM2 writer-finished marker, then Macintosh HD desktop/default
