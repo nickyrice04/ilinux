@@ -3,8 +3,10 @@
 """Run the existing staging, readback and mocked Recovery tests on the rendered RAM2 tools."""
 import argparse
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
+from unittest.mock import patch
 import runpy
 import subprocess
 import sys
@@ -23,6 +25,17 @@ def run(classifier, candidate):
             raise ValueError("Expected the reviewed M5 RAM2 classifier")
     if prepare["render"]("enroll_recovery_v3.sh") != (HERE / "enroll_recovery.sh").read_bytes():
         raise ValueError("Published Recovery copy differs from the reviewed rendering")
+    command = (HERE / "recovery-command.txt").read_text()
+    writer_hash = hashlib.sha256((HERE / "enroll_recovery.sh").read_bytes()).hexdigest()
+    path = "0063d331aad5d8ea0f7c0543256c58b29510074e/tools/ram2-enrollment/enroll_recovery.sh"
+    if len(command.splitlines()) != 1 or writer_hash not in command or path not in command:
+        raise ValueError("One-paste transport must pin the reviewed script and immutable URL")
+    subprocess.run(["/bin/bash", "-n", "-c", command], check=True)
+    spec = importlib.util.spec_from_file_location("mock_transport", BASE / "test_recovery_transport_v2.py")
+    transport = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(transport)
+    with patch.multiple(transport, COMMAND=command, REVIEWED_SHA=writer_hash):
+        transport.RecoveryTransportTests().test_transport_refusals_and_exact_invocation()
     with tempfile.TemporaryDirectory(dir=ROOT / "build", prefix="ram2-fixtures-") as tmp:
         tmp = Path(tmp)
         for name in prepare["PINS"]:

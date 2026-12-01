@@ -19,6 +19,8 @@ The RAM1 visit is closed at the board-bound Aura entry banner. The post-return r
    python3 -I -B tools/ram2-enrollment/test_kit.py
    ~~~
 
+   The [one-paste enrollment transport](../ram2-enrollment/recovery-command.txt) is prepared for a later authorized Recovery visit. Review it as text now. The mock test covers the exact downloaded bytes, altered bytes, failed download, unavailable hash tool and invalid syntax. The current stock Lab return uses Apple's utility.
+
 ## What changed in RAM2
 
 The original Aura parser assigns a NUL to the newline of an inline configuration record and retains a pointer into it. RAM1's exact boot-argument line lies inside the Mach-O read/execute segment. A Linux userspace test of the pinned parser confirmed both the byte mutation and the retained pointer. Aura also installs its own virtual-memory mappings. In this ELF, the appended payload is beyond the loader's linked read-only data. The file permissions alone cannot establish a fault on the Mac. The reset location and cause remain unknown. [Pinned parser](https://github.com/cameroncooper/aura/blob/9da61857f9d9262bd64c023fbc1b18315b12d0af/src/payload.c) · [Aura memory mappings](https://github.com/cameroncooper/aura/blob/9da61857f9d9262bd64c023fbc1b18315b12d0af/src/memory.c)
