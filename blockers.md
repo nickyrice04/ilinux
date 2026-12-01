@@ -1,5 +1,15 @@
 # Blockers
 
+### M1 — Failure after visible Aura entry; reset source Unknown, November 30
+
+Native RAM1 reaches the board-bound AURA ENTRY marker, but repeats five entry
+displays and ends at Apple's selected-disk reinstall warning. No readable later
+stop or Linux milestone; no CPU/RAM/performance result. Firmware/watchdog versus
+Aura/payload failure remains unproved. Human desktop return reported; M5 must
+verify post-test saved default/state and decide reviewed stock-Lab closure.
+Further Lab selections held. Evidence:
+native/boot/26b131-ram1-native-m1-2026-11-30-result.md and JSON.
+
 ### M1 — RAM1 enrollment/readback gates reported passed; capture pending, November 30
 
 M5 reports exact selected RAM1, Original Full/Lab Permissive/CTRR Enabled and

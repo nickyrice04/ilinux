@@ -1,5 +1,20 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — Native RAM1 Aura entry observed; repeated sequence, November 30
+
+Private 72.062-second video reviewed: five readable J716C-26B131-RAM1 AURA ENTRY
+episodes at approximately 6.9–10.8, 16.9–21.4, 27.6–31.5, 37.6–42.1, 48.3–52.2
+clip seconds, separated by black/Apple screens. By 67.5 s Apple says the selected
+disk's macOS needs reinstalling, offering Recovery/Startup Disk. Aura's board-bound
+checkpoint is confirmed; Linux/PID1/CPU/RAM/liveness not confirmed or measured.
+Reset cause Unknown; firmware-forced stop remains a Hypothesis. Manual selection
+count/stopwatch use not established; recording continues through repeated cycles.
+Human reports normal desktop return. M5 owns independent saved-default/current
+state checks, offline failure analysis and reviewed stock-Lab return decision.
+Visit consumed, no further Lab cue or retry. Media stays private, copy server
+closed, prior receipts unchanged. Evidence:
+native/boot/26b131-ram1-native-m1-2026-11-30-result.md and JSON.
+
 ### M1 — Installed RAM1 handoff reviewed; native preparation only, November 30
 
 Pulled 1b22dc5. Eight verifier methods/two compile-only checks PASS. Formatter

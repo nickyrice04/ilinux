@@ -1,5 +1,14 @@
 # Coordination: agents working in this workspace
 
+### M1 — RAM1 native video handed to M5 for interpretation, November 30
+
+Five Aura-entry episodes and final Apple selected-disk reinstall warning observed
+in private 72.062-second clip. Last confirmed stage AURA ENTRY; reset cause and
+Linux entry Unknown. Human reports normal desktop return. M5 owns post-test
+saved-default/state verification, bounded offline analysis and stock-Lab return
+decision. No retry or new boot cue. Media private; consumed receipts unchanged.
+Evidence: native/boot/26b131-ram1-native-m1-2026-11-30-result.md and JSON.
+
 ### M1 — RAM1 one-shot handoff reviewed, November 30
 
 Pulled 1b22dc5; eight verifier methods/two compile-only checks PASS. M5 selected

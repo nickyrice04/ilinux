@@ -1,5 +1,15 @@
 # Decisions Log
 
+### M1 — Record Aura entry success separately from reset cause, November 30
+
+Accept the readable RAM1 AURA ENTRY video marker as native loader evidence.
+Record five repeated episodes and final Apple startup warning; do not call this
+a firmware prohibition or Linux/CPU/RAM success. Human reports desktop return.
+M5 owns independent default/state checks and offline diagnosis/stock-Lab plan.
+Keep this visit consumed and further Lab selections held; no reset of receipts,
+writer rerun or new native cue. Media remains local/private. Evidence:
+native/boot/26b131-ram1-native-m1-2026-11-30-result.md and JSON.
+
 ### M1 — Prepare the one-shot RAM1 observation without repeating enrollment, November 30
 
 Review 1b22dc5 PASS with eight verifier methods/two compile-only checks. Use M5's

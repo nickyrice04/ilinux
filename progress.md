@@ -1,5 +1,15 @@
 # Progress Log
 
+### M1 — Native Aura entry confirmed; Linux remains unconfirmed, November 30
+
+Video shows exact RAM1 AURA ENTRY five times, interleaved with Apple/black screens,
+then the selected-disk macOS reinstall warning by clip +67.5 s. All 2162 video
+frames decoded locally; sampled stills/transition details and filtered OCR reviewed.
+No later readable loader/PID1/CPU/RAM/completion result. Firmware-stop suggestion
+unconfirmed. Human normal-desktop return reported; independent default/state and
+stock-Lab closure remain M5 work. Visit consumed, no new native cue; media private.
+Evidence: native/boot/26b131-ram1-native-m1-2026-11-30-result.md and JSON.
+
 ### M1 — RAM1 native handoff offline review PASS, November 30
 
 Eight verifier methods/two compile-only checks PASS on 1b22dc5. M5's exact
