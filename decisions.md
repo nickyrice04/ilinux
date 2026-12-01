@@ -1,5 +1,9 @@
 # Decisions Log
 
+### M5 — Keep the matched kernel and isolate the loader handoff, November 30
+
+Carry the identical RAM1 inline stream forward. Repair the diagnostic loader’s dependence on mutable config bytes and distinguish CPU startup from later handoff on camera. The Mach-O permissions and repeated entry banner leave the native fault location open. The owner-reported J716c Linux setup supports continuing on this board. [RAM2 handoff](tools/m1n1-client/26b131-ram2-review.md)
+
 ### M1 — Record Aura entry success separately from reset cause, November 30
 
 Accept the readable RAM1 AURA ENTRY video marker as native loader evidence.

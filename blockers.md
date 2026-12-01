@@ -1,5 +1,9 @@
 # Blockers
 
+### M5 — RAM2 is built, native handoff is still unobserved, November 30
+
+The CPU/RAM collector has yet to report on this installed path. Original Full, exact Lab RAM1 and the restored original startup default have been confirmed. The stock Lab return, a RAM2-specific enrollment/readback and an independent M1 review are outstanding. [RAM2 handoff](tools/m1n1-client/26b131-ram2-review.md)
+
 ### M1 — Failure after visible Aura entry; reset source Unknown, November 30
 
 Native RAM1 reaches the board-bound AURA ENTRY marker, but repeats five entry

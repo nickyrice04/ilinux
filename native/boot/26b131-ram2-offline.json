@@ -1,0 +1,86 @@
+{
+  "schema": "ilinux-j716c-ram2-offline-v1",
+  "board": "J716c",
+  "lab_build": "26B131",
+  "ram1_result": "d8de282",
+  "observed_post_ram1": {
+    "original_mode": "Full",
+    "lab_mode": "Permissive",
+    "lab_ctrr": "Enabled",
+    "exact_selected_ram1": true,
+    "current_desktop": "Macintosh HD",
+    "saved_default": "Macintosh HD",
+    "saved_default_settings_and_disk_metadata_agree": true,
+    "lab_stock_restoration": "PENDING"
+  },
+  "aura_commit": "9da61857f9d9262bd64c023fbc1b18315b12d0af",
+  "kernel_commit": "a59e709c737777495c84541c6afb6c862bb79227",
+  "image": {
+    "bytes": 153190400,
+    "sha256": "1b1b0f5b2f3910fa95a988dc580451e670047a6b322953a4d652fc2a3331bbb0"
+  },
+  "payload_sha256": "a6ddd429283feba036df563be08d851720d269ea360d516fa210e01983b43db2",
+  "inputs": {
+    "Image": "623256d6cb8eeaf9c718a382a2bce59de7ab0b3ffb7c2d399cffc4a979292eae",
+    "initramfs-j716c-ram1.cpio.gz": "2a1cd272132bfb0a4506d5efada5b26015603712360aa5069b8e26b667b7ef58",
+    "t6050-j716c-diagnostic.PRIVATE.dtb": "541e7e9c0933c3ca8b7e1df2e992bba86444bb5fb6b8a0a5ad43b62739a547bb"
+  },
+  "source_overlay": {
+    "config_offset": 17235577,
+    "checkpoints": [
+      "R2 01 CHECK LOADER",
+      "R2 02 LOADER OK",
+      "R2 03 PAYLOAD SCAN",
+      "R2 04 DT FOUND",
+      "R2 05 KERNEL UNPACKED",
+      "R2 06 INITRD FOUND",
+      "R2 07 CONFIG COPIED",
+      "R2 08 PREPARE CPU",
+      "R2 09 CPUFREQ",
+      "R2 10 START CORES",
+      "R2 11 SMP INCOMPLETE",
+      "R2 11 SMP RETURNED OK",
+      "R2 12 PREPARE DT",
+      "R2 13 PREPARE KERNEL",
+      "R2 14 FINAL DT CHECK",
+      "R2 15 PLACE KERNEL",
+      "R2 16 HANDOFF PREPARED",
+      "R2 STOP CONFIG"
+    ],
+    "source_sha256": {
+      "main.c": "9e6aa506227891582245bed052a027721fb07fd23d78ffb2111166da410f30d3",
+      "payload.c": "721524316ee84a49f442413713b699c9af8f88e762b51ec883e35d2b08460e71",
+      "kboot.c": "525131d2d36177866c317f44a7e60a7014e02515a2ea78c777a89f55aeb3525c",
+      "ilinux_diag.h": "9ca4430221589ec0b7e51eefa2d151ae41b676e29da1d737bc680192237261ee"
+    },
+    "config_header_sha256": "f705ffbd10d757f3f9b85f296e401f4aa1b946ea8aa18fff981055edd4f8d152"
+  },
+  "offline": {
+    "vm": "AArch64 Linux, six vCPUs, 16 GiB, network disabled",
+    "compiler": "Clang 22.1.8, Rust 1.96.1",
+    "aura_build": "CHAINLOADING=1 ESP_STAGE2=0 RELEASE=1",
+    "upstream_parser_readonly_and_lifetime_test": "PASS",
+    "aura_tinf_and_libfdt_payload_replay": "PASS",
+    "final_tree_gate_cases": 5,
+    "modeled_alignments": 128,
+    "apple_kmutil_file_inspect": {
+      "kcbz": 0,
+      "kcrz": 153141248
+    },
+    "enrollment_kit": {
+      "mock_recovery_methods": 4,
+      "staging_fixture_methods": 2,
+      "readback_fixture_methods": 8,
+      "classifier_methods": 7,
+      "real_ram1_rejected": true,
+      "m5_helper_rebuild_hash_agreed": true,
+      "m5_helper_sha256": "8adec0708ee49edbaeb701249cd3b358d7d9a2f3c39b43f56dc69419e5a39bb8",
+      "writer_sha256": "6ac6cd487a1ff0e4708f43193f25b773e2d1cbacf6697a0c71e11696e4dde301"
+    }
+  },
+  "ram2_staged": false,
+  "ram2_enrolled": false,
+  "ram2_boot": "NOT_RUN",
+  "ram2_native_cpu_ram_and_performance": "UNMEASURED",
+  "ram1_reset_cause": "UNKNOWN"
+}

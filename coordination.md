@@ -1,5 +1,9 @@
 # Coordination: agents working in this workspace
 
+### M5 — RAM2 ready for M1 offline review, November 30
+
+M1 owns the public overlay comparison and review of the checkpoint interpretation. M5 owns the private build, Apple file inspection and future exact-image qualification. The owner restored the Macintosh HD startup default. Keep the consumed RAM1 test closed. The next owner-operated physical step is returning the named Lab to stock. [RAM2 handoff](tools/m1n1-client/26b131-ram2-review.md)
+
 ### M1 — RAM1 native video handed to M5 for interpretation, November 30
 
 Five Aura-entry episodes and final Apple selected-disk reinstall warning observed

@@ -33,7 +33,7 @@ def copy(relative, destination):
     shutil.copyfile(ROOT / relative, destination)
 
 
-def stage(out, collector):
+def stage(out, collector, ram2=False):
     job = out / "job"
     job.mkdir(mode=0o700)
     inputs = out / "inputs"
@@ -52,6 +52,9 @@ def stage(out, collector):
     ):
         copy(relative, tree / relative)
     copy(TOOLS / "test_aura_gate.c", tree / GUEST / "test_aura_gate.c")
+    if ram2:
+        for name in ("prepare_ram2.py", "ram2_config.h", "test_ram2_config.c", "replay_payload.c"):
+            copy(GUEST / name, tree / GUEST / name)
     for name in ("validate_sources.py", "seed_cargo.py", "cargo-inputs.json"):
         copy(graphics / name, job / name)
     copy(compiler / "prepare.py", job / "kernel-prepare.py")
@@ -86,7 +89,7 @@ def stage(out, collector):
     return job, inputs
 
 
-def run(name, collector):
+def run(name, collector, ram2=False):
     out = BUILD / name
     runner = load(JOBS / "098-j716c-omarchy-root/run-host.py")
     owner = f"codex-j716c-ram1-{os.getpid()}"
@@ -99,7 +102,7 @@ def run(name, collector):
         if subprocess.run(["/usr/bin/pgrep", "-x", "vzrun"], stdout=subprocess.DEVNULL).returncode != 1:
             raise RuntimeError("Retained VM must be idle")
         out.mkdir(mode=0o700)
-        job, inputs = stage(out, collector)
+        job, inputs = stage(out, collector, ram2)
         vm = runner.VM
         command = [
             "/usr/bin/caffeinate", "-i", str(vm / "bin/vzrun"), "--cpus", "6", "--mem", "16", "--no-net",
@@ -130,12 +133,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run_name")
     parser.add_argument("--collector", type=Path, required=True)
+    parser.add_argument("--ram2", action="store_true", help="Build the read-only input diagnostic")
     args = parser.parse_args()
     if re.fullmatch(r"j716c-inline-candidate-[A-Za-z0-9-]{1,48}", args.run_name) is None:
         parser.error("Choose a fresh j716c-inline-candidate-* directory")
     if args.collector.is_symlink() or not args.collector.resolve().is_relative_to(BUILD.resolve()):
         parser.error("Use a locally built collector in build/")
-    run(args.run_name, args.collector)
+    run(args.run_name, args.collector, args.ram2)
 
 
 if __name__ == "__main__":

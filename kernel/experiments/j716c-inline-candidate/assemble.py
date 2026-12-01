@@ -41,7 +41,7 @@ def placements(inline, runtime, payload, image, initrd):
             "native_placement_measured": False}
 
 
-def main(aura, inputs, out, work):
+def main(aura, inputs, out, work, ram2=False):
     extender = load_extender()
     inline = extender.inline
     pins = json.loads((inputs / "artifact-pins.json").read_text())
@@ -65,12 +65,21 @@ def main(aura, inputs, out, work):
     runtime = struct.unpack_from("<Q", loader, 0x818)[0]
     inline.require(runtime == len(loader) and runtime % inline.PAGE == 0, "non-exact Aura runtime extent")
     markers = (b"AURA ENTRY", b"OBSERVED OS LOADER", b"OS LOADER MISMATCH", b"FINAL DT REJECTED")
-    inline.require(all(MARKER + b"  " + phase in loader for phase in markers),
+    loader_marker = b"J716C-26B131-RAM2" if ram2 else MARKER
+    inline.require(all(loader_marker + b"  " + phase in loader for phase in markers),
                    "compiled stage markers missing")
     # Set the new profile on this private import of the frozen formatter.
     inline.BASELINE_SHA256 = inline.digest(loader)
     inline.BOOTARGS = BOOTARGS
     payload = inline.make_payload(image, dtb, initrd)
+    if ram2:
+        overlay = json.loads((out / "ram2-overlay.json").read_text())
+        offset = overlay["config_offset"]
+        expected_tail = ("chosen.bootargs=" + BOOTARGS + "\n").encode() + bytes(64)
+        inline.require(payload[offset:] == expected_tail and payload.count(expected_tail) == 1,
+                       "RAM2 loader config position or extent disagrees with inline payload")
+        inline.require(all(line.encode() in loader for line in overlay["checkpoints"]),
+                       "RAM2 checkpoint missing from compiled loader")
     raw = loader + payload
     model = placements(inline, runtime, payload, inline.image_info(image), initrd)
     raw_path = work / "inline.raw"
@@ -81,7 +90,7 @@ def main(aura, inputs, out, work):
     subprocess.run([sys.executable, "-I", "-B", str(wrapper), str(raw_path), str(bare_path)],
                    check=True, timeout=60)
     bare = inline.read_regular(bare_path, 40 * inline.MIB)
-    candidate = out / "aura-J716C-26B131-RAM1.PRIVATE.macho"
+    candidate = out / ("aura-" + loader_marker.decode() + ".PRIVATE.macho")
     result = extender.write_output(bare, raw, image, dtb, initrd, candidate)
     full = inline.read_regular(candidate, extender.pad.MAX_OUTPUT)
     # Both UUIDs and prelink identity must still cover the appended raw input.
@@ -90,16 +99,24 @@ def main(aura, inputs, out, work):
         "schema": "ilinux-j716c-ram1-offline-candidate-v1",
         "aura_commit": "9da61857f9d9262bd64c023fbc1b18315b12d0af",
         "kernel_commit": "a59e709c737777495c84541c6afb6c862bb79227",
-        "marker": MARKER.decode(), "bootargs": BOOTARGS, "inputs": pins,
+        "marker": loader_marker.decode(), "bootargs": BOOTARGS, "inputs": pins,
         "collector": init_info, "wrapper_sha256": WRAPPER_SHA256, "placement_model": model,
         "compiled_dt_gate_tested_in_vm": True, "candidate_file": candidate.name,
         "firmware_acceptance": "NOT_RUN", "native_smp": "NOT_RUN",
         "enrolled": False, "native_ready": False, "restart_ready": False,
     })
+    if ram2:
+        with (out / "ram2-replay.log").open("x") as report:
+            subprocess.run([work / "ram2-replay", raw_path, inputs / "t6050-j716c-diagnostic.PRIVATE.dtb",
+                            inputs / "Image", inputs / "initramfs-j716c-ram1.cpio.gz"],
+                           check=True, timeout=60, stdout=report)
+        result.update(schema="ilinux-j716c-ram2-offline-candidate-v1",
+                      collector_marker=MARKER.decode(), checkpoints=overlay["checkpoints"],
+                      immutable_config_tested_in_vm=True, pinned_payload_replayed_in_vm=True)
     (out / "candidate.json").write_text(json.dumps(result, sort_keys=True, indent=2) + "\n")
 
 
 if __name__ == "__main__":
-    if sys.platform != "linux" or len(sys.argv) != 5:
+    if sys.platform != "linux" or len(sys.argv) not in (5, 6) or sys.argv[5:] not in ([], ["--ram2"]):
         raise SystemExit("Run in the isolated Linux build VM.")
-    main(*map(Path, sys.argv[1:]))
+    main(*map(Path, sys.argv[1:5]), ram2=bool(sys.argv[5:]))

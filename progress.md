@@ -1,5 +1,9 @@
 # Progress Log
 
+### M5 — Replayed the J716c payload and built RAM2, November 30
+
+In the offline ARM64 VM, the pinned Aura code selected the board DT and decoded the exact kernel and initramfs. RAM2’s parser passed with a read-only input at a guard page. Five final-tree cases and Apple’s file inspection passed. RAM2 exposes the secondary-start return and other stage boundaries for a later physical test. CPU counts, RAM throughput and energy on this boot path remain unmeasured. [RAM2 handoff](tools/m1n1-client/26b131-ram2-review.md)
+
 ### M1 — Native Aura entry confirmed; Linux remains unconfirmed, November 30
 
 Video shows exact RAM1 AURA ENTRY five times, interleaved with Apple/black screens,

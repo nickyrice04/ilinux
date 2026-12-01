@@ -1,5 +1,9 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M5 — RAM2 built offline after native Aura entry, November 30
+
+Macintosh HD is running, saved as default and Full. The Lab still has exact RAM1, Permissive with Kernel CTRR Enabled. The consumed RAM1 visit reached Aura five times. M1 can independently review RAM2 now. The next planned physical operation is the existing RAM1 stock-Lab return. [RAM2 handoff](tools/m1n1-client/26b131-ram2-review.md)
+
 ### M1 — Native RAM1 Aura entry observed; repeated sequence, November 30
 
 Private 72.062-second video reviewed: five readable J716C-26B131-RAM1 AURA ENTRY

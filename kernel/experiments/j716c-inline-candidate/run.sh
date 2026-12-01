@@ -70,6 +70,15 @@ test "$(cargo --version | cut -d' ' -f2)" = 1.96.1
 L=$W/source/aura-9da61857f9d9262bd64c023fbc1b18315b12d0af
 python3 -I -B "$P/prepare_aura.py" "$L" > "$O/aura-overlay.json"
 export AURA_VERSION_TAG=1.0.0b10-g9da61857f9d9-J716C-26B131-RAM1
+profile_args=()
+if [[ -f "$P/prepare_ram2.py" ]]; then
+    python3 -I -B "$P/prepare_ram2.py" "$L/src" "$W" > "$O/ram2-overlay.json"
+    cc -std=c11 -D_GNU_SOURCE -O2 -Wall -Wextra -Werror -I "$W" -I "$P" \
+        "$P/test_ram2_config.c" -o "$W/test-ram2-config"
+    "$W/test-ram2-config" > "$O/ram2-config-test.log"
+    export AURA_VERSION_TAG=1.0.0b10-g9da61857f9d9-J716C-26B131-RAM2
+    profile_args=(--ram2)
+fi
 make -C "$L" -j6 USE_CLANG=1 BUILDSTD=1 CHAINLOADING=1 OBJCOPY=objcopy \
     'CARGO_FLAGS=-Z build-std=alloc,core --locked --offline --features chainload' \
     RELEASE=1 ESP_STAGE2=0 all > "$O/aura-build.log" 2>&1
@@ -77,6 +86,15 @@ cp "$L/build/aura.bin" "$L/build/aura-raw.elf" "$L/build/build_tag.h" "$O/"
 llvm-readelf -h -s "$O/aura-raw.elf" > "$O/aura-elf.txt"
 
 D=$L/src/libfdt
+if [[ -f "$P/prepare_ram2.py" ]]; then
+    mkdir "$W/replay-include"
+    ln -s "$D" "$W/replay-include/libfdt"
+    ln -s "$L/src/payload_profile.h" "$W/replay-include/payload_profile.h"
+    ln -s "$L/src/tinf" "$W/replay-include/tinf"
+    cc -std=c11 -D_GNU_SOURCE -O2 -Wall -Wextra -I "$W/replay-include" -I "$D" -I "$P" \
+        "$P/replay_payload.c" "$L/src/tinf"/{tinfgzip,tinflate,crc32}.c \
+        "$D"/{fdt,fdt_ro,fdt_check}.c -o "$W/ram2-replay"
+fi
 mkdir "$W/include"
 cp "$L/src/ilinux_diag.h" "$W/include/"
 cc -std=c11 -D_GNU_SOURCE -O2 -Wall -Wextra -Werror -I "$D" -I "$W/include" \
@@ -87,4 +105,4 @@ cc -std=c11 -D_GNU_SOURCE -O2 -Wall -Wextra -Werror -I "$D" -I "$W/include" \
 python3 -I -B "$J/tree/tools/j716c-ram-diagnostic-offline/check_handoff_dt.py" \
     "$W/finalized.dt" > "$O/fdt-gate-report.json"
 
-python3 -I -B "$P/assemble.py" "$L" /mnt/inputs "$O" "$W"
+python3 -I -B "$P/assemble.py" "$L" /mnt/inputs "$O" "$W" "${profile_args[@]}"
