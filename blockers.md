@@ -1,5 +1,14 @@
 # Blockers
 
+### M1 — USB route needs completed integration/workflow, December 1
+
+Source identities pass. Target package/DT not available on M1; M5 retains replay
+and storage exclusions. Sender temporarily removes serial timeout; final runner
+needs tested outer deadline. Header/BootArgs readback is not a full staged digest.
+Job099 default inventory remains old Stage 1. Publish new-pair manifest, J716c
+integration and environment-specific Lab stager/readback before physical cue.
+Evidence: native/boot/26b131-community-usb-m1-review-2026-12-01.md and JSON.
+
 ### M1 — RAM2 secondary-start return unobserved, December 1
 
 Step 10 is before smp_start_secondaries; neither step-11 return label is captured.

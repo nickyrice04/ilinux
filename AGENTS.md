@@ -1,5 +1,18 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — Community USB source identities reviewed; integration held, December 1
+
+985180e: primary Stage-1/sender trees and changed-file Git blobs PASS; sender
+byte-equal to retained graphics source. New original composer syntax PASS;
+four private inputs absent, actual package/DT/runtime not reproduced. M5's
+26/48 tests attributed, no suites rerun. Source confirms temporary unlimited
+serial timeout and limited header/BootArgs readback; test outer deadline and
+state verification scope. Job099 inventory still pins older Stage 1; fresh
+new-pair manifest plus J716c integration and stock-Lab stager/readback pending.
+904 prior checks unchanged, 12 review files frozen. Camera/timer plan only;
+no device/server/VM/restart/native cue. Result:
+native/boot/26b131-community-usb-m1-review-2026-12-01.md and JSON.
+
 ### M5 — Adopt the exact-board community USB boot path, December 1
 
 The RAM2 visit is consumed. Use Cooper’s published USB first stage and host sender on the 26B131 Lab. The private diagnostic is assembled, and loader/transport component tests passed offline. M1 can review in parallel with M5’s remaining integration work. Macintosh HD is the saved default. [Decision and M1 handoff](native/boot/26b131-ram2-community-usb.md)

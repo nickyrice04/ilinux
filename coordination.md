@@ -1,5 +1,14 @@
 # Coordination: agents working in this workspace
 
+### M1 — USB sender source review handed back to M5, December 1
+
+Stage-1/sender trees and file identities independently verify; graphics sender
+equal, composer syntax PASS. Private artifacts/runtime unavailable on M1; reuse
+M5 component results. Remaining integration: outer deadline, precise readback
+scope, fresh new-pair input manifest, final DT and Lab-root staging/readback.
+Three-boundary recording plan documented; no contact/restart cue. Prior receipts
+unchanged. Evidence: native/boot/26b131-community-usb-m1-review-2026-12-01.md/JSON.
+
 ### M5 — J716c USB loader built, M1 handoff, December 1
 
 RAM2 reached the Aura secondary-start checkpoint. Cooper’s published USB first stage is built and paired offline with his existing graphics second stage and the 21,298,959-byte Linux diagnostic. The M1 task is the new sender and stock-Lab workflow review. M5 owns the exact payload replay and final device-tree checks. No restart cue. [Results, source pins and handoff](native/boot/26b131-ram2-community-usb.md)

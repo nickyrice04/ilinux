@@ -1,5 +1,14 @@
 # Progress Log
 
+### M1 — Published USB route source bindings PASS, December 1
+
+Reviewed 985180e. Both public commit/tree identities, changed Git blobs and
+sender/graphics equality verify. Composer compile-only PASS; no private inputs,
+VM or suite rerun. Source-only test inventory confirms missing dedicated J716c
+option coverage. Integration/workflow still held; no native cue. 904 prior
+checks unchanged, 12 ignored review files frozen. Result:
+native/boot/26b131-community-usb-m1-review-2026-12-01.md and JSON.
+
 ### M5 — Cooper's USB first stage and Linux RAM diagnostic built, December 1
 
 Both stage identities checked. The Cooper loader pair passed 26 VM tests. Bourget's comparison build passed 48. The diagnostic recomposed byte-for-byte and four damaged inputs were rejected. Apple’s read-only file inspector accepted the new first-stage layout. Physical USB, Linux entry and core counts on this route remain unmeasured. [Post-RAM2 build and test record](native/boot/26b131-ram2-community-usb.md)

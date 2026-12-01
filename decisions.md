@@ -1,5 +1,15 @@
 # Decisions Log
 
+### M1 — Accept source bindings, keep USB integration separate, December 1
+
+Use independently verified Cooper Stage-1/sender identities and reuse M5's
+component results. Do not infer full-package target verification or finite wall
+time from header/BootArgs checks and individual proxy calls. Require the fresh
+new-pair manifest and completed Lab-root workflow as integration evidence.
+Plan distinct contact/vector/Linux recording outcomes; no live action now.
+904 prior checks unchanged. Result:
+native/boot/26b131-community-usb-m1-review-2026-12-01.md and JSON.
+
 ### M1 — Preserve step-10 evidence; prioritize working-path comparison, December 1
 
 Record native RAM2 progress through pre-SMP checkpoint separately from successful
