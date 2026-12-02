@@ -1,5 +1,17 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — Bluetooth receive activity and adapter verified in photo, December 2
+
+Photo confirms BlueZ active, hci0 present, rfkill soft/hard blocks both no, and
+changing advertisements/RSSI/manufacturer data. Prior no-adapter UI report does
+not establish missing hardware. JBL discovery, pairing, profiles/audio untested.
+BlueTUI command missing; exact base cpio inventory confirms no standalone
+BlueTUI/Blueman manager/applet (217427 entries, read-only, no content executed).
+No image, addresses, aliases or manufacturer payload copied into public records.
+M5 next: graphical pairing interface and separate receive/pair/profile status.
+No package install, reload, SSH or load. Macintosh HD/default return pending.
+Evidence: native/boot/26b131-usb1-omarchy-v7-wfi-native-m1-2026-12-02-result.md.
+
 ### M1 — Bluetooth interface reports no adapter, December 2
 
 Owner attempting JBL headphone pairing reports hex-only entries, then no

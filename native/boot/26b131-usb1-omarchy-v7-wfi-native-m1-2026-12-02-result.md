@@ -107,16 +107,26 @@ M5 should consider a bottom-bar default or reserving the center notch area, and
 expose pointer/scroll sensitivity preferences. Brightness needs separate
 key-binding/backlight investigation rather than assuming a driver diagnosis.
 
-Bluetooth pairing with JBL headphones has not completed. The owner reports
-hex-only entries while trying the CLI, then a Bluetooth interface saying **no
-Bluetooth adapter** (exact interface unspecified). Those entries do not establish
-successful live discovery. The earlier hardware-report row counts sysfs `hci*`
-entries; it establishes neither pairing nor a currently usable BlueZ adapter.
-Read-only service-state, sysfs-controller and rfkill checks have been requested;
-root cause remains unresolved. Omarchy documents Bluetooth interfaces, but the
-interface present in this RAM image has not been independently inspected. No
-service restart, module reload, host install, new SSH access, benchmark or boot
-was performed for these observations. Macintosh HD return/default remain pending.
+Bluetooth pairing with JBL headphones has not completed. A subsequent owner
+photo confirms `bluetooth.service` **active**, kernel controller **hci0** present,
+and rfkill **soft blocked: no / hard blocked: no**. The same terminal shows
+changing NEW/CHG/DEL advertisement events, RSSI and manufacturer-data updates.
+This establishes advertisement reception; it does not establish JBL discovery,
+Classic Bluetooth pairing, profiles or audio playback. Most shown aliases are
+address-like fallbacks. No device addresses, aliases, payloads or photo bytes
+were copied into these public records.
+
+The photo confirms `bluetui` returns command not found. A read-only stream of the
+exact base cpio inspected 217,427 entries: neither BlueTUI nor Blueman's manager
+or applet is included; the Bluetooth power helper is present. This inventory
+covers the named standalone programs, not every integrated desktop interface.
+No archive content was executed. The prior no-adapter UI report is preserved as
+a reported interface symptom; it is not a demonstrated missing kernel adapter.
+Root cause of that interface message and JBL discovery remain unresolved. M5
+should provide a usable graphical pairing entry and distinguish adapter presence,
+receive activity, pairing, profile connection and audio in its hardware summary.
+No service restart, module reload, new SSH, package install or load was performed.
+Macintosh HD return/default remain pending.
 
 ## Transfer, access cleanup and next steps
 

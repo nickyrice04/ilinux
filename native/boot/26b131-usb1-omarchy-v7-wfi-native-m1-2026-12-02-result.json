@@ -797,7 +797,7 @@
     "f4_search_key": "FOCUSED_BROWSER_SEARCH_BAR",
     "notch": "TOP_BAR_CENTER_OCCLUDED_BY_CAMERA_AREA",
     "bar_workaround": "OWNER_MOVED_BAR_TO_BOTTOM; reports usable",
-    "bluetooth": "INTERFACE_REPORTS_NO_BLUETOOTH_ADAPTER; JBL headphones pairing not completed",
+    "bluetooth": "PHOTO_CONFIRMS_BLUEZ_ACTIVE_HCI0_PRESENT_UNBLOCKED_AND_ADVERTISEMENT_RECEPTION; JBL discovery/pairing incomplete",
     "proposals": [
       "Investigate brightness key binding and backlight exposure separately",
       "Expose trackpad pointer/scroll sensitivity controls",
@@ -806,7 +806,7 @@
     ],
     "host_return": "PENDING",
     "bluetooth_followup": {
-      "evidence": "OWNER_REPORTED; exact interface unspecified",
+      "evidence": "OWNER_PHOTO_VISUALLY_READ; no image, addresses, aliases or manufacturer payload copied",
       "earlier_hex_entries": "REPORTED; no functional discovery claim",
       "earlier_controller_row": "sysfs hci* entry count only; does not prove usable BlueZ adapter",
       "diagnostics_requested": [
@@ -814,8 +814,28 @@
         "sysfs Bluetooth controller names",
         "rfkill Bluetooth block state"
       ],
-      "cause": "UNRESOLVED",
-      "service_restart_or_module_reload": false
+      "cause": "Prior no-adapter UI report not reproduced at service/sysfs/rfkill/receive level; GUI issue versus discovery/pairing problem unresolved",
+      "service_restart_or_module_reload": false,
+      "service_state": "active",
+      "kernel_controller_names": [
+        "hci0"
+      ],
+      "soft_blocked": false,
+      "hard_blocked": false,
+      "advertisement_events": "NEW/CHG/DEL plus changing RSSI and manufacturer data observed",
+      "device_names": "most entries use address-like fallback aliases; no JBL name identified",
+      "bluetui": "COMMAND_NOT_FOUND",
+      "standalone_interface_inventory": {
+        "archive_entries_read": 217427,
+        "elapsed_s": 7.46,
+        "matching_interface_paths": [
+          "usr/bin/omarchy-bluetooth-power",
+          "usr/share/omarchy/bin/omarchy-bluetooth-power"
+        ],
+        "executed_archive_content": false
+      },
+      "classic_bluetooth_pairing": "UNTESTED",
+      "audio_playback": "UNTESTED"
     }
   }
 }
