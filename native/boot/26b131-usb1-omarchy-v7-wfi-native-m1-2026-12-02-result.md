@@ -22,8 +22,9 @@ return/default confirmation remains pending.
   GPU frequency and performance-state counters report **unsupported**; low GPU
   clocks remain a hypothesis, not an established diagnosis.
 
-Human reported: the later 20-second Classic Bluetooth scan found the JBL
-headphones. Pairing, profiles and audio remain pending; see desktop checks below.
+**Human reported: JBL headphones discovered, paired and connected, with audible
+Bluetooth audio playback.** This does not establish internal-speaker or microphone
+support, audio codec/quality, latency, reconnection or suspend/resume behaviour.
 
 ## Partial thermal measurements
 
@@ -96,85 +97,71 @@ No GPU clock claim or matched macOS GPU parity percentage follows.
 
 ## Manual desktop checks after measurements
 
-**Human reported**, without remote instrumentation: brightness adjustment did
-not work; trackpad works and feels slightly more sensitive than macOS; the
-Wi-Fi reconnect/web check passed. Volume up/down, mute and microphone keys show
-on-screen overlays. No sound was observed, and microphone capture was not tested:
-these overlays demonstrate key/UI handling, not working audio hardware. F4
-focuses the browser search bar.
+**Human reported**, without remote instrumentation:
 
-The camera notch hides the center of the top status bar. The owner moved the bar
-to the bottom and reports that workaround usable. This is a desktop safe-area
-layout issue observed by the owner; no display-driver cause is established.
-M5 should consider a bottom-bar default or reserving the center notch area, and
-expose pointer/scroll sensitivity preferences. Brightness needs separate
-key-binding/backlight investigation rather than assuming a driver diagnosis.
+| Check | Result |
+| --- | --- |
+| Brightness adjustment | Did not work; binding/backlight cause unresolved |
+| Trackpad | Functional; subjectively slightly more sensitive than macOS |
+| Wi-Fi disconnect/reconnect and web check | Passed |
+| Volume/mute and microphone keys | On-screen overlays appear; microphone capture untested |
+| F4 search key | Focuses browser search bar |
+| Notch and status bar | Camera area hides center of top bar; owner moved bar to bottom successfully |
+| JBL Bluetooth pairing and connection | Passed after CLI-assisted Classic discovery and Blueman pairing |
+| JBL Bluetooth headphone audio | Owner reports audible playback working |
 
-Bluetooth pairing with JBL headphones has not completed. A subsequent owner
-photo confirms `bluetooth.service` **active**, kernel controller **hci0** present,
-and rfkill **soft blocked: no / hard blocked: no**. The same terminal shows
-changing NEW/CHG/DEL advertisement events, RSSI and manufacturer-data updates.
-This establishes advertisement reception; it does not establish JBL discovery,
-Classic Bluetooth pairing, profiles or audio playback. Most shown aliases are
-address-like fallbacks. No device addresses, aliases, payloads or photo bytes
-were copied into these public records.
+The prior hardware-report photo found no internal sound card. Working Bluetooth
+headphone playback does not change that finding or establish microphone capture.
+No codec, profile selection, channel quality, latency/dropout rate, reconnect,
+headset-microphone or suspend/resume measurements were collected. This is a
+functional owner-observed playback result, not general audio qualification.
 
-The photo confirms `bluetui` returns command not found. A read-only stream of the
-exact base cpio inspected 217,427 entries: neither BlueTUI nor Blueman's manager
-or applet is included; the Bluetooth power helper is present. This inventory
-covers the named standalone programs, not every integrated desktop interface.
-No archive content was executed. The prior no-adapter UI report is preserved as
-a reported interface symptom; it is not a demonstrated missing kernel adapter.
-Root cause of that interface message and JBL discovery remain unresolved. M5
-should provide a usable graphical pairing entry and distinguish adapter presence,
-receive activity, pairing, profile connection and audio in its hardware summary.
-No service restart, module reload, new SSH, package install or load was performed.
-Macintosh HD return/default remain pending.
+### Bluetooth setup and discovery findings
 
-The owner explicitly approves **RAM-only Blueman installation**. Manual commands
-`sudo pacman -S --needed blueman` then `blueman-manager` were given for the M5
-Omarchy terminal. The approved scope includes the package and required
-dependencies in this existing RAM root and opening the GUI for the same JBL
-pairing check. The owner photo shows the 1.30 MiB Blueman 2.4.6-2 download completed,
-but the transaction refused an absent/uninitialized signing keyring: public
-keyring not found, keyring not writable and required key missing. Pacman reports
-no packages upgraded; the subsequent manager command is absent. This is a
-package-manager setup failure, not a demonstrated Bluetooth hardware failure.
+A photo confirms `bluetooth.service` active, kernel controller hci0 present,
+rfkill soft/hard blocks both no, and incoming advertisement/RSSI/manufacturer-data
+updates. The earlier no-adapter interface message was not reproduced at those
+levels and does not establish missing hardware. No addresses, device aliases,
+manufacturer payloads, pair keys or photo bytes were copied into public records.
 
-Read-only base inspection confirms `pacman-key`, `gpg`, `gpg-agent` and the bundled
-Arch Linux ARM public/trusted/revoked keyring files are present, with no initialized
-`pubring.gpg`. Required package signature checking remains enabled. First-boot
-provisioning was disabled in this image's smoke procedure; its deferred queue
-was preserved. The ordinary session-keyring initialization/population commands
-were given as necessary setup for the already approved installation, following
-[Arch Linux ARM's instructions](https://archlinuxarm.org/about/package-signing):
-`sudo pacman-key --init`, then `sudo pacman-key --populate archlinuxarm`.
-Only if both succeed does the owner retry the same Blueman installation and GUI.
-The owner subsequently reports **Blueman window opens** after the prescribed
-repair/install sequence. The GUI setup blocker is therefore cleared by human
-report; individual command exits, final package version and GUI adapter state
-were not independently queried. Blueman Search did not find the JBL headphones, even though the owner confirms
-they announce pairing mode. Exact model is unknown and is not being pursued.
-JBL pairing, profiles and audio remain untested. To distinguish the demonstrated
-advertisement reception from Classic inquiry, the owner was instructed to stop
-GUI discovery and run one bounded `bluetoothctl --timeout 20 scan bredr` check.
-The owner reports **JBL appears** in that Classic-only check. This establishes
-human-reported Classic discovery of the target accessory as well as the earlier
-advertisement receive observation. Pairing, authentication, profiles and audio
-remain untested. The owner clarifies that JBL appeared, possibly only while the CLI scan was
-active, and there was **no opportunity to attempt connection**. No pairing
-failure is therefore inferred. The owner was guided to keep Blueman open and
-use one two-minute `bluetoothctl --timeout 120 scan bredr` window, then select
-JBL, Pair and Connect while that discovery remains active. That result is
-pending. The difference from the previous GUI scan is not a controlled
-filter/timing comparison and does not establish a driver or application defect. No signature bypass,
-arbitrary key import,
-signing-key export or blanket provisioning enablement was proposed or reported.
-M5 should include a usable Bluetooth interface and supported runtime keyring setup
-in its next prepared image; no persistent image edit was made in this session.
+BlueTUI was absent. Read-only inspection of 217,427 entries in the exact base
+cpio also found no standalone BlueTUI or Blueman manager/applet, while the
+Bluetooth power helper is included. Archive content was not executed. The owner
+explicitly approved installing Blueman and its required dependencies only in this
+existing Linux RAM root and opening it for the JBL pairing check.
 
-This approval does not authorize a macOS install, new SSH service, benchmark,
-boot or persistent image change; the session installation disappears at poweroff.
+Blueman 2.4.6-2 downloaded (1.30 MiB), but the first install refused the absent/
+uninitialized signing keyring; no packages were upgraded in that transaction.
+The base includes `pacman-key`, GnuPG and the official Arch Linux ARM public-key
+bundle, with required package signatures enabled and no initialized pubring.gpg.
+The owner was guided through `sudo pacman-key --init` and
+`sudo pacman-key --populate archlinuxarm`, followed by the same package install,
+using [the official setup](https://archlinuxarm.org/about/package-signing).
+The owner then reported Blueman opens. Individual command exits and the final
+installed version were not independently queried. No signature bypass, arbitrary
+key import, signing-key export or blanket provisioning enablement was proposed
+or reported. The image's first-boot provisioning/deferred queue had been left off;
+M5 should support this runtime prerequisite without enabling unrelated provisioning.
+
+Blueman Search initially found no JBL, although the owner confirmed its pairing
+announcement. Exact model is unknown and was not pursued. A 20-second
+`bluetoothctl --timeout 20 scan bredr` check found JBL by human report; the owner
+had no opportunity to connect before that short window ended. No pairing failure
+is inferred from that stage. With Blueman already open, the owner was guided to
+use one two-minute `bluetoothctl --timeout 120 scan bredr` window and Pair/Connect
+while discovery remained active. The final owner report is **paired and connected
+and audio is working out of them**. This supports target Classic discovery,
+pairing, connection and audible headphone output. It does not establish why GUI
+Search alone missed the target: transport/filter/timing were not independently
+controlled. No driver or application defect is assigned from that difference.
+
+M5 should provide a discoverable graphical pairing entry, supported RAM-session
+keyring setup, sensitivity preferences and a notch-safe bar layout. Brightness
+needs a separate key-binding/backlight investigation. No persistent image edit,
+service restart/module reload, new SSH access, benchmark or boot was performed
+for these manual checks. Macintosh HD desktop/default return remains pending.
+The approved package/keyring changes are confined to this RAM session and
+disappear at poweroff.
 
 ## Transfer, access cleanup and next steps
 

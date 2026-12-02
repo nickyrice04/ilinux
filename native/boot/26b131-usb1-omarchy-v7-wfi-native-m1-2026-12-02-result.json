@@ -3,7 +3,7 @@
   "date": "2026-12-02",
   "source_commit": "84d86c2",
   "review_commit": "ccdb8ce",
-  "status": "PARTIAL_THERMAL_AND_COMPLETE_GPU_COLLECTED_RETURN_PENDING",
+  "status": "PARTIAL_THERMAL_COMPLETE_GPU_AND_HUMAN_REPORTED_BLUETOOTH_AUDIO_PASS_RETURN_PENDING",
   "profile": "desktop-wfi",
   "owner_cue": "pull main, usb controller ready",
   "kit": {
@@ -797,12 +797,12 @@
     "f4_search_key": "FOCUSED_BROWSER_SEARCH_BAR",
     "notch": "TOP_BAR_CENTER_OCCLUDED_BY_CAMERA_AREA",
     "bar_workaround": "OWNER_MOVED_BAR_TO_BOTTOM; reports usable",
-    "bluetooth": "BLUEZ_ACTIVE_HCI0_PRESENT_UNBLOCKED_ADVERTISEMENT_RECEPTION_OBSERVED; owner reports JBL found by Classic discovery; pairing/profiles/audio pending",
+    "bluetooth": "HUMAN_REPORTED_CLASSIC_DISCOVERY_PAIRING_CONNECTION_AND_JBL_HEADPHONE_AUDIO_PASS",
     "proposals": [
       "Investigate brightness key binding and backlight exposure separately",
       "Expose trackpad pointer/scroll sensitivity controls",
       "Use bottom bar or reserve center notch area on J716c",
-      "Provide discoverable Bluetooth pairing entry; verify whether bluetui is included"
+      "Provide a usable Bluetooth GUI and supported RAM-session signing-keyring initialization"
     ],
     "host_return": "PENDING",
     "bluetooth_followup": {
@@ -814,7 +814,7 @@
         "sysfs Bluetooth controller names",
         "rfkill Bluetooth block state"
       ],
-      "cause": "Prior no-adapter UI report not reproduced at service/sysfs/rfkill/receive level; GUI issue versus discovery/pairing problem unresolved",
+      "cause": "GUI discovery/filter/timing discrepancy unresolved; successful pairing and audio after CLI-assisted Classic discovery",
       "service_restart_or_module_reload": false,
       "service_state": "active",
       "kernel_controller_names": [
@@ -834,8 +834,8 @@
         ],
         "executed_archive_content": false
       },
-      "classic_bluetooth_pairing": "UNTESTED",
-      "audio_playback": "UNTESTED",
+      "classic_bluetooth_pairing": "HUMAN_REPORTED_PAIRED_AND_CONNECTED",
+      "audio_playback": "HUMAN_REPORTED_AUDIBLE_JBL_HEADPHONE_PLAYBACK",
       "classic_bluetooth_discovery": "HUMAN_REPORTED_JBL_FOUND_WITH_20_SECOND_BREDR_SCAN"
     },
     "blueman_install": {
@@ -845,7 +845,7 @@
         "sudo pacman -S --needed blueman",
         "blueman-manager"
       ],
-      "status": "OWNER_REPORTS_BLUEMAN_WINDOW_OPENS_AFTER_APPROVED_REPAIR_AND_INSTALL",
+      "status": "HUMAN_REPORTED_RAM_INSTALL_GUI_PAIRING_CONNECTION_AND_HEADPHONE_AUDIO_PASS",
       "macintosh_hd_change": false,
       "ssh_reopened": false,
       "new_benchmark_or_boot": false,
@@ -911,7 +911,7 @@
         "executed_archive_content": false
       },
       "owner_result": "Blueman window opens",
-      "pairing": "NOT_ATTEMPTED_IN_20_SECOND_WINDOW; longer bounded discovery window instructed",
+      "pairing": "HUMAN_REPORTED_PAIRED_AND_CONNECTED",
       "verification_limit": "No remote admission, package query or GUI screenshot after installation",
       "accessory_pairing_mode": "HUMAN_CONFIRMED_AUDIO_PAIRING_ANNOUNCEMENT",
       "exact_model": "UNKNOWN; no longer requested",
@@ -927,8 +927,21 @@
       "gui_pair_window": {
         "command": "bluetoothctl --timeout 120 scan bredr",
         "scope": "Keep existing Blueman open and Pair/Connect while one two-minute Classic discovery window is active",
-        "status": "INSTRUCTIONS_GIVEN; result pending",
-        "new_boot_or_ssh": false
+        "status": "HUMAN_REPORTED_PAIRED_CONNECTED_AND_AUDIO_WORKING",
+        "new_boot_or_ssh": false,
+        "owner_answer": "paired and connected and audio is working out of them"
+      },
+      "bluetooth_audio_result": {
+        "evidence": "OWNER_REPORT; no remote telemetry or audio recording",
+        "discovery": "JBL found by Classic discovery",
+        "pairing": true,
+        "connection": true,
+        "audible_headphone_playback": true,
+        "profile_and_codec": "NOT_MEASURED",
+        "latency_dropouts_stereo_quality": "NOT_MEASURED",
+        "microphone_capture": "NOT_TESTED",
+        "reconnect_and_suspend_resume": "NOT_TESTED",
+        "internal_speaker_support": "NOT_ESTABLISHED; earlier hardware report found no internal sound card"
       }
     }
   }

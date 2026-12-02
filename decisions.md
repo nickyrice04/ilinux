@@ -1,17 +1,15 @@
 # Decisions Log
 
-### M1 — Blueman GUI opens; Classic JBL discovery passes, December 2
+### M1 — JBL pairing, connection and Bluetooth audio pass by owner report, December 2
 
-Owner reports Blueman window opens after approved RAM-only keyring repair/install.
-GUI Search first found no JBL despite pairing announcement, but the bounded
-20-second Classic-only scan now finds JBL (human report; no independent capture).
-Owner clarifies there was no opportunity to connect during the short scan;
-no pairing failure inferred. One two-minute Classic discovery window instructed
-with Blueman already open; pairing/authentication/profiles/audio still untested.
-Tool/filter/timing cause of differing discovery results unresolved; no driver or
-application defect established. No signature bypass, broader provisioning,
-persistent image change, SSH, new load or boot. Macintosh HD/default return
-still pending.
+Owner reports JBL paired/connected and audible headphone playback after the
+approved RAM-only keyring/Blueman setup and two-minute CLI Classic discovery
+window with the GUI open. Earlier short scan did not allow a pairing attempt.
+Codec/profile, audio quality/latency, microphone, reconnect and suspend/resume
+unmeasured. Internal-speaker support not established. GUI-only discovery cause
+unresolved; no driver/application defect assigned. M5 next: usable GUI/keyring
+setup, brightness and notch/sensitivity defaults. No new benchmark, SSH, boot
+or persistent image edit. Macintosh HD/default return pending.
 Evidence: native/boot/26b131-usb1-omarchy-v7-wfi-native-m1-2026-12-02-result.md.
 
 ### M1 — Blueman download passes; pacman keyring setup blocks install, December 2
