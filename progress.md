@@ -1,5 +1,45 @@
 # Progress Log
 
+### M1 — Trace controls PASS; zero secondary marks, Linux one core, December 1
+
+Exact trace 95027ca5…8fdd0 sent once; full readback 4.081 s/vector ACK 4.160 s,
+child exit 0. Private 87.230 s video: both end/late valid=1, list=3ffff,
+self/control=00001, unknown=00; all six masks zero, both decoders PASS. CPU 1–17
+start failures; Linux PID1 and collection complete observed. Performance 1/12,
+Super 0/6, worker 1/18 FAIL; available timers/64 MiB checksum/60 heartbeats PASS.
+Macintosh HD desktop/default human-confirmed. Cause Unknown: pre-observable
+Stage2 entry or shared visibility; no firmware-ban inference. Timing exception:
+cross-execution monotonic subtraction invalid; consumed marker 157.749 s after
+cue, outside 120 s. Disclosed/stop instructed; preserve receipts and correct outer
+admission before future trial. Quiet elapsed field separately corrected, outcomes
+unchanged. M5 owns offline exact first-stage/handoff/visibility comparison.
+109 old frozen files unchanged; media private; no resend, new enrollment or retry.
+Result: native/boot/26b131-usb1-trace-native-m1-2026-12-01-result.md and JSON.
+
+### M1 — Trace transfer/readback PASS; timing breach, observations pending, December 1
+
+One owner-confirmed Lab selection/USB-ready response, one trace send. Full
+18,377,038-byte readback PASS at 4.081 s; vector ACK 4.160 s; child exit 0.
+No follow-up target query or resend. T3 end/late and Linux counts not yet received.
+Timing audit found the stored monotonic readings incomparable across tool calls:
+sender consumed receipt is 157.749 s after selection cue by UTC/file time, beyond
+120 s. Original budget receipt retained but INVALID; bounded sender cap itself
+90 s and exited normally. Owner told timing error and instructed stop/return.
+Macintosh HD/default return pending. No timing-compliance or CPU-count claim;
+no automatic retry. Private evidence preserved; native result is in progress.
+
+### M1 — Secondary-entry trace intake/preflight PASS; owner ready, December 1
+
+Pulled 06fc9e7. Exact 18,377,034-byte trace file 95027ca5…8fdd0 and Stage2
+7b9693f3…3b389 verify; 14,313,802-byte Linux suffix equals baseline and quiet.
+Nine supervisor/four panel methods PASS, including host C report fixture. Trace
+preflight PASS, zero USB discovery/port opens; 109 prior frozen files unchanged.
+Source hooks and T3 validity/decoding reviewed; producer VM/ELF/writer/simulation
+evidence attributed, not rerun M1. Owner confirms readable-bottom recording,
+cable, timer and storage unplugged. One selection/120-second cue next; sender
+after USB controller ready, no retry. Native trace NOT RUN at this checkpoint.
+Receipt: native/boot/26b131-usb1-trace-m1-2026-12-01-ready.json.
+
 ### December 1 · J716c secondary startup observation ready offline
 
 Quiet USB1 still showed one online CPU. The new RAM Stage 2 records five milestones per physical core and compares them with the primary’s actual check-in flags. Positive-control, executable-layout, transfer and shared Linux payload checks passed offline. [Findings and handoff](native/boot/26b131-usb1-secondary-entry.md)

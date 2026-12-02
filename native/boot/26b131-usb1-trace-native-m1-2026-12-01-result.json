@@ -1,0 +1,228 @@
+{
+  "date": "2026-12-01",
+  "handoff_commit": "06fc9e7",
+  "payload_bytes": 18377034,
+  "payload_sha256": "95027ca54f7bd914bfdd8209f55b4906aa1a75a38ba75cffbba75f7ea2c8fdd0",
+  "stage_bytes": 4063232,
+  "stage_sha256": "7b9693f3b97d65cf22190ebe9c75e25426dd47debf794b31b43826523b33b389",
+  "linux_tail_bytes": 14313802,
+  "linux_tail_sha256": "d86a5dda033bf17ccac535c405b56a4e158b64ee576a81f9edf0ceb5c04cdc9a",
+  "schema": "ilinux-usb1-trace-native-m1-result-v1",
+  "status": "TRACE_VALID_ZERO_SECONDARY_MARKS_LINUX_ONE_CPU_COLLECTION_COMPLETE",
+  "supervisor": {
+    "status": "CHILD_EXITED",
+    "child_exit": 0,
+    "retry_allowed": false
+  },
+  "events": [
+    {
+      "event": "WAITING_FOR_PRIMARY",
+      "elapsed_s": 0.078
+    },
+    {
+      "event": "PRIMARY_METADATA_SELECTED",
+      "elapsed_s": 0.1
+    },
+    {
+      "event": "SENDER_ENTERED_ONCE",
+      "elapsed_s": 0.1
+    },
+    {
+      "event": "PROXY_SETUP_REACHED",
+      "elapsed_s": 0.295
+    },
+    {
+      "event": "BOARD_AND_STAGING_GUARDS_PASSED",
+      "elapsed_s": 1.05
+    },
+    {
+      "event": "FULL_READBACK_VERIFIED",
+      "elapsed_s": 4.081
+    },
+    {
+      "event": "VECTOR_CALL_ENTERED",
+      "elapsed_s": 4.159
+    },
+    {
+      "event": "VECTOR_ACK_RETURNED",
+      "elapsed_s": 4.16
+    }
+  ],
+  "submitted_bytes": 18377038,
+  "full_readback": "MEASURED_PASS",
+  "vector_ack": "MEASURED_PASS",
+  "native_sender_count": 1,
+  "native_port_opened": true,
+  "owner_usb_ready": "HUMAN_REPORTED",
+  "next_stage_query_sent": false,
+  "automatic_retry": false,
+  "timing_audit": {
+    "schema": "ilinux-usb1-trace-timing-audit-v1",
+    "selection_cue_utc": "2026-12-02T01:15:54.152105+00:00",
+    "sender_consumed_receipt_utc": "2026-12-02T01:18:31.901516+00:00",
+    "sender_result_receipt_utc": "2026-12-02T01:18:36.429809+00:00",
+    "cue_to_consumed_receipt_wall_s": 157.749,
+    "cue_to_result_receipt_wall_s": 162.278,
+    "original_observation_limit_s": 120,
+    "original_budget_receipt": "INVALID_CROSS_EXECUTION_MONOTONIC_SUBTRACTION",
+    "original_receipt_preserved": true,
+    "sender_process_cap_s": 90,
+    "sender_process_exited": true,
+    "observation_cap_compliance": "NOT_ESTABLISHED_SEND_AFTER_CUE_LIMIT",
+    "actual_human_selection_time": "UNKNOWN",
+    "human_timer_history": "NOT_RECEIVED",
+    "response": "STOP_INSTRUCTED_NO_RESEND_RETURN_REQUESTED",
+    "future_requirement": "Use comparable persisted UTC deadline with fail-closed remaining-time admission, then one-process monotonic enforcement. Do not reuse spent trial."
+  },
+  "prior_quiet_budget_correction": {
+    "schema": "ilinux-usb1-prior-budget-correction-v1",
+    "prior_result": "native/boot/26b131-usb1-quiet-native-m1-2026-12-01-result.json",
+    "budget_elapsed_since_cue_at_sender_start_s": "INVALID_CROSS_EXECUTION_MONOTONIC_SUBTRACTION",
+    "cue_to_consumed_receipt_wall_s": 47.639,
+    "cue_to_result_receipt_wall_s": 52.704,
+    "raw_prior_receipts": "UNCHANGED",
+    "actual_whole_observation_duration": "UNKNOWN",
+    "sender_readback_ack_outcome": "UNCHANGED"
+  },
+  "video": {
+    "duration_s": 87.23,
+    "resolution": [
+      1920,
+      1080
+    ],
+    "audio_tracks": 2,
+    "audio_analysis": "NOT_RUN",
+    "distinct_extracted_sample_times": 34,
+    "review": "CONTACT_SHEETS_AND_SELECTED_FULL_RESOLUTION_FRAMES",
+    "t3_evidence_seconds": [
+      11,
+      15,
+      16
+    ],
+    "panel_transcription_source_seconds": 15,
+    "recording_does_not_cover": "ORIGINAL_LAB_SELECTION_AND_FULL_USB_WAIT",
+    "no_reboot_seen_in_reviewed_samples": true
+  },
+  "samples": {
+    "end": {
+      "valid": 1,
+      "list": "3ffff",
+      "self": "00001",
+      "control": "00001",
+      "unknown": "00",
+      "reset": "00000",
+      "stack": "00000",
+      "c": "00000",
+      "init": "00000",
+      "preflag": "00000",
+      "ack": "00000",
+      "decoded": {
+        "sample": "end",
+        "secondary_slots_by_phase": {
+          "reset": [],
+          "stack": [],
+          "c": [],
+          "init": [],
+          "preflag": [],
+          "ack": []
+        },
+        "observed_secondary_ack_count": 0
+      }
+    },
+    "late": {
+      "valid": 1,
+      "list": "3ffff",
+      "self": "00001",
+      "control": "00001",
+      "unknown": "00",
+      "reset": "00000",
+      "stack": "00000",
+      "c": "00000",
+      "init": "00000",
+      "preflag": "00000",
+      "ack": "00000",
+      "decoded": {
+        "sample": "late",
+        "secondary_slots_by_phase": {
+          "reset": [],
+          "stack": [],
+          "c": [],
+          "init": [],
+          "preflag": [],
+          "ack": []
+        },
+        "observed_secondary_ack_count": 0
+      }
+    }
+  },
+  "stage2_cpu_start_failed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+  ],
+  "linux": {
+    "linux_pid1_visible_s": 20,
+    "linux_online": 1,
+    "workers_passed": 1,
+    "workers_expected": 18,
+    "performance_online": 1,
+    "performance_workers_passed": 1,
+    "performance_expected": 12,
+    "super_online": 0,
+    "super_workers_passed": 0,
+    "super_expected": 6,
+    "dt_core_ids_incomplete": 0,
+    "workers_no_longer_online": 0,
+    "worker_result": "FAIL",
+    "available_worker_timers": "PASS",
+    "ram_checksum_bytes": 67108864,
+    "ram_checksum": "PASS",
+    "heartbeat_completed": 60,
+    "heartbeat_expected": 60,
+    "collection_complete_visible_s": 85,
+    "kernel": "7.3.0-j716c-bringup-unified",
+    "os_loader": "mBoot-20457.41.3",
+    "os_loader_match": true,
+    "block_class": 0,
+    "block_numbers": 0,
+    "ans_device_tree": "DISABLED",
+    "full_bandwidth_benchmark": false,
+    "performance_parity_measured": false
+  },
+  "interpretation": {
+    "supported_boundary": "BEFORE_OBSERVABLE_SECONDARY_STAGE2_ENTRY_OR_SHARED_TRACE_VISIBILITY",
+    "root_cause": "UNKNOWN",
+    "late_secondary_increase": false,
+    "primary_control_does_not_prove_secondary_visibility": true,
+    "firmware_prohibition_established": false,
+    "next_owner": "M5_OFFLINE_FIRST_STAGE_HANDOFF_AND_SECONDARY_VISIBILITY_ANALYSIS",
+    "next_work": "Compare exact successful first-stage build/enrollment digest, parked-secondary handoff, reset destination/image visibility and shared-data visibility offline; preserve passing one-core loader. Correct outer deadline admission before any new trial."
+  },
+  "macintosh_hd_desktop_default": "HUMAN_CONFIRMED",
+  "new_enrollment_or_security_change": false,
+  "offline_review": {
+    "supervisor_methods": 9,
+    "trace_panel_methods": 4,
+    "panel_c_fixture": "PASS",
+    "preflight": "PASS",
+    "linux_tail_byte_equal_baseline_and_quiet": true,
+    "producer_vm_elf_writer_transfer_tests": "REVIEWED_NOT_RERUN_M1"
+  },
+  "prior_frozen_files_verified_unchanged": 109,
+  "private_media_and_receipts": "RETAINED_NOT_PUBLISHED",
+  "native_trace_trial": "CONSUMED"
+}
