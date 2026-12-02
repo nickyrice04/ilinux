@@ -6,6 +6,9 @@ umask 077
 J=/mnt/job
 O=$J/out
 W=/var/tmp/ilinux-j716c-ram1
+if [[ -f "$J/usb1-quiet.sh" ]]; then
+    W=/var/tmp/ilinux-j716c097
+fi
 P=$J/tree/kernel/experiments/j716c-inline-candidate
 mkdir -p "$O"
 exec > "$O/run-detail.log" 2>&1
@@ -68,6 +71,10 @@ export LIBCLANG_PATH=$T/usr/lib/llvm22/lib
 export LD_LIBRARY_PATH=$T/usr/lib/llvm22/lib:$T/usr/lib
 test "$(cargo --version | cut -d' ' -f2)" = 1.96.1
 L=$W/source/aura-9da61857f9d9262bd64c023fbc1b18315b12d0af
+if [[ -f "$J/usb1-quiet.sh" ]]; then
+    bash "$J/usb1-quiet.sh" "$L" "$W" "$O" "$J"
+    exit 0
+fi
 python3 -I -B "$P/prepare_aura.py" "$L" > "$O/aura-overlay.json"
 export AURA_VERSION_TAG=1.0.0b10-g9da61857f9d9-J716C-26B131-RAM1
 profile_args=()

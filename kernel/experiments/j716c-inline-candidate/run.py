@@ -33,7 +33,7 @@ def copy(relative, destination):
     shutil.copyfile(ROOT / relative, destination)
 
 
-def stage(out, collector, ram2=False):
+def stage(out, collector, ram2=False, usb1_quiet=False):
     job = out / "job"
     job.mkdir(mode=0o700)
     inputs = out / "inputs"
@@ -71,6 +71,15 @@ def stage(out, collector, ram2=False):
         shutil.copyfile(retained / name, inputs / name)
     shutil.copytree(retained / "crates", inputs / "crates")
 
+    if usb1_quiet:
+        copy(GUEST / "usb1-quiet.sh", job / "usb1-quiet.sh")
+        shutil.copyfile(BUILD / "usb1-quiet-upstream.patch", job / "upstream.patch")
+        shutil.copyfile(BUILD / "usb1-integration-v4/job/out/diagnostic-stage2.bin",
+                        inputs / "usb1-reference.bin")
+        for name in ("rehearse_usb.py", "usb_integrity.py"):
+            copy(JOBS / "099-aura-usb-offline" / name, job / name)
+        return job, inputs
+
     verify = load(TOOLS / "verify.py")
     stack, _ = verify.manifests()
     image = verify.read_role(ROOT, stack["components"]["kernel"], "Image")
@@ -89,7 +98,7 @@ def stage(out, collector, ram2=False):
     return job, inputs
 
 
-def run(name, collector, ram2=False):
+def run(name, collector, ram2=False, usb1_quiet=False):
     out = BUILD / name
     runner = load(JOBS / "098-j716c-omarchy-root/run-host.py")
     owner = f"codex-j716c-ram1-{os.getpid()}"
@@ -102,7 +111,7 @@ def run(name, collector, ram2=False):
         if subprocess.run(["/usr/bin/pgrep", "-x", "vzrun"], stdout=subprocess.DEVNULL).returncode != 1:
             raise RuntimeError("Retained VM must be idle")
         out.mkdir(mode=0o700)
-        job, inputs = stage(out, collector, ram2)
+        job, inputs = stage(out, collector, ram2, usb1_quiet)
         vm = runner.VM
         command = [
             "/usr/bin/caffeinate", "-i", str(vm / "bin/vzrun"), "--cpus", "6", "--mem", "16", "--no-net",
@@ -132,14 +141,19 @@ def run(name, collector, ram2=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run_name")
-    parser.add_argument("--collector", type=Path, required=True)
-    parser.add_argument("--ram2", action="store_true", help="Build the read-only input diagnostic")
+    parser.add_argument("--collector", type=Path)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--ram2", action="store_true", help="Build the read-only input diagnostic")
+    modes.add_argument("--usb1-quiet", action="store_true", help="Build the USB1 Stage 2 console comparison")
     args = parser.parse_args()
     if re.fullmatch(r"j716c-inline-candidate-[A-Za-z0-9-]{1,48}", args.run_name) is None:
         parser.error("Choose a fresh j716c-inline-candidate-* directory")
-    if args.collector.is_symlink() or not args.collector.resolve().is_relative_to(BUILD.resolve()):
+    if args.usb1_quiet and args.collector is not None:
+        parser.error("The USB1 comparison reuses the pinned Linux payload")
+    if not args.usb1_quiet and (args.collector is None or args.collector.is_symlink() or
+                                not args.collector.resolve().is_relative_to(BUILD.resolve())):
         parser.error("Use a locally built collector in build/")
-    run(args.run_name, args.collector, args.ram2)
+    run(args.run_name, args.collector, args.ram2, args.usb1_quiet)
 
 
 if __name__ == "__main__":

@@ -18,13 +18,21 @@ import signal
 import subprocess
 import sys
 import time
+from typing import NamedTuple
 
 PREP = "build/m1-usb1-sender-preparation-2026-12-01"
 BINDING_SHA = "b645b8f022383204a03c8b6a92a8ed244eab593743c13ad4892675f0963b3133"
 RENDERED_SHA = "15128c7d6b5ba3ee9f7b101d42bdbb75228613d807545fe1e76e09425f1a27c7"
-PAYLOAD = "build/m1-session26b131-usb1-2026-12-01/private-transfer/diagnostic-stage2.bin"
-PAYLOAD_SHA = "313cffae2b60a913c6468b722063c1880a233dcd344b78bc75568c733e528f72"
-PAYLOAD_BYTES = 18377034
+class Payload(NamedTuple):
+    path: str
+    size: int
+    sha256: str
+
+
+BASELINE = Payload("build/m1-session26b131-usb1-2026-12-01/private-transfer/diagnostic-stage2.bin",
+                   18377034, "313cffae2b60a913c6468b722063c1880a233dcd344b78bc75568c733e528f72")
+QUIET = Payload("build/usb1-quiet-m1/usb1-quiet-stage2.bin",
+                18377034, "81aa06e0dfa6bb9225e213f6cb1509aa961caad555deca491fa069ad504d6979")
 DEADLINE = 90
 FLAGS = ["--raw", "--relocate", "--vector-only", "--t6050-run-base"]
 
@@ -35,7 +43,14 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def check(root, host):
+def verify_payload(root, profile):
+    payload = root / profile.path
+    if payload.stat().st_size != profile.size or digest(payload) != profile.sha256:
+        raise ValueError("Payload mismatch")
+    return payload
+
+
+def check(root, host, profile=BASELINE):
     prep = root / PREP
     binding_path = prep / "source-binding.json"
     if digest(binding_path) != BINDING_SHA:
@@ -53,11 +68,9 @@ def check(root, host):
     if members != set(expected) | {rendered}:
         raise ValueError("Unexpected source members")
     sender = prep / "source" / rendered
-    payload = root / PAYLOAD
     if digest(sender) != RENDERED_SHA:
         raise ValueError("Rendered sender mismatch")
-    if payload.stat().st_size != PAYLOAD_BYTES or digest(payload) != PAYLOAD_SHA:
-        raise ValueError("Payload mismatch")
+    payload = verify_payload(root, profile)
     for package, version in (("construct", "2.10.70"), ("pyserial", "3.5")):
         if importlib.metadata.version(package) != version:
             raise ValueError("Dependency version mismatch")
@@ -70,8 +83,9 @@ def check(root, host):
 
 class EventFilter(io.TextIOBase):
     """Drop all text except exact known stage messages, bounded per line."""
-    def __init__(self, emit):
+    def __init__(self, emit, payload_bytes=BASELINE.size):
         self.emit = emit
+        self.submitted_bytes = payload_bytes + 4  # Upstream appends one zero word.
         self.line = ""
         self.dropping = False
         self.readback = False
@@ -100,7 +114,7 @@ class EventFilter(io.TextIOBase):
             self.emit("PROXY_SETUP_REACHED")
         elif re.fullmatch(r"T6050 staging: raw \[0x[0-9a-f]+, 0x[0-9a-f]+\), BootArgs 0x[0-9a-f]+, run_base 0x[0-9a-f]+", line):
             self.emit("BOARD_AND_STAGING_GUARDS_PASSED")
-        elif re.fullmatch(r"USB1 full staged image verified: 18377038 bytes [0-9a-f]{64}", line) and not self.readback:
+        elif re.fullmatch(rf"USB1 full staged image verified: {self.submitted_bytes} bytes [0-9a-f]{{64}}", line) and not self.readback:
             self.readback = True
             self.emit("FULL_READBACK_VERIFIED")
         elif re.fullmatch(r"Vectoring to 0x[0-9a-f]+; no next-stage proxy request will be sent", line) and self.readback and not self.vector:
@@ -119,12 +133,12 @@ def event_writer(path):
     return emit, stream
 
 
-def child(root, host, run_dir):
+def child(root, host, run_dir, profile=BASELINE):
     # Called only in the parent's new, deadline-bound process group.
     emit, events = event_writer(run_dir / "events.jsonl")
-    capture = EventFilter(emit)
+    capture = EventFilter(emit, profile.size)
     try:
-        sender, payload, llvm = check(root, host)
+        sender, payload, llvm = check(root, host, profile)
         sys.path.insert(0, str(Path(__file__).parent))
         from usb_identity import discover, select_primary
         emit("WAITING_FOR_PRIMARY")
@@ -200,15 +214,21 @@ def main():
     parser.add_argument("--host-tools-root", type=Path, required=True)
     parser.add_argument("--run-dir", type=Path)
     parser.add_argument("--arm", action="store_true")
+    parser.add_argument("--quiet-stage2", action="store_true",
+                        help="Use the pinned USB1 secondary-console comparison payload")
     parser.add_argument("--child", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
     host = args.host_tools_root.resolve()
+    profile = QUIET if args.quiet_stage2 else BASELINE
     if args.child:
-        return child(root, host, args.run_dir.resolve())
-    check(root, host)
+        return child(root, host, args.run_dir.resolve(), profile)
+    check(root, host, profile)
     if not args.arm:
-        print(json.dumps({"offline_check": "PASS", "usb_discovery": False, "port_opened": False}))
+        receipt = {"offline_check": "PASS", "usb_discovery": False, "port_opened": False}
+        if args.quiet_stage2:
+            receipt["payload_sha256"] = profile.sha256
+        print(json.dumps(receipt))
         return 0
     if args.run_dir is None:
         parser.error("--arm requires a fresh --run-dir")
@@ -220,6 +240,8 @@ def main():
     signal.signal(signal.SIGTERM, terminated)
     argv = [sys.executable, "-I", "-B", str(Path(__file__).resolve()),
             "--host-tools-root", str(host), "--run-dir", str(run_dir), "--child"]
+    if args.quiet_stage2:
+        argv.append("--quiet-stage2")
     result = supervise(argv, run_dir)
     print(json.dumps(result))
     return 0 if result["status"] == "CHILD_EXITED" and result["child_exit"] == 0 else 2

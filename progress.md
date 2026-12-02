@@ -1,5 +1,9 @@
 # Progress Log
 
+### December 1 · USB1 secondary CPU comparison ready offline
+
+The same-board 18-core report uses identical secondary startup and frequency sources. The upstream quiet-console change is built against the reproduced native baseline. All nine simulated transfers passed. Next result needed is Linux's pinned worker count by core type on this M5 Max. [Comparison and build evidence](native/boot/26b131-usb1-quiet-core-comparison.md)
+
 ### M1 — Video proves USB1 Linux completion; secondary cores fail, December 1
 
 Private 224.268 s video reviewed at 45 distinct times. Stage2 reports CPU 1–17

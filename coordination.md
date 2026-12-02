@@ -1,5 +1,9 @@
 # Coordination: agents working in this workspace
 
+### December 1 · M1 intake for the USB1 quiet Stage 2
+
+M5 has built the comparison image. M1 owns private file intake, offline sender preflight and camera readiness. The owner starts the physical trial after M1 confirms the exact file. The enrolled first stage and previous receipts can be reused and retained respectively. [M1 handoff](native/boot/26b131-usb1-quiet-core-comparison.md#m1-handoff)
+
 ### M1 — Video proves USB1 Linux completion; secondary cores fail, December 1
 
 Private 224.268 s video reviewed at 45 distinct times. Stage2 reports CPU 1–17

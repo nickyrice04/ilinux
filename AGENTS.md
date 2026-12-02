@@ -1,5 +1,9 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 next · USB1 quiet Stage 2 comparison, December 1
+
+Receive `usb1-quiet-stage2.bin` privately and run the quiet sender preflight. M5 reproduced the failed native Stage 2 byte for byte, applied Aurora's secondary-console patch and retained the identical Linux payload. Keep the existing USB1 enrollment. The physical comparison is pending. [Receipt, M1 commands and decision table](native/boot/26b131-usb1-quiet-core-comparison.md)
+
 ### M1 — Video proves USB1 Linux completion; secondary cores fail, December 1
 
 Private 224.268 s video reviewed at 45 distinct times. Stage2 reports CPU 1–17
