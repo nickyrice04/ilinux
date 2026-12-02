@@ -1,5 +1,15 @@
 # Coordination: agents working in this workspace
 
+### M1 — Bluetooth interface reports no adapter, December 2
+
+Owner attempting JBL headphone pairing reports hex-only entries, then no
+Bluetooth adapter in the interface (which interface unspecified). Pairing and
+usable discovery unconfirmed. Earlier hardware-report hci* count is registration
+only, not a functional Bluetooth PASS. Read-only BlueZ service, kernel-controller
+and rfkill state checks requested; root cause unresolved. No restart, module
+reload, SSH rearm or new load. Macintosh HD/default return remains pending.
+Evidence: native/boot/26b131-usb1-omarchy-v7-wfi-native-m1-2026-12-02-result.md.
+
 ### M1 — Owner manual desktop checks and notch finding, December 2
 
 Owner reports brightness fails; trackpad works but slightly more sensitive than

@@ -797,13 +797,25 @@
     "f4_search_key": "FOCUSED_BROWSER_SEARCH_BAR",
     "notch": "TOP_BAR_CENTER_OCCLUDED_BY_CAMERA_AREA",
     "bar_workaround": "OWNER_MOVED_BAR_TO_BOTTOM; reports usable",
-    "bluetooth": "bluetoothctl OPENED; pairing not yet reported",
+    "bluetooth": "INTERFACE_REPORTS_NO_BLUETOOTH_ADAPTER; JBL headphones pairing not completed",
     "proposals": [
       "Investigate brightness key binding and backlight exposure separately",
       "Expose trackpad pointer/scroll sensitivity controls",
       "Use bottom bar or reserve center notch area on J716c",
       "Provide discoverable Bluetooth pairing entry; verify whether bluetui is included"
     ],
-    "host_return": "PENDING"
+    "host_return": "PENDING",
+    "bluetooth_followup": {
+      "evidence": "OWNER_REPORTED; exact interface unspecified",
+      "earlier_hex_entries": "REPORTED; no functional discovery claim",
+      "earlier_controller_row": "sysfs hci* entry count only; does not prove usable BlueZ adapter",
+      "diagnostics_requested": [
+        "bluetooth service active state",
+        "sysfs Bluetooth controller names",
+        "rfkill Bluetooth block state"
+      ],
+      "cause": "UNRESOLVED",
+      "service_restart_or_module_reload": false
+    }
   }
 }

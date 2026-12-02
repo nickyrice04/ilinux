@@ -107,11 +107,16 @@ M5 should consider a bottom-bar default or reserving the center notch area, and
 expose pointer/scroll sensitivity preferences. Brightness needs separate
 key-binding/backlight investigation rather than assuming a driver diagnosis.
 
-Bluetooth pairing is pending: the owner opened `bluetoothctl` but has not yet
-reported discovery, pairing or connection. Omarchy documents BlueTUI; its presence
-in this exact RAM image has not been verified. Pairing instructions use BlueZ's
-existing interactive tool. No host install, new SSH access, benchmark or boot was
-performed for these observations. Macintosh HD return/default remain pending.
+Bluetooth pairing with JBL headphones has not completed. The owner reports
+hex-only entries while trying the CLI, then a Bluetooth interface saying **no
+Bluetooth adapter** (exact interface unspecified). Those entries do not establish
+successful live discovery. The earlier hardware-report row counts sysfs `hci*`
+entries; it establishes neither pairing nor a currently usable BlueZ adapter.
+Read-only service-state, sysfs-controller and rfkill checks have been requested;
+root cause remains unresolved. Omarchy documents Bluetooth interfaces, but the
+interface present in this RAM image has not been independently inspected. No
+service restart, module reload, host install, new SSH access, benchmark or boot
+was performed for these observations. Macintosh HD return/default remain pending.
 
 ## Transfer, access cleanup and next steps
 
