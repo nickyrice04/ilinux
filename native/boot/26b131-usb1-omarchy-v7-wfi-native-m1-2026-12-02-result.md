@@ -22,6 +22,9 @@ return/default confirmation remains pending.
   GPU frequency and performance-state counters report **unsupported**; low GPU
   clocks remain a hypothesis, not an established diagnosis.
 
+Human reported: the later 20-second Classic Bluetooth scan found the JBL
+headphones. Pairing, profiles and audio remain pending; see desktop checks below.
+
 ## Partial thermal measurements
 
 [Sanitized measurements and derived comparison](../../benchmarks/results/linux-2026-12-02-omarchy-v7-thermal-partial/)
@@ -155,8 +158,14 @@ they announce pairing mode. Exact model is unknown and is not being pursued.
 JBL pairing, profiles and audio remain untested. To distinguish the demonstrated
 advertisement reception from Classic inquiry, the owner was instructed to stop
 GUI discovery and run one bounded `bluetoothctl --timeout 20 scan bredr` check.
-That result remains pending; no Classic-driver defect is established by the
-missing JBL name alone. No signature bypass, arbitrary key import,
+The owner reports **JBL appears** in that Classic-only check. This establishes
+human-reported Classic discovery of the target accessory as well as the earlier
+advertisement receive observation. Pairing, authentication, profiles and audio
+remain untested. The owner was guided to reopen Blueman, select the discovered
+JBL entry, Pair and Connect; that result is pending. The difference from the
+previous GUI scan is not a controlled filter/timing comparison and does not
+establish a driver defect or an application defect. No signature bypass,
+arbitrary key import,
 signing-key export or blanket provisioning enablement was proposed or reported.
 M5 should include a usable Bluetooth interface and supported runtime keyring setup
 in its next prepared image; no persistent image edit was made in this session.

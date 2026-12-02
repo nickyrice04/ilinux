@@ -797,7 +797,7 @@
     "f4_search_key": "FOCUSED_BROWSER_SEARCH_BAR",
     "notch": "TOP_BAR_CENTER_OCCLUDED_BY_CAMERA_AREA",
     "bar_workaround": "OWNER_MOVED_BAR_TO_BOTTOM; reports usable",
-    "bluetooth": "PHOTO_CONFIRMS_BLUEZ_ACTIVE_HCI0_PRESENT_UNBLOCKED_AND_ADVERTISEMENT_RECEPTION; JBL discovery/pairing incomplete",
+    "bluetooth": "BLUEZ_ACTIVE_HCI0_PRESENT_UNBLOCKED_ADVERTISEMENT_RECEPTION_OBSERVED; owner reports JBL found by Classic discovery; pairing/profiles/audio pending",
     "proposals": [
       "Investigate brightness key binding and backlight exposure separately",
       "Expose trackpad pointer/scroll sensitivity controls",
@@ -835,7 +835,8 @@
         "executed_archive_content": false
       },
       "classic_bluetooth_pairing": "UNTESTED",
-      "audio_playback": "UNTESTED"
+      "audio_playback": "UNTESTED",
+      "classic_bluetooth_discovery": "HUMAN_REPORTED_JBL_FOUND_WITH_20_SECOND_BREDR_SCAN"
     },
     "blueman_install": {
       "owner_answer": "Approve RAM-only Blueman install",
@@ -910,15 +911,17 @@
         "executed_archive_content": false
       },
       "owner_result": "Blueman window opens",
-      "pairing": "BLUEMAN_SEARCH_DID_NOT_FIND_JBL; owner confirms headphones announce pairing",
+      "pairing": "PENDING_OWNER_PAIR_CONNECT_IN_BLUEMAN_AFTER_CLASSIC_DISCOVERY",
       "verification_limit": "No remote admission, package query or GUI screenshot after installation",
       "accessory_pairing_mode": "HUMAN_CONFIRMED_AUDIO_PAIRING_ANNOUNCEMENT",
       "exact_model": "UNKNOWN; no longer requested",
       "classic_discovery_check": {
         "command": "bluetoothctl --timeout 20 scan bredr",
         "scope": "One 20-second Classic Bluetooth discovery check after stopping GUI discovery",
-        "status": "OWNER_INSTRUCTED; result pending",
-        "source": "https://man.archlinux.org/man/bluetoothctl.1.en"
+        "status": "HUMAN_REPORTED_JBL_APPEARS",
+        "source": "https://man.archlinux.org/man/bluetoothctl.1.en",
+        "owner_answer": "JBL appears",
+        "independent_capture": false
       }
     }
   }
