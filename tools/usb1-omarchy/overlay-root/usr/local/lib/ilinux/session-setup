@@ -1,0 +1,14 @@
+#!/bin/bash
+# SPDX-License-Identifier: MIT
+# The desktop account in this image has a locked password, so nothing could ever unlock the
+# lock screen. Give the RAM-only session the throwaway password recorded in
+# /usr/share/ilinux/session-account. An account that already has a password is left alone.
+set -eu
+seed=/usr/share/ilinux/session-account
+user=$(cut -d: -f1 "$seed")
+[ "$user" = omarchy ] || { echo "unexpected account in $seed" >&2; exit 1; }
+case "$(passwd -S "$user" | awk '{print $2}')" in
+    P) echo "$user already has a password; left alone" ;;
+    *) chpasswd < "$seed"
+       echo "session password set for $user" ;;
+esac

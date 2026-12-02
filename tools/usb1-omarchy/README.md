@@ -1,0 +1,73 @@
+# Omarchy boot kit for the J716c USB1 Lab
+
+Offline tools that assemble the desktop image described in the
+[plan and handoff](../../native/boot/26b131-usb1-omarchy-desktop.md). Nothing here
+touches USB, the Lab or any macOS setting. Outputs are private and stay under `build/`.
+
+A boot is one large fixed file and one small file that changes:
+
+- the **base root**, the 2.8 GB Omarchy file system from
+  [job 098](../../virtualization/jobs/098-j716c-omarchy-root/README.md);
+- a **boot kit** of about 52 MB: Aura Stage 2, the device tree, the kernel, an add-on
+  archive and the kernel command line.
+
+The kernel unpacks the add-on archive after the base root, so firmware and fixes go in
+without rebuilding the root. The archive can add files and replace plain files. It
+cannot delete anything.
+
+## Build
+
+Run from the repository root on the M5. Each output directory must be new.
+
+```sh
+python3 -I -B tools/usb1-omarchy/firmware.py build/<firmware>
+python3 -I -B tools/usb1-omarchy/build_kit.py build/<kit> --firmware build/<firmware> \
+    --base-listing build/usb1-omarchy-base-listing.txt
+python3 -I -B tools/usb1-omarchy/vm_check.py build/<kit> --firmware build/<firmware>
+python3 -I -B tools/usb1-omarchy/test_usb1_omarchy.py
+```
+
+- `firmware.py` reads this Mac's own 26B131 restore bundle, read-only, and writes the
+  Wi-Fi/Bluetooth and trackpad firmware files the kernel drivers ask for.
+- `build_kit.py` pins Stage 2, the kernel and the base root by SHA-256, projects the
+  device tree with `desktop_dt.py` and checks every add-on entry against a listing of the
+  base root (`tar -tvf` of the archive).
+- `vm_check.py` boots the exact kernel with the exact initramfs to the image's default
+  target in the project VM, with no disk, network or display hardware.
+
+After a rebuild, copy the kit's size, digest and `head_bytes` from its `manifest.json`
+into the matching profile in
+[`usb1_ramroot_supervisor.py`](../m1n1-client/usb1_ramroot_supervisor.py).
+
+## Variants
+
+| Option | Effect |
+| --- | --- |
+| `--graphics accelerated` (default) | Asks Stage 2 to hand the GPU and the internal panel to Linux. |
+| `--graphics framebuffer` | Asks for neither. Stage 2 only validates the display state and records the verdict in `/chosen/j716c,dcp-handoff-status`. Linux draws in software on the firmware's picture. |
+| `--extra-bootargs j716c.wfi=probe` | The exact-board owner's opt-in for shallow idle. Without it idle cores spin. |
+| `--extra-bootargs ilinux.cpu=full` | Skip the 2 GHz start-up ceiling. |
+| `--extra-bootargs ilinux.battery=off` | Do not load the battery driver. |
+| `--extra-bootargs nomodeset` | Keep the kernel's display drivers from binding. |
+| `--extra-bootargs loglevel=7` | More kernel messages on the panel. |
+
+Only the listed words are accepted. None of them names a storage device.
+
+## What the add-on changes in the base root
+
+| Entry | Reason |
+| --- | --- |
+| `usr/lib/firmware/apple/…` | Wi-Fi/Bluetooth and trackpad firmware. |
+| `etc/environment` (replaced) | Removes the proxy settings of the USB-tethered sessions. |
+| `etc/systemd/system/omarchy-provision-hardware.service` (replaced) | The image's first-boot hardware setup would run before the login screen with no time limit. It now needs `ilinux.omarchy_provision=1`. Its queue is untouched. |
+| `ilinux-session.service`, `usr/share/ilinux/session-account` | The image's desktop account has a locked password, so the lock screen could never be opened. The session gets the throwaway password in that file. |
+| `etc/sudoers.d/90-ilinux-ram-session` | Passwordless sudo for the RAM session. |
+| `sleep.conf.d/omarchy-sleep-disabled.conf`, `logind.conf.d/90-ilinux-no-suspend.conf` | Suspend is not qualified on this board. Closing the lid only locks the screen. |
+| `ilinux-cpu-ceiling.service`, `ilinux-cpu` | Starts each session capped near 2 GHz. Raising the cap needs a temperature sensor that answers. |
+| `modprobe.d/ilinux-j716c.conf`, `ilinux-battery.service`, `ilinux-battery` | The battery driver loads 30 s after start-up instead of during early boot, and reports a stall instead of hanging silently. |
+| `etc/systemd/system/ufw.service` → `/dev/null` | The firewall needs nftables, which this kernel lacks. The unit could only fail. |
+| `usr/lib/clock-epoch` | The clock chip is off, so systemd starts the clock at the kit's build date until the network time arrives. |
+| `bluetooth.target.wants/bluetooth.service` | Starts Bluetooth when the controller appears. |
+| `ilinux-hw-report` | One screen of what works. Prints no serial numbers or addresses. |
+
+The session lives in RAM. Everything written in it is gone at power-off.

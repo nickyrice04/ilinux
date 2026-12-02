@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MIT
+# Load the battery and charger driver half a minute after the system is up.
+# "ilinux.battery=off" on the kernel command line skips it.
+[Unit]
+Description=Load the battery driver of the J716c RAM session
+ConditionKernelCommandLine=!ilinux.battery=off
+After=multi-user.target
+
+[Service]
+Type=exec
+ExecStart=/usr/local/bin/ilinux-battery boot
+TimeoutStartSec=90
+
+[Install]
+WantedBy=graphical.target

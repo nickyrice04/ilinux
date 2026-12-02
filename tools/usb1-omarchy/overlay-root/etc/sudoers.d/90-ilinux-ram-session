@@ -1,0 +1,2 @@
+# This system lives only in RAM, is gone at power-off and cannot reach the internal SSD.
+omarchy ALL=(ALL:ALL) NOPASSWD: ALL

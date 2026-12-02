@@ -1,0 +1,57 @@
+#!/bin/bash
+# SPDX-License-Identifier: MIT
+# Load the battery and charger driver, and say what happened.
+#   ilinux-battery             show the state
+#   sudo ilinux-battery load   load the driver now
+# The driver is kept out of early boot. It works on the 14-inch M5 Pro with this kernel
+# family, but it has no report on this board, and on another model an older version stalled
+# while starting. Loaded late, a stall cannot stop the desktop from coming up, and this
+# command says so instead of leaving a silent hang.
+set -u
+shopt -s nullglob
+state=/run/ilinux-battery
+
+show() {
+    local supply found=no
+    echo "Battery driver: $(cat "$state" 2>/dev/null || echo 'not loaded yet')"
+    for supply in /sys/class/power_supply/*; do
+        found=yes
+        printf '%s: %s' "${supply##*/}" "$(cat "$supply/type" 2>/dev/null)"
+        [ ! -r "$supply/capacity" ] || printf ', %s%%' "$(cat "$supply/capacity" 2>/dev/null)"
+        [ ! -r "$supply/status" ] || printf ', %s' "$(cat "$supply/status" 2>/dev/null)"
+        [ ! -r "$supply/online" ] || printf ', online %s' "$(cat "$supply/online" 2>/dev/null)"
+        echo
+    done
+    [ "$found" = yes ] || echo "No battery or charger device is registered."
+}
+
+load() {
+    local pid
+    [ "$(id -u)" = 0 ] || { echo "Run with sudo to load the driver." >&2; exit 1; }
+    echo "load started" > "$state"
+    modprobe macsmc_power &
+    pid=$!
+    for _ in $(seq 40); do
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 0.5
+    done
+    if kill -0 "$pid" 2>/dev/null; then
+        # A stalled driver start cannot be interrupted. Leave it and report.
+        echo "stalled while starting (no answer after 20 s)" > "$state"
+        echo "The battery driver did not finish starting. The rest of the session is unaffected so far;" >&2
+        echo "save your work, and expect that a normal shutdown may need the power button held." >&2
+        exit 1
+    fi
+    if wait "$pid"; then
+        echo "loaded" > "$state"
+    else
+        echo "refused by the kernel (see: journalctl -k | grep -i macsmc)" > "$state"
+    fi
+}
+
+case "${1:-status}" in
+    status) show ;;
+    load) load; show ;;
+    boot) sleep "${ILINUX_BATTERY_DELAY:-30}"; load; show ;;
+    *) echo "usage: ilinux-battery [status|load]" >&2; exit 2 ;;
+esac

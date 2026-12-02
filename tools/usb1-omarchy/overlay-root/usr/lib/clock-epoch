@@ -1,0 +1,3 @@
+This board's clock chip is off in this session, so Linux starts without the time. systemd
+never sets the clock earlier than this file's modification time (the kit's build date), which
+keeps secure connections working until the network time arrives.

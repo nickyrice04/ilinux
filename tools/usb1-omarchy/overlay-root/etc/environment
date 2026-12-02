@@ -1,0 +1,4 @@
+# iLinux J716c RAM session: no web proxy.
+# The image this session is built on reached the web through a proxy on a second Mac, over a
+# USB link, and set HTTP_PROXY and HTTPS_PROXY here. This session uses the Mac's own Wi-Fi,
+# where those settings would send every download to a port nobody answers.

@@ -1,0 +1,14 @@
+iLinux J716c Omarchy RAM session
+Kernel 7.3.0-j716c-bringup-unified, Aura Stage 2 9da61857 (quiet), macOS 27.2.1 (26B131) firmware.
+Everything runs from RAM and is gone at power-off. The internal SSD, the clock chip and the
+right USB-C data port are off. Suspend is off: closing the lid only locks the screen.
+There is no sound and no firewall in this session (neither is in this kernel build).
+
+  ilinux-hw-report         what works, on one screen
+  nmtui                    join Wi-Fi
+  ilinux-cpu               CPU frequency ceiling (starts near 2 GHz; "sudo ilinux-cpu full" lifts it)
+  ilinux-battery           battery driver state
+  cat /usr/share/ilinux/session-account    the lock-screen password of this session
+
+Shut down from the Omarchy menu, or with "systemctl poweroff", rather than by holding the
+power button: a clean shutdown is what tells the Mac's firmware that this start-up succeeded.

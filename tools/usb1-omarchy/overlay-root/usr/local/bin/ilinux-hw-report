@@ -1,0 +1,117 @@
+#!/bin/bash
+# SPDX-License-Identifier: MIT
+# One-screen hardware summary of this RAM session, with details in ~/ilinux-hw-report.txt.
+# Prints no serial numbers, addresses or network names.
+shopt -s nullglob
+out="$HOME/ilinux-hw-report.txt"
+ok=0; bad=0
+row() {  # row LABEL STATE DETAIL
+    printf '%-18s %-5s %s\n' "$1" "$2" "$3"
+    if [ "$2" = OK ]; then ok=$((ok + 1)); else bad=$((bad + 1)); fi
+}
+driver_of() { local link; link=$(readlink "$1/device/driver" 2>/dev/null) && echo "${link##*/}"; }
+
+{
+echo "iLinux J716c hardware report"
+echo "kernel $(uname -r)"
+
+online=$(nproc)
+[ "$online" = 18 ] && state=OK || state=FAIL
+row "CPU cores" "$state" "$online of 18 online"
+
+policies=(/sys/devices/system/cpu/cpufreq/policy*)
+if [ "${#policies[@]}" != 0 ]; then
+    detail=""
+    for p in "${policies[@]}"; do
+        detail+="$(( $(cat "$p/scaling_max_freq") / 1000 ))/$(( $(cat "$p/cpuinfo_max_freq") / 1000 )) "
+    done
+    row "CPU frequency" OK "ceiling/max MHz per cluster: $detail"
+else
+    row "CPU frequency" FAIL "no frequency driver"
+fi
+
+status=""
+note=/proc/device-tree/chosen/j716c,dcp-handoff-status
+[ -r "$note" ] && status=$(tr -d '\0' < "$note")
+display=""; gpu=""
+for card in /sys/class/drm/card[0-9]; do
+    d=$(driver_of "$card")
+    case "$d" in
+        apple*|appledrm*|dcp*) display="$d" ;;
+        simple*) [ -n "$display" ] || display="$d (boot framebuffer)" ;;
+    esac
+done
+for node in /sys/class/drm/renderD*; do gpu=$(driver_of "$node"); done
+case "$display" in
+    ""|*framebuffer*) row "Display" FAIL "${display:-no display device}; loader said: ${status:-nothing}" ;;
+    *) mode=$(cat /sys/class/drm/card*-eDP-1/modes 2>/dev/null | head -1)
+       row "Display" OK "$display ${mode:+panel $mode}; loader said: ${status:-nothing}" ;;
+esac
+if [ -n "$gpu" ]; then row "GPU" OK "render node driven by $gpu"; else row "GPU" FAIL "no render node (software rendering)"; fi
+# The compositor's own word on what draws the desktop; only answers inside the desktop session.
+renderer=$(hyprctl systeminfo 2>/dev/null | grep -i -m1 -E 'renderer|GL ver' | sed 's/^[[:space:]]*//')
+[ -z "$renderer" ] || echo "                         $renderer"
+
+keyboard=$(grep -c -i -E 'N: Name=".*(keyboard|Keyboard)' /proc/bus/input/devices)
+touch=$(grep -c -i -E 'N: Name=".*(trackpad|touchpad|multi-touch|Touch)' /proc/bus/input/devices)
+[ "$keyboard" -gt 0 ] && row "Keyboard" OK "$keyboard input device(s)" || row "Keyboard" FAIL "no keyboard input device"
+[ "$touch" -gt 0 ] && row "Trackpad" OK "$touch input device(s)" || row "Trackpad" FAIL "no trackpad input device"
+
+wifi=""
+for dev in /sys/class/net/*; do [ -d "$dev/wireless" ] || [ -d "$dev/phy80211" ] && wifi="${dev##*/}"; done
+if [ -n "$wifi" ]; then
+    row "Wi-Fi" OK "interface present, $(cat "/sys/class/net/$wifi/operstate" 2>/dev/null)"
+else
+    row "Wi-Fi" FAIL "no wireless interface"
+fi
+hci=(/sys/class/bluetooth/hci*)
+[ "${#hci[@]}" != 0 ] && row "Bluetooth" OK "${#hci[@]} controller(s)" || row "Bluetooth" FAIL "no controller"
+
+temps=0
+for t in /sys/class/hwmon/hwmon*/temp*_input; do temps=$((temps + 1)); done
+hottest=$(cat /sys/class/hwmon/hwmon*/temp*_input 2>/dev/null | sort -n | tail -1)
+[ "$temps" -gt 0 ] && row "Sensors" OK "$temps temperature inputs, hottest $(( ${hottest:-0} / 1000 )) C" || row "Sensors" FAIL "no temperature sensors"
+
+battery=""
+for supply in /sys/class/power_supply/*; do
+    [ "$(cat "$supply/type" 2>/dev/null)" = Battery ] && battery="$(cat "$supply/capacity" 2>/dev/null)% $(cat "$supply/status" 2>/dev/null)"
+done
+loader=$(cat /run/ilinux-battery 2>/dev/null || echo "not loaded yet; it loads about 30 s after start-up")
+[ -n "$battery" ] && row "Battery" OK "$battery" || row "Battery" FAIL "no battery device (driver: $loader)"
+
+cards=$(grep -c '^ *[0-9]' /proc/asound/cards 2>/dev/null)
+[ "${cards:-0}" -gt 0 ] && row "Sound" OK "$cards card(s)" || row "Sound" FAIL "no sound card (not in this kernel's tree)"
+
+blocks=(/sys/class/block/nvme*)
+[ "${#blocks[@]}" = 0 ] && row "Internal SSD" OK "not visible to Linux, as intended" || row "Internal SSD" FAIL "visible to Linux"
+
+if timedatectl show -p NTPSynchronized --value 2>/dev/null | grep -q yes; then
+    row "Clock" OK "set from the network"
+else
+    row "Clock" FAIL "not set from the network yet (needs Wi-Fi); now $(date -u '+%Y-%m-%d %H:%M UTC')"
+fi
+
+if systemctl is-active --quiet ufw.service 2>/dev/null; then
+    row "Firewall" OK "active"
+else
+    row "Firewall" FAIL "off: this kernel has no nftables support; use networks you trust"
+fi
+
+failed=$(systemctl --failed --no-legend 2>/dev/null | wc -l)
+row "System services" "$([ "$failed" = 0 ] && echo OK || echo FAIL)" "$failed failed unit(s)"
+echo "$ok OK, $bad not OK"
+} | tee "$out"
+
+{
+echo; echo "== details =="; cat /proc/cmdline
+echo; echo "-- drm"; for c in /sys/class/drm/card*; do echo "${c##*/} $(driver_of "$c") $(cat "$c/status" 2>/dev/null)"; done
+echo; echo "-- input"; grep 'N: Name' /proc/bus/input/devices
+echo; echo "-- modules"; lsmod | awk '{print $1}' | grep -E 'aurora|apple|centauri|macsmc|dcp|snd' | sort | tr '\n' ' '
+echo; echo "-- sensors"; sensors 2>/dev/null | grep -v -i -E 'serial|address'
+echo; echo "-- failed units"; systemctl --failed --no-legend 2>/dev/null
+echo; echo "-- battery"; /usr/local/bin/ilinux-battery status 2>/dev/null | grep -v -i serial
+echo; echo "-- frequency"; /usr/local/bin/ilinux-cpu status 2>/dev/null
+echo; echo "-- kernel warnings and errors (last 60)"
+sudo -n dmesg --level=emerg,alert,crit,err,warn 2>/dev/null | grep -v -i -E '([0-9a-f]{2}:){5}[0-9a-f]{2}' | tail -60
+} >> "$out" 2>&1
+echo "Details: $out"

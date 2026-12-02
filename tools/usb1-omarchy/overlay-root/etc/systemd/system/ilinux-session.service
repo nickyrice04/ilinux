@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MIT
+# Give the RAM session's desktop account a password before the desktop starts, so the lock
+# screen can be opened again. See /usr/local/lib/ilinux/session-setup.
+[Unit]
+Description=Prepare the desktop account of the J716c RAM session
+ConditionPathExists=/usr/share/ilinux/session-account
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/ilinux/session-setup
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

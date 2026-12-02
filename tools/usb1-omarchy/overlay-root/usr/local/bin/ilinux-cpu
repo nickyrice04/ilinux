@@ -1,0 +1,85 @@
+#!/bin/bash
+# SPDX-License-Identifier: MIT
+# Show or set the CPU frequency ceiling of this RAM session.
+#   ilinux-cpu              show each cluster's current, ceiling and maximum frequency
+#   sudo ilinux-cpu safe    cap every cluster near 2 GHz (the boot default)
+#   sudo ilinux-cpu full    allow each cluster's full range
+#   sudo ilinux-cpu 3000    cap every cluster at the highest step at or below 3000 MHz
+# Raising the ceiling is refused while no temperature sensor answers. Add --force to raise
+# it anyway.
+set -eu
+shopt -s nullglob
+SAFE_MHZ=2100
+
+policies=(/sys/devices/system/cpu/cpufreq/policy*)
+force=no
+[ "${2:-}" != --force ] || force=yes
+
+show() {
+    if [ "${#policies[@]}" = 0 ]; then
+        echo "No CPU frequency driver is loaded."
+        return
+    fi
+    for policy in "${policies[@]}"; do
+        printf '%s: CPUs %s, now %s MHz, ceiling %s of %s MHz\n' "${policy##*/}" \
+            "$(cat "$policy/affected_cpus" | tr ' ' ',')" \
+            "$(( $(cat "$policy/scaling_cur_freq") / 1000 ))" \
+            "$(( $(cat "$policy/scaling_max_freq") / 1000 ))" \
+            "$(( $(cat "$policy/cpuinfo_max_freq") / 1000 ))"
+    done
+}
+
+# One plausible reading is enough: the point is that the firmware's sensors answer at all.
+sensors_answer() {
+    local input value
+    for input in /sys/class/hwmon/hwmon*/temp*_input; do
+        value=$(cat "$input" 2>/dev/null) || continue
+        case "$value" in ''|*[!0-9]*) continue ;; esac
+        if [ "$value" -gt 1000 ] && [ "$value" -lt 110000 ]; then
+            return 0
+        fi
+    done
+    return 1
+}
+
+ceiling() {
+    local limit_khz=$1 policy step best
+    [ "$(id -u)" = 0 ] || { echo "Run with sudo to change the ceiling." >&2; exit 1; }
+    [ "${#policies[@]}" != 0 ] || { echo "No CPU frequency driver is loaded." >&2; exit 1; }
+    if [ "$limit_khz" -gt $((SAFE_MHZ * 1000)) ] && [ "$force" = no ] && ! sensors_answer; then
+        echo "No temperature sensor answers, so the ceiling stays where it is." >&2
+        echo "Check 'sensors'. To raise it anyway: sudo ilinux-cpu ${2:-full} --force" >&2
+        exit 1
+    fi
+    for policy in "${policies[@]}"; do
+        best=$(cat "$policy/cpuinfo_min_freq")
+        for step in $(cat "$policy/scaling_available_frequencies" 2>/dev/null); do
+            if [ "$step" -le "$limit_khz" ] && [ "$step" -gt "$best" ]; then
+                best=$step
+            fi
+        done
+        if [ "$limit_khz" -ge "$(cat "$policy/cpuinfo_max_freq")" ]; then
+            best=$(cat "$policy/cpuinfo_max_freq")
+        fi
+        echo "$best" > "$policy/scaling_max_freq"
+    done
+    show
+}
+
+case "${1:-status}" in
+    status) show ;;
+    safe) ceiling $((SAFE_MHZ * 1000)) safe ;;
+    full) ceiling 99999999 full ;;
+    wait-safe)
+        # Boot default. The frequency driver is a module: ask for it, then give it time.
+        modprobe -q apple_soc_cpufreq 2>/dev/null || true
+        for _ in $(seq 20); do
+            policies=(/sys/devices/system/cpu/cpufreq/policy*)
+            [ "${#policies[@]}" = 0 ] || break
+            sleep 0.5
+        done
+        [ "${#policies[@]}" != 0 ] || { echo "No CPU frequency driver appeared; nothing to cap."; exit 0; }
+        ceiling $((SAFE_MHZ * 1000)) safe ;;
+    *[!0-9]*|'') echo "usage: ilinux-cpu [status|safe|full|MHz] [--force]" >&2; exit 2 ;;
+    *) ceiling $(( $1 * 1000 )) "$1" ;;
+esac

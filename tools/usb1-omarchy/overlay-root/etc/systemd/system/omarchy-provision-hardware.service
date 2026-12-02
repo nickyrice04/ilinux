@@ -1,0 +1,22 @@
+# Replaced for the iLinux J716c RAM session.
+# The image was built with its first-boot hardware setup deferred: a new pacman keyring,
+# about forty vendor-specific steps and an initramfs rebuild, all before the login screen
+# and with no time limit. None of that applies to a system that lives in RAM, and this
+# board's firmware and services come from the add-on archive instead. The queue stays on
+# disk untouched. "ilinux.omarchy_provision=1" on the kernel command line runs it as before.
+[Unit]
+Description=Omarchy first-boot hardware setup (off in the J716c RAM session)
+ConditionKernelCommandLine=ilinux.omarchy_provision=1
+ConditionPathExists=|/var/lib/omarchy/image/deferred-steps
+ConditionPathExists=|/var/lib/omarchy/image/pacman-keyring
+Before=omarchy-provision-owner.service display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/omarchy-provision-hardware
+TimeoutStartSec=infinity
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

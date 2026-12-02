@@ -1,0 +1,452 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Tests for the Omarchy kit tools. Inputs are synthetic. Where a private build output is on
+this machine, it is also checked against what the tools promise; elsewhere those tests skip."""
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import stat
+import struct
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location("usb1_omarchy_test_" + name, HERE / (name + ".py"))
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+firmware = load("firmware")
+build_kit = load("build_kit")
+desktop_dt = load("desktop_dt")
+
+
+# ---- a small DER writer, for synthetic manifests and images ----
+
+def tlv(identifier, body):
+    length = len(body)
+    head = bytes([length]) if length < 0x80 else bytes([0x80 | (length.bit_length() + 7) // 8]) + \
+        length.to_bytes((length.bit_length() + 7) // 8, "big")
+    return bytes(identifier) + head + body
+
+
+def private(name, value):
+    """[private 4CC] SEQUENCE { IA5String 4CC, value }"""
+    number = int.from_bytes(name, "big")
+    digits = []
+    while True:
+        digits.append(number & 0x7f)
+        number >>= 7
+        if not number:
+            break
+    tag = bytes([0xff] + [d | 0x80 for d in reversed(digits[1:])] + [digits[0]])
+    return tlv(tag, tlv(b"\x30", tlv(b"\x16", name) + value))
+
+
+def properties(items):
+    return tlv(b"\x31", b"".join(private(name, value) for name, value in items))
+
+
+def make_ftab(parts):
+    count = len(parts)
+    header = bytearray(0x30 + 16 * count)
+    header[0x20:0x28] = b"rkosftab"
+    struct.pack_into("<I", header, 0x28, count)
+    data = bytearray()
+    for index, (tag, body) in enumerate(parts):
+        struct.pack_into("<4sIII", header, 0x30 + 16 * index, tag, len(header) + len(data), len(body), 0)
+        data += body
+    return bytes(header + data)
+
+
+def make_manifest(ftab_parts, chip=0x2026, board=0x841, extra=()):
+    board_set = properties([(b"CHIP", tlv(b"\x02", chip.to_bytes(2, "big"))),
+                            (b"BORD", tlv(b"\x02", board.to_bytes(2, "big"))),
+                            (b"CPRO", tlv(b"\x01", b"\xff")), (b"CSEC", tlv(b"\x01", b"\xff"))] + list(extra))
+    images = b"".join(private(tag, properties([(b"DGST", tlv(b"\x04", hashlib.sha384(body).digest()))]))
+                      for tag, body in ftab_parts)
+    manb = private(b"MANB", tlv(b"\x31", private(b"MANP", board_set) + images))
+    return tlv(b"\x30", tlv(b"\x16", b"IM4M") + tlv(b"\x02", b"\0") + tlv(b"\x31", manb)
+               + tlv(b"\x04", b"signature") + tlv(b"\x30", b""))
+
+
+def build_manifest(ftab_parts, chip=0x2026, board=0x841):
+    entries = {f"Wireless1,{tag.decode()}": {"Info": {"Path": firmware.FTAB_MEMBER},
+                                             "Digest": hashlib.sha384(body).digest()}
+               for tag, body in ftab_parts}
+    return {"BuildIdentities": [{"Info": {"DeviceClass": "J716cAP"}, "Manifest": entries,
+                                 "Wireless1,ChipID": chip, "Wireless1,BoardID": board},
+                                {"Info": {"DeviceClass": "j999ap"}, "Manifest": {}}]}
+
+
+PARTS = [(b"rkos", b"A" * 64), (b"cfg0", b"B" * 32)]
+
+
+class Der(unittest.TestCase):
+    def test_short_long_and_high_tag_forms(self):
+        self.assertEqual(firmware.der(b"\x04\x02ab", 0, 4), (0x04, 4, 2, 4))
+        blob = tlv(b"\x04", b"x" * 300)
+        self.assertEqual(firmware.der(blob, 0, len(blob)), (0x04, 4, 4, 304))
+        wrapped = private(b"MANB", tlv(b"\x31", b""))
+        first, number, start, end = firmware.der(wrapped, 0, len(wrapped))
+        self.assertEqual((first & 0xe0, number.to_bytes(4, "big"), end), (0xe0, b"MANB", len(wrapped)))
+
+    def test_truncation_is_refused(self):
+        for blob in (b"\x04", b"\x04\x05ab", b"\x04\x85\0\0\0\0\1x", b"\xff\x80"):
+            with self.assertRaises(firmware.Refused):
+                firmware.der(blob, 0, len(blob))
+
+
+class WirelessFile(unittest.TestCase):
+    def test_ticket_is_appended_and_recorded_in_the_header(self):
+        ftab = make_ftab(PARTS)
+        ticket = make_manifest(PARTS)
+        output, report = firmware.build_n1(ftab, ticket, build_manifest(PARTS))
+        self.assertEqual(output[:0x10], ftab[:0x10])
+        self.assertEqual(struct.unpack_from("<II", output, 0x10), (len(ftab), len(ticket)))
+        self.assertEqual(output[0x18:len(ftab)], ftab[0x18:])
+        self.assertEqual(output[len(ftab):], ticket)
+        self.assertEqual((report["entries"], report["signed_images"]), (2, 2))
+
+    def test_refusals(self):
+        ftab, ticket, manifest = make_ftab(PARTS), make_manifest(PARTS), build_manifest(PARTS)
+        cases = {
+            "another board": (ftab, make_manifest(PARTS, board=0x842), manifest),
+            "another chip": (ftab, make_manifest(PARTS, chip=0x2027), manifest),
+            "per-unit ticket": (ftab, make_manifest(PARTS, extra=[(b"ECID", tlv(b"\x02", b"\x01"))]), manifest),
+            "nonce-bound ticket": (ftab, make_manifest(PARTS, extra=[(b"BNCH", tlv(b"\x04", b"n"))]), manifest),
+            "changed firmware byte": (make_ftab([(b"rkos", b"A" * 63 + b"Z"), PARTS[1]]), ticket, manifest),
+            "image the build does not list": (ftab, ticket, build_manifest(PARTS[:1])),
+            "ticket already present": (ftab[:0x10] + struct.pack("<II", 1, 1) + ftab[0x18:], ticket, manifest),
+            "trailing bytes": (ftab + b"\0\0\0\0", ticket, manifest),
+            "not an ftab": (b"\0" * 0x20 + b"notanftb" + ftab[0x28:], ticket, manifest),
+            "no identity for this board": (ftab, ticket, {"BuildIdentities": []}),
+        }
+        for name, arguments in cases.items():
+            with self.subTest(name), self.assertRaises(firmware.Refused):
+                firmware.build_n1(*arguments)
+
+    def test_entries_must_not_overlap_or_repeat(self):
+        ftab = bytearray(make_ftab(PARTS))
+        struct.pack_into("<I", ftab, 0x30 + 16 + 4, struct.unpack_from("<I", ftab, 0x34)[0] + 8)
+        with self.assertRaisesRegex(firmware.Refused, "overlapping"):
+            firmware.ftab_entries(bytes(ftab))
+        with self.assertRaisesRegex(firmware.Refused, "repeated"):
+            firmware.ftab_entries(make_ftab([PARTS[0], PARTS[0]]))
+
+
+def entries(interfaces=1):
+    config = {"Type": "Config", "Config": {"Interface Config": [
+        {"bInterfaceNumber": 9, "Report": b"\x05\x0d"} for _ in range(interfaces)]
+        + [{"HIDRecorder Descriptor": b"\x01", "bInterfaceNumber": 3}]}}
+    return [config, {"Type": "Binary", "Payload": b"\xaa" * 5, "Flag": True, "Count": 70000, "Name": "x"}]
+
+
+class TrackpadFile(unittest.TestCase):
+    def test_header_and_single_patch_point(self):
+        data = firmware.hidf(entries())
+        magic, version, header, length, patch_at = struct.unpack_from("<4sIIII", data, 0)
+        self.assertEqual((magic, version, header, length), (b"HIDF", 1, 32, len(data) - 32))
+        self.assertEqual(data[20:32], bytes(12))
+        body = data[32:]
+        self.assertEqual(body[0], 0x82)                      # an array of two entries
+        self.assertEqual(body[patch_at], 0)                  # the interface number, left for the driver
+        self.assertIn(b"bInterfaceNumber\0\x03", body)       # the recorder's own number is kept
+        self.assertNotIn(b"bInterfaceNumber\0\x09", body)
+        at = body.index(b"\x59\x00\x05" + b"\xaa" * 5)
+        self.assertEqual((at + 3) % 4, 0)                    # data starts on a four-byte boundary
+        # Whatever precedes a data item, its bytes start aligned, and padding is really used.
+        for lead in ("", "a", "ab", "abc"):
+            shifted = firmware.hidf([entries()[0], {"k" + lead: b"\xbb" * 7}])[32:]
+            at = shifted.index(b"\x59\x00\x07" + b"\xbb" * 7)
+            self.assertEqual((at + 3) % 4, 0, lead)
+        pads = {firmware.hidf([entries()[0], {"k" + lead: b"\xbb" * 7}])[32:].count(b"\xd3") for lead in ("", "a", "ab", "abc")}
+        self.assertGreater(len(pads), 1)
+        self.assertIn(b"\x1a" + struct.pack(">I", 70000), body)
+        self.assertIn(b"\xf5", body)
+
+    def test_refusals(self):
+        for bad in (entries(0), entries(2), [{"Type": "Config", "Config": {"Interface Config": [{"x": 1.5}]}}],
+                    [{"Type": "Config", "Config": {"Interface Config": [{"n": -1}]}}]):
+            with self.assertRaises(firmware.Refused):
+                firmware.hidf(bad)
+
+    def test_image_container_and_shared_objects(self):
+        xml = (b'<dict><key>C1FD0001</key><array><dict ID="1"><key>Type</key><string>Config</string>'
+               b'<key>Config</key><dict><key>Interface Config</key><array><dict><key>a</key><integer>1</integer>'
+               b'</dict></array></dict></dict></array><key>Other</key><dict IDREF="1"/></dict>\0')
+        image = tlv(b"\x30", tlv(b"\x16", b"IM4P") + tlv(b"\x16", b"mtfw") + tlv(b"\x16", b"v") + tlv(b"\x04", xml))
+        data, report = firmware.build_trackpad(image)
+        self.assertEqual((data[:4], report["entries"], report["patch_offset"] > 0), (b"HIDF", 1, True))
+        other = tlv(b"\x30", tlv(b"\x16", b"IM4P") + tlv(b"\x16", b"sepi") + tlv(b"\x16", b"v") + tlv(b"\x04", xml))
+        with self.assertRaises(firmware.Refused):
+            firmware.build_trackpad(other)
+        with self.assertRaisesRegex(firmware.Refused, "DTD"):
+            firmware.load_object_graph(b'<!DOCTYPE plist><dict/>')
+
+    def test_private_outputs_keep_their_shape(self):
+        out = ROOT / "build/usb1-omarchy-firmware-v1"
+        if not out.is_dir():
+            self.skipTest("private firmware output not on this machine")
+        trackpad = (out / firmware.OUTPUTS["trackpad"]).read_bytes()
+        magic, version, header, length, patch_at = struct.unpack_from("<4sIIII", trackpad, 0)
+        self.assertEqual((magic, version, header, length), (b"HIDF", 1, 32, len(trackpad) - 32))
+        self.assertTrue(0 < patch_at < length)
+        n1 = (out / firmware.OUTPUTS["n1"]).read_bytes()
+        offset, size = struct.unpack_from("<II", n1, 0x10)
+        self.assertEqual(offset + size, len(n1))
+        board, images = firmware.manifest_images(n1[offset:])
+        self.assertFalse({b"ECID", b"BNCH"} & set(board))
+        found, _ = firmware.ftab_entries(n1[:offset])
+        for tag, image in images.items():
+            start, length = found[tag]
+            self.assertEqual(hashlib.sha384(n1[start:start + length]).digest(), image[b"DGST"][1])
+
+
+def read_newc(data):
+    """A strict reader for what the kit builder writes."""
+    found, at = [], 0
+    while True:
+        assert data[at:at + 6] == b"070701", at
+        fields = [int(data[at + 6 + 8 * i:at + 14 + 8 * i], 16) for i in range(13)]
+        inode, mode, uid, gid, links, mtime, size = fields[:7]
+        name_len = fields[11]
+        name = data[at + 110:at + 110 + name_len - 1].decode()
+        assert data[at + 110 + name_len - 1] == 0
+        start = (at + 110 + name_len + 3) & ~3
+        body = data[start:start + size]
+        at = (start + size + 3) & ~3
+        if name == "TRAILER!!!":
+            return found, at
+        found.append((name, mode, uid, gid, links, mtime, body, inode))
+
+
+class Archive(unittest.TestCase):
+    def test_round_trip_and_fixed_metadata(self):
+        wanted = [("d", stat.S_IFDIR | 0o755, b""), ("d/file", stat.S_IFREG | 0o640, b"hello"),
+                  ("d/link", stat.S_IFLNK | 0o777, b"/dev/null")]
+        data = build_kit.newc(wanted)
+        found, end = read_newc(data)
+        self.assertEqual(end, len(data))
+        self.assertEqual(len(data) % 4, 0)
+        self.assertEqual([(n, m, b) for n, m, _, _, _, _, b, _ in found], wanted)
+        self.assertEqual({(uid, gid, links, mtime) for _, _, uid, gid, links, mtime, _, _ in found},
+                         {(0, 0, 1, build_kit.MTIME)})
+        self.assertEqual(len({inode for *_, inode in found}), 3)
+        self.assertEqual(data, build_kit.newc(wanted))
+
+    def firmware_dir(self, base):
+        for source in build_kit.FIRMWARE_FILES.values():
+            path = Path(base) / source
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"firmware:" + source.encode())
+        return Path(base)
+
+    def test_add_on_lists_every_overlay_file_once_and_parents_first(self):
+        with tempfile.TemporaryDirectory() as base:
+            entries = build_kit.addon_entries(self.firmware_dir(base))
+        names = [name for name, _, _ in entries]
+        self.assertEqual(len(names), len(set(names)))
+        for name in list(build_kit.PUBLIC_FILES) + list(build_kit.FIRMWARE_FILES) + list(build_kit.LINKS):
+            self.assertIn(name, names)
+        modes = {name: mode for name, mode, _ in entries}
+        self.assertEqual(stat.S_IMODE(modes["etc/sudoers.d/90-ilinux-ram-session"]), 0o440)
+        for name in ("usr/local/bin/ilinux-cpu", "usr/local/bin/ilinux-hw-report", "usr/local/bin/ilinux-battery",
+                     "usr/local/lib/ilinux/session-setup"):
+            self.assertEqual(stat.S_IMODE(modes[name]), 0o755)
+        for directory in build_kit.NEW_DIRECTORIES:
+            self.assertTrue(stat.S_ISDIR(modes[directory]))
+            inside = [n for n in names if n.startswith(directory + "/")]
+            self.assertTrue(inside and all(names.index(directory) < names.index(n) for n in inside))
+        self.assertTrue(all(stat.S_ISLNK(modes[name]) for name in build_kit.LINKS))
+        self.assertTrue(set(build_kit.REPLACED) <= set(build_kit.PUBLIC_FILES))
+
+    def test_overlay_and_table_must_agree(self):
+        with tempfile.TemporaryDirectory() as base:
+            firmware_dir = self.firmware_dir(base)
+            with patch.dict(build_kit.PUBLIC_FILES, {"usr/local/bin/not-there": 0o755}), \
+                    self.assertRaisesRegex(ValueError, "list different files"):
+                build_kit.addon_entries(firmware_dir)
+            trimmed = dict(build_kit.PUBLIC_FILES)
+            trimmed.pop("etc/environment")
+            with patch.object(build_kit, "PUBLIC_FILES", trimmed), \
+                    self.assertRaisesRegex(ValueError, "list different files"):
+                build_kit.addon_entries(firmware_dir)
+            (firmware_dir / build_kit.FIRMWARE_FILES["usr/lib/firmware/apple/tpmtfw-j716c.bin"]).unlink()
+            with self.assertRaisesRegex(ValueError, "firmware file missing"):
+                build_kit.addon_entries(firmware_dir)
+
+    def test_placement_rules(self):
+        with tempfile.TemporaryDirectory() as base:
+            firmware_dir = self.firmware_dir(base)
+            with patch.object(build_kit, "NEW_DIRECTORIES", build_kit.NEW_DIRECTORIES[1:] + build_kit.NEW_DIRECTORIES[:1]), \
+                    self.assertRaisesRegex(ValueError, "directory listed after its content|known parent"):
+                build_kit.addon_entries(firmware_dir)
+            with patch.dict(build_kit.LINKS, {"somewhere/else/unit.service": "/dev/null"}), \
+                    self.assertRaisesRegex(ValueError, "known parent"):
+                build_kit.addon_entries(firmware_dir)
+            with patch.dict(build_kit.LINKS, {"../escape": "/dev/null"}), self.assertRaises(ValueError):
+                build_kit.addon_entries(firmware_dir)
+
+    def listing(self, extra=()):
+        lines = ["drwxr-xr-x  0 0 0 0 Oct 16 23:02 %s/" % name for name in build_kit.BASE_DIRECTORIES]
+        lines += ["-rw-r--r--  0 0 0 12 Oct 16 23:02 %s" % name for name in build_kit.REPLACED]
+        lines += ["lrwxrwxrwx  0 0 0 0 Oct 16 23:02 usr/bin/qs -> /usr/bin/quickshell"]
+        return "\n".join(lines + list(extra)) + "\n"
+
+    def test_listing_reader(self):
+        listing = build_kit.base_listing(self.listing())
+        self.assertEqual(listing["etc"], "d")
+        self.assertEqual(listing["etc/environment"], "-")
+        self.assertEqual(listing["usr/bin/qs"], "l")
+
+    def test_add_on_is_checked_against_the_base_root(self):
+        with tempfile.TemporaryDirectory() as base:
+            entries = build_kit.addon_entries(self.firmware_dir(base))
+        build_kit.check_against_base(entries, build_kit.base_listing(self.listing()))
+        clashes = {
+            "a new file already exists": "-rwxr-xr-x  0 0 0 5 Oct 16 23:02 usr/local/bin/ilinux-cpu",
+            "a new link already exists": "lrwxrwxrwx  0 0 0 0 Oct 16 23:02 etc/systemd/system/ufw.service -> /dev/null",
+            "a new directory already exists": "drwxr-xr-x  0 0 0 0 Oct 16 23:02 etc/systemd/sleep.conf.d/",
+        }
+        for name, line in clashes.items():
+            with self.subTest(name), self.assertRaisesRegex(ValueError, "already has"):
+                build_kit.check_against_base(entries, build_kit.base_listing(self.listing([line])))
+        text = self.listing().replace("-rw-r--r--  0 0 0 12 Oct 16 23:02 etc/environment\n", "")
+        with self.assertRaisesRegex(ValueError, "no plain file"):
+            build_kit.check_against_base(entries, build_kit.base_listing(text))
+        text = self.listing().replace("drwxr-xr-x  0 0 0 0 Oct 16 23:02 etc/modprobe.d/\n", "")
+        with self.assertRaisesRegex(ValueError, "lacks directory"):
+            build_kit.check_against_base(entries, build_kit.base_listing(text))
+
+
+class CommandLine(unittest.TestCase):
+    def test_default_and_listed_extras(self):
+        words = build_kit.command_line().split()
+        self.assertEqual(words[:7], "console=tty0 earlycon keep_bootcon rdinit=/init rw loglevel=4 panic=0".split())
+        self.assertEqual(words[7:], ["arm64.nomte"])
+        self.assertEqual(build_kit.command_line(["j716c.wfi=probe"]).split()[-1], "j716c.wfi=probe")
+        self.assertLess(len(build_kit.command_line(build_kit.EXTRA_BOOTARGS)), 1024)
+
+    def test_refusals(self):
+        for extra in (["root=/dev/nvme0n1p2"], ["j716c.wfi=probe", "j716c.wfi=probe"], ["init=/bin/sh"], [""]):
+            with self.subTest(extra=extra), self.assertRaises(ValueError):
+                build_kit.command_line(extra)
+        self.assertNotIn("root=", build_kit.command_line(build_kit.EXTRA_BOOTARGS))
+
+    def test_nothing_reaches_storage_or_wakes_the_idle_path_by_default(self):
+        line = build_kit.command_line()
+        for word in ("root=", "resume=", "j716c.wfi", "nvme", "init=/"):
+            self.assertNotIn(word, line.replace("rdinit=/init", ""))
+
+
+class Overlay(unittest.TestCase):
+    def read(self, name):
+        return (HERE / "overlay-root" / name).read_text()
+
+    def test_no_proxy_and_no_identifiers(self):
+        for line in self.read("etc/environment").splitlines():
+            self.assertTrue(not line or line.startswith("#"))
+        for name in build_kit.PUBLIC_FILES:
+            text = self.read(name)
+            self.assertNotRegex(text, r"([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}")
+            self.assertNotRegex(text, r"[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}")
+
+    def test_units_and_switches(self):
+        provision = self.read("etc/systemd/system/omarchy-provision-hardware.service")
+        self.assertIn("ConditionKernelCommandLine=ilinux.omarchy_provision=1\n", provision)
+        self.assertIn("ExecStart=/usr/bin/omarchy-provision-hardware\n", provision)
+        sleep = self.read("etc/systemd/sleep.conf.d/omarchy-sleep-disabled.conf")
+        for key in ("AllowSuspend", "AllowHibernation", "AllowSuspendThenHibernate", "AllowHybridSleep"):
+            self.assertIn(key + "=no\n", sleep)
+        logind = self.read("etc/systemd/logind.conf.d/90-ilinux-no-suspend.conf")
+        for key in ("HandleLidSwitch", "HandleLidSwitchExternalPower", "HandleLidSwitchDocked", "HandleSuspendKey"):
+            self.assertIn(key + "=ignore\n", logind)
+        self.assertIn("\nblacklist macsmc_power\n", "\n" + self.read("etc/modprobe.d/ilinux-j716c.conf"))
+        battery = self.read("etc/systemd/system/ilinux-battery.service")
+        self.assertIn("ConditionKernelCommandLine=!ilinux.battery=off\n", battery)
+        for unit in ("ilinux-cpu-ceiling.service", "ilinux-session.service"):
+            self.assertIn("Before=display-manager.service\n", self.read("etc/systemd/system/" + unit))
+        self.assertEqual(self.read("usr/share/ilinux/session-account").count("\n"), 1)
+        self.assertTrue(self.read("usr/share/ilinux/session-account").startswith("omarchy:"))
+        self.assertEqual(build_kit.LINKS["etc/systemd/system/ufw.service"], "/dev/null")
+        self.assertEqual(self.read("etc/sudoers.d/90-ilinux-ram-session").splitlines()[-1],
+                         "omarchy ALL=(ALL:ALL) NOPASSWD: ALL")
+
+
+class DeviceTree(unittest.TestCase):
+    def setUp(self):
+        if not desktop_dt.REFERENCE.is_file():
+            self.skipTest("private reference tree not on this machine")
+        self.source = desktop_dt.REFERENCE.read_bytes()
+        if hashlib.sha256(self.source).hexdigest() != desktop_dt.REFERENCE_SHA256:
+            self.skipTest("reference tree differs from its pin")
+
+    def nodes(self, data):
+        root, _, _ = desktop_dt.fdt.parse(data)
+        return dict(desktop_dt.fdt.walk(root))
+
+    def test_variants_differ_only_in_what_they_ask_of_the_loader(self):
+        accelerated, report = desktop_dt.transform(self.source)
+        framebuffer, other = desktop_dt.transform(self.source, "framebuffer")
+        a, f = self.nodes(accelerated), self.nodes(framebuffer)
+        self.assertEqual({k: v for k, v in a["/chosen"].props.items() if k.startswith("j716c,")},
+                         {"j716c,gpu-handoff": struct.pack(">I", 1), "j716c,dcp-handoff": struct.pack(">I", 1)})
+        self.assertEqual({k: v for k, v in f["/chosen"].props.items() if k.startswith("j716c,")},
+                         {"j716c,dcp-handoff": struct.pack(">I", 2)})
+        self.assertEqual({p: n.props for p, n in a.items() if p != "/chosen"},
+                         {p: n.props for p, n in f.items() if p != "/chosen"})
+        self.assertEqual((report["graphics"], other["graphics"], report["cpu_nodes"]), ("accelerated", "framebuffer", 18))
+        self.assertEqual(desktop_dt.transform(self.source), (accelerated, report))
+        with self.assertRaises(ValueError):
+            desktop_dt.transform(self.source, "other")
+
+    def test_storage_clock_and_right_port_are_off_and_input_is_untouched(self):
+        before, after = self.nodes(self.source), self.nodes(desktop_dt.transform(self.source)[0])
+        for group in (desktop_dt.STORAGE, desktop_dt.CLOCK, desktop_dt.ATC2):
+            for path in group:
+                self.assertEqual(after[path].props["status"], b"disabled\0")
+        for path in desktop_dt.LOADER_ENABLED:
+            self.assertEqual(after[path].props["status"], b"disabled\0")   # Stage 2 turns these on itself
+        for path in desktop_dt.KEPT:
+            self.assertEqual(before[path].props, after[path].props)
+        self.assertFalse(any("apple,thunderbolt-drom" in node.props for node in after.values()))
+        self.assertEqual(list(before), list(after))
+
+    def test_a_tree_that_already_asks_is_refused(self):
+        root, reservations, boot = desktop_dt.fdt.parse(self.source)
+        dict(desktop_dt.fdt.walk(root))["/chosen"].props["j716c,dcp-handoff"] = struct.pack(">I", 1)
+        with self.assertRaisesRegex(ValueError, "already carries"):
+            desktop_dt.transform(desktop_dt.fdt.encode(root, reservations, boot))
+
+    def test_a_loader_owned_node_that_is_already_on_is_refused(self):
+        root, reservations, boot = desktop_dt.fdt.parse(self.source)
+        dict(desktop_dt.fdt.walk(root))[desktop_dt.LOADER_ENABLED[0]].props["status"] = b"okay\0"
+        with self.assertRaisesRegex(ValueError, "expects this node disabled"):
+            desktop_dt.transform(desktop_dt.fdt.encode(root, reservations, boot))
+
+    def test_built_kits_carry_these_trees(self):
+        for graphics, directory in (("accelerated", "usb1-omarchy-kit-v4"), ("framebuffer", "usb1-omarchy-kit-v4-framebuffer")):
+            manifest = ROOT / "build" / directory / "manifest.json"
+            if not manifest.is_file():
+                self.skipTest("private kits not on this machine")
+            record = json.loads(manifest.read_text())
+            tree, report = desktop_dt.transform(self.source, graphics)
+            self.assertEqual(record["device_tree"]["sha256"], hashlib.sha256(tree).hexdigest())
+            self.assertEqual(record["graphics"], graphics)
+            kit = (manifest.parent / "omarchy-kit.bin").read_bytes()
+            self.assertEqual(kit[build_kit.STAGE2_BYTES:build_kit.STAGE2_BYTES + len(tree)], tree)
+            self.assertEqual(record["bootargs"], build_kit.command_line())
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

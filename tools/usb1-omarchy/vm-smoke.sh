@@ -1,0 +1,112 @@
+#!/bin/bash
+# SPDX-License-Identifier: MIT
+# Test-only service in the no-disk, no-network guest. The guest boots the image's own default
+# target, as the Mac will, and this runs once that target's services have had time to act.
+set -euo pipefail
+trap 'rc=$?; if [ "$rc" != 0 ]; then echo "ILINUX_USB1_OMARCHY_VM_FAILED line $LINENO"; fi; systemctl --no-block poweroff' EXIT
+say() { echo "VMCHECK $*"; }
+PS4='+VMSTEP ${LINENO}: '
+set -x
+
+test "$(cat /proc/1/comm)" = systemd
+test "$(uname -r)" = 7.3.0-j716c-bringup-unified
+test "$(getconf PAGESIZE)" = 16384
+test "$(ls /sys/class/net)" = lo
+for disk in /sys/block/*; do
+    case "${disk##*/}" in loop*|ram*|zram*|'*') ;; *) exit 1 ;; esac
+done
+grep -q ' rw ' /proc/cmdline
+grep -q -w 'arm64.nomte' /proc/cmdline
+test "$(systemctl get-default)" = graphical.target
+say "default target $(systemctl get-default), reached multi-user: $(systemctl is-active multi-user.target)"
+
+# Firmware: exact bytes, root-owned, readable by the kernel loader.
+sha256sum -c /usr/local/lib/ilinux-usb1-smoke/firmware.sha256
+test "$(stat -c '%U:%a' /usr/lib/firmware/apple /usr/lib/firmware/apple/centauri | sort -u)" = root:755
+test "$(stat -c '%U:%a' /usr/lib/firmware)" = root:755
+test "$(head -c 4 /usr/lib/firmware/apple/tpmtfw-j716c.bin)" = HIDF
+test "$(dd if=/usr/lib/firmware/apple/centauri/j716c-ftab.bin bs=1 skip=32 count=8 status=none)" = rkosftab
+
+# sudo works for the desktop user, and only by the add-on's rule.
+test "$(stat -c '%U:%G:%a' /etc/sudoers.d/90-ilinux-ram-session)" = root:root:440
+test "$(stat -c '%a' /etc/sudoers.d)" = 750
+visudo -c >/dev/null
+test "$(runuser -u omarchy -- sudo -n id -u)" = 0
+
+# The lock screen can be opened: the account has the recorded password, checked the way PAM does.
+test "$(systemctl is-active ilinux-session.service)" = active
+test "$(passwd -S omarchy | awk '{print $2}')" = P
+password=$(cut -d: -f2 /usr/share/ilinux/session-account)
+printf '%s\0' "$password" | runuser -u omarchy -- /usr/bin/unix_chkpwd omarchy nullok
+if printf '%s\0' "not-$password" | runuser -u omarchy -- /usr/bin/unix_chkpwd omarchy nullok; then exit 1; fi
+
+# No leftover proxy, for login sessions and for this shell alike.
+if grep -q -i -E '^[^#]*proxy' /etc/environment; then exit 1; fi
+test -z "$(runuser -l omarchy -c 'echo "${HTTPS_PROXY:-}${https_proxy:-}${HTTP_PROXY:-}${http_proxy:-}"')"
+
+# First-boot provisioning stayed off and its queue is untouched.
+test "$(systemctl show -p ConditionResult --value omarchy-provision-hardware.service)" = no
+test "$(systemctl show -p ActiveState --value omarchy-provision-hardware.service)" = inactive
+test -s /var/lib/omarchy/image/deferred-steps
+test ! -e /etc/pacman.d/gnupg/pubring.gpg || say "pacman keyring already present in the image"
+
+# Suspend is off, by Omarchy's own switch and in logind.
+omarchy-sleep-disabled
+test "$(busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager HandleLidSwitch)" = 's "ignore"'
+test "$(busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager HandleLidSwitchExternalPower)" = 's "ignore"'
+can=$(busctl call org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager CanSuspend)
+say "CanSuspend $can"
+case "$can" in 's "yes"'|'s "challenge"') exit 1 ;; esac
+test -f /home/omarchy/.local/state/omarchy/indicators/stay-awake
+
+# The clock starts no earlier than the kit's build date.
+test "$(date +%s)" -ge "$(stat -c %Y /usr/lib/clock-epoch)"
+say "clock $(date -u '+%Y-%m-%d %H:%M:%S') epoch file $(date -u -d "@$(stat -c %Y /usr/lib/clock-epoch)" '+%Y-%m-%d')"
+
+# Services the add-on enables, and the existing ones it must not disturb.
+test "$(systemctl is-enabled ilinux-cpu-ceiling.service)" = enabled
+test "$(systemctl is-enabled ilinux-battery.service)" = enabled
+test "$(systemctl is-enabled bluetooth.service)" = enabled
+test "$(systemctl is-enabled NetworkManager.service)" = enabled
+test "$(systemctl is-active NetworkManager.service)" = active
+test "$(readlink /etc/systemd/system/display-manager.service)" = /usr/lib/systemd/system/sddm.service
+test "$(systemctl is-active ilinux-cpu-ceiling.service)" = active
+runuser -u omarchy -- /usr/local/bin/ilinux-cpu status
+# Raising the ceiling needs root, and a frequency driver this guest does not have.
+if runuser -u omarchy -- /usr/local/bin/ilinux-cpu full; then exit 1; fi
+if /usr/local/bin/ilinux-cpu full; then exit 1; fi
+grep -q 'RAM session' /usr/share/ilinux/build-info.txt
+
+# Every driver this image relies on resolves against the running kernel.
+for module in aurora appledrm apple_centauri_t6050 btcentauri_t6050 apple-soc-cpufreq macsmc-hwmon macsmc-power; do
+    modprobe --show-depends "$module" >/dev/null
+done
+# The battery driver is held back from automatic loading, then loaded by its own service.
+modprobe --showconfig | grep -q '^blacklist macsmc_power$'
+for _ in $(seq 120); do
+    [ "$(cat /run/ilinux-battery 2>/dev/null)" != loaded ] || break
+    sleep 0.5
+done
+test "$(cat /run/ilinux-battery)" = loaded
+grep -q '^macsmc_power ' /proc/modules
+runuser -u omarchy -- /usr/local/bin/ilinux-battery status
+
+# What the rest of the default boot did, for the record. A virtual machine has no display
+# hardware, so the login manager's own state is reported, not required.
+say "display-manager $(systemctl is-active display-manager.service || true)"
+# The firewall cannot run on this kernel (no nftables). It is masked, and nothing else failed.
+test "$(systemctl is-enabled ufw.service || true)" = masked
+say "nft: $( (nft list ruleset 2>&1 || true) | head -1)"
+test -z "$(systemctl --failed --no-legend)"
+say "bluetooth $(systemctl is-active bluetooth.service || true), timesyncd $(systemctl is-active systemd-timesyncd.service || true)"
+say "system state $(systemctl is-system-running || true)"
+systemctl --failed --no-legend | sed 's/^/VMCHECK failed unit: /' || true
+say "boot took $(systemd-analyze 2>/dev/null | head -1 || true)"
+
+# The report must run to the end on a machine where most hardware is absent.
+install -d -m 0700 -o omarchy -g "$(id -gn omarchy)" /run/ilinux-usb1-smoke
+runuser -u omarchy -- env HOME=/run/ilinux-usb1-smoke /usr/local/bin/ilinux-hw-report | tee /run/ilinux-usb1-smoke/report
+grep -q 'Internal SSD *OK' /run/ilinux-usb1-smoke/report
+grep -q -E '[0-9]+ OK, [0-9]+ not OK' /run/ilinux-usb1-smoke/report
+if grep -q -i -E 'serial|([0-9a-f]{2}:){5}[0-9a-f]{2}' /run/ilinux-usb1-smoke/ilinux-hw-report.txt; then exit 1; fi
+echo ILINUX_USB1_OMARCHY_VM_PASS

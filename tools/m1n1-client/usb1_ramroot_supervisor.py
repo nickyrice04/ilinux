@@ -1,0 +1,330 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Bounded one-shot sender for a RAM-root boot on the enrolled USB1 Lab.
+
+Default mode checks files and never touches USB. Only --arm runs the pinned upstream
+sender, rendered in memory for a boot kit plus a base root. Raw output and registry data
+are never saved; the event stream holds fixed labels and elapsed seconds.
+"""
+import argparse
+import contextlib
+import hashlib
+import importlib.metadata
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import re
+import runpy
+import signal
+import subprocess
+import sys
+import time
+from typing import NamedTuple
+
+HERE = Path(__file__).resolve().parent
+PREP = "build/m1-usb1-sender-preparation-2026-12-01"
+BINDING_SHA = "b645b8f022383204a03c8b6a92a8ed244eab593743c13ad4892675f0963b3133"
+VERIFIED_SENDER = "proxyclient/tools/chainload_usb1_verified.py"
+UPSTREAM_SENDER = "proxyclient/tools/chainload.py"
+RENDERED_SHA = "13efc7dd46e6c256ba534804c056e36385aa898285a4e5d1b2867507372d19e8"
+FLAGS = ["--raw", "--relocate", "--vector-only", "--t6050-run-base"]
+DEADLINE = 1800
+DEADLINE_RANGE = (300, 3600)
+
+
+class Payload(NamedTuple):
+    path: str
+    size: int
+    sha256: str
+
+
+class Profile(NamedTuple):
+    kit: Payload
+    base: Payload
+    head_bytes: int
+
+
+# Private files M5 hands to M1. A kit changes with each build; the base root does not.
+BASE = Payload("build/usb1-omarchy-m1/omarchy-base.cpio.zst", 2819350337,
+               "7ae349d3597f19bae17638dcc0d6ddf32da843850f08c6e6b57d39fa95564ba0")
+PROFILES = {
+    # The GPU and the internal panel are handed to Linux.
+    "desktop": Profile(Payload("build/usb1-omarchy-m1/omarchy-kit.bin", 52253425,
+                               "4343b50628bb427ab36e533dd4ae898fa9a97dac6defab0f6204dc28d71dcc4f"),
+                       BASE, 20937568),
+    # Fallback with the same root: the firmware's picture stays and rendering is in software.
+    "framebuffer": Profile(Payload("build/usb1-omarchy-m1/omarchy-kit-framebuffer.bin", 52253391,
+                                   "43bfae17fa21ba6c87987d4631fe7279124bd842d4d02e2e398bd03023328d43"),
+                           BASE, 20937534),
+}
+OMARCHY = PROFILES["desktop"]
+
+
+def load_ramroot():
+    spec = importlib.util.spec_from_file_location("usb1_ramroot", HERE / "usb1_ramroot.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def digest(path):
+    """Streamed, so a multi-gigabyte root is never held in memory."""
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("Unsafe input file")
+    checksum = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1 << 20), b""):
+            checksum.update(block)
+    return checksum.hexdigest()
+
+
+def verify_payload(root, payload):
+    path = root / payload.path
+    if path.is_symlink() or not path.is_file() or path.stat().st_size != payload.size \
+            or digest(path) != payload.sha256:
+        raise ValueError("Payload mismatch")
+    return path
+
+
+def source_tree(root):
+    """The frozen sender preparation: every upstream member, and nothing but the old rendering."""
+    prep = root / PREP
+    binding_path = prep / "source-binding.json"
+    if digest(binding_path) != BINDING_SHA:
+        raise ValueError("Source binding mismatch")
+    expected = json.loads(binding_path.read_text())["member_sha256"]
+    for name, checksum in expected.items():
+        if Path(name).is_absolute() or ".." in Path(name).parts:
+            raise ValueError("Unsafe source member")
+        if digest(prep / "source" / name) != checksum:
+            raise ValueError("Source member mismatch")
+    members = {str(p.relative_to(prep / "source")) for p in (prep / "source").rglob("*") if not p.is_dir()}
+    if members != set(expected) | {VERIFIED_SENDER} or UPSTREAM_SENDER not in expected:
+        raise ValueError("Unexpected source members")
+    return prep / "source"
+
+
+def check(root, host, profile=OMARCHY):
+    source = source_tree(root)
+    rendered = load_ramroot().render((source / UPSTREAM_SENDER).read_bytes())
+    if hashlib.sha256(rendered).hexdigest() != RENDERED_SHA:
+        raise ValueError("Rendered sender mismatch")
+    kit = verify_payload(root, profile.kit)
+    base = verify_payload(root, profile.base)
+    head_bytes, initramfs_bytes = load_ramroot().ramroot_layout(kit.read_bytes(), profile.base.size)
+    if head_bytes != profile.head_bytes:
+        raise ValueError("Boot kit layout mismatch")
+    for package, version in (("construct", "2.10.70"), ("pyserial", "3.5")):
+        if importlib.metadata.version(package) != version:
+            raise ValueError("Dependency version mismatch")
+    llvm = host / "third_party/LLVM-23.1.3-macOS-ARM64/bin"
+    for name in ("clang", "ld.lld", "llvm-objcopy", "llvm-nm"):
+        if not (llvm / name).is_file() or not os.access(llvm / name, os.X_OK):
+            raise ValueError("Missing existing toolchain")
+    return source, rendered, kit, base, llvm
+
+
+class EventFilter(io.TextIOBase):
+    """Drop all text except exact known stage messages, in order, bounded per line."""
+    def __init__(self, emit, profile):
+        self.emit = emit
+        self.profile = profile
+        self.tail_bytes = profile.kit.size - profile.head_bytes + 4  # One appended zero word.
+        self.line = ""
+        self.dropping = False
+        self.step = 0  # 1 head, 2 base, 3 tail, 4 vector
+        self.tenths = 0
+
+    def writable(self):
+        return True
+
+    def write(self, value):
+        for char in value:
+            if char in "\r\n":
+                if not self.dropping:
+                    self.accept(self.line)
+                self.line = ""
+                self.dropping = False
+            elif not self.dropping:
+                if len(self.line) >= 4096:
+                    self.line = ""
+                    self.dropping = True
+                else:
+                    self.line += char
+        return len(value)
+
+    def accept(self, line):
+        hexdigest = "[0-9a-f]{64}"
+        if re.fullmatch(r"aura base: 0x[0-9a-f]+", line):
+            self.emit("PROXY_SETUP_REACHED")
+        elif re.fullmatch(r"T6050 staging: raw \[0x[0-9a-f]+, 0x[0-9a-f]+\), BootArgs 0x[0-9a-f]+, run_base 0x[0-9a-f]+", line):
+            self.emit("BOARD_AND_STAGING_GUARDS_PASSED")
+        elif self.step == 0 and re.fullmatch(rf"USB1 RAM root head verified: {self.profile.head_bytes} bytes {hexdigest}", line):
+            self.step = 1
+            self.emit("HEAD_READBACK_VERIFIED")
+        elif self.step == 1 and line == f"USB1 RAM root base: {(self.tenths + 1) * 10}%" and self.tenths < 10:
+            self.tenths += 1
+            self.emit(f"BASE_{self.tenths * 10}_PERCENT")
+        elif (self.step == 1 and self.tenths == 10 and
+              line == f"USB1 RAM root base verified: {self.profile.base.size} bytes {self.profile.base.sha256}"):
+            self.step = 2
+            self.emit("BASE_READBACK_VERIFIED")
+        elif self.step == 2 and re.fullmatch(rf"USB1 RAM root tail verified: {self.tail_bytes} bytes {hexdigest}", line):
+            self.step = 3
+            self.emit("TAIL_READBACK_VERIFIED")
+        elif self.step == 3 and re.fullmatch(r"Vectoring to 0x[0-9a-f]+; no next-stage proxy request will be sent", line):
+            self.step = 4
+            self.emit("VECTOR_CALL_ENTERED")
+
+
+def event_writer(path):
+    start = time.monotonic()
+    fd = os.open(str(path), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    stream = os.fdopen(fd, "w", buffering=1)
+
+    def emit(label):
+        stream.write(json.dumps({"event": label, "elapsed_s": round(time.monotonic() - start, 3)}) + "\n")
+        stream.flush()
+    return emit, stream
+
+
+def child(root, host, run_dir, profile=OMARCHY):
+    # Called only in the parent's new, deadline-bound process group.
+    emit, events = event_writer(run_dir / "events.jsonl")
+    capture = EventFilter(emit, profile)
+    try:
+        source, rendered, kit, base, llvm = check(root, host, profile)
+        sender = run_dir / "tmp" / "chainload_usb1_ramroot.py"
+        fd = os.open(str(sender), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(rendered)
+        sys.path.insert(0, str(HERE))
+        from usb_identity import discover, select_primary
+        emit("WAITING_FOR_PRIMARY")
+        while True:
+            ports = discover()  # Cached registry only. No serial open.
+            if [port for port in ports if port.primary]:
+                port = select_primary(ports)  # Ambiguity/stale path stops.
+                break
+            time.sleep(0.25)
+        emit("PRIMARY_METADATA_SELECTED")
+        for key in list(os.environ):
+            if key.startswith("AURA"):
+                del os.environ[key]
+        os.environ["AURADEVICE"] = port  # Kept in memory, never argv or logs.
+        os.environ["AURATIMEOUT"] = "3"
+        os.environ["TMPDIR"] = str(run_dir / "tmp")
+        os.environ["PATH"] = str(llvm) + ":/usr/bin:/bin:/usr/sbin:/sbin"
+        os.environ["TOOLCHAIN"] = str(llvm) + "/"
+        os.environ["LLDDIR"] = str(llvm) + "/"
+        os.environ["ARCH"] = "aarch64-linux-gnu-"
+        os.environ["USE_CLANG"] = "1"
+        # The rendered file lives in the run directory; the pinned client library stays in place.
+        sys.path.insert(0, str(source / "proxyclient"))
+        sys.argv = [str(sender)] + FLAGS + ["--ramroot-base", str(base), str(kit)]
+        emit("SENDER_ENTERED_ONCE")
+        with contextlib.redirect_stdout(capture), contextlib.redirect_stderr(capture):
+            try:
+                runpy.run_path(str(sender), run_name="__main__")
+                rc = 1  # A normal fallthrough is not the qualified vector exit.
+            except SystemExit as result:
+                rc = result.code if isinstance(result.code, int) else 1
+        if rc == 0 and capture.step == 4:
+            emit("VECTOR_ACK_RETURNED")
+            return 0
+        emit("SENDER_STOPPED_WITHOUT_VERIFIED_ACK")
+        return 2
+    except BaseException as error:
+        # Exception text/traceback may contain identifiers; never persist it.
+        if type(error).__name__ in {"UartTimeout", "UartChecksumError", "UartRemoteError",
+                                    "SerialException", "MemoryError", "ValueError",
+                                    "ImportError", "ModuleNotFoundError", "AsmException",
+                                    "CalledProcessError"}:
+            emit("ERROR_CLASS_" + type(error).__name__)
+        emit("SENDER_EXCEPTION_STOP")
+        return 2
+    finally:
+        events.close()
+
+
+def run_once(argv, deadline, **kwargs):
+    """One child process group, one deadline, no reconnect or retry."""
+    with subprocess.Popen(argv, start_new_session=True, **kwargs) as process:
+        try:
+            return process.wait(timeout=deadline)
+        except BaseException:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            process.wait()
+            raise
+
+
+def supervise(argv, run_dir, deadline=DEADLINE, profile=None):
+    """Spend a fresh receipt before launching exactly one process group."""
+    run_dir.mkdir(mode=0o700)  # Existing receipt is never reset or re-armed.
+    (run_dir / "tmp").mkdir(mode=0o700)
+    (run_dir / "consumed.json").write_text(json.dumps({"one_shot": True, "deadline_s": deadline,
+                                                       "profile": profile}) + "\n")
+    status = "STOPPED"
+    rc = None
+    try:
+        rc = run_once(argv, deadline, stdin=subprocess.DEVNULL,
+                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        status = "CHILD_EXITED"
+    except subprocess.TimeoutExpired:
+        status = "DEADLINE_KILLED"
+    except BaseException:
+        status = "INTERRUPTED_KILLED"
+    result = {"status": status, "child_exit": rc, "retry_allowed": False}
+    (run_dir / "supervisor-result.json").write_text(json.dumps(result) + "\n")
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--host-tools-root", type=Path, required=True)
+    parser.add_argument("--run-dir", type=Path)
+    parser.add_argument("--deadline-seconds", type=int, default=DEADLINE)
+    parser.add_argument("--arm", action="store_true")
+    parser.add_argument("--profile", choices=sorted(PROFILES), default="desktop")
+    parser.add_argument("--child", action="store_true", help=argparse.SUPPRESS)
+    args = parser.parse_args()
+    profile = PROFILES[args.profile]
+    root = HERE.parents[1]
+    host = args.host_tools_root.resolve()
+    if not DEADLINE_RANGE[0] <= args.deadline_seconds <= DEADLINE_RANGE[1]:
+        parser.error("Deadline outside the reviewed range")
+    if args.child:
+        return child(root, host, args.run_dir.resolve(), profile)
+    check(root, host, profile)
+    if not args.arm:
+        print(json.dumps({"offline_check": "PASS", "usb_discovery": False, "port_opened": False,
+                          "profile": args.profile, "kit_sha256": profile.kit.sha256,
+                          "base_sha256": profile.base.sha256}))
+        return 0
+    if args.run_dir is None:
+        parser.error("--arm requires a fresh --run-dir")
+    run_dir = args.run_dir.resolve()
+    if run_dir.parent != root / "build":
+        parser.error("Run directory must be directly inside workspace build")
+
+    def terminated(signum, frame):
+        raise KeyboardInterrupt()
+    signal.signal(signal.SIGTERM, terminated)
+    argv = [sys.executable, "-I", "-B", str(Path(__file__).resolve()),
+            "--host-tools-root", str(host), "--run-dir", str(run_dir), "--profile", args.profile, "--child"]
+    result = supervise(argv, run_dir, deadline=args.deadline_seconds, profile=args.profile)
+    print(json.dumps(result))
+    return 0 if result["status"] == "CHILD_EXITED" and result["child_exit"] == 0 else 2
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except (ValueError, OSError, importlib.metadata.PackageNotFoundError):
+        print('{"status":"PREFLIGHT_REFUSED","port_opened":false}')
+        raise SystemExit(2)
