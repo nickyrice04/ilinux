@@ -1,0 +1,239 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: MIT
+"""Wi-Fi diagnosis for the J716c RAM session, in one command.
+
+  ilinux-wifi-report          snapshot: driver, capabilities, profiles, networks, recent log
+  ilinux-wifi-report retry    debug logging on, retry the most recent Wi-Fi profile, snapshot
+
+The full report goes to ~/ilinux-wifi-report.txt. Network names, hardware addresses and IP
+addresses are replaced before anything is printed or written.
+"""
+import hashlib
+import ipaddress
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+
+MODULE = "apple_centauri_t6050"
+EXPECTED = Path("/usr/share/ilinux/wifi-module.sha256")
+KEYWORDS = re.compile(r"CTRL-EVENT|SCAN-FAILED|ASSOC-REJECT|state change|reason|Activation|connect|"
+                      r"refused|failed|status|disconnect|association|authenticat|supplicant|"
+                      r"centauri|Wi-Fi|wlan|cfg80211|regulatory|country", re.I)
+
+
+def run(*command, root=False, timeout=20):
+    if root and os.geteuid() != 0:
+        command = ("sudo", "-n") + command
+    try:
+        result = subprocess.run(command, capture_output=True, text=True, timeout=timeout,
+                                errors="replace")
+        return result.stdout + (result.stderr if result.returncode else "")
+    except (OSError, subprocess.TimeoutExpired) as error:
+        return f"({command[0]} unavailable: {type(error).__name__})\n"
+
+
+class Redactor:
+    MAC = re.compile(r"\b([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b")
+    IPV4 = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
+    IPV6 = re.compile(r"\b(?:[0-9A-Fa-f]{0,4}:){2,7}[0-9A-Fa-f]{0,4}\b")
+
+    def __init__(self):
+        self.names = {}
+
+    def learn(self, name):
+        if name and name not in self.names and len(name.strip()) >= 2:
+            self.names[name] = f"<network-{len(self.names) + 1}>"
+
+    def label(self, name):
+        self.learn(name)
+        return self.names.get(name, "<network>")
+
+    def __call__(self, text):
+        for name in sorted(self.names, key=len, reverse=True):
+            label = self.names[name]
+            text = text.replace(name, label).replace(name.encode().hex(), label)
+        text = self.MAC.sub("<mac>", text)
+        text = self.IPV4.sub(lambda m: "<ipv4>" if self._ip(m.group()) else m.group(), text)
+        return self.IPV6.sub(lambda m: "<ipv6>" if self._ip(m.group()) else m.group(), text)
+
+    @staticmethod
+    def _ip(text):
+        try:
+            ipaddress.ip_address(text)
+            return True
+        except ValueError:
+            return False
+
+
+def wifi_interfaces():
+    return sorted(p.name for p in Path("/sys/class/net").iterdir()
+                  if (p / "wireless").exists() or (p / "phy80211").exists())
+
+
+def profiles():
+    found = []
+    for line in run("nmcli", "--escape", "no", "-g", "NAME,TYPE,TIMESTAMP", "connection", "show").splitlines():
+        parts = line.rsplit(":", 2)
+        if len(parts) == 3 and parts[1] == "802-11-wireless":
+            found.append((int(parts[2] or 0), parts[0]))
+    return [name for _, name in sorted(found, reverse=True)]
+
+
+def profile_settings(name):
+    fields = ("802-11-wireless.ssid", "802-11-wireless-security.key-mgmt", "802-11-wireless-security.pmf",
+              "802-11-wireless.band", "802-11-wireless.hidden", "802-11-wireless.cloned-mac-address",
+              "connection.autoconnect-retries")
+    values = run("nmcli", "--escape", "no", "-g", ",".join(fields), "connection", "show", name).splitlines()
+    return dict(zip(fields, values + [""] * (len(fields) - len(values))))
+
+
+def scan_dump(interface):
+    """BSS entries from the kernel's scan cache: (ssid, freq, signal, rsn lines, wpa1)."""
+    entries, current = [], None
+    for raw in run("iw", "dev", interface, "scan", "dump", root=True).splitlines():
+        line = raw.strip()
+        if raw.startswith("BSS "):
+            current = {"ssid": "", "freq": 0, "signal": "", "rsn": [], "wpa1": False, "in_rsn": False}
+            entries.append(current)
+        elif current is None:
+            continue
+        elif line.startswith("freq:"):
+            current["freq"] = int(float(line.split()[1]))
+        elif line.startswith("signal:"):
+            current["signal"] = " ".join(line.split()[1:3])
+        elif line.startswith("SSID:"):
+            current["ssid"] = raw.split("SSID:", 1)[1].strip()
+        elif line.startswith("RSN:"):
+            current["in_rsn"] = True
+        elif line.startswith("WPA:"):
+            current["wpa1"], current["in_rsn"] = True, False
+        elif current["in_rsn"] and line.startswith("*"):
+            if any(k in line for k in ("Group cipher", "Pairwise", "Authentication", "Capabilities")):
+                current["rsn"].append(line.lstrip("* ").strip())
+        elif current["in_rsn"] and not line.startswith("*"):
+            current["in_rsn"] = False
+    return entries
+
+
+def band(freq):
+    return "6 GHz" if freq >= 5925 else "5 GHz" if freq >= 4900 else "2.4 GHz" if freq else "?"
+
+
+def report(redact, mode_note):
+    out = [f"iLinux J716c Wi-Fi report ({mode_note})", time.strftime("%Y-%m-%d %H:%M:%S %Z"),
+           "kernel " + os.uname().release, ""]
+    summary = []
+
+    # Driver
+    loaded = Path("/sys/module", MODULE).is_dir()
+    path = run("modinfo", "-n", MODULE).strip()
+    digest = hashlib.sha256(Path(path).read_bytes()).hexdigest() if path and Path(path).is_file() else ""
+    expected = EXPECTED.read_text().split()[0] if EXPECTED.is_file() else ""
+    fixed = bool(digest) and digest == expected
+    out += ["== driver", f"module loaded: {'yes' if loaded else 'no'}",
+            f"module file sha256: {digest[:16] or 'unknown'}",
+            f"fixed module from this kit: {'yes' if fixed else 'NO' if expected else 'unknown'}", ""]
+    if not fixed and expected:
+        summary.append("the Wi-Fi module on disk is not the fixed one from this kit")
+
+    interfaces = wifi_interfaces()
+    if not interfaces:
+        summary.append("no Wi-Fi interface: the driver did not start (see the kernel log below)")
+    for interface in interfaces:
+        state = Path(f"/sys/class/net/{interface}/operstate").read_text().strip()
+        link = run("iw", "dev", interface, "link")
+        out += [f"== interface {interface}", f"operstate: {state}", link.strip(), ""]
+        phy = Path(f"/sys/class/net/{interface}/phy80211").resolve().name
+        info = run("iw", "phy", phy, "info").splitlines()
+        wanted = [l.strip() for l in info if any(k in l for k in (
+            "max scan IEs length", "max # scan SSIDs", "SAE_OFFLOAD", "4WAY_HANDSHAKE_STA_PSK",
+            "* 00-0f-ac:", "Supported Ciphers"))]
+        out += ["== capabilities"] + wanted + [""]
+        if not any("max scan IEs length" in l and not l.strip().startswith("max scan IEs length: 0")
+                   for l in info):
+            summary.append("the driver accepts no scan IEs: wpa_supplicant's scans will be refused")
+        out += ["== regulatory"] + run("iw", "reg", "get").splitlines()[:4] + [""]
+        if "Connected to" in link:
+            freq = re.search(r"freq: (\d+)", link)
+            signal = re.search(r"signal: (-?\d+) dBm", link)
+            summary.append("connected" + (f", {band(int(freq.group(1)))}" if freq else "")
+                           + (f", {signal.group(1)} dBm" if signal else ""))
+
+    # Profiles and the networks they name
+    names = profiles()
+    settings = {name: profile_settings(name) for name in names}
+    for name, values in settings.items():
+        redact.learn(name)
+        redact.learn(values.get("802-11-wireless.ssid", ""))
+    out.append("== NetworkManager")
+    out += run("nmcli", "-t", "-f", "DEVICE,TYPE,STATE", "device").splitlines()
+    for name, values in settings.items():
+        shown = {k.split(".")[-1]: v for k, v in values.items() if k != "802-11-wireless.ssid"}
+        out.append(f"profile {redact.label(name)}: " + ", ".join(f"{k}={v or '-'}" for k, v in shown.items()))
+    out.append("")
+    for interface in interfaces:
+        entries = scan_dump(interface)
+        out.append(f"== networks in the scan cache: {len(entries)} BSS entries")
+        targets = {values.get("802-11-wireless.ssid", "") for values in settings.values()}
+        for entry in entries:
+            if entry["ssid"] in targets and entry["ssid"]:
+                security = "; ".join(entry["rsn"]) or ("WPA1 only" if entry["wpa1"] else "open/unknown")
+                out.append(f"{redact.label(entry['ssid'])}: {band(entry['freq'])}, {entry['signal']}, "
+                           f"{security}{', also WPA1' if entry['wpa1'] and entry['rsn'] else ''}")
+        if targets and not any(entry["ssid"] in targets for entry in entries):
+            summary.append("the saved network is not in the scan cache")
+        out.append("")
+
+    # Recent log
+    lines = (run("journalctl", "--no-pager", "-o", "short-monotonic", "--since", "-30min",
+                 "-u", "NetworkManager", "-u", "wpa_supplicant", root=True).splitlines()
+             + run("journalctl", "--no-pager", "-o", "short-monotonic", "-k", "--since", "-30min",
+                   root=True).splitlines())
+    relevant = [l for l in lines if KEYWORDS.search(l)]
+    counts = {key: sum(key in l for l in lines) for key in (
+        "CTRL-EVENT-SCAN-FAILED", "CTRL-EVENT-ASSOC-REJECT", "connect refused", "ssid-not-found",
+        "CTRL-EVENT-CONNECTED", "firmware status")}
+    out += ["== log counts (30 min)"] + [f"{k}: {v}" for k, v in counts.items()] + [""]
+    out += ["== log (30 min, filtered, last 120 lines)"] + relevant[-120:]
+    if counts["CTRL-EVENT-SCAN-FAILED"]:
+        summary.append(f"{counts['CTRL-EVENT-SCAN-FAILED']} refused scans")
+    if counts["connect refused"]:
+        summary.append(f"{counts['connect refused']} connect requests refused by the driver")
+    if counts["CTRL-EVENT-ASSOC-REJECT"]:
+        summary.append(f"{counts['CTRL-EVENT-ASSOC-REJECT']} joins rejected (status codes in the log)")
+    text = redact("\n".join(["== summary"] + (summary or ["nothing obviously wrong"]) + [""] + out) + "\n")
+    return text, redact("; ".join(summary or ["nothing obviously wrong"]))
+
+
+def main():
+    mode = sys.argv[1] if len(sys.argv) > 1 else "snapshot"
+    if mode not in ("snapshot", "retry"):
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
+    redact = Redactor()
+    if mode == "retry":
+        names = profiles()
+        if not names:
+            print("No saved Wi-Fi profile. Join a network once with nmtui first.", file=sys.stderr)
+            return 1
+        run("nmcli", "general", "logging", "level", "DEBUG", "domains", "WIFI,SUPPLICANT,DEVICE", root=True)
+        print("Retrying the most recent Wi-Fi profile for up to 60 s ...")
+        result = run("nmcli", "-w", "60", "connection", "up", names[0], timeout=75)
+        run("nmcli", "general", "logging", "level", "INFO", "domains", "DEFAULT", root=True)
+        for name in names:
+            redact.learn(name)
+        print(redact(result.strip()))
+    text, summary = report(redact, mode)
+    target = Path.home() / "ilinux-wifi-report.txt"
+    target.write_text(text)
+    target.chmod(0o600)
+    print("Wi-Fi: " + summary)
+    print(f"Full report: {target}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

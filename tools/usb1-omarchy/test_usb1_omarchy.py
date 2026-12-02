@@ -30,6 +30,19 @@ build_kit = load("build_kit")
 desktop_dt = load("desktop_dt")
 
 
+def load_script(name, path):
+    from importlib.machinery import SourceFileLoader
+    loader = SourceFileLoader(name, str(path))
+    spec = importlib.util.spec_from_loader(name, loader)
+    module = importlib.util.module_from_spec(spec)
+    loader.exec_module(module)
+    return module
+
+
+wifi_report = load_script("ilinux_wifi_report", HERE / "overlay-root/usr/local/bin/ilinux-wifi-report")
+FAKE_MODULE = b"\x7fELF" + b"\0" * 60 + b"vermagic=" + build_kit.RELEASE.encode() + b" SMP preempt mod_unload aarch64\0"
+
+
 # ---- a small DER writer, for synthetic manifests and images ----
 
 def tlv(identifier, body):
@@ -231,6 +244,12 @@ def read_newc(data):
 
 
 class Archive(unittest.TestCase):
+    def setUp(self):
+        # The private rebuilt module is not on every machine; the archive logic is tested with a stand-in.
+        patcher = patch.object(build_kit, "wifi_module", return_value=FAKE_MODULE)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_round_trip_and_fixed_metadata(self):
         wanted = [("d", stat.S_IFDIR | 0o755, b""), ("d/file", stat.S_IFREG | 0o640, b"hello"),
                   ("d/link", stat.S_IFLNK | 0o777, b"/dev/null")]
@@ -268,7 +287,12 @@ class Archive(unittest.TestCase):
             inside = [n for n in names if n.startswith(directory + "/")]
             self.assertTrue(inside and all(names.index(directory) < names.index(n) for n in inside))
         self.assertTrue(all(stat.S_ISLNK(modes[name]) for name in build_kit.LINKS))
-        self.assertTrue(set(build_kit.REPLACED) <= set(build_kit.PUBLIC_FILES))
+        self.assertTrue(set(build_kit.REPLACED) <= set(build_kit.PUBLIC_FILES) | {build_kit.WIFI_MODULE})
+        self.assertEqual(stat.S_IMODE(modes[build_kit.WIFI_MODULE]), 0o644)
+        data = {name: body for name, _, body in entries}
+        self.assertEqual(data[build_kit.WIFI_MODULE], FAKE_MODULE)
+        self.assertEqual(data["usr/share/ilinux/wifi-module.sha256"],
+                         (hashlib.sha256(FAKE_MODULE).hexdigest() + "  /" + build_kit.WIFI_MODULE + "\n").encode())
 
     def test_overlay_and_table_must_agree(self):
         with tempfile.TemporaryDirectory() as base:
@@ -327,6 +351,61 @@ class Archive(unittest.TestCase):
         text = self.listing().replace("drwxr-xr-x  0 0 0 0 Oct 16 23:02 etc/modprobe.d/\n", "")
         with self.assertRaisesRegex(ValueError, "lacks directory"):
             build_kit.check_against_base(entries, build_kit.base_listing(text))
+
+
+class WifiModule(unittest.TestCase):
+    def test_pin_and_version_magic_are_enforced(self):
+        with tempfile.TemporaryDirectory() as base:
+            path = Path(base) / "module.ko"
+            path.write_bytes(FAKE_MODULE)
+            pins = {"WIFI_MODULE_BYTES": len(FAKE_MODULE), "WIFI_MODULE_SHA256": hashlib.sha256(FAKE_MODULE).hexdigest()}
+            with patch.multiple(build_kit, **pins):
+                self.assertEqual(build_kit.wifi_module(path), FAKE_MODULE)
+                other = FAKE_MODULE.replace(b"bringup-unified", b"bringup-unifiex")
+                path.write_bytes(other)
+                with self.assertRaisesRegex(ValueError, "differs from its pin"):
+                    build_kit.wifi_module(path)
+            pins = {"WIFI_MODULE_BYTES": len(other), "WIFI_MODULE_SHA256": hashlib.sha256(other).hexdigest()}
+            with patch.multiple(build_kit, **pins), self.assertRaisesRegex(ValueError, "not built for"):
+                build_kit.wifi_module(path)
+
+    def test_the_pinned_module_is_the_rebuild(self):
+        if not build_kit.WIFI_MODULE_SOURCE.is_file():
+            self.skipTest("private module not on this machine")
+        receipt = json.loads((build_kit.WIFI_MODULE_SOURCE.parent / "comparison.json").read_text())
+        self.assertEqual(receipt["module"], {"bytes": build_kit.WIFI_MODULE_BYTES, "sha256": build_kit.WIFI_MODULE_SHA256})
+        self.assertTrue(receipt["image_identical_to_pinned"])
+        self.assertEqual(receipt["replaced"], build_kit.WIFI_MODULE.split(build_kit.RELEASE + "/", 1)[1])
+        build_kit.wifi_module()
+
+
+class WifiReport(unittest.TestCase):
+    def test_redaction(self):
+        redact = wifi_report.Redactor()
+        redact.learn("Home Net 5G")
+        text = ("Activation: starting connection 'Home Net 5G' to aa:bb:cc:dd:ee:ff from 192.168.1.20 "
+                "fe80::1c2d:3e4f:5a6b:7c8d ssid=" + "Home Net 5G".encode().hex() + " at 12:34:56")
+        clean = redact(text)
+        for secret in ("Home Net 5G", "aa:bb:cc:dd:ee:ff", "192.168.1.20", "fe80::1c2d", "486f6d65"):
+            self.assertNotIn(secret, clean)
+        self.assertIn("<network-1>", clean)
+        self.assertIn("12:34:56", clean)
+        self.assertEqual(redact.label("Home Net 5G"), "<network-1>")
+        self.assertEqual(redact.label("Other"), "<network-2>")
+
+    def test_scan_dump_parsing(self):
+        dump = ("BSS 11:22:33:44:55:66(on wlan0)\n\tfreq: 5180.0\n\tsignal: -48.00 dBm\n\tSSID: Home Net 5G\n"
+                "\tRSN:\t * Version: 1\n\t\t * Group cipher: CCMP\n\t\t * Pairwise ciphers: CCMP\n"
+                "\t\t * Authentication suites: PSK SAE\n\t\t * Capabilities: 1-PTKSA-RC MFP-capable (0x0080)\n"
+                "\tWPS:\t * Version: 1.0\n\t\t * Authentication: not part of RSN\n"
+                "BSS 11:22:33:44:55:77(on wlan0)\n\tfreq: 2437\n\tSSID: Old\n\tWPA:\t * Version: 1\n")
+        with patch.object(wifi_report, "run", return_value=dump):
+            entries = wifi_report.scan_dump("wlan0")
+        self.assertEqual([(e["ssid"], e["freq"], e["wpa1"]) for e in entries],
+                         [("Home Net 5G", 5180, False), ("Old", 2437, True)])
+        self.assertEqual(entries[0]["rsn"], ["Group cipher: CCMP", "Pairwise ciphers: CCMP",
+                                             "Authentication suites: PSK SAE", "Capabilities: 1-PTKSA-RC MFP-capable (0x0080)"])
+        self.assertEqual([wifi_report.band(f) for f in (2437, 5180, 5955, 0)], ["2.4 GHz", "5 GHz", "6 GHz", "?"])
 
 
 class CommandLine(unittest.TestCase):
@@ -435,7 +514,7 @@ class DeviceTree(unittest.TestCase):
             desktop_dt.transform(desktop_dt.fdt.encode(root, reservations, boot))
 
     def test_built_kits_carry_these_trees(self):
-        for graphics, directory in (("accelerated", "usb1-omarchy-kit-v4"), ("framebuffer", "usb1-omarchy-kit-v4-framebuffer")):
+        for graphics, directory in (("accelerated", "usb1-omarchy-kit-v5"), ("framebuffer", "usb1-omarchy-kit-v5-framebuffer")):
             manifest = ROOT / "build" / directory / "manifest.json"
             if not manifest.is_file():
                 self.skipTest("private kits not on this machine")

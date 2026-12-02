@@ -1,5 +1,8 @@
 # USB1 Lab: Omarchy desktop image for the J716c, December 1, 2026
 
+**Update, December 2:** the first boot reached the desktop; Wi-Fi did not connect. Kit v5
+replaces the Wi-Fi driver module: [Wi-Fi fix](26b131-usb1-omarchy-wifi-fix.md).
+
 Offline work only. Nothing described here has run on the Mac. It changes no boot policy,
 firmware, partition or startup disk, and Linux cannot reach the internal SSD. A physical
 boot needs the owner's go-ahead and M1's review of the sender.

@@ -77,6 +77,21 @@ if runuser -u omarchy -- /usr/local/bin/ilinux-cpu full; then exit 1; fi
 if /usr/local/bin/ilinux-cpu full; then exit 1; fi
 grep -q 'RAM session' /usr/share/ilinux/build-info.txt
 
+# The fixed Wi-Fi module is the file on disk, and the pinned kernel accepts it.
+sha256sum -c /usr/share/ilinux/wifi-module.sha256
+test "$(modinfo -F vermagic apple_centauri_t6050 | cut -d' ' -f1)" = "$(uname -r)"
+modprobe apple_centauri_t6050
+test -d /sys/module/apple_centauri_t6050
+test "$(cat /sys/module/apple_centauri_t6050/initstate)" = live
+modprobe -r apple_centauri_t6050
+test ! -d /sys/module/apple_centauri_t6050
+say "fixed Wi-Fi module loaded and unloaded"
+# The Wi-Fi report runs to the end without a Wi-Fi device and says so.
+install -d -m 0700 -o omarchy -g "$(id -gn omarchy)" /run/ilinux-usb1-smoke-wifi
+runuser -u omarchy -- env HOME=/run/ilinux-usb1-smoke-wifi /usr/local/bin/ilinux-wifi-report | tee /run/wifi-report.out
+grep -q 'no Wi-Fi interface' /run/wifi-report.out
+grep -q 'fixed module from this kit: yes' /run/ilinux-usb1-smoke-wifi/ilinux-wifi-report.txt
+test "$(stat -c '%a' /run/ilinux-usb1-smoke-wifi/ilinux-wifi-report.txt)" = 600
 # Every driver this image relies on resolves against the running kernel.
 for module in aurora appledrm apple_centauri_t6050 btcentauri_t6050 apple-soc-cpufreq macsmc-hwmon macsmc-power; do
     modprobe --show-depends "$module" >/dev/null

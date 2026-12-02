@@ -47,9 +47,9 @@ case "$display" in
     *) mode=$(cat /sys/class/drm/card*-eDP-1/modes 2>/dev/null | head -1)
        row "Display" OK "$display ${mode:+panel $mode}; loader said: ${status:-nothing}" ;;
 esac
-if [ -n "$gpu" ]; then row "GPU" OK "render node driven by $gpu"; else row "GPU" FAIL "no render node (software rendering)"; fi
+if [ -n "$gpu" ]; then row "GPU driver" OK "render node driven by $gpu (acceleration: see renderer)"; else row "GPU driver" FAIL "no render node (software rendering)"; fi
 # The compositor's own word on what draws the desktop; only answers inside the desktop session.
-renderer=$(hyprctl systeminfo 2>/dev/null | grep -i -m1 -E 'renderer|GL ver' | sed 's/^[[:space:]]*//')
+renderer=$(hyprctl systeminfo 2>/dev/null | tr -d '\000' | grep -a -i -m1 -E 'renderer|GL ver' | sed 's/^[[:space:]]*//' | cut -c1-90)
 [ -z "$renderer" ] || echo "                         $renderer"
 
 keyboard=$(grep -c -i -E 'N: Name=".*(keyboard|Keyboard)' /proc/bus/input/devices)
@@ -59,13 +59,16 @@ touch=$(grep -c -i -E 'N: Name=".*(trackpad|touchpad|multi-touch|Touch)' /proc/b
 
 wifi=""
 for dev in /sys/class/net/*; do [ -d "$dev/wireless" ] || [ -d "$dev/phy80211" ] && wifi="${dev##*/}"; done
-if [ -n "$wifi" ]; then
-    row "Wi-Fi" OK "interface present, $(cat "/sys/class/net/$wifi/operstate" 2>/dev/null)"
+wifi_state=$(nmcli -t -f DEVICE,STATE device 2>/dev/null | grep "^$wifi:" | cut -d: -f2)
+if [ -n "$wifi" ] && [ "$wifi_state" = connected ]; then
+    row "Wi-Fi" OK "connected (details: ilinux-wifi-report)"
+elif [ -n "$wifi" ]; then
+    row "Wi-Fi" FAIL "interface present, ${wifi_state:-state unknown}; run ilinux-wifi-report"
 else
     row "Wi-Fi" FAIL "no wireless interface"
 fi
 hci=(/sys/class/bluetooth/hci*)
-[ "${#hci[@]}" != 0 ] && row "Bluetooth" OK "${#hci[@]} controller(s)" || row "Bluetooth" FAIL "no controller"
+[ "${#hci[@]}" != 0 ] && row "Bluetooth" OK "${#hci[@]} controller(s); pairing not tested" || row "Bluetooth" FAIL "no controller"
 
 temps=0
 for t in /sys/class/hwmon/hwmon*/temp*_input; do temps=$((temps + 1)); done

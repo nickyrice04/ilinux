@@ -33,7 +33,11 @@ python3 -I -B tools/usb1-omarchy/test_usb1_omarchy.py
   device tree with `desktop_dt.py` and checks every add-on entry against a listing of the
   base root (`tar -tvf` of the archive).
 - `vm_check.py` boots the exact kernel with the exact initramfs to the image's default
-  target in the project VM, with no disk, network or display hardware.
+  target in the project VM, with no disk, network or display hardware. It also loads the
+  rebuilt Wi-Fi module into the pinned kernel.
+
+The Wi-Fi module comes from [job 101](../../virtualization/jobs/101-centauri-wifi-fix/README.md).
+Its size and digest are pinned in `build_kit.py` (`WIFI_MODULE_*`).
 
 After a rebuild, copy the kit's size, digest and `head_bytes` from its `manifest.json`
 into the matching profile in
@@ -58,6 +62,8 @@ Only the listed words are accepted. None of them names a storage device.
 | Entry | Reason |
 | --- | --- |
 | `usr/lib/firmware/apple/…` | Wi-Fi/Bluetooth and trackpad firmware. |
+| `…/centauri/t6050/apple_centauri_t6050.ko` (replaced) | The Wi-Fi driver rebuilt with eight upstream NetworkManager fixes by [job 101](../../virtualization/jobs/101-centauri-wifi-fix/README.md). The kernel and every other module are unchanged. |
+| `ilinux-wifi-report`, `usr/share/ilinux/wifi-module.sha256` | One-command Wi-Fi diagnosis: driver identity, capabilities, profile security, the saved network's security in the scan cache and the relevant log lines, with network names and addresses replaced. `ilinux-wifi-report retry` retries with debug logging. |
 | `etc/environment` (replaced) | Removes the proxy settings of the USB-tethered sessions. |
 | `etc/systemd/system/omarchy-provision-hardware.service` (replaced) | The image's first-boot hardware setup would run before the login screen with no time limit. It now needs `ilinux.omarchy_provision=1`. Its queue is untouched. |
 | `ilinux-session.service`, `usr/share/ilinux/session-account` | The image's desktop account has a locked password, so the lock screen could never be opened. The session gets the throwaway password in that file. |

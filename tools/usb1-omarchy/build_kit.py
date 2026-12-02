@@ -34,6 +34,14 @@ BOOTARGS = "console=tty0 earlycon keep_bootcon rdinit=/init rw loglevel=4 panic=
 # Words a later kit may add with --extra-bootargs, each a deliberate experiment.
 EXTRA_BOOTARGS = ("j716c.wfi=probe", "ilinux.cpu=full", "ilinux.battery=off", "nomodeset", "loglevel=7")
 MTIME = 1796083200  # 2026-12-01 00:00 UTC, fixed so the archive is reproducible
+RELEASE = "7.3.0-j716c-bringup-unified"
+WIFI_MODULE_DIR = f"usr/lib/modules/{RELEASE}/kernel/drivers/net/wireless/apple/centauri/t6050"
+WIFI_MODULE = WIFI_MODULE_DIR + "/apple_centauri_t6050.ko"
+# The Wi-Fi module rebuilt with the upstream fixes by virtualization/jobs/101-centauri-wifi-fix.
+# It replaces the base root's copy; the kernel and every other module stay as built.
+WIFI_MODULE_SOURCE = ROOT / "build/centauri-wifi-module-v1/job/out/apple_centauri_t6050.ko"
+WIFI_MODULE_BYTES = 75520
+WIFI_MODULE_SHA256 = "ba96f7629ff8cba93c3c71f42fcaac8007aacb947d067bb7ba66ed89a1d8b01f"
 
 # Directories the base root does not have. An existing directory is never listed: the kernel
 # would reset its mode and owner to the values given here.
@@ -45,6 +53,7 @@ PUBLIC_FILES = {
     "usr/local/bin/ilinux-cpu": 0o755,
     "usr/local/bin/ilinux-hw-report": 0o755,
     "usr/local/bin/ilinux-battery": 0o755,
+    "usr/local/bin/ilinux-wifi-report": 0o755,
     "usr/local/lib/ilinux/session-setup": 0o755,
     "usr/share/ilinux/build-info.txt": 0o644,
     "usr/share/ilinux/session-account": 0o644,
@@ -61,7 +70,9 @@ PUBLIC_FILES = {
 }
 # Base-root files the add-on is meant to replace. Any other name must be new.
 REPLACED = ("etc/environment", "etc/systemd/system/omarchy-provision-hardware.service",
-            "usr/share/ilinux/build-info.txt")
+            "usr/share/ilinux/build-info.txt", WIFI_MODULE)
+# Written by the builder, not kept under overlay-root/.
+GENERATED = ("usr/share/ilinux/wifi-module.sha256",)
 # Path in the root -> path under the private firmware directory
 FIRMWARE_FILES = {
     "usr/lib/firmware/apple/centauri/j716c-ftab.bin": "apple/centauri/j716c-ftab.bin",
@@ -86,7 +97,7 @@ BASE_DIRECTORIES = ("etc", "usr/lib", "usr/lib/firmware", "usr/local/bin", "usr/
                     "usr/share/ilinux", "etc/modprobe.d", "etc/sudoers.d", "etc/systemd",
                     "etc/systemd/logind.conf.d", "etc/systemd/system",
                     "etc/systemd/system/multi-user.target.wants",
-                    "etc/systemd/system/graphical.target.wants")
+                    "etc/systemd/system/graphical.target.wants", WIFI_MODULE_DIR)
 
 
 def require(condition, message):
@@ -124,6 +135,16 @@ def newc(entries):
     return bytes(out)
 
 
+def wifi_module(path=None):
+    """The rebuilt Wi-Fi module, checked against its pin and the kernel it must load into."""
+    data = (path or WIFI_MODULE_SOURCE).read_bytes()
+    require(len(data) == WIFI_MODULE_BYTES and hashlib.sha256(data).hexdigest() == WIFI_MODULE_SHA256,
+            "Wi-Fi module differs from its pin")
+    require(data[:4] == b"\x7fELF" and b"vermagic=" + RELEASE.encode() + b" " in data,
+            "Wi-Fi module is not built for " + RELEASE)
+    return data
+
+
 def addon_entries(firmware):
     entries = [(name, stat.S_IFDIR | 0o755, b"") for name in NEW_DIRECTORIES]
     overlay = HERE / "overlay-root"
@@ -141,6 +162,10 @@ def addon_entries(firmware):
         require(path.is_file() and not path.is_symlink() and 0 < path.stat().st_size <= 64 << 20,
                 "firmware file missing: " + source)
         entries.append((name, stat.S_IFREG | 0o644, path.read_bytes()))
+    module = wifi_module()
+    entries.append((WIFI_MODULE, stat.S_IFREG | 0o644, module))
+    entries.append((GENERATED[0], stat.S_IFREG | 0o644,
+                    f"{hashlib.sha256(module).hexdigest()}  /{WIFI_MODULE}\n".encode()))
     for name, target in LINKS.items():
         entries.append((name, stat.S_IFLNK | 0o777, target.encode("ascii")))
     names = [name for name, _, _ in entries]
