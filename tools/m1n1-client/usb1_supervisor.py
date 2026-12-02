@@ -6,6 +6,7 @@ are never saved; the event stream contains fixed labels and elapsed seconds.
 """
 import argparse
 import contextlib
+from datetime import datetime, timezone
 import hashlib
 import importlib.metadata
 import io
@@ -37,6 +38,9 @@ TRACE = Payload("build/usb1-trace-m1/usb1-trace-stage2.bin",
                 18377034, "95027ca54f7bd914bfdd8209f55b4906aa1a75a38ba75cffbba75f7ea2c8fdd0")
 PAYLOAD_MODES = {"--quiet-stage2": QUIET, "--trace-stage2": TRACE}
 DEADLINE = 90
+OBSERVATION_SECONDS = 120
+OBSERVATION_MARGIN = 5
+MIN_SEND_SECONDS = 10
 FLAGS = ["--raw", "--relocate", "--vector-only", "--t6050-run-base"]
 
 
@@ -51,6 +55,46 @@ def verify_payload(root, profile):
     if payload.stat().st_size != profile.size or digest(payload) != profile.sha256:
         raise ValueError("Payload mismatch")
     return payload
+
+
+def observation_budget(cue, profile, run_name, now=None):
+    """Admit one bound cue using UTC; never compare clocks from separate calls."""
+    if (cue.get("schema") != "ilinux-usb1-observation-cue-v1"
+            or type(cue.get("observation_limit_s")) is not int
+            or cue["observation_limit_s"] != OBSERVATION_SECONDS
+            or cue.get("one_lab_selection") is not True
+            or cue.get("automatic_retry") is not False
+            or cue.get("run_directory") != run_name
+            or cue.get("payload_sha256") != profile.sha256):
+        raise ValueError("Observation cue binding refused")
+    text = cue.get("cue_utc")
+    if not isinstance(text, str) or not text.endswith("+00:00"):
+        raise ValueError("UTC selection cue required")
+    selected = datetime.fromisoformat(text)
+    now = datetime.now(timezone.utc) if now is None else now
+    if selected.tzinfo is None or now.tzinfo is None:
+        raise ValueError("Aware UTC clock required")
+    elapsed = (now - selected).total_seconds()
+    remaining = OBSERVATION_SECONDS - elapsed - OBSERVATION_MARGIN
+    if elapsed < 0 or remaining < MIN_SEND_SECONDS:
+        raise ValueError("Observation window unavailable")
+    return {"cue_utc": text, "admitted_utc": now.astimezone(timezone.utc).isoformat(),
+            "elapsed_since_cue_s": elapsed, "observation_limit_s": OBSERVATION_SECONDS,
+            "margin_s": OBSERVATION_MARGIN, "sender_deadline_s": min(DEADLINE, remaining),
+            "payload_sha256": profile.sha256, "run_directory": run_name,
+            "clock": "UTC_ADMISSION_THEN_SINGLE_PROCESS_MONOTONIC_TIMEOUT"}
+
+
+def load_observation_budget(path, root, profile, run_name):
+    if path is None or path.is_symlink() or not path.is_file():
+        raise ValueError("Selection cue file required")
+    path = path.resolve()
+    if root / "build" not in path.parents or not 0 < path.stat().st_size <= 4096:
+        raise ValueError("Workspace selection cue required")
+    cue = json.loads(path.read_text(encoding="ascii"))
+    if not isinstance(cue, dict):
+        raise ValueError("Selection cue object required")
+    return observation_budget(cue, profile, run_name)
 
 
 def check(root, host, profile=BASELINE):
@@ -190,11 +234,13 @@ def child(root, host, run_dir, profile=BASELINE):
         events.close()
 
 
-def supervise(argv, run_dir, deadline=DEADLINE):
+def supervise(argv, run_dir, deadline=DEADLINE, observation=None):
     """Spend a fresh receipt before launching exactly one process group."""
     run_dir.mkdir(mode=0o700)  # Existing receipt is never reset or re-armed.
     (run_dir / "tmp").mkdir(mode=0o700)
     (run_dir / "consumed.json").write_text(json.dumps({"one_shot": True, "deadline_s": deadline}) + "\n")
+    if observation is not None:
+        (run_dir / "observation-budget.json").write_text(json.dumps(observation) + "\n")
     integrity = runpy.run_path(str(Path(__file__).resolve().parents[2] /
                                   "virtualization/jobs/099-aura-usb-offline/usb_integrity.py"))
     status = "STOPPED"
@@ -216,6 +262,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host-tools-root", type=Path, required=True)
     parser.add_argument("--run-dir", type=Path)
+    parser.add_argument("--selection-cue", type=Path,
+                        help="Fresh UTC cue bound to this payload and run directory; required with --arm")
     parser.add_argument("--arm", action="store_true")
     modes = parser.add_mutually_exclusive_group()
     for flag in PAYLOAD_MODES:
@@ -247,7 +295,8 @@ def main():
             "--host-tools-root", str(host), "--run-dir", str(run_dir), "--child"]
     if args.mode:
         argv.append(args.mode)
-    result = supervise(argv, run_dir)
+    budget = load_observation_budget(args.selection_cue, root, profile, run_dir.name)
+    result = supervise(argv, run_dir, deadline=budget["sender_deadline_s"], observation=budget)
     print(json.dumps(result))
     return 0 if result["status"] == "CHILD_EXITED" and result["child_exit"] == 0 else 2
 

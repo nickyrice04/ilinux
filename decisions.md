@@ -1,5 +1,37 @@
 # Decisions Log
 
+### M1 — Native Linux 18/18 CPUs and workers PASS after Lab CTRR correction, December 1
+
+Exact M5 readback ae7ecfb: same USB1, Original Full, Lab Permissive/CTRR Disabled.
+One unchanged quiet send/readback/vector ACK PASS, child exit 0. Private 108.658 s
+video: CPUs 1–17 Started; Linux 18 online/18 workers, Performance 12/12, Super 6/6,
+no incomplete IDs/offline workers, timers/64 MiB checksum/60 heartbeats PASS;
+COLLECTION COMPLETE and 249 ms overlap. Kernel 7.3.0-j716c-bringup-unified and
+mBoot-20457.41.3 MATCH. Heap-probe confinement diagnostic continues into Linux;
+no new CTRR range length claimed. Keyboard working is human-reported, driver
+unspecified. Macintosh HD desktop/default human-confirmed; no return query.
+Strong evidence the Lab correction resolves one-core startup with unchanged
+payloads; no firmware update used. Omarchy/GPU/storage/performance parity untested.
+M5 next: preserve working Lab, prepare offline Omarchy/matched-graphics proposal.
+No fallback send/re-enrollment/repeated boot. Timing: fresh 120 s send-cue window,
+original Lab-selection time and independent timer unconfirmed; original cap not
+attested. Corrected UTC admission/process cap passes 14 fake-only methods.
+173 prior frozen files/receipts unchanged. Media private, copy server stopped.
+Result: native/boot/26b131-usb1-ctrr-quiet-native-m1-2026-12-01-result.md and JSON.
+
+### M1 — Corrected Lab readback PASS; one quiet transfer/ACK PASS, December 1
+
+Owner reports writer success and Macintosh HD/default return. Pulled ae7ecfb:
+M5 exact USB1/phase true, Original Full, Lab Permissive/CTRR Disabled. Saved
+default remains human-confirmed; readback does not itself verify that field.
+One unchanged quiet send: full 18,377,038-byte readback at 4.336 s, vector ACK
+4.415 s, child exit 0. No next-stage query/retry. Corrected UTC cue admission
+and one-process cap pass 14 offline methods. Owner requested immediate send,
+recording confirmed; 120 s observation runs from this send cue, original Lab
+selection elapsed/independent timer unconfirmed. Outcome/video/return pending.
+Before this trial, the earlier USB-ready visit ended with no M1 USB open/send.
+Copy server stopped after reported writer/return. Preserve all spent receipts.
+
 ### M1 next · Lab Kernel CTRR now Disabled; run one quiet trial, December 1
 
 Owner completed the Lab Recovery visit. M5 readback from Macintosh HD: phase_verified true, exact_usb1 true, Original Full, Lab Permissive, Lab Kernel CTRR **Disabled**. [Readback](native/boot/26b131-usb1-ctrr-readback-2026-12-01.json). Send the unchanged quiet file `81aa06e0…d6979` once with the existing `--quiet-stage2` sender, camera and 120-second timer, using a fresh run directory. Record Started/Failed per CPU, Linux online count and 12 Performance / 6 Super workers, and report by the [decision table](native/boot/26b131-usb1-kernel-ctrr.md#one-native-trial-afterwards). Return to Macintosh HD afterwards.

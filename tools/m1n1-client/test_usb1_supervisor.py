@@ -1,5 +1,6 @@
 """Original orchestration tests: no upstream code, USB or IORegistry calls."""
 import importlib.util
+from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import sys
@@ -35,12 +36,16 @@ class SupervisorTests(unittest.TestCase):
                                (["--trace-stage2"], supervisor.TRACE)):
             with self.subTest(flags=flags), patch.object(supervisor, "check") as check, \
                     patch.object(supervisor, "supervise") as launch, patch("builtins.print"), \
+                    patch.object(supervisor, "load_observation_budget",
+                                 return_value={"sender_deadline_s": 23}) as admission, \
                     patch.object(supervisor.signal, "signal"), patch.object(sys, "argv", [
                         "supervisor", "--arm", "--host-tools-root", str(root),
                         "--run-dir", str(run_dir), *flags]):
                 launch.return_value = {"status": "CHILD_EXITED", "child_exit": 0}
                 self.assertEqual(supervisor.main(), 0)
                 check.assert_called_once_with(root, root, profile)
+                admission.assert_called_once_with(None, root, profile, run_dir.name)
+                self.assertEqual(launch.call_args.kwargs["deadline"], 23)
                 child_argv = launch.call_args.args[0]
                 with patch.object(supervisor, "child", return_value=0) as child, \
                         patch.object(sys, "argv", child_argv[3:]):
@@ -112,6 +117,63 @@ class SupervisorTests(unittest.TestCase):
             result = supervisor.supervise([sys.executable, "-I", "-c", "print('PRIVATE_SENTINEL')"], path, 2)
             self.assertEqual(result["child_exit"], 0)
             self.assertNotIn("PRIVATE_SENTINEL", "".join(p.read_text() for p in path.iterdir() if p.is_file()))
+
+
+class ObservationBudgetTests(unittest.TestCase):
+    def setUp(self):
+        self.now = datetime(2026, 12, 2, 1, 0, tzinfo=timezone.utc)
+        self.cue = {"schema": "ilinux-usb1-observation-cue-v1", "cue_utc": self.now.isoformat(),
+                    "observation_limit_s": 120, "one_lab_selection": True,
+                    "automatic_retry": False, "run_directory": "fresh-quiet-trial",
+                    "payload_sha256": supervisor.QUIET.sha256}
+
+    def budget(self, cue=None):
+        return supervisor.observation_budget(self.cue if cue is None else cue,
+                                             supervisor.QUIET, "fresh-quiet-trial", self.now)
+
+    def test_utc_age_reduces_actual_child_deadline(self):
+        for elapsed, expected in ((0, 90), (30, 85), (60, 55), (105, 10)):
+            cue = dict(self.cue, cue_utc=(self.now - timedelta(seconds=elapsed)).isoformat(),
+                       cue_monotonic=0.001)
+            self.assertEqual(self.budget(cue)["sender_deadline_s"], expected)
+
+    def test_expired_future_unzoned_or_legacy_cue_cannot_launch(self):
+        refused = [dict(self.cue, cue_utc=(self.now - timedelta(seconds=age)).isoformat())
+                   for age in (105.001, 120, 157.749)]
+        refused += [dict(self.cue, cue_utc=(self.now + timedelta(seconds=1)).isoformat()),
+                    dict(self.cue, cue_utc="2026-12-02T01:00:00"),
+                    dict(self.cue, cue_utc="not a time"),
+                    {"cue_monotonic": 0.001, "cue_utc": self.now.isoformat()}]
+        for cue in refused:
+            with self.subTest(cue=cue), self.assertRaises(ValueError):
+                self.budget(cue)
+
+    def test_cue_is_bound_to_one_payload_run_and_limit(self):
+        for field, value in (("payload_sha256", supervisor.TRACE.sha256),
+                             ("run_directory", "another-trial"), ("one_lab_selection", False),
+                             ("automatic_retry", True), ("observation_limit_s", 121),
+                             ("observation_limit_s", "120")):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                self.budget(dict(self.cue, **{field: value}))
+
+    def test_arm_without_cue_refuses_before_receipt_or_child(self):
+        root = Path(supervisor.__file__).resolve().parents[2]
+        with patch.object(supervisor, "check"), patch.object(supervisor, "supervise") as launch, \
+                patch.object(supervisor.signal, "signal"), patch.object(sys, "argv", [
+                    "supervisor", "--arm", "--quiet-stage2", "--host-tools-root", str(root),
+                    "--run-dir", str(root / "build" / "fake-not-created")]):
+            with self.assertRaises(ValueError):
+                supervisor.main()
+            launch.assert_not_called()
+
+    def test_parent_persists_the_admitted_budget(self):
+        with tempfile.TemporaryDirectory() as base:
+            run_dir = Path(base) / "spent"
+            budget = self.budget()
+            result = supervisor.supervise([sys.executable, "-I", "-c", "pass"], run_dir,
+                                           deadline=2, observation=budget)
+            self.assertEqual(result["child_exit"], 0)
+            self.assertEqual(json.loads((run_dir / "observation-budget.json").read_text()), budget)
 
 
 if __name__ == "__main__":

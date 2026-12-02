@@ -1,0 +1,205 @@
+{
+  "schema": "ilinux-usb1-ctrr-quiet-native-m1-result-v1",
+  "date": "2026-12-01",
+  "status": "NATIVE_LINUX_18_CPUS_18_WORKERS_COLLECTION_COMPLETE",
+  "readback_commit": "ae7ecfb",
+  "readback": {
+    "bootability_verified": false,
+    "default_selection_verified": false,
+    "exact_usb1": true,
+    "expected": "usb1",
+    "failed_stage": null,
+    "identifiers_returned": false,
+    "lab_ctrr": "Disabled",
+    "lab_mode": "Permissive",
+    "original_mode": "Full",
+    "phase_verified": true,
+    "read_only": true,
+    "schema": "ilinux-usb1-desktop-selected-v1",
+    "scope": "MACINTOSH_HD_READ_ONLY",
+    "selected_object_state": "PRESENT",
+    "settings_changed": false,
+    "status": "OBSERVED"
+  },
+  "enrolled_usb1_bytes": 153190400,
+  "enrolled_usb1_sha256": "69f90c75f7ba2bb201d90061b235e414db2aacbecd6d474e388afa8122ff9e59",
+  "payload_bytes": 18377034,
+  "payload_sha256": "81aa06e0dfa6bb9225e213f6cb1509aa961caad555deca491fa069ad504d6979",
+  "stage_bytes": 4063232,
+  "stage_sha256": "9c29c777dcd400e3f40b52e08059a74ea243d59c7698b1dfb319b29ff8f84c1d",
+  "linux_tail_bytes": 14313802,
+  "linux_tail_sha256": "d86a5dda033bf17ccac535c405b56a4e158b64ee576a81f9edf0ceb5c04cdc9a",
+  "payload_changed_from_prior_quiet": false,
+  "supervisor": {
+    "status": "CHILD_EXITED",
+    "child_exit": 0,
+    "retry_allowed": false
+  },
+  "events": [
+    {
+      "event": "WAITING_FOR_PRIMARY",
+      "elapsed_s": 0.07
+    },
+    {
+      "event": "PRIMARY_METADATA_SELECTED",
+      "elapsed_s": 0.092
+    },
+    {
+      "event": "SENDER_ENTERED_ONCE",
+      "elapsed_s": 0.092
+    },
+    {
+      "event": "PROXY_SETUP_REACHED",
+      "elapsed_s": 0.289
+    },
+    {
+      "event": "BOARD_AND_STAGING_GUARDS_PASSED",
+      "elapsed_s": 1.054
+    },
+    {
+      "event": "FULL_READBACK_VERIFIED",
+      "elapsed_s": 4.336
+    },
+    {
+      "event": "VECTOR_CALL_ENTERED",
+      "elapsed_s": 4.414
+    },
+    {
+      "event": "VECTOR_ACK_RETURNED",
+      "elapsed_s": 4.415
+    }
+  ],
+  "native_sender_count": 1,
+  "submitted_bytes": 18377038,
+  "full_readback": "MEASURED_PASS",
+  "vector_ack": "MEASURED_PASS",
+  "next_stage_query_sent": false,
+  "automatic_retry": false,
+  "timing": {
+    "basis": "OWNER_DIRECT_SEND_CUE_SELECTION_TIME_UNKNOWN",
+    "cue_utc": "2026-12-02T02:48:19.624349+00:00",
+    "fresh_deadline_utc": "2026-12-02T02:50:19.624349+00:00",
+    "admission_elapsed_since_cue_s": 0.344487,
+    "sender_process_cap_s": 90,
+    "margin_s": 5,
+    "independent_timer": "NOT_CONFIRMED",
+    "original_lab_selection_cap": "NOT_ATTESTED",
+    "actual_lab_selection_time": "UNKNOWN",
+    "actual_power_off_time": "UNKNOWN",
+    "stop_instructed_before_fresh_send_deadline": true,
+    "video_duration_does_not_establish_selection_cap": true,
+    "clock": "UTC_ADMISSION_THEN_SINGLE_PROCESS_MONOTONIC_TIMEOUT"
+  },
+  "video": {
+    "duration_s": 108.65833333333333,
+    "resolution": [
+      1920,
+      1080
+    ],
+    "audio_tracks": 2,
+    "audio_analysis": "NOT_RUN",
+    "distinct_extracted_actual_sample_times": 69,
+    "review": "CONTACT_SHEETS_AND_SELECTED_FULL_RESOLUTION_FRAMES",
+    "recording_covers": "STAGE1_USB_WAIT_STAGE2_STARTS_LINUX_COLLECTION",
+    "recording_does_not_cover": "ORIGINAL_LAB_SELECTION_AND_MACINTOSH_HD_RETURN",
+    "started_evidence_seconds": [
+      33.667,
+      33.733,
+      33.767,
+      33.9,
+      34.0
+    ],
+    "panel_transcription_source_seconds": 105,
+    "collection_complete_clear_seconds": 100
+  },
+  "stage2": {
+    "started": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ],
+    "failed": [],
+    "ctxr_heap_probe_cpu": 1,
+    "ctxr_heap_probe_esr": "0x8600000c",
+    "ctxr_diagnostic": "SECONDARIES_CONFINED_AT_EL2",
+    "armed_os_window_then_linux": true,
+    "post_correction_ctrr_range_length": "NOT_RELIABLY_TRANSCRIBED_GHOSTING"
+  },
+  "linux": {
+    "linux_pid1_visible_s": 35.5,
+    "linux_online": 18,
+    "workers_passed": 18,
+    "workers_expected": 18,
+    "performance_online": 12,
+    "performance_workers_passed": 12,
+    "performance_expected": 12,
+    "super_online": 6,
+    "super_workers_passed": 6,
+    "super_expected": 6,
+    "dt_core_ids_incomplete": 0,
+    "workers_no_longer_online": 0,
+    "worker_check": "PASS",
+    "worker_timers": "PASS",
+    "ram_checksum_bytes": 67108864,
+    "ram_checksum": "PASS",
+    "heartbeat_completed": 60,
+    "heartbeat_expected": 60,
+    "worker_overlap_ms_displayed": 249,
+    "kernel": "7.3.0-j716c-bringup-unified",
+    "os_loader": "mBoot-20457.41.3",
+    "os_loader_match": true,
+    "block_class": 0,
+    "block_numbers": 0,
+    "ans_device_tree": "DISABLED"
+  },
+  "keyboard": {
+    "status": "HUMAN_REPORTED_WORKING_IN_LINUX",
+    "device_interface_driver": "UNSPECIFIED",
+    "dedicated_typing_test": "NOT_RUN",
+    "driver_attribution_established": false
+  },
+  "macintosh_hd_desktop_default": "HUMAN_CONFIRMED",
+  "post_return_target_query": false,
+  "interpretation": {
+    "native_multicore_execution": "CONFIRMED_FOR_THIS_DIAGNOSTIC",
+    "ctrr_policy_enrollment_correction_resolves_previous_one_core_result": "STRONGLY_SUPPORTED_BY_UNCHANGED_PAYLOAD_COMPARISON",
+    "exact_prior_faulting_instruction_independently_traced": false,
+    "firmware_update_used": false,
+    "omarchy_desktop": "NOT_RUN",
+    "accelerated_gpu": "NOT_RUN",
+    "storage_enablement": "NOT_RUN",
+    "sustained_performance": "NOT_MEASURED",
+    "macos_parity": "NOT_MEASURED",
+    "next_owner": "M5_OFFLINE_OMARCHY_ROOT_AND_MATCHED_GRAPHICS_PROPOSAL",
+    "next_boot_or_trace_fallback_authorized_by_report": false
+  },
+  "offline": {
+    "supervisor_methods": 14,
+    "supervisor_result": "PASS_FAKE_ONLY",
+    "supervisor_executed_sha256": "5d5f2aafecbca8476cc52d464b55b7da80bdeb4e98c0749640a31f6b02564c7e",
+    "expired_157_749_second_cue_refused": true,
+    "ctrr_script_methods_reused": 17,
+    "ctrr_script_result": "PASS_FAKE_APPLE_TOOLS_ONLY",
+    "quiet_preflight": "PASS_EXISTING_PINNED_VENV",
+    "prior_review_source_pins_unchanged": 5
+  },
+  "prior_frozen_inventories": 9,
+  "prior_frozen_files_verified_unchanged": 173,
+  "private_media_and_receipts": "RETAINED_NOT_PUBLISHED",
+  "copy_server": "STOPPED",
+  "native_trial": "CONSUMED"
+}
