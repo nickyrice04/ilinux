@@ -78,7 +78,8 @@ The Critical rows, in rough dependency order:
 1. **Wi-Fi.** Fix ready in kit v5.
 2. **Boot without the second Mac, and a persistent root with updates.** Today every boot is
    a 6-minute RAM transfer and nothing survives power-off.
-3. **Internal SSD** as the Linux root. Its speed is unmeasured.
+3. **Internal SSD** as the Linux root. About 1 TB must be freed first; see the
+   [space plan](../native/storage/internal-ssd-space-2026-12-02.md). Its speed is unmeasured.
 4. **CPU idle states.** Cores currently spin when idle.
 5. **Full CPU frequency range** under thermal control. Sessions start capped near 2 GHz.
 6. **Confirmed GPU acceleration**, then GPU speed and power compared with Metal.
