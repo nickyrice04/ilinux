@@ -1,5 +1,8 @@
 # Hardware Compatibility Matrix: M5 Max (t6050) vs Linux
 
+**Current view (December 2, 2026):** [component status and parity gaps](j716c-component-status.md),
+with the [spreadsheet](j716c-component-status.csv).
+
 ## Current evidence boundary, November 15, 2026
 
 The table below is the historical October 11 foundation inventory, not a
