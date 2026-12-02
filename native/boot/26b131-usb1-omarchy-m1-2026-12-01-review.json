@@ -1,0 +1,52 @@
+{
+  "schema": "ilinux-usb1-omarchy-m1-review-checkpoint-v1",
+  "source_commit": "59ae4e5",
+  "status": "OFFLINE_PARTIAL_PRIVATE_INTAKE_PENDING",
+  "source_pins": 31,
+  "sender_methods_run": 21,
+  "sender_methods_passed": 20,
+  "sender_methods_skipped": 1,
+  "image_methods_run": 25,
+  "image_methods_passed": 19,
+  "image_methods_skipped": 6,
+  "skipped": "PRIVATE_KITS_REFERENCE_DT_AND_FIRMWARE_NOT_PRESENT",
+  "rendered_sender_sha256": "13efc7dd46e6c256ba534804c056e36385aa898285a4e5d1b2867507372d19e8",
+  "frozen_client_tree_and_eight_edits": "PASS",
+  "upstream_host_execution": false,
+  "usb_discovery": false,
+  "port_opened": false,
+  "prior_frozen_inventories": 13,
+  "prior_frozen_files_unchanged": 339,
+  "private_inputs": {
+    "build/usb1-omarchy-m1/omarchy-kit.bin": {
+      "bytes": 52253425,
+      "sha256": "4343b50628bb427ab36e533dd4ae898fa9a97dac6defab0f6204dc28d71dcc4f",
+      "present": false
+    },
+    "build/usb1-omarchy-m1/omarchy-kit-framebuffer.bin": {
+      "bytes": 52253391,
+      "sha256": "43bfae17fa21ba6c87987d4631fe7279124bd842d4d02e2e398bd03023328d43",
+      "present": false
+    },
+    "build/usb1-omarchy-m1/omarchy-base.cpio.zst": {
+      "bytes": 2819350337,
+      "sha256": "7ae349d3597f19bae17638dcc0d6ddf32da843850f08c6e6b57d39fa95564ba0",
+      "present": false
+    }
+  },
+  "physical_proposal": {
+    "total_limit_s_from_one_lab_selection": 2400,
+    "sender_limit_s": 1800,
+    "cache_clean_timeout_s": 120,
+    "blank_screen_console_fallback_s_after_vector": 120,
+    "desktop_check_limit_s": 300,
+    "charger_required": true,
+    "initial_cpu_ceiling": "DEFAULT_NEAR_2_GHZ",
+    "same_lab_enrollment": true,
+    "recovery_policy_change": false,
+    "automatic_fallback_or_retry": false
+  },
+  "readiness": "NOT_READY_UNTIL_EXACT_FILES_AND_BOTH_PREFLIGHTS_PASS",
+  "m5_vm_rehearsal_and_root_boot": "PRODUCER_EVIDENCE_REVIEWED_NOT_RERUN_M1",
+  "native_trial": "NOT_RUN"
+}

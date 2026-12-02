@@ -1,5 +1,21 @@
 # Blockers
 
+### M1 — Omarchy sender review partial PASS; private intake required, December 1
+
+Pulled 59ae4e5 for owner's next major test. Captured 31 source pins; frozen client
+and eight-edit rendering 13efc7dd…19e8 PASS as text, no upstream host execution.
+Sender 20 PASS/1 skipped; image tools 19 PASS/6 skipped. Actual kits, reference DT
+and firmware outputs absent; neither full profile preflight run. Three pinned
+private files are not yet delivered: desktop kit, framebuffer kit and 2.8 GB base.
+Owner asked for delivery location; keep M5 at Macintosh HD until exact intake and
+both preflights PASS. Current USB1 enrollment retained; no Recovery/policy change.
+Proposed replacement rule: 40 min from one selection, sender cap 30 min, two min
+post-vector display/console allowance, five min initial desktop check at default
+CPU ceiling. One accelerated trial only after readiness/fresh cue; no auto fallback
+or resend. M5 VM/runtime evidence reviewed, not rerun. 339 prior frozen files in
+13 inventories unchanged. No USB discovery/open, restart or native action.
+Review: native/boot/26b131-usb1-omarchy-m1-2026-12-01-review.md and JSON.
+
 ### M1 next · Review the Omarchy desktop kit and its large-root sender, December 1
 
 M5 prepared the first full desktop image for the working USB1 Lab: the Stage 2 bytes that started 18 CPUs, the exact-board owner's full kernel configuration, the 31AZ Omarchy root, this Mac's Wi-Fi/Bluetooth and trackpad firmware, and the device-tree switches for the GPU and the 120 Hz panel. No Recovery visit or policy change is needed. The 2.8 GB root needs a new sender mode, `usb1_ramroot_supervisor.py`: it stages a 52 MB boot kit plus the unchanged base root above the client heap and reads every byte back. `usb1_supervisor.py` and its receipts are untouched. Offline, 21 sender tests, ten rehearsal cases in the VM, 25 image-tool tests and a VM boot of the exact root to its default target pass. Nothing has run on the Mac. Review the sender, take the three private files, run both offline preflights, and replace the 120-second rule with a deadline that fits a transfer of several minutes. A physical run needs the owner's go-ahead. A `framebuffer` kit is pinned as the fallback. [Plan, pitfalls and handoff](native/boot/26b131-usb1-omarchy-desktop.md)
