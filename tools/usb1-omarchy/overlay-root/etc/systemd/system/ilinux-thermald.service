@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT
+# Throttle the CPU clusters from the SoC hotspot (SMC key TCMb): see /usr/local/lib/ilinux/thermald.
+[Unit]
+Description=CPU thermal manager for the J716c RAM session
+After=ilinux-cpu-ceiling.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/lib/ilinux/thermald
+# However it stopped (even killed), put every cluster back at the safe ceiling.
+ExecStopPost=/usr/local/lib/ilinux/thermald --restore-safe
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

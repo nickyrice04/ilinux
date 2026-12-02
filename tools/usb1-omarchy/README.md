@@ -49,7 +49,7 @@ into the matching profile in
 | --- | --- |
 | `--graphics accelerated` (default) | Asks Stage 2 to hand the GPU and the internal panel to Linux. |
 | `--graphics framebuffer` | Asks for neither. Stage 2 only validates the display state and records the verdict in `/chosen/j716c,dcp-handoff-status`. Linux draws in software on the firmware's picture. |
-| `--extra-bootargs j716c.wfi=probe` | The exact-board owner's opt-in for shallow idle. Without it idle cores spin. |
+| `--extra-bootargs j716c.wfi=probe` | The exact-board owner's opt-in for shallow idle: the kernel saves the registers WFI clears on these cores and idles in WFI. Without it idle cores spin. Kit v7 ships one kit with it (`desktop-wfi`). |
 | `--extra-bootargs ilinux.cpu=full` | Skip the 2 GHz start-up ceiling. |
 | `--extra-bootargs ilinux.battery=off` | Do not load the battery driver. |
 | `--extra-bootargs nomodeset` | Keep the kernel's display drivers from binding. |
@@ -70,11 +70,14 @@ Only the listed words are accepted. None of them names a storage device.
 | `ilinux-session.service`, `usr/share/ilinux/session-account` | The image's desktop account has a locked password, so the lock screen could never be opened. The session gets the throwaway password in that file. |
 | `etc/sudoers.d/90-ilinux-ram-session` | Passwordless sudo for the RAM session. |
 | `sleep.conf.d/omarchy-sleep-disabled.conf`, `logind.conf.d/90-ilinux-no-suspend.conf` | Suspend is not qualified on this board. Closing the lid only locks the screen. |
-| `ilinux-cpu-ceiling.service`, `ilinux-cpu` | Starts each session capped near 2 GHz. Raising the cap needs a temperature sensor that answers. |
+| `ilinux-cpu-ceiling.service`, `ilinux-cpu` | Starts each session capped near 2 GHz. Raising the cap needs a temperature sensor that answers. While the thermal manager runs, `ilinux-cpu` asks it for the new ceiling. |
+| `ilinux-thermald.service`, `usr/local/lib/ilinux/thermald`, `etc/ilinux/thermal.json` | CPU thermal manager. Nothing else slows the CPU when it is hot: the hotspot zone has no trip points and no power-management-processor driver runs. Once a second it reads the SoC hotspot (`TCMb`): one step down from 106 °C, two from 108 °C, the safe ceiling at 110 °C, back up below 100 °C, never above the requested ceiling. It restores the safe ceiling when it stops. The limits come from the [macOS thermal reference](../../benchmarks/results/macos-2026-12-02-thermal/README.md). |
+| `ilinux-thermal-qual` | Full-speed thermal qualification (about 23 minutes): stepped 18-thread loads, then the macOS reference phases with the same binary and labels. Logs hotspot, fans, power, clocks and ceiling, and compares each phase with macOS. |
+| `ilinux-gpu-report` | The matched OpenGL tests at the safe and the full CPU ceiling, with the GPU driver's utilisation and performance state sampled during each, to tell CPU-side limits from GPU-side ones. |
 | `modprobe.d/ilinux-j716c.conf`, `ilinux-battery.service`, `ilinux-battery` | The battery driver loads 30 s after start-up instead of during early boot, and reports a stall instead of hanging silently. |
 | `etc/systemd/system/ufw.service` → `/dev/null` | The firewall needs nftables, which this kernel lacks. The unit could only fail. |
 | `usr/lib/clock-epoch` | The clock chip is off, so systemd starts the clock at the kit's build date until the network time arrives. |
 | `bluetooth.target.wants/bluetooth.service` | Starts Bluetooth when the controller appears. |
-| `ilinux-hw-report` | One screen of what works. Prints no serial numbers or addresses. |
+| `ilinux-hw-report` | One screen of what works, including how idle cores wait (WFI or spinning) and the thermal manager's state. Prints no serial numbers or addresses. |
 
 The session lives in RAM. Everything written in it is gone at power-off.

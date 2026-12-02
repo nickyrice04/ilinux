@@ -1,0 +1,44 @@
+{
+ "idle-120s": {
+  "seconds": 119,
+  "hotspot_max_c": 41.9,
+  "hotspot_last60_c": 40.6,
+  "fans_max_rpm": 0,
+  "fans_start_s": null,
+  "power_last25_w": 8.74
+ },
+ "fma-1t-180s": {
+  "seconds": 182,
+  "hotspot_max_c": 56.2,
+  "hotspot_last60_c": 55.2,
+  "fans_max_rpm": 0,
+  "fans_start_s": null,
+  "power_last25_w": 18.33,
+  "gflops": 125.914
+ },
+ "cool-120s": {
+  "seconds": 120,
+  "hotspot_max_c": 66.8,
+  "hotspot_last60_c": 48.9,
+  "fans_max_rpm": 0,
+  "fans_start_s": null,
+  "power_last25_w": 8.7
+ },
+ "fma-18t-300s": {
+  "seconds": 401,
+  "hotspot_max_c": 108.1,
+  "hotspot_last60_c": 102.0,
+  "fans_max_rpm": 5657,
+  "fans_start_s": 16,
+  "power_last25_w": 75.81,
+  "gflops": 1704.579
+ },
+ "cool-180s": {
+  "seconds": 179,
+  "hotspot_max_c": 102.2,
+  "hotspot_last60_c": 44.4,
+  "fans_max_rpm": 4378,
+  "fans_start_s": 0,
+  "power_last25_w": 8.83
+ }
+}

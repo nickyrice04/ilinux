@@ -1,0 +1,9 @@
+{
+  "die_high_c": 106.0,
+  "die_low_c": 100.0,
+  "die_hard_c": 110.0,
+  "raise_after_s": 3,
+  "hard_hold_s": 10,
+  "safe_mhz": 2100,
+  "floor_mhz": 1344
+}

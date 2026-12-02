@@ -353,11 +353,15 @@ class OneShot(unittest.TestCase):
 
 class Profiles(unittest.TestCase):
     def test_profiles_share_the_base_root_and_differ_in_the_kit(self):
-        self.assertEqual(sorted(supervisor.PROFILES), ["desktop", "framebuffer"])
+        self.assertEqual(sorted(supervisor.PROFILES), ["desktop", "desktop-wfi", "framebuffer"])
         self.assertIs(supervisor.OMARCHY, supervisor.PROFILES["desktop"])
         kits = [profile.kit for profile in supervisor.PROFILES.values()]
-        self.assertEqual(len({kit.path for kit in kits}), 2)
-        self.assertEqual(len({kit.sha256 for kit in kits}), 2)
+        self.assertEqual(len({kit.path for kit in kits}), 3)
+        self.assertEqual(len({kit.sha256 for kit in kits}), 3)
+        # The WFI kit is the desktop kit with one more boot argument: same head, 16 bytes longer.
+        desktop, wfi = supervisor.PROFILES["desktop"], supervisor.PROFILES["desktop-wfi"]
+        self.assertEqual(wfi.head_bytes, desktop.head_bytes)
+        self.assertEqual(wfi.kit.size - desktop.kit.size, len(" j716c.wfi=probe"))
         for profile in supervisor.PROFILES.values():
             self.assertIs(profile.base, supervisor.BASE)
             self.assertRegex(profile.kit.sha256, "^[0-9a-f]{64}$")
@@ -367,9 +371,12 @@ class Profiles(unittest.TestCase):
 
     def test_pinned_kits_parse_to_their_pinned_layout(self):
         # M1 keeps the kits where the profile says; M5 keeps them where the builder wrote them.
-        places = {"desktop": ("build/usb1-omarchy-m1/omarchy-kit-v6.bin", "build/usb1-omarchy-kit-v6/omarchy-kit.bin"),
-                  "framebuffer": ("build/usb1-omarchy-m1/omarchy-kit-v6-framebuffer.bin",
-                                  "build/usb1-omarchy-kit-v6-framebuffer/omarchy-kit.bin")}
+        places = {"desktop": ("build/usb1-omarchy-m1/omarchy-kit-v7.bin", "build/usb1-omarchy-kit-v7/omarchy-kit.bin"),
+                  "desktop-wfi": ("build/usb1-omarchy-m1/omarchy-kit-v7-wfi.bin",
+                                  "build/usb1-omarchy-kit-v7-wfi/omarchy-kit.bin"),
+                  "framebuffer": ("build/usb1-omarchy-m1/omarchy-kit-v7-framebuffer.bin",
+                                  "build/usb1-omarchy-kit-v7-framebuffer/omarchy-kit.bin")}
+        last_word = {"desktop": b"arm64.nomte", "desktop-wfi": b"j716c.wfi=probe", "framebuffer": b"arm64.nomte"}
         checked = 0
         for name, profile in supervisor.PROFILES.items():
             for place in places[name]:
@@ -382,7 +389,7 @@ class Profiles(unittest.TestCase):
                 self.assertEqual(head_bytes, profile.head_bytes)
                 self.assertLess(initramfs_bytes, 1 << 32)  # Stage 2 reads the record length as 32 bits
                 self.assertEqual(kit[head_bytes + initramfs_bytes - profile.base.size:].split(b"\n")[0].split(b" ")[-1],
-                                 b"arm64.nomte")
+                                 last_word[name])
                 checked += 1
         if not checked:
             self.skipTest("private kits not on this machine")

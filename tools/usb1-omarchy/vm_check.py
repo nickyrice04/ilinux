@@ -47,7 +47,7 @@ ExecStartPre=/usr/bin/sleep 20
 ExecStart=/usr/local/lib/ilinux-usb1-smoke/vm-smoke.sh
 StandardOutput=journal+console
 StandardError=journal+console
-TimeoutStartSec=420s
+TimeoutStartSec=480s
 """
 WANTS = "etc/systemd/system/graphical.target.wants/ilinux-usb1-smoke.service"
 

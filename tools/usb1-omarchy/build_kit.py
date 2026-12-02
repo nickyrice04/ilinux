@@ -47,7 +47,7 @@ WIFI_MODULE_SHA256 = "ba96f7629ff8cba93c3c71f42fcaac8007aacb947d067bb7ba66ed89a1
 # would reset its mode and owner to the values given here.
 NEW_DIRECTORIES = ("usr/lib/firmware/apple", "usr/lib/firmware/apple/centauri",
                    "etc/systemd/system/bluetooth.target.wants", "etc/systemd/sleep.conf.d",
-                   "usr/local/lib/ilinux/bench")
+                   "usr/local/lib/ilinux/bench", "etc/ilinux")
 # Path in the root -> (mode, path under overlay-root/)
 # Every file under overlay-root/ appears here with its mode: nothing is picked up by accident.
 PUBLIC_FILES = {
@@ -56,6 +56,11 @@ PUBLIC_FILES = {
     "usr/local/bin/ilinux-battery": 0o755,
     "usr/local/bin/ilinux-wifi-report": 0o755,
     "usr/local/bin/ilinux-baseline": 0o755,
+    "usr/local/bin/ilinux-thermal-qual": 0o755,
+    "usr/local/bin/ilinux-gpu-report": 0o755,
+    "usr/local/lib/ilinux/thermald": 0o755,
+    "etc/ilinux/thermal.json": 0o644,
+    "etc/systemd/system/ilinux-thermald.service": 0o644,
     "usr/local/lib/ilinux/session-setup": 0o755,
     "usr/share/ilinux/build-info.txt": 0o644,
     "usr/share/ilinux/session-account": 0o644,
@@ -89,6 +94,9 @@ BENCH_FILES = {
     BENCH_DIR + "/native_parity.py": (ROOT / "benchmarks/native_parity.py", 0o644, None),
     BENCH_DIR + "/macos-reference.json":
         (ROOT / "benchmarks/results/macos-2026-12-02-native-parity/reference.json", 0o644, None),
+    BENCH_DIR + "/macos-thermal-reference.json":
+        (ROOT / "benchmarks/results/macos-2026-12-02-thermal/reference.json", 0o644, None),
+    BENCH_DIR + "/thermal_summary.py": (ROOT / "benchmarks/thermal_summary.py", 0o644, None),
 }
 # Path in the root -> path under the private firmware directory
 FIRMWARE_FILES = {
@@ -101,6 +109,8 @@ LINKS = {
         "/etc/systemd/system/ilinux-cpu-ceiling.service",
     "etc/systemd/system/multi-user.target.wants/ilinux-session.service":
         "/etc/systemd/system/ilinux-session.service",
+    "etc/systemd/system/multi-user.target.wants/ilinux-thermald.service":
+        "/etc/systemd/system/ilinux-thermald.service",
     "etc/systemd/system/graphical.target.wants/ilinux-battery.service":
         "/etc/systemd/system/ilinux-battery.service",
     "etc/systemd/system/bluetooth.target.wants/bluetooth.service":

@@ -1,8 +1,11 @@
 # J716c component status and the gap to macOS parity
 
 Snapshot: December 2, 2026, after the [first Omarchy desktop boot](../native/boot/26b131-usb1-omarchy-native-m1-2026-12-02-result.md)
-(kit v4). Kit v5 with the [Wi-Fi fix](../native/boot/26b131-usb1-omarchy-wifi-fix.md) has
-not booted yet.
+(kit v4). The CPU, GPU, power, thermal and measurement rows also include the
+[v6 capped measurements](../native/boot/26b131-usb1-omarchy-v6-baseline-m1-2026-12-02.md) and
+the macOS thermal reference behind [kit v7](../native/boot/26b131-usb1-omarchy-kit-v7.md). The
+Wi-Fi row includes the v6 [connection](../native/boot/26b131-usb1-omarchy-v6-native-m1-2026-12-02-result.md)
+and [network measurements](../native/boot/26b131-usb1-omarchy-v6-network-m1-2026-12-02.md).
 
 The spreadsheet is [`j716c-component-status.csv`](j716c-component-status.csv). GitHub shows it
 as a searchable table, and Numbers or Excel open it directly. It has one row for each major

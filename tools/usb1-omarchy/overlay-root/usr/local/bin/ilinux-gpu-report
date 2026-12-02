@@ -1,0 +1,165 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: MIT
+"""GPU probe for the J716c RAM session (about 3 minutes).
+
+  ilinux-gpu-report
+
+The first desktop measurements put OpenGL at 4-22% of macOS. This collects what is needed to
+tell why: the GPU driver's own statistics (firmware utilisation and performance state, read
+from agx_stats twice a second during each test), its kernel messages, and the matched glbench
+tests run twice: with the CPU at the safe ceiling and at full speed. If a test speeds up with
+the CPU, it is limited by the CPU side; if the GPU reports itself busy at a low performance
+state, by the GPU's clock. Results: ~/ilinux-gpu-<time>/.
+"""
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import threading
+import time
+
+BENCH = Path("/usr/local/lib/ilinux/bench")
+STATE = Path("/run/ilinux-cpu/thermal.json")
+TESTS = ("alu", "fill", "draws", "upload", "readback")
+
+
+def read(path, default=""):
+    try:
+        return Path(path).read_text().strip()
+    except OSError:
+        return default
+
+
+def gpu_device():
+    for node in sorted(Path("/sys/class/drm").glob("renderD*")):
+        device = (node / "device").resolve()
+        if (device / "agx_stats").exists() or "gpu" in device.name:
+            return device
+    return None
+
+
+def stats(device):
+    found = {}
+    for line in read(device / "agx_stats").splitlines():
+        parts = line.split()
+        if len(parts) == 2:
+            found[parts[0]] = int(parts[1]) if parts[1].isdigit() else parts[1]
+    return found
+
+
+class Sampler(threading.Thread):
+    def __init__(self, device):
+        super().__init__(daemon=True)
+        self.device, self.rows, self.label, self.stop = device, [], None, threading.Event()
+
+    def run(self):
+        while not self.stop.is_set():
+            if self.label and self.device is not None:
+                row = stats(self.device)
+                row["label"] = self.label
+                self.rows.append(row)
+            self.stop.wait(0.5)
+
+
+def ceiling(value):
+    return subprocess.run(["sudo", "-n", "/usr/local/bin/ilinux-cpu", str(value)],
+                          capture_output=True, text=True).returncode == 0
+
+
+def settled_cap(timeout=60, quiet=5):
+    """Wait until the thermal manager's CPU ceiling stops moving; return it in MHz."""
+    last, since, deadline = None, time.monotonic(), time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            cap = json.loads(read(STATE, "{}") or "{}").get("cap_khz")
+        except ValueError:
+            cap = None
+        if cap != last:
+            last, since = cap, time.monotonic()
+        elif cap is not None and time.monotonic() - since >= quiet:
+            break
+        time.sleep(0.5)
+    return last // 1000 if last else None
+
+
+def main():
+    if len(sys.argv) > 1:
+        print(__doc__.strip())
+        return 0 if sys.argv[1] in ("-h", "--help") else 2
+    out = Path.home() / time.strftime("ilinux-gpu-%Y%m%d-%H%M%S")
+    out.mkdir()
+    device = gpu_device()
+    info = {"device": str(device) if device else None,
+            "attributes": sorted(p.name for p in device.iterdir() if p.is_file()) if device else [],
+            "agx_stats_idle": stats(device) if device else {},
+            "gpu_memory": read(device / "gpu_memory") if device else "",
+            "idle_off_delay_ms": read(device / "idle_off_delay_ms") if device else ""}
+    log = subprocess.run(["sudo", "-n", "dmesg"], capture_output=True, text=True).stdout.splitlines()
+    info["kernel_messages"] = [l for l in log if re.search(r"aurora|asahi|agx|g17|gpu", l, re.I)
+                               and not re.search(r"([0-9a-f]{2}:){5}[0-9a-f]{2}", l, re.I)][-60:]
+    (out / "info.json").write_text(json.dumps(info, indent=1) + "\n")
+    binary = out / "glbench"
+    built = subprocess.run(["cc", "-O2", str(BENCH / "glbench.c"), "-o", str(binary), "-lEGL", "-lOpenGL"],
+                           capture_output=True, text=True)
+    if built.returncode:
+        print("glbench did not build:", built.stderr.strip()[:300])
+        return 1
+    thermald = subprocess.run(["systemctl", "is-active", "--quiet", "ilinux-thermald.service"]).returncode == 0
+    settings = ["safe"] + (["full"] if thermald else [])
+    sampler = Sampler(device)
+    sampler.start()
+    results, caps = {}, {}
+    try:
+        for setting in settings:
+            ceiling(setting)
+            caps[setting] = settled_cap() if thermald else None
+            for test in TESTS:
+                sampler.label = f"{setting}:{test}"
+                try:
+                    run = subprocess.run([str(binary), test], capture_output=True, text=True, timeout=120)
+                except subprocess.TimeoutExpired:
+                    results[f"{setting}:{test}"] = ("failed", "no result within 120 s")
+                    continue
+                finally:
+                    sampler.label = None
+                for line in run.stdout.splitlines():
+                    if line.startswith("{"):
+                        row = json.loads(line)
+                        if row.get("bench") == "glbench":
+                            results[f"{setting}:{test}"] = (row["value"], row["unit"])
+                        elif row.get("bench") == "glbench-info":
+                            info["renderer"] = row.get("renderer"), row.get("version")
+                if run.returncode:
+                    results[f"{setting}:{test}"] = ("failed", run.stderr.strip()[-120:])
+                time.sleep(2)
+    finally:
+        sampler.stop.set()
+        ceiling("safe")
+    (out / "agx-stats.jsonl").write_text("".join(json.dumps(r) + "\n" for r in sampler.rows))
+    (out / "glbench.json").write_text(json.dumps(results, indent=1) + "\n")
+    lines = [f"GPU device: {info['device']}", f"Renderer: {info.get('renderer')}",
+             f"Driver statistics at idle: {info['agx_stats_idle']}",
+             "CPU ceiling per run: " + ", ".join(f"{s} {caps.get(s) or '?'} MHz" for s in settings), ""]
+    for test in TESTS:
+        row = f"{test:9}"
+        for setting in settings:
+            value = results.get(f"{setting}:{test}", ("-", ""))
+            samples = [r for r in sampler.rows if r["label"] == f"{setting}:{test}"]
+            util = [r.get("util_device_percent") for r in samples if isinstance(r.get("util_device_percent"), int)]
+            pstate = [r.get("pstate") for r in samples if isinstance(r.get("pstate"), int)]
+            row += f" | {setting}: {value[0]} {value[1]}"
+            if util:
+                row += f", busy {max(util)}%"
+            if pstate:
+                row += f", pstate {min(pstate)}-{max(pstate)}"
+        lines.append(row)
+    text = "\n".join(lines) + "\n"
+    (out / "summary.txt").write_text(text)
+    print(text)
+    print(f"Everything is in {out}  (summary.txt first)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

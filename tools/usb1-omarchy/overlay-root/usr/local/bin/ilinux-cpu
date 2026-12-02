@@ -6,7 +6,8 @@
 #   sudo ilinux-cpu full    allow each cluster's full range
 #   sudo ilinux-cpu 3000    cap every cluster at the highest step at or below 3000 MHz
 # Raising the ceiling is refused while no temperature sensor answers. Add --force to raise
-# it anyway.
+# it anyway. While ilinux-thermald runs, the request goes to it: it raises the ceiling step by
+# step while the SoC hotspot stays cool, and lowers it again when the hotspot gets hot.
 set -eu
 shopt -s nullglob
 SAFE_MHZ=2100
@@ -15,7 +16,19 @@ policies=(/sys/devices/system/cpu/cpufreq/policy*)
 force=no
 [ "${2:-}" != --force ] || force=yes
 
+REQUEST=/run/ilinux-cpu/request
+STATE=/run/ilinux-cpu/thermal.json
+
+thermald_active() {
+    systemctl is-active --quiet ilinux-thermald.service 2>/dev/null
+}
+
 show() {
+    if thermald_active && [ -r "$STATE" ]; then
+        python3 -c 'import json,sys; s=json.load(open(sys.argv[1])); r=s["requested_khz"]//1000
+t="unreadable" if s["die_c"] is None else "%.1f C" % s["die_c"]
+print("Thermal manager: hotspot %s, ceiling %d MHz, requested %s, fans %s RPM, events %s" % (t, s["cap_khz"]//1000, "full" if r > 9000 else str(r) + " MHz", s["fans_rpm"], s["events"] or "none"))' "$STATE" 2>/dev/null || true
+    fi
     if [ "${#policies[@]}" = 0 ]; then
         echo "No CPU frequency driver is loaded."
         return
@@ -50,6 +63,14 @@ ceiling() {
         echo "No temperature sensor answers, so the ceiling stays where it is." >&2
         echo "Check 'sensors'. To raise it anyway: sudo ilinux-cpu ${2:-full} --force" >&2
         exit 1
+    fi
+    mkdir -p /run/ilinux-cpu
+    echo "$limit_khz" > "$REQUEST"
+    if thermald_active; then
+        echo "Ceiling requested; the thermal manager raises it step by step while the hotspot stays cool."
+        sleep 2
+        show
+        return
     fi
     for policy in "${policies[@]}"; do
         best=$(cat "$policy/cpuinfo_min_freq")

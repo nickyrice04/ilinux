@@ -50,14 +50,19 @@ class Profile(NamedTuple):
 BASE = Payload("build/usb1-omarchy-m1/omarchy-base.cpio.zst", 2819350337,
                "7ae349d3597f19bae17638dcc0d6ddf32da843850f08c6e6b57d39fa95564ba0")
 PROFILES = {
-    # The GPU and the internal panel are handed to Linux. Kit v6: the fixed Wi-Fi module and
-    # the matched baseline tool.
-    "desktop": Profile(Payload("build/usb1-omarchy-m1/omarchy-kit-v6.bin", 54099717,
-                               "1a80d27fccae258fa4098558dbb9024cffab5074961a25f275fadb5ae5554573"),
+    # The GPU and the internal panel are handed to Linux. Kit v7: the CPU thermal manager, the
+    # thermal qualification and the GPU report, with v6's command line (idle cores spin).
+    "desktop": Profile(Payload("build/usb1-omarchy-m1/omarchy-kit-v7.bin", 54136465,
+                               "7b03cdeffd817830dcdd6626d8e62a2925d3454efa14c136610dfea99abe9417"),
                        BASE, 20937568),
+    # The same kit, plus j716c.wfi=probe: the kernel saves the registers WFI loses on these
+    # cores and idles them in WFI instead of spinning. An experiment; "desktop" is its fallback.
+    "desktop-wfi": Profile(Payload("build/usb1-omarchy-m1/omarchy-kit-v7-wfi.bin", 54136481,
+                                   "e4582ed23e285c99f39b17a54f316dbf8f71f3fac3bcccf0587dfb6b018e2650"),
+                           BASE, 20937568),
     # Fallback with the same root: the firmware's picture stays and rendering is in software.
-    "framebuffer": Profile(Payload("build/usb1-omarchy-m1/omarchy-kit-v6-framebuffer.bin", 54099683,
-                                   "9392f675822a8de3bd7b9250718e69094bc5ad268ba7c5e5ebd70f339d5975c5"),
+    "framebuffer": Profile(Payload("build/usb1-omarchy-m1/omarchy-kit-v7-framebuffer.bin", 54136431,
+                                   "9cf97a94bcb619c5a54f9c235740e141df08cc456bd78b667da6ff45d7fce71e"),
                            BASE, 20937534),
 }
 OMARCHY = PROFILES["desktop"]

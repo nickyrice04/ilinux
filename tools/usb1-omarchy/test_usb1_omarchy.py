@@ -40,6 +40,11 @@ def load_script(name, path):
 
 
 wifi_report = load_script("ilinux_wifi_report", HERE / "overlay-root/usr/local/bin/ilinux-wifi-report")
+thermald = load_script("ilinux_thermald", HERE / "overlay-root/usr/local/lib/ilinux/thermald")
+thermal_qual = load_script("ilinux_thermal_qual", HERE / "overlay-root/usr/local/bin/ilinux-thermal-qual")
+_spec = importlib.util.spec_from_file_location("thermal_summary", ROOT / "benchmarks/thermal_summary.py")
+thermal_summary = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(thermal_summary)
 _spec = importlib.util.spec_from_file_location("native_parity", ROOT / "benchmarks/native_parity.py")
 native_parity = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(native_parity)
@@ -580,7 +585,9 @@ class DeviceTree(unittest.TestCase):
             desktop_dt.transform(desktop_dt.fdt.encode(root, reservations, boot))
 
     def test_built_kits_carry_these_trees(self):
-        for graphics, directory in (("accelerated", "usb1-omarchy-kit-v6"), ("framebuffer", "usb1-omarchy-kit-v6-framebuffer")):
+        for graphics, directory, extra in (("accelerated", "usb1-omarchy-kit-v7", []),
+                                           ("accelerated", "usb1-omarchy-kit-v7-wfi", ["j716c.wfi=probe"]),
+                                           ("framebuffer", "usb1-omarchy-kit-v7-framebuffer", [])):
             manifest = ROOT / "build" / directory / "manifest.json"
             if not manifest.is_file():
                 self.skipTest("private kits not on this machine")
@@ -590,7 +597,182 @@ class DeviceTree(unittest.TestCase):
             self.assertEqual(record["graphics"], graphics)
             kit = (manifest.parent / "omarchy-kit.bin").read_bytes()
             self.assertEqual(kit[build_kit.STAGE2_BYTES:build_kit.STAGE2_BYTES + len(tree)], tree)
-            self.assertEqual(record["bootargs"], build_kit.command_line())
+            self.assertEqual(record["bootargs"], build_kit.command_line(extra))
+
+
+# The J716c's CPU frequency tables (pinned device tree), MHz: two M clusters and one P cluster.
+M_MHZ = (300, 1344, 1644, 1992, 2304, 2652, 2964, 3240, 3504, 3696, 3876, 4044, 4176, 4284, 4308, 4380)
+P_MHZ = (300, 1308, 1620, 1980, 2292, 2580, 2880, 3180, 3432, 3648, 3828, 3984, 4104, 4188, 4236, 4284,
+         4308, 4332, 4428, 4512, 4608)
+
+
+def fake_policies(base):
+    paths = []
+    for name, table in (("policy0", M_MHZ), ("policy6", M_MHZ), ("policy12", P_MHZ)):
+        policy = Path(base) / name
+        policy.mkdir()
+        (policy / "scaling_available_frequencies").write_text(" ".join(str(f * 1000) for f in table) + " \n")
+        (policy / "cpuinfo_max_freq").write_text(f"{table[-1] * 1000}\n")
+        (policy / "scaling_max_freq").write_text(f"{table[-1] * 1000}\n")
+        paths.append(policy)
+    return paths
+
+
+class ThermalManager(unittest.TestCase):
+    cfg = dict(thermald.DEFAULTS)
+
+    def setUp(self):
+        self.base = tempfile.TemporaryDirectory()
+        self.paths = fake_policies(self.base.name)
+        self.ladder = thermald.steps(self.paths, self.cfg["floor_mhz"] * 1000)
+
+    def tearDown(self):
+        self.base.cleanup()
+
+    def step(self, t, cap, requested=thermald.FULL_KHZ, cool=0, hold=0.0, now=100.0):
+        return thermald.decide(t, cap, requested, self.ladder, self.cfg, cool, hold, now)
+
+    def test_the_ladder_is_every_step_any_cluster_offers_from_the_floor(self):
+        expected = sorted({f * 1000 for f in M_MHZ + P_MHZ if f >= 1344})
+        self.assertEqual(self.ladder, expected)
+        self.assertEqual(self.ladder[0], 1344000)
+        self.assertEqual(self.ladder[-1], 4608000)
+
+    def test_limits_follow_the_macos_measurement(self):
+        self.assertEqual((self.cfg["die_high_c"], self.cfg["die_low_c"], self.cfg["die_hard_c"]), (106.0, 100.0, 110.0))
+        self.assertEqual(json.loads((HERE / "overlay-root/etc/ilinux/thermal.json").read_text()), thermald.DEFAULTS)
+        reference = json.loads((ROOT / "benchmarks/results/macos-2026-12-02-thermal/reference.json").read_text())
+        peak = reference["fma-18t-300s"]["hotspot_max_c"]
+        # Hard limit: macOS's own target, above what macOS reached; the margin starts below it.
+        self.assertLess(self.cfg["die_high_c"], peak)
+        self.assertLess(peak, self.cfg["die_hard_c"])
+
+    def test_hot_steps_down_and_very_hot_two_steps(self):
+        top = self.ladder[-1]
+        self.assertEqual(self.step(106.5, top), (self.ladder[-2], 0, 0.0, "down"))
+        self.assertEqual(self.step(108.5, top)[0], self.ladder[-3])
+        self.assertEqual(self.step(105.9, top), (top, 0, 0.0, None))  # between the limits: hold
+        self.assertEqual(self.step(106.5, self.ladder[0])[0], self.ladder[0])  # never under the floor
+
+    def test_hard_limit_drops_to_safe_and_holds(self):
+        cap, cool, hold, event = self.step(110.0, self.ladder[-1], now=100.0)
+        self.assertEqual((cap, event, hold), (1992000, "hard", 110.0))
+        self.assertEqual(self.step(60.0, cap, cool=5, hold=hold, now=105.0)[:2], (cap, 0))  # held
+        cap2, _, _, event = self.step(60.0, cap, hold=hold, now=110.0)
+        self.assertEqual((cap2, event), (2304000, "up"))  # then two steps a second while cold
+        self.assertEqual(self.step(110.0, 1644000)[0], 1644000)  # never raises on the way down
+
+    def test_raising_waits_while_warm_and_stops_at_the_request(self):
+        cap, cool = 1992000, 0
+        for _ in range(self.cfg["raise_after_s"] - 1):
+            cap, cool, _, event = self.step(95.0, cap, cool=cool)
+            self.assertIsNone(event)
+        cap, cool, _, event = self.step(95.0, cap, cool=cool)
+        self.assertEqual((cap, event), (2292000, "up"))
+        self.assertEqual(self.step(60.0, 2964000, requested=3000000, cool=9)[0], 2964000)
+        self.assertEqual(self.step(60.0, 2580000, requested=3000000, cool=9)[0], 2880000)  # two steps
+        self.assertEqual(self.step(60.0, 2880000, requested=3000000, cool=9)[0], 2964000)  # one left
+        self.assertEqual(self.step(102.0, 4608000, requested=1992000)[0], 1992000)  # lowered at once
+
+    def test_lost_sensor_means_the_safe_ceiling(self):
+        self.assertEqual(self.step(None, 4608000), (1992000, 0, 0.0, "sensor-lost"))
+        self.assertEqual(self.step(None, 1644000)[0], 1644000)
+
+    def test_apply_picks_each_clusters_own_step(self):
+        thermald.apply(self.paths, 2304000)
+        self.assertEqual([(p / "scaling_max_freq").read_text() for p in self.paths], ["2304000", "2304000", "2292000"])
+        thermald.apply(self.paths, 1000)
+        self.assertEqual([(p / "scaling_max_freq").read_text() for p in self.paths], ["300000", "300000", "300000"])
+        thermald.apply(self.paths, thermald.FULL_KHZ)
+        self.assertEqual([(p / "scaling_max_freq").read_text() for p in self.paths], ["4380000", "4380000", "4608000"])
+
+    def test_first_request_honours_the_boot_switch(self):
+        with patch.object(thermald, "read", return_value="console=tty0 ilinux.cpu=full idle=nop"):
+            self.assertEqual(thermald.initial_request(1992000), thermald.FULL_KHZ)
+        with patch.object(thermald, "read", return_value="console=tty0 ilinux.cpu=fullish"):
+            self.assertEqual(thermald.initial_request(1992000), 1992000)
+
+    def test_unit_restores_the_safe_ceiling_after_any_stop(self):
+        unit = (HERE / "overlay-root/etc/systemd/system/ilinux-thermald.service").read_text()
+        self.assertIn("ExecStart=/usr/local/lib/ilinux/thermald\n", unit)
+        self.assertIn("ExecStopPost=/usr/local/lib/ilinux/thermald --restore-safe\n", unit)
+        self.assertIn("After=ilinux-cpu-ceiling.service\n", unit)
+        self.assertEqual(build_kit.LINKS["etc/systemd/system/multi-user.target.wants/ilinux-thermald.service"],
+                         "/etc/systemd/system/ilinux-thermald.service")
+        for name in ("usr/local/lib/ilinux/thermald", "usr/local/bin/ilinux-thermal-qual", "usr/local/bin/ilinux-gpu-report"):
+            self.assertEqual(build_kit.PUBLIC_FILES[name], 0o755)
+        self.assertIn("etc/ilinux", build_kit.NEW_DIRECTORIES)
+
+
+class ThermalQualification(unittest.TestCase):
+    def test_reference_phases_match_the_macos_runner(self):
+        runner = (ROOT / "benchmarks/macos/run_thermal_reference.sh").read_text()
+        reference = json.loads((ROOT / "benchmarks/results/macos-2026-12-02-thermal/reference.json").read_text())
+        plan = thermal_qual.plan()
+        matched = [(label, threads, seconds) for label, step, threads, seconds, _, _ in plan if step is None]
+        self.assertEqual(matched, [("fma-1t-180s", 1, 180), ("fma-18t-300s", 18, 300)])
+        for label, threads, seconds in matched:
+            self.assertIn(f"phase {label} ", runner)
+            self.assertIn(f"fma -t {threads} -s {seconds} -r 1", runner)
+            self.assertIn(label, reference)
+        self.assertIn("cool-120s", [rest for *_, rest, _ in plan])
+        source = (HERE / "overlay-root/usr/local/bin/ilinux-thermal-qual").read_text()
+        self.assertIn('"fma", "-t", str(threads), "-s", str(seconds), "-r", "1"', source)
+        for label in ("idle-120s", "settle-120s", "cool-180s"):
+            self.assertIn(f'"{label}"', source)
+        self.assertEqual([step for _, step, *_ in plan if step is not None], [3000, 3500, 4000, "full"])
+
+    def test_emergency_stop_sits_above_the_managers_hard_limit(self):
+        source = (HERE / "overlay-root/usr/local/bin/ilinux-thermal-qual").read_text()
+        self.assertIn("limit = hard + 2", source)
+        baseline = (HERE / "overlay-root/usr/local/bin/ilinux-baseline").read_text()
+        self.assertIn(f"STOP_AT_C = {thermald.DEFAULTS['die_hard_c'] + 2}\n", baseline)
+
+
+class ThermalSummary(unittest.TestCase):
+    def write(self, base, samples, results):
+        run = Path(base)
+        (run / "smc.jsonl").write_text("".join(json.dumps(s) + "\n" for s in samples) + "garbage\n")
+        (run / "runs.jsonl").write_text("".join(json.dumps(r) + "\n" for r in results))
+        return run
+
+    def test_phases_and_throughput(self):
+        samples = [{"label": "idle-120s", "t": 1000 + s, "TCMb": 40.0 + s, "F0Ac": 0, "F1Ac": 0, "PSTR": 9.0}
+                   for s in range(3)]
+        samples += [{"label": "fma-18t-300s", "t": 1003 + s, "TCMb": 90.0 + s, "F0Ac": 0 if s < 2 else 1300,
+                     "F1Ac": 0 if s < 2 else 1400, "PSTR": 75.0} for s in range(4)]
+        with tempfile.TemporaryDirectory() as base:
+            found = thermal_summary.phases(self.write(base, samples, [
+                {"bench": "power", "seconds": 4}, {"bench": "cpu", "aggregate_median": 1700.0}]))
+            self.assertEqual(found["idle-120s"], {"seconds": 2, "hotspot_max_c": 42.0, "hotspot_last60_c": 41.0,
+                                                  "fans_max_rpm": 0, "fans_start_s": None, "power_last25_w": 9.0})
+            self.assertEqual(found["fma-18t-300s"]["fans_start_s"], 2)
+            self.assertEqual(found["fma-18t-300s"]["fans_max_rpm"], 1400)
+            self.assertEqual(found["fma-18t-300s"]["gflops"], 1700.0)  # unlabelled: loads in order
+            labelled = thermal_summary.phases(self.write(base, samples, [
+                {"label": "fma-18t-300s", "bench": "cpu", "aggregate_median": 900.0}]))
+            self.assertEqual(labelled["fma-18t-300s"]["gflops"], 900.0)
+            text = thermal_summary.compare(labelled, {"fma-18t-300s": found["fma-18t-300s"]})
+            self.assertRegex(text, r"fma-18t-300s .* 900\.0 GFLOP/s\n +macOS: .* 1700\.0 GFLOP/s")
+
+
+class IdleReport(unittest.TestCase):
+    def test_report_matches_the_kernels_messages(self):
+        """The hardware report recognises the pinned kernel's WFI messages, word for word."""
+        import tarfile
+        source = ROOT / "build/j716c-community-kernel/inputs/linux-a59e709c7377.tar.gz"
+        if not source.is_file():
+            self.skipTest("private kernel source not on this machine")
+        report = (HERE / "overlay-root/usr/local/bin/ilinux-hw-report").read_text()
+        with tarfile.open(source) as archive:
+            member = archive.getmember("linux-a59e709c737777495c84541c6afb6c862bb79227/arch/arm64/kernel/idle.c")
+            idle = archive.extractfile(member).read().decode()
+        for message in ("idling in WFI, ignoring idle=nop", "J716c shallow-WFI probe refused",
+                        "preserving registers across WFI"):
+            self.assertIn(f'"Apple: {message}', idle)
+            self.assertIn(message, report)
+        self.assertIn('early_param("j716c.wfi", setup_j716c_wfi_probe);', idle)
+        self.assertIn("j716c.wfi=probe", build_kit.EXTRA_BOOTARGS)
 
 
 if __name__ == "__main__":

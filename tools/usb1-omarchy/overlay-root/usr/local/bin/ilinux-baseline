@@ -24,8 +24,30 @@ BENCH = Path("/usr/local/lib/ilinux/bench")
 sys.path.insert(0, str(BENCH))
 import native_parity  # noqa: E402  (installed next to the binaries)
 
-STOP_AT_C = 100.0  # stop launching tests and restore the safe ceiling at this temperature
+# The thermal manager (ilinux-thermald) throttles from 106 C and drops to the safe ceiling at
+# 110 C, macOS's own hotspot target. This tool stops a test outright only past that.
+STOP_AT_C = 112.0
 TEST_TIMEOUT = 300
+THERMAL_STATE = Path("/run/ilinux-cpu/thermal.json")
+
+
+def thermald_active():
+    return subprocess.run(["systemctl", "is-active", "--quiet", "ilinux-thermald.service"]).returncode == 0
+
+
+def wait_for_ceiling(seconds=30):
+    """Give the thermal manager time to raise the ceiling to the request, a step a second."""
+    deadline = time.time() + seconds
+    while time.time() < deadline:
+        try:
+            state = json.loads(read(THERMAL_STATE, "{}"))
+            if state.get("cap_khz", 0) >= min(state.get("requested_khz", 0), max(
+                    int(read(p / "cpuinfo_max_freq", "0") or 0) for p in Path("/sys/devices/system/cpu/cpufreq").glob("policy*"))):
+                return True
+        except (ValueError, OSError):
+            pass
+        time.sleep(1)
+    return False
 
 
 def read(path, default=""):
@@ -80,6 +102,10 @@ class Sampler(threading.Thread):
                        "system_mw": round(watts / 1000) if watts is not None else None,
                        "max_temp_c": round(hottest, 1),
                        "cluster_mhz": [(value(p / "scaling_cur_freq") or 0) // 1000 for p in self.policies]}
+                try:
+                    row["cap_mhz"] = json.loads(read(THERMAL_STATE, "{}")).get("cap_khz", 0) // 1000
+                except ValueError:
+                    pass
                 with self.out.open("a") as stream:
                     stream.write(json.dumps(row) + "\n")
             self.stop.wait(1.0)
@@ -161,7 +187,13 @@ def main():
     sampler = None
     try:
         for phase, mode in (("capped", "safe"), ("full", "full")):
+            if phase == "full" and not thermald_active():
+                notes.append("full: skipped, the thermal manager (ilinux-thermald) is not running")
+                break
             ok, said = ceiling(mode)
+            if ok and phase == "full":
+                notes.append("full: ceiling reached the request" if wait_for_ceiling()
+                             else "full: the thermal manager held the ceiling below the request")
             notes.append(f"{phase}: ilinux-cpu {mode}: {'ok' if ok else 'refused'}")
             if not ok:
                 notes.append(said[:300])

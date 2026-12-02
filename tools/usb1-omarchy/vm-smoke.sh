@@ -77,6 +77,37 @@ if runuser -u omarchy -- /usr/local/bin/ilinux-cpu full; then exit 1; fi
 if /usr/local/bin/ilinux-cpu full; then exit 1; fi
 grep -q 'RAM session' /usr/share/ilinux/build-info.txt
 
+# The thermal manager runs. With no frequency driver or SMC here it holds the safe ceiling,
+# says the hotspot is unreadable, and stops cleanly (restoring the safe ceiling) and restarts.
+test "$(systemctl is-enabled ilinux-thermald.service)" = enabled
+test "$(systemctl is-active ilinux-thermald.service)" = active
+for _ in $(seq 20); do [ -s /run/ilinux-cpu/thermal.json ] && break; sleep 0.5; done
+python3 -I -c 'import json; s = json.load(open("/run/ilinux-cpu/thermal.json"))
+assert s["cap_khz"] == 2100000 and s["requested_khz"] <= 2100000, s
+assert s["sensor"] is None and s["die_c"] is None and s["config"]["die_hard_c"] == 110.0, s
+print("VMCHECK thermal manager holds", s["cap_khz"] // 1000, "MHz without a sensor")'
+status=$(runuser -u omarchy -- /usr/local/bin/ilinux-cpu status)
+case "$status" in *"Thermal manager: hotspot unreadable, ceiling 2100 MHz"*) ;; *) exit 1 ;; esac
+systemctl stop ilinux-thermald.service
+test "$(systemctl show -p Result --value ilinux-thermald.service)" = success
+systemctl start ilinux-thermald.service
+test "$(systemctl is-active ilinux-thermald.service)" = active
+# The qualification refuses to raise anything without the SoC hotspot sensor, and writes nothing.
+install -d -m 0700 -o omarchy -g "$(id -gn omarchy)" /run/ilinux-usb1-smoke-thermal
+if runuser -u omarchy -- env HOME=/run/ilinux-usb1-smoke-thermal /usr/local/bin/ilinux-thermal-qual > /run/qual.out 2>&1; then exit 1; fi
+grep -q 'No SoC hotspot sensor (TCMb) found' /run/qual.out
+test -z "$(ls -A /run/ilinux-usb1-smoke-thermal)"
+python3 -I -c 'import sys; sys.path.insert(0, "/usr/local/lib/ilinux/bench"); import thermal_summary, json
+ref = json.load(open("/usr/local/lib/ilinux/bench/macos-thermal-reference.json"))
+assert ref["fma-18t-300s"]["hotspot_max_c"] > 100 and ref["fma-1t-180s"]["gflops"] > 100, ref'
+say "thermal qualification refused without a sensor; macOS reference installed"
+# The kernel parses the idle switch of the WFI kit. This guest is not a J716c, so it refuses it.
+if grep -q -w 'j716c.wfi=probe' /proc/cmdline; then
+    kernel_log=$(journalctl -k -b -o cat --no-pager)
+    case "$kernel_log" in *'Apple: J716c shallow-WFI probe refused'*) ;; *) exit 1 ;; esac
+    say "j716c.wfi=probe parsed and refused on this virtual machine, as expected"
+fi
+
 # The fixed Wi-Fi module is the file on disk, and the pinned kernel accepts it.
 sha256sum -c /usr/share/ilinux/wifi-module.sha256
 test "$(modinfo -F vermagic apple_centauri_t6050 | cut -d' ' -f1)" = "$(uname -r)"
@@ -105,6 +136,14 @@ grep -q 'end: ilinux-cpu safe' "$result/status.json"
 grep -q 'cpu fma 18t' "$result/summary.txt"
 test ! -e "$result/bin"
 say "baseline tool ran: $(grep -c . "$result/capped/cpu.jsonl") CPU results"
+# The GPU report runs to the end without GPU hardware: no render node, every test reported.
+install -d -m 0700 -o omarchy -g "$(id -gn omarchy)" /run/ilinux-usb1-smoke-gpu
+runuser -u omarchy -- env HOME=/run/ilinux-usb1-smoke-gpu /usr/local/bin/ilinux-gpu-report > /run/gpu.out 2>&1
+result=$(ls -d /run/ilinux-usb1-smoke-gpu/ilinux-gpu-*)
+test -s "$result/info.json"
+grep -q 'CPU ceiling per run: safe 2100 MHz, full 2100 MHz' "$result/summary.txt"
+test "$(grep -c -E '^(alu|fill|draws|upload|readback) ' "$result/summary.txt")" = 5
+say "GPU report ran: $(sed -n 1p "$result/summary.txt")"
 # glbench builds against the root's EGL and OpenGL. Drawing needs a GL 4.1 driver, which the
 # VM may not offer; the result is reported, not required.
 cc -O2 /usr/local/lib/ilinux/bench/glbench.c -o /run/glbench -lEGL -lOpenGL
@@ -143,6 +182,8 @@ say "boot took $(systemd-analyze 2>/dev/null | head -1 || true)"
 install -d -m 0700 -o omarchy -g "$(id -gn omarchy)" /run/ilinux-usb1-smoke
 runuser -u omarchy -- env HOME=/run/ilinux-usb1-smoke /usr/local/bin/ilinux-hw-report | tee /run/ilinux-usb1-smoke/report
 grep -q 'Internal SSD *OK' /run/ilinux-usb1-smoke/report
+grep -q 'Thermal manager *FAIL *no SoC hotspot sensor, so the CPU stays at the safe ceiling; ceiling 2100 MHz' /run/ilinux-usb1-smoke/report
+grep -q -E '^CPU idle +OK +WFI \(no idle=nop' /run/ilinux-usb1-smoke/report
 grep -q -E '[0-9]+ OK, [0-9]+ not OK' /run/ilinux-usb1-smoke/report
 if grep -q -i -E 'serial|([0-9a-f]{2}:){5}[0-9a-f]{2}' /run/ilinux-usb1-smoke/ilinux-hw-report.txt; then exit 1; fi
 echo ILINUX_USB1_OMARCHY_VM_PASS

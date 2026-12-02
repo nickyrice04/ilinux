@@ -1,5 +1,16 @@
 # Performance Parity Scorecard
 
+**Capped native results and the thermal reference, December 2, 2026:** the v6 session measured
+Linux with the CPU capped near 2 GHz. FMA ran at 44–46% of macOS, STREAM at 76–77% and OpenGL
+at 3.5–22% ([measurement report](../native/boot/26b131-usb1-omarchy-v6-baseline-m1-2026-12-02.md)).
+Its full-range phase stopped at a 101.3 °C hotspot reading under one thread. A macOS thermal
+run on this Mac
+([results](../benchmarks/results/macos-2026-12-02-thermal/README.md)) peaks at 108.1 °C under
+18 threads and holds 102 °C without lowering clocks: 1,704.6 GFLOP/s for five minutes. On one
+thread it reaches 56 °C. [Kit v7](../native/boot/26b131-usb1-omarchy-kit-v7.md) adds a CPU
+thermal manager and an idle-in-WFI variant so that the full-range comparison can run. No
+full-range parity result exists yet.
+
 **New macOS reference, December 2, 2026:** the matched native set
 ([`benchmarks/native-parity-set.txt`](../benchmarks/native-parity-set.txt)) ran on this Mac in
 High Power mode on AC. The results are in

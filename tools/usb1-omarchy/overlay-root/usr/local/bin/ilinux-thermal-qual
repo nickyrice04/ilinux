@@ -1,0 +1,227 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: MIT
+"""Full-speed thermal qualification for the J716c RAM session (about 23 minutes).
+
+  ilinux-thermal-qual
+
+Two minutes idle, then the CPU ceiling goes up in steps under 40 s of 18-thread load each
+(3.0, 3.5, 4.0 GHz, then full). After that come the macOS reference phases at full speed
+(benchmarks/macos/run_thermal_reference.sh): one thread for 180 s, a two-minute cool, 18
+threads for 300 s, then three minutes to cool. Once a second it logs the SoC hotspot (TCMb),
+both fans, total system power, each cluster's clock and the thermal manager's ceiling, with
+the macOS keys. ilinux-thermald does the throttling. This stops all load if the hotspot passes
+the manager's hard limit by 2 C. The safe ceiling is restored at the end, whatever happens.
+Results: ~/ilinux-thermal-<time>/ (summary.txt first).
+"""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import threading
+import time
+
+BENCH = Path("/usr/local/lib/ilinux/bench")
+STATE = Path("/run/ilinux-cpu/thermal.json")
+REFERENCE = BENCH / "macos-thermal-reference.json"
+STEPS_MHZ = (3000, 3500, 4000, "full")
+STEP_S, REST_S = 40, 10
+
+
+def read(path, default=None):
+    try:
+        return Path(path).read_text().strip()
+    except OSError:
+        return default
+
+
+def number(path):
+    value = read(path)
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def channels():
+    """{key: path} for the hotspot, the two fans and total system power."""
+    found = {}
+    for hw in sorted(Path("/sys/class/hwmon").glob("hwmon*")):
+        for label in sorted(hw.glob("*_label")):
+            text = (read(label) or "").lower()
+            path = label.with_name(label.name.replace("_label", "_input"))
+            if "tcmb" in text:
+                found["TCMb"] = path
+            elif label.name.startswith("fan") and "fan 1" in text:
+                found["F0Ac"] = path
+            elif label.name.startswith("fan") and "fan 2" in text:
+                found["F1Ac"] = path
+            elif "total system" in text:
+                found["PSTR"] = path
+    return found
+
+
+class Logger(threading.Thread):
+    def __init__(self, out, keys):
+        super().__init__(daemon=True)
+        self.out, self.keys, self.label, self.stop = out, keys, "start", threading.Event()
+        self.hottest = 0.0
+        self.policies = sorted(Path("/sys/devices/system/cpu/cpufreq").glob("policy*"))
+
+    def run(self):
+        while not self.stop.is_set():
+            row = {"label": self.label, "t": round(time.time(), 1)}
+            for key, path in self.keys.items():
+                value = number(path)
+                if value is None:
+                    row[key] = None
+                elif key == "TCMb":
+                    row[key] = value / 1000
+                elif key == "PSTR":
+                    row[key] = round(value / 1e6, 3)  # microwatts -> W, as the SMC key reads on macOS
+                else:
+                    row[key] = value
+            if isinstance(row.get("TCMb"), float):
+                self.hottest = max(self.hottest, row["TCMb"])
+            row["cluster_mhz"] = [(number(p / "scaling_cur_freq") or 0) // 1000 for p in self.policies]
+            try:
+                state = json.loads(read(STATE, "{}"))
+                row["cap_mhz"] = state.get("cap_khz", 0) // 1000
+            except ValueError:
+                pass
+            with self.out.open("a") as stream:
+                stream.write(json.dumps(row) + "\n")
+            self.stop.wait(1.0)
+
+
+def ceiling(value):
+    result = subprocess.run(["sudo", "-n", "/usr/local/bin/ilinux-cpu", str(value)], capture_output=True, text=True)
+    return result.returncode == 0
+
+
+def settled_cap(timeout=60, quiet=5):
+    """Wait until the thermal manager's ceiling stops rising (it moves a step or two a second
+    while the hotspot is cool); return it in MHz, or None without a state file."""
+    last, since, deadline = None, time.monotonic(), time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            cap = json.loads(read(STATE, "{}")).get("cap_khz")
+        except ValueError:
+            cap = None
+        if cap != last:
+            last, since = cap, time.monotonic()
+        elif cap is not None and time.monotonic() - since >= quiet:
+            break
+        time.sleep(0.5)
+    return last // 1000 if last else None
+
+
+def load(logger, label, threads, seconds, out, limit_c):
+    logger.label = label
+    child = subprocess.Popen([str(BENCH / "cpubench"), "fma", "-t", str(threads), "-s", str(seconds), "-r", "1"],
+                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    stopped = False
+    while child.poll() is None:
+        if logger.hottest >= limit_c:
+            child.kill()
+            stopped = True
+            break
+        time.sleep(0.2)
+    output = child.communicate()[0]
+    with out.open("a") as stream:
+        for line in output.splitlines():
+            try:
+                stream.write(json.dumps({"label": label, **json.loads(line)}) + "\n")
+            except (ValueError, TypeError):
+                pass
+    if stopped:
+        return "STOPPED: hotspot passed the hard limit"
+    return "ok" if child.returncode == 0 else f"failed ({child.returncode})"
+
+
+def pause(logger, label, seconds):
+    logger.label = label
+    time.sleep(seconds)
+
+
+def plan():
+    """(load label, ceiling to request or None to keep, threads, seconds, rest label, rest s).
+    The last three loads and their rests use the macOS reference's labels and arguments."""
+    steps = [(f"fma-18t-{step}", step, 18, STEP_S, f"rest-after-{step}", REST_S) for step in STEPS_MHZ]
+    return steps + [("fma-1t-180s", None, 1, 180, "cool-120s", 120), ("fma-18t-300s", None, 18, 300, None, 0)]
+
+
+def cpu_ceilings():
+    return [(number(p / "scaling_max_freq") or 0) // 1000
+            for p in sorted(Path("/sys/devices/system/cpu/cpufreq").glob("policy*"))]
+
+
+def main():
+    if len(sys.argv) > 1:
+        print(__doc__.strip())
+        return 0 if sys.argv[1] in ("-h", "--help") else 2
+    if subprocess.run(["systemctl", "is-active", "--quiet", "ilinux-thermald.service"]).returncode:
+        print("The thermal manager (ilinux-thermald) is not running; refusing to raise the ceiling.", file=sys.stderr)
+        return 1
+    keys = channels()
+    if "TCMb" not in keys:
+        print("No SoC hotspot sensor (TCMb) found; refusing to raise the ceiling.", file=sys.stderr)
+        return 1
+    try:
+        hard = float(json.loads(read(STATE, "{}"))["config"]["die_hard_c"])
+    except (KeyError, ValueError, TypeError):
+        hard = 110.0
+    limit = hard + 2
+    out = Path.home() / time.strftime("ilinux-thermal-%Y%m%d-%H%M%S")
+    out.mkdir()
+    log, runs = out / "smc.jsonl", out / "runs.jsonl"
+    words = (read("/proc/cmdline") or "").split()
+    (out / "env-start.json").write_text(json.dumps({
+        "boot_switches": [w for w in words if w in ("j716c.wfi=probe", "idle=nop", "ilinux.cpu=full")],
+        "kernel": os.uname().release, "keys": sorted(keys),
+        "thermald": json.loads(read(STATE, "{}") or "{}"), "ceilings_mhz": cpu_ceilings()}, indent=1) + "\n")
+    logger = Logger(log, keys)
+    logger.start()
+    results, notes = {}, []
+    print(f"Thermal qualification, about 23 minutes. Results: {out}")
+    try:
+        ceiling("safe")
+        pause(logger, "idle-120s", 120)
+        for label, step, threads, seconds, rest, rest_s in plan():
+            if step is not None:
+                logger.label = f"raise-to-{step}"
+                ceiling(step)
+                notes.append(f"{label}: ceiling settled at {settled_cap()} MHz")
+            elif label == "fma-1t-180s":
+                pause(logger, "settle-120s", 120)  # a cool start, as after macOS's idle phase
+            print(f"[{label}] {threads} thread(s), {seconds} s ...")
+            results[label] = load(logger, label, threads, seconds, runs, limit)
+            if results[label].startswith("STOPPED"):
+                notes.append(f"{label}: all load stopped at {logger.hottest:.1f} C (limit {limit:.0f} C)")
+                break
+            if rest:
+                pause(logger, rest, rest_s)
+        ceiling("safe")
+        pause(logger, "cool-180s", 180)
+    finally:
+        ceiling("safe")
+        logger.stop.set()
+        logger.join(timeout=3)
+        notes.append(f"end: ceilings {cpu_ceilings()} MHz")
+    sys.path.insert(0, str(BENCH))
+    import thermal_summary  # installed next to the benchmarks
+    found = thermal_summary.phases(out)
+    reference = json.loads(REFERENCE.read_text()) if REFERENCE.is_file() else {}
+    text = (thermal_summary.compare(found, reference) + "\n\n" +
+            "\n".join(f"{label}: {result}" for label, result in results.items()) + "\n" +
+            "\n".join(notes) + f"\nHottest reading: {logger.hottest:.1f} C\n")
+    (out / "summary.txt").write_text(text)
+    (out / "status.json").write_text(json.dumps({"results": results, "notes": notes, "phases": found,
+                                                 "hottest_c": logger.hottest}, indent=1) + "\n")
+    print(text)
+    print(f"Everything is in {out}  (summary.txt first)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

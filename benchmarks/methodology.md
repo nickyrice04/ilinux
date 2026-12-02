@@ -42,6 +42,26 @@ no QoS or pinning. Power phases are the same on both (a minute idle and a minute
 and 18-thread FMA). [`native_parity.py`](native_parity.py) extracts the metrics and the parity
 percentages from either side's results.
 
+## Thermal reference (December 2026)
+
+[`macos/run_thermal_reference.sh`](macos/run_thermal_reference.sh) logs SMC keys once a second
+with [`src/smcread.c`](src/smcread.c), which only reads. The keys are the SoC hotspot `TCMb`,
+the fans `F0Ac`/`F1Ac` and their targets, and total system power `PSTR`. The run covers idle,
+one-thread FMA, a cool-down, 18-thread FMA and a final cool-down.
+
+The J716c session's `ilinux-thermal-qual` reads the same keys from Linux hwmon ("SoC die TCMb",
+"Fan 1", "Fan 2", "Total system power"). It runs the same loads with the same binary, arguments
+and phase labels. [`thermal_summary.py`](thermal_summary.py), installed in the session too,
+reduces either log to per-phase figures and prints the two side by side:
+
+- hotspot maximum and last-minute mean;
+- fan maximum and start time;
+- power over the last 25 s;
+- FMA throughput.
+
+cpubench sizes its work on one fast core, so the nominal 300-second 18-thread phase runs longer
+(401 s on macOS).
+
 ## Test catalogue
 
 ### CPU (`cpubench`)

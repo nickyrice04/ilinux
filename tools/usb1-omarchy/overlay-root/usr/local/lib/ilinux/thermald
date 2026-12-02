@@ -1,0 +1,235 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: MIT
+"""CPU thermal manager for the J716c RAM session.
+
+This kernel exposes the SoC hotspot the SMC computes (key TCMb) as a thermal zone with no trip
+points, and no driver here runs the power-management processor that throttles the clusters
+under macOS. Nothing would slow the CPU down when it gets hot. This daemon does: once a second
+it reads TCMb and moves one ceiling for all three clusters down a step while the hotspot is
+above die_high_c, back up a step after it has stayed below die_low_c for raise_after_s (two
+steps a second while the hotspot is 15 C below that), and straight down to the safe ceiling at
+die_hard_c. It never goes above the ceiling requested with ilinux-cpu (or ilinux.cpu=full on
+the kernel command line), and it holds the safe ceiling if the sensor stops answering. When it
+stops, for any reason, the safe ceiling is put back. The SMC keeps driving the fans; this only
+reads them.
+
+Thresholds live in /etc/ilinux/thermal.json and are re-read every second.
+State: /run/ilinux-cpu/thermal.json. Requests: /run/ilinux-cpu/request (kHz).
+"""
+import json
+import os
+from pathlib import Path
+import signal
+import sys
+import syslog
+import time
+
+CONFIG = Path("/etc/ilinux/thermal.json")
+RUN = Path("/run/ilinux-cpu")
+REQUEST, STATE = RUN / "request", RUN / "thermal.json"
+FULL_KHZ = 99999999
+RESCAN_S = 5
+# macOS on this Mac (26.6.2): the power-management processor's fast die loop holds each CPU
+# cluster's hotspot at 110 C ("fast-die-loop-*-hs-target") and its sensors alarm at 125 C. Under
+# five minutes of 18-thread load macOS let TCMb reach 108 C for about 40 s, before the fans
+# (from 16 s) caught up, and held 102 C after that, without lowering the clocks. This controller
+# is coarser (one step a second) and reads the SMC's computed hotspot rather than the
+# processor's own sensors, so it keeps a margin: it steps down from 106 C (two steps a second
+# from 108 C), back up below 100 C, and drops to the safe ceiling at 110 C.
+DEFAULTS = {"die_high_c": 106.0, "die_low_c": 100.0, "die_hard_c": 110.0, "raise_after_s": 3,
+            "hard_hold_s": 10, "safe_mhz": 2100, "floor_mhz": 1344}
+
+
+def read(path, default=None):
+    try:
+        return Path(path).read_text().strip()
+    except OSError:
+        return default
+
+
+def config():
+    values = dict(DEFAULTS)
+    try:
+        values.update({k: v for k, v in json.loads(CONFIG.read_text()).items() if k in DEFAULTS})
+    except (OSError, ValueError):
+        pass
+    return values
+
+
+def die_sensor():
+    """Path of the SoC hotspot input: the hwmon channel labelled TCMb, else the die zone."""
+    for label in sorted(Path("/sys/class/hwmon").glob("hwmon*/temp*_label")):
+        if "tcmb" in (read(label) or "").lower():
+            return label.with_name(label.name.replace("_label", "_input"))
+    for zone in sorted(Path("/sys/class/thermal").glob("thermal_zone*")):
+        if "soc_die" in (read(zone / "type") or ""):
+            return zone / "temp"
+    return None
+
+
+def fans():
+    found = []
+    for hw in sorted(Path("/sys/class/hwmon").glob("hwmon*")):
+        for path in sorted(hw.glob("fan*_input")):
+            value = read(path)
+            if value is not None and value.lstrip("-").isdigit():
+                found.append(int(value))
+    return found
+
+
+def policies():
+    return sorted(Path("/sys/devices/system/cpu/cpufreq").glob("policy*"))
+
+
+def steps(policy_paths, floor_khz):
+    """Every frequency any cluster offers, from the floor up: the ceiling moves through these."""
+    found = set()
+    for p in policy_paths:
+        for word in (read(p / "scaling_available_frequencies", "") or "").split():
+            if word.isdigit() and int(word) >= floor_khz:
+                found.add(int(word))
+        top = read(p / "cpuinfo_max_freq")
+        if top and top.isdigit():
+            found.add(int(top))
+    return sorted(found)
+
+
+def decide(t, cap, requested, ladder, cfg, cool, hold_until, now):
+    """One control step: (new cap kHz, cool count, hold-until time, thermal event or None).
+
+    t is the hotspot in degrees C, or None when the sensor stopped answering. The cap moves on
+    the ladder, never above the requested ceiling and never below the ladder's first step.
+    """
+    safe = max([s for s in ladder if s <= cfg["safe_mhz"] * 1000] or ladder[:1])
+    allowed = max([s for s in ladder if s <= requested] or ladder[:1])
+    index = max([i for i, s in enumerate(ladder) if s <= cap] or [0])
+    event = None
+    if t is None:
+        target, cool, event = min(cap, safe), 0, "sensor-lost"
+    elif t >= cfg["die_hard_c"]:
+        target, cool, hold_until, event = min(cap, safe), 0, now + cfg["hard_hold_s"], "hard"
+    elif t >= cfg["die_high_c"]:
+        drop = 2 if t >= cfg["die_high_c"] + 2 else 1
+        target, cool = ladder[max(0, index - drop)], 0
+        event = "down" if target < cap else None
+    elif t <= cfg["die_low_c"] and now >= hold_until:
+        cool += 1
+        target = cap
+        cold = t <= cfg["die_low_c"] - 15
+        if cool >= (1 if cold else cfg["raise_after_s"]):
+            up = [s for s in ladder[index + 1:index + (3 if cold else 2)] if s <= allowed]
+            if up:
+                target, cool, event = up[-1], 0, "up"
+    else:
+        target, cool = cap, 0
+    return min(target, allowed), cool, hold_until, event
+
+
+def apply(policy_paths, cap):
+    for p in policy_paths:
+        offered = [int(w) for w in (read(p / "scaling_available_frequencies", "") or "").split() if w.isdigit()]
+        top = int(read(p / "cpuinfo_max_freq", "0") or 0)
+        offered = sorted(set(offered + ([top] if top else [])))
+        chosen = max([f for f in offered if f <= cap] or offered[:1] or [cap])
+        if read(p / "scaling_max_freq") != str(chosen):
+            try:
+                (p / "scaling_max_freq").write_text(str(chosen))
+            except OSError:
+                pass
+
+
+def initial_request(safe_khz):
+    """Without a request file: the safe ceiling, or full when the kernel command line asks."""
+    words = (read("/proc/cmdline", "") or "").split()
+    return FULL_KHZ if "ilinux.cpu=full" in words else safe_khz
+
+
+def restore_safe():
+    """Put every cluster back at the safe ceiling (also run by the unit after any stop)."""
+    paths = policies()
+    if paths:
+        apply(paths, config()["safe_mhz"] * 1000)
+
+
+def stop(signum, frame):
+    raise SystemExit(0)
+
+
+def main():
+    if os.geteuid() != 0:
+        print("thermald must run as root", file=sys.stderr)
+        return 1
+    if sys.argv[1:] == ["--restore-safe"]:
+        restore_safe()
+        return 0
+    signal.signal(signal.SIGTERM, stop)
+    syslog.openlog("ilinux-thermald")
+    try:
+        run()
+    finally:
+        restore_safe()
+        syslog.syslog("stopped: safe ceiling restored")
+
+
+def run():
+    RUN.mkdir(mode=0o755, exist_ok=True)
+    cfg = config()
+    safe_khz = cfg["safe_mhz"] * 1000
+    first_request = initial_request(safe_khz)
+    paths, sensor, ladder, scanned = [], None, [safe_khz], -RESCAN_S
+    cap = safe_khz
+    cool, hold_until, misses, events, last, last_event = 0, 0.0, 0, {}, None, None
+    while True:
+        now = time.monotonic()
+        cfg = config()
+        safe_khz = cfg["safe_mhz"] * 1000
+        # The frequency driver and the SMC sensors are modules: keep looking until both answer.
+        if (not paths or sensor is None or misses >= 3) and now - scanned >= RESCAN_S:
+            scanned = now
+            found_paths, found_sensor = policies(), die_sensor()
+            if found_paths != paths:
+                paths = found_paths
+                ladder = steps(paths, cfg["floor_mhz"] * 1000) or [safe_khz]
+                cap = max([s for s in ladder if s <= safe_khz] or ladder[:1])
+                syslog.syslog(f"{len(paths)} CPU frequency policies, {len(ladder)} ceiling steps"
+                              if paths else "no CPU frequency driver yet")
+            if found_sensor != sensor:
+                sensor, misses = found_sensor, 0
+                syslog.syslog(f"SoC hotspot sensor: {sensor}" if sensor
+                              else "no SoC hotspot sensor yet: holding the safe ceiling")
+        try:
+            requested = int(read(REQUEST, str(first_request)) or first_request)
+        except ValueError:
+            requested = safe_khz
+        t = None
+        if sensor is None:
+            requested = min(requested, safe_khz)  # without the hotspot, never above the safe ceiling
+            judged = 0.0
+        else:
+            raw = read(sensor)
+            if raw and raw.lstrip("-").isdigit():
+                t, last, misses = int(raw) / 1000, int(raw) / 1000, 0
+            else:
+                misses += 1
+            judged = t if t is not None else (last if misses < 3 else None)
+        new, cool, hold_until, event = decide(judged, cap, requested, ladder, cfg, cool, hold_until, now)
+        if event:
+            events[event] = events.get(event, 0) + 1
+            if new != cap or event != last_event:
+                syslog.syslog(f"{event}: hotspot {t if t is not None else 'unreadable'} C, "
+                              f"ceiling {cap // 1000} -> {new // 1000} MHz (requested {requested // 1000})")
+        last_event = event
+        cap = new
+        if paths:
+            apply(paths, cap)
+        state = {"t": round(time.time(), 1), "die_c": t, "cap_khz": cap, "requested_khz": requested,
+                 "fans_rpm": fans(), "events": events, "sensor": str(sensor) if sensor else None,
+                 "config": cfg}
+        tmp = STATE.with_suffix(".tmp")
+        tmp.write_text(json.dumps(state) + "\n")
+        tmp.replace(STATE)
+        time.sleep(1.0)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
