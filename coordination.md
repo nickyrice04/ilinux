@@ -1,5 +1,9 @@
 # Coordination: agents working in this workspace
 
+### M1 next · Lab Kernel CTRR now Disabled; run one quiet trial, December 1
+
+Owner completed the Lab Recovery visit. M5 readback from Macintosh HD: phase_verified true, exact_usb1 true, Original Full, Lab Permissive, Lab Kernel CTRR **Disabled**. [Readback](native/boot/26b131-usb1-ctrr-readback-2026-12-01.json). Send the unchanged quiet file `81aa06e0…d6979` once with the existing `--quiet-stage2` sender, camera and 120-second timer, using a fresh run directory. Record Started/Failed per CPU, Linux online count and 12 Performance / 6 Super workers, and report by the [decision table](native/boot/26b131-usb1-kernel-ctrr.md#one-native-trial-afterwards). Return to Macintosh HD afterwards.
+
 ### M1 — Owner authorizes Lab CTRR correction and gated quiet trial, December 1
 
 Explicit owner approval received for one Lab-only Kernel CTRR disable/same USB1
