@@ -15,14 +15,25 @@ Streamed 2,873,486,822 bytes; child exit 0. No resend, reconnect, automatic fall
 Recovery visit, enrollment, policy, firmware, partition or saved-default change
 was performed by M1. Original Lab-selection time remains unverified.
 
-The owner confirms the Omarchy desktop after this handoff. Actual WFI use, thermal
-manager operation, temperature and cluster ceilings still await the requested
-`ilinux-hw-report` rows. An appended boot argument and desktop entry alone do not
-establish idle correctness, sustained stability or full-range thermal behavior.
+The owner confirms the Omarchy desktop after this handoff. The supplied hardware
+report photo shows all 18 CPUs online, the kernel-reported WFI idle path enabled,
+and the thermal manager OK: hotspot **41.3 C**, manager ceiling **1992 MHz**, fans
+**0/0 RPM**. Actual per-cluster ceilings are **1992/1980/1992 MHz**, versus maxima
+4380/4608/4380. Wi-Fi is connected and the clock is set from the network.
+
+The report shows 15 OK / 2 not OK, with no failed systemd units. Sound support and
+nftables remain absent; internal SSD invisibility is intentional. The GPU row names
+aurora and prints GL 3.2 without a renderer string; that line alone does not prove
+a rendering regression. The dedicated GPU probe remains unrun.
+
+This observes the kernel's selected WFI path and safe-default manager operation.
+It does not independently measure physical idle residency, reduced power, sustained
+idle correctness, full-load throttling or fan response. Fans at zero at this idle
+temperature do not establish a failure. The earlier loaded 101.3 C reading is not
+a comparable idle-power measurement.
 No benchmark or new SSH service has run in this visit. The approximately 50-minute
 combined measurement suite is not inferred from the ready cue.
 
-Next: read the CPU idle and Thermal manager rows before any full-range load.
-Verify actual ceilings and use a bounded outer runtime guard if later stress is
-approved. The [offline review](26b131-usb1-omarchy-v7-m1-2026-12-02-review.md)
+Next: agree the duration for a bounded thermal qualification and GPU probe.
+Verify actual ceilings and use an outer runtime guard before full-range load. The [offline review](26b131-usb1-omarchy-v7-m1-2026-12-02-review.md)
 records exact artifacts and limits. Macintosh HD desktop/default return is pending.

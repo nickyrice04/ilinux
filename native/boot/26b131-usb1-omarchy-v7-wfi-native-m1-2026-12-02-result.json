@@ -3,7 +3,7 @@
   "date": "2026-12-02",
   "source_commit": "84d86c2",
   "review_commit": "ccdb8ce",
-  "status": "TRANSFER_ACK_PASS_OWNER_DESKTOP_CONFIRMED",
+  "status": "TRANSFER_DESKTOP_AND_SAFE_IDLE_REPORT_OBSERVED",
   "profile": "desktop-wfi",
   "owner_cue": "pull main, usb controller ready",
   "kit": {
@@ -106,13 +106,73 @@
   "sender_invocations": 1,
   "fallback_or_reconnect": false,
   "owner_desktop": "HUMAN_CONFIRMED_OMARCHY_DESKTOP",
-  "wfi_operation": "AWAITING_HARDWARE_REPORT_ROWS; bootarg alone is not runtime proof",
-  "thermal_manager_runtime": "AWAITING_HARDWARE_REPORT_ROWS",
+  "wfi_operation": "PHOTO_REPORTS_KERNEL_WFI_PATH_ENABLED; residency and long-term correctness unmeasured",
+  "thermal_manager_runtime": "PHOTO_OK_41_3C_SAFE_CEILING_1992MHZ_FANS_0_0_RPM",
   "stress_tests": "NOT_RUN",
   "ssh": "NOT_SET_UP_THIS_SESSION",
   "session_selection_timestamp": "UNVERIFIED",
   "extended_duration_suite": "NOT_INFERRED_FROM_THIS_CUE",
   "macintosh_hd_return": "PENDING",
   "macintosh_hd_default": "PENDING",
-  "new_enrollment_policy_volume_action": false
+  "new_enrollment_policy_volume_action": false,
+  "hardware_report": {
+    "evidence": "OWNER_SUPPLIED_PHOTO_VISUALLY_READ; sanitized fields only",
+    "kernel": "7.3.0-j716c-bringup-unified",
+    "cpu_online": 18,
+    "cpu_total": 18,
+    "cluster_ceiling_mhz": [
+      1992,
+      1980,
+      1992
+    ],
+    "cluster_max_mhz": [
+      4380,
+      4608,
+      4380
+    ],
+    "cpu_idle_row": "OK idle cores sleep in WFI (j716c.wfi=probe)",
+    "thermal_manager_row": "OK",
+    "hotspot_c": 41.3,
+    "manager_ceiling_mhz": 1992,
+    "fan_rpm": [
+      0,
+      0
+    ],
+    "wifi": "CONNECTED",
+    "clock": "SET_FROM_NETWORK",
+    "temperature_inputs": 7,
+    "hottest_rounded_c": 41,
+    "battery_percent": 90,
+    "battery_state": "CHARGING",
+    "display": {
+      "driver": "apple-drm",
+      "panel_pixels": [
+        3456,
+        2234
+      ],
+      "loader_handoff": "published"
+    },
+    "gpu": {
+      "driver": "aurora",
+      "reported_gl_version": "3.2",
+      "renderer_not_shown": true
+    },
+    "keyboard_input_devices": 1,
+    "trackpad_input_devices": 1,
+    "bluetooth_controllers": 1,
+    "bluetooth_pairing": "NOT_TESTED",
+    "sound": "NO_SOUND_CARD; not in kernel tree",
+    "internal_ssd": "NOT_VISIBLE_AS_INTENDED",
+    "firewall": "OFF; nftables support absent",
+    "failed_systemd_units": 0,
+    "report_counts": {
+      "ok": 15,
+      "not_ok": 2
+    },
+    "limitations": [
+      "Kernel-reported WFI path observed; independent residency and power reduction unmeasured",
+      "Safe ceiling and idle temperature only; full-load throttling and fan response untested",
+      "GL version line alone does not establish renderer or GPU regression"
+    ]
+  }
 }

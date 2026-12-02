@@ -1,5 +1,18 @@
 # Blockers
 
+### M1 — v7 WFI and safe thermal state observed in photo, December 2
+
+Owner photo: 18/18 CPUs, kernel-reported WFI idle enabled, manager OK at 41.3 C,
+manager ceiling 1992 MHz and actual cluster ceilings 1992/1980/1992 MHz; fans 0/0.
+Wi-Fi connected, network clock set, 0 failed services; 15 OK / 2 not OK. Sound
+and nftables absent as before; internal SSD remains hidden. GL 3.2 is printed
+without a renderer; no GPU regression inferred from that line. WFI residency,
+power savings, sustained correctness, full-load throttling and fan response are
+unmeasured. No benchmark, SSH setup or additional boot yet. The proposed longer
+thermal/GPU measurement visit needs an agreed duration; normal return pending.
+Result: native/boot/26b131-usb1-omarchy-v7-wfi-native-m1-2026-12-02-result.md
+and JSON. The photo and its local path are not copied into the public result.
+
 ### M1 — v7 WFI transfer PASS; Omarchy desktop human-confirmed, December 2
 
 One desktop-wfi sender: head/base/tail verified, vector ACK 379.907 s, child 0;
