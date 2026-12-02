@@ -1,5 +1,21 @@
 # Progress Log
 
+### M1 — v6 transfer/readback and vector ACK PASS; Wi-Fi result pending, December 2
+
+One owner-cued desktop send completed: board/staging guards, head/base/tail
+readback and vector ACK PASS; 2,873,450,058 bytes, ACK at 379.735 s, child exit 0.
+No resend, reconnect or fallback. Both v6 kit hashes/content and preflights PASS;
+38 source-listed add-on entries (producer prose says 37), fixed Wi-Fi module/ABI
+exact. Sender 21/21 PASS; image 25 PASS/7 private-input skips. Eight upstream
+patch diffs match pins; M5 rebuild/VM results attributed, not rerun on M1.
+Owner declines video; networking-only scope, baseline/full-frequency tools unrun.
+Desktop, Wi-Fi join/IP configuration and Macintosh HD/default return pending.
+Selection timestamp/timer remain unverified. All 374 prior files/18 inventories
+and 30 current review pins verified unchanged. Raw network logs not collected.
+No Recovery, enrollment, policy/volume/default change or M1 restart.
+Review/result: native/boot/26b131-usb1-omarchy-v6-m1-2026-12-02-review.md and
+native/boot/26b131-usb1-omarchy-v6-native-m1-2026-12-02-result.md.
+
 ### M1 next · Review Omarchy kit v6: Wi-Fi fix plus the matched performance baseline, December 2
 
 Kit v6 supersedes v5 before any boot. It keeps v5's Wi-Fi driver fix and adds `ilinux-baseline`: in about ten minutes the session runs the same CPU, memory, OpenGL and power tests as macOS, first as booted, then at full frequency. It restores the safe CPU ceiling at the end and prints each result beside the macOS value. The macOS reference ran on this Mac today in High Power mode on AC: 1,685 GFLOP/s FMA on 18 threads, 351 GB/s STREAM triad, 112 ns latency, and 13.8 W idle / 77.6 W at full CPU load. Both sides read `benchmarks/native-parity-set.txt`. The static `cpubench` and `membench` were built in the VM by job 102 with the macOS flags. Base root, Stage 2, kernel, device tree and command line are unchanged. The exact root boots in the VM and the tool runs end to end there; 32 image-tool and 21 sender tests pass. Take the two v6 kits and run both offline preflights. A physical run needs the owner's go-ahead. [Kit v6 note and handoff](native/boot/26b131-usb1-omarchy-kit-v6.md)

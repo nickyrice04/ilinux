@@ -1,0 +1,41 @@
+# Omarchy v6 networking trial: M1 transfer result, December 2, 2026
+
+**Measured: transfer, readback and vector acknowledgement PASS.** The owner
+reports USB controller ready and authorizes this networking-only run without
+video. One desktop sender consumed one fresh receipt; no resend, reconnect or
+framebuffer fallback.
+
+| Check | Result |
+| --- | --- |
+| Source reviewed | `8c9474cb079e3dcba14461afe6eec35f2f2aa86c` |
+| Board/staging guards | PASS |
+| Head readback | PASS at 6.632 s |
+| Base readback | PASS at 374.514 s |
+| Tail readback | PASS at 379.572 s |
+| Vector acknowledgement | PASS at 379.735 s |
+| Streamed bytes | 2,873,450,058 |
+| Supervisor | CHILD_EXITED, child exit 0 |
+| Sender deadline | 1,800 s |
+
+Elapsed values are relative to this child sender. The Lab-selection timestamp and
+independent timer were not supplied; compliance with the overall 40-minute limit
+from selection cannot be established. An acknowledgement alone does not prove
+desktop entry or Wi-Fi operation.
+
+**Pending:** owner desktop confirmation, Wi-Fi association/IP configuration and
+Macintosh HD desktop/default return. After the desktop appears, the owner is
+asked to join once with `nmtui`, wait up to a minute and run `ilinux-hw-report`.
+If disconnected, the next reviewed diagnostic is one `ilinux-wifi-report retry`.
+No raw network journal, credential, address or report has been collected by M1.
+
+The optional baseline and full-frequency tool were not run. No Recovery visit,
+enrollment, policy, firmware, volume or saved-default change was performed by M1.
+USB-C Ethernet remains unavailable in this image. No additional native selection
+or automatic fallback follows from this receipt.
+
+The [offline review](26b131-usb1-omarchy-v6-m1-2026-12-02-review.md) records both
+exact kits, 38 source-listed add-on entries, fixed-module identity, both preflights,
+21 passing sender tests and image-tool limitations. All 374 prior evidence files
+across 18 frozen inventories and 30 current source pins were checked unchanged
+during this transfer. Full fixed-label events are in the adjacent public JSON;
+raw device output is neither retained nor published.

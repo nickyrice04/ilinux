@@ -1,0 +1,154 @@
+{
+  "schema": "m1-usb1-omarchy-v6-offline-review-v1",
+  "date": "2026-12-02",
+  "source_commit": "8c9474cb079e3dcba14461afe6eec35f2f2aa86c",
+  "status": "OFFLINE_PASS_NATIVE_SEND_ACK_COMPLETE",
+  "scope": "NETWORKING_ONLY",
+  "owner_recording": "DECLINED_ACCEPTED",
+  "source_pins": {
+    "benchmarks/native-parity-set.txt": "9e016dfa75e3f0a7851eb20502a7de658d67eaa0f9936a3e48c51f06658452c6",
+    "benchmarks/native_parity.py": "93a9ef5b56556a796aee07e8fce02cf4abc7e88012cafd37a51683b534755e0d",
+    "benchmarks/results/macos-2026-12-02-native-parity/reference.json": "251df72668185d43c849aac142da8a0c61adb82c3e87322594a36465bf438203",
+    "benchmarks/src/glbench.c": "be92cf8ab3dab309ec196db11ac6f3a5d15b65c6b1ac4aa6f8edf84b889ce6ac",
+    "native/boot/26b131-usb1-omarchy-kit-v6.md": "57020a51f921f3a9e419eb232fac579d1d64f253278a204d4f631ee10642d007",
+    "native/boot/26b131-usb1-omarchy-wifi-fix.md": "11bc043cdd864c400695962fbd7293c51f950aa000ebf191b57a3979b6e8e6ce",
+    "tools/m1n1-client/test_usb1_ramroot.py": "b70c250bb92db4789782c84cd5250e4630ee3637ac9d22924a1dca11d384d138",
+    "tools/m1n1-client/usb1_ramroot.py": "d4ded6ba2e3c83f335defaa2ee42d74f151083e5876f5f5a01ceb03ffad3c95f",
+    "tools/m1n1-client/usb1_ramroot_supervisor.py": "7d9a2573230341356b4bffc8d27d44fbd09aab000bf7f08f4e59256c915610b4",
+    "tools/m1n1-client/usb_identity.py": "72cc8c2a916b8964b2e4b5afc4c1aac22fe8031a2c2f8658df6882b063a47137",
+    "tools/usb1-omarchy/README.md": "def6eaafdf773d5cb6b799ce09965155f8006c8f715b09963224c7d42faba970",
+    "tools/usb1-omarchy/build_kit.py": "235c78fbdc2c2fa244822f6c4d154e45f11e34bd8361d648de472e959721f720",
+    "tools/usb1-omarchy/desktop_dt.py": "35d59ebf7edf1b6654283a89ac39fa266c07d9f19047b7f29fdbf062e457d76b",
+    "tools/usb1-omarchy/firmware.py": "6bd353357c0433a46d3e56c0868888eda2db3d290dcbf52dc9ca172689504398",
+    "tools/usb1-omarchy/overlay-root/usr/local/bin/ilinux-baseline": "29966e07389407a844e0d40c50b4670467c0113129ec1606c8f8fed72ee3b333",
+    "tools/usb1-omarchy/overlay-root/usr/local/bin/ilinux-hw-report": "c6b8e08eeeedcf95ecf691b31b07210096551a0123a8fa350d2e3b58c4e3345f",
+    "tools/usb1-omarchy/overlay-root/usr/local/bin/ilinux-wifi-report": "4409d7e95dc6ca6cea2690ac013b780e0cc3d7ab24eb0345856102e18f0386d8",
+    "tools/usb1-omarchy/overlay-root/usr/share/ilinux/build-info.txt": "8504132439f4e666a328b8a38af120af62d352d9e1f4a6466d24e304eb4c4ed0",
+    "tools/usb1-omarchy/test_usb1_omarchy.py": "2bdd9623445c8e5e919daeee628f507b8128add9fed58d6937f27499fbd48a7a",
+    "tools/usb1-omarchy/vm-smoke.sh": "487b5de2600ec2ddb1c14acc03c5048ef3c74f1d47d6c5b1270df65a6b31ede1",
+    "tools/usb1-omarchy/vm_check.py": "27a177bda7cbe5d1e6dabb78b99ef2af3fc8b434fcbf7bd8595024463d8ec742",
+    "virtualization/jobs/101-centauri-wifi-fix/README.md": "db8120b8a64989b1d8c05e12bb7a925271e29c3fd31892aa5fca6576b75d60f7",
+    "virtualization/jobs/101-centauri-wifi-fix/apply_fixes.py": "7edf2bb6167367bf2b1c0446e870f013c2c004b271663e0d5dded78ad13925f9",
+    "virtualization/jobs/101-centauri-wifi-fix/compare.py": "416252a8a29cace858cf116467a0968d481e9db1336e7d42a5c58736f31ff7cc",
+    "virtualization/jobs/101-centauri-wifi-fix/fetch_fixes.py": "0cd378997c9f1b28b29a4bd7e7a63d497805f398ff68ea65c9c22efee8bcb8c3",
+    "virtualization/jobs/101-centauri-wifi-fix/fixes.json": "f467bfbc96bcb640cca5881e36bf832f3841a248f677380f7a6bfec56da29f6d",
+    "virtualization/jobs/101-centauri-wifi-fix/run-host.py": "626c281b804a308af691923b129bbf7f4a187b7135490920c32be4dd93d7f568",
+    "virtualization/jobs/101-centauri-wifi-fix/run.sh": "879742cc64562fcd3f2c674302aae08b307ce333293fd22f24f3eb8d64b299da",
+    "virtualization/jobs/102-native-bench-build/run-host.py": "f70d59b259072bb378072567b961d5673e1c48cce4a7ce7db91ed976496d0e17",
+    "virtualization/jobs/102-native-bench-build/run.sh": "003cd5e9da76e8d645553eab4321b5fe780ef361f9cd75f0c996d73904fc6a75"
+  },
+  "artifacts": {
+    "status": "DELIVERED_V6_CONTENT_PASS",
+    "profiles": {
+      "desktop": {
+        "bytes": 54099717,
+        "sha256": "1a80d27fccae258fa4098558dbb9024cffab5074961a25f275fadb5ae5554573",
+        "head_bytes": 20937568,
+        "initramfs_bytes": 2852512324,
+        "addon_entries": 38,
+        "unchanged_stage2_dt_kernel_and_initramfs_magic": true,
+        "unchanged_bootargs_and_safe_cpu_default": true,
+        "firmware_unchanged": true,
+        "source_entries_and_modes_exact": true,
+        "wifi_module_exact_and_matching_aarch64_vermagic": true,
+        "changed_v4_entries": [
+          "usr/local/bin/ilinux-hw-report",
+          "usr/share/ilinux/build-info.txt"
+        ],
+        "new_entries": [
+          "usr/lib/modules/7.3.0-j716c-bringup-unified/kernel/drivers/net/wireless/apple/centauri/t6050/apple_centauri_t6050.ko",
+          "usr/local/bin/ilinux-baseline",
+          "usr/local/bin/ilinux-wifi-report",
+          "usr/local/lib/ilinux/bench",
+          "usr/local/lib/ilinux/bench/cpubench",
+          "usr/local/lib/ilinux/bench/glbench.c",
+          "usr/local/lib/ilinux/bench/macos-reference.json",
+          "usr/local/lib/ilinux/bench/membench",
+          "usr/local/lib/ilinux/bench/native-parity-set.txt",
+          "usr/local/lib/ilinux/bench/native_parity.py",
+          "usr/share/ilinux/wifi-module.sha256"
+        ]
+      },
+      "framebuffer": {
+        "bytes": 54099683,
+        "sha256": "9392f675822a8de3bd7b9250718e69094bc5ad268ba7c5e5ebd70f339d5975c5",
+        "head_bytes": 20937534,
+        "initramfs_bytes": 2852512324,
+        "addon_entries": 38,
+        "unchanged_stage2_dt_kernel_and_initramfs_magic": true,
+        "unchanged_bootargs_and_safe_cpu_default": true,
+        "firmware_unchanged": true,
+        "source_entries_and_modes_exact": true,
+        "wifi_module_exact_and_matching_aarch64_vermagic": true,
+        "changed_v4_entries": [
+          "usr/local/bin/ilinux-hw-report",
+          "usr/share/ilinux/build-info.txt"
+        ],
+        "new_entries": [
+          "usr/lib/modules/7.3.0-j716c-bringup-unified/kernel/drivers/net/wireless/apple/centauri/t6050/apple_centauri_t6050.ko",
+          "usr/local/bin/ilinux-baseline",
+          "usr/local/bin/ilinux-wifi-report",
+          "usr/local/lib/ilinux/bench",
+          "usr/local/lib/ilinux/bench/cpubench",
+          "usr/local/lib/ilinux/bench/glbench.c",
+          "usr/local/lib/ilinux/bench/macos-reference.json",
+          "usr/local/lib/ilinux/bench/membench",
+          "usr/local/lib/ilinux/bench/native-parity-set.txt",
+          "usr/local/lib/ilinux/bench/native_parity.py",
+          "usr/share/ilinux/wifi-module.sha256"
+        ]
+      }
+    },
+    "both_addons_identical": true,
+    "executed_delivered_binaries": false,
+    "benchmarks_run": false,
+    "native_or_usb_action": false
+  },
+  "preflights": {
+    "desktop": {
+      "offline_check": "PASS",
+      "usb_discovery": false,
+      "port_opened": false,
+      "profile": "desktop",
+      "kit_sha256": "1a80d27fccae258fa4098558dbb9024cffab5074961a25f275fadb5ae5554573",
+      "base_sha256": "7ae349d3597f19bae17638dcc0d6ddf32da843850f08c6e6b57d39fa95564ba0"
+    },
+    "framebuffer": {
+      "offline_check": "PASS",
+      "usb_discovery": false,
+      "port_opened": false,
+      "profile": "framebuffer",
+      "kit_sha256": "9392f675822a8de3bd7b9250718e69094bc5ad268ba7c5e5ebd70f339d5975c5",
+      "base_sha256": "7ae349d3597f19bae17638dcc0d6ddf32da843850f08c6e6b57d39fa95564ba0"
+    }
+  },
+  "tests": {
+    "sender": {
+      "pass": 21,
+      "skips": 0,
+      "initial_missing_artifact_skip_completed_after_delivery": true
+    },
+    "image": {
+      "pass": 25,
+      "skips": 7,
+      "skip_reasons": [
+        "five private reference DT cases",
+        "private firmware output",
+        "private standalone rebuilt module"
+      ]
+    }
+  },
+  "upstream_diff_pins_verified": 8,
+  "upstream_patches_executed_m1": false,
+  "producer_vm_evidence": "REVIEWED_NOT_RERUN_M1",
+  "documentation_finding": {
+    "producer_v6_count": 37,
+    "actual_and_source_count": 38,
+    "unlisted_members": 0,
+    "blocking": false
+  },
+  "baseline_executed": false,
+  "full_frequency_change": false,
+  "raw_logs_collected": false,
+  "native_outcome": "TRANSFER_ACK_PASS_OWNER_DESKTOP_AND_NETWORK_PENDING"
+}

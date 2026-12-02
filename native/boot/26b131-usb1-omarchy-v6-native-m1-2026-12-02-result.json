@@ -1,0 +1,125 @@
+{
+  "schema": "m1-usb1-omarchy-v6-native-result-v1",
+  "date": "2026-12-02",
+  "review_commit": "8c9474cb079e3dcba14461afe6eec35f2f2aa86c",
+  "profile": "desktop",
+  "status": "TRANSFER_ACK_PASS_DESKTOP_AND_NETWORK_PENDING",
+  "scope": "NETWORKING_ONLY",
+  "owner_usb_ready": true,
+  "owner_recording": "DECLINED_ACCEPTED",
+  "sender_attempts": 1,
+  "sender_cap_s": 1800,
+  "selection_limit_s": 2400,
+  "selection_time_verified": false,
+  "independent_timer_confirmed": false,
+  "head_bytes": 20937568,
+  "base_bytes": 2819350337,
+  "tail_bytes": 33162153,
+  "stream_bytes": 2873450058,
+  "events": [
+    {
+      "event": "WAITING_FOR_PRIMARY",
+      "elapsed_s": 1.948
+    },
+    {
+      "event": "PRIMARY_METADATA_SELECTED",
+      "elapsed_s": 1.977
+    },
+    {
+      "event": "SENDER_ENTERED_ONCE",
+      "elapsed_s": 1.977
+    },
+    {
+      "event": "PROXY_SETUP_REACHED",
+      "elapsed_s": 2.267
+    },
+    {
+      "event": "BOARD_AND_STAGING_GUARDS_PASSED",
+      "elapsed_s": 3.035
+    },
+    {
+      "event": "HEAD_READBACK_VERIFIED",
+      "elapsed_s": 6.632
+    },
+    {
+      "event": "BASE_10_PERCENT",
+      "elapsed_s": 43.47
+    },
+    {
+      "event": "BASE_20_PERCENT",
+      "elapsed_s": 80.356
+    },
+    {
+      "event": "BASE_30_PERCENT",
+      "elapsed_s": 117.163
+    },
+    {
+      "event": "BASE_40_PERCENT",
+      "elapsed_s": 153.884
+    },
+    {
+      "event": "BASE_50_PERCENT",
+      "elapsed_s": 190.798
+    },
+    {
+      "event": "BASE_60_PERCENT",
+      "elapsed_s": 227.609
+    },
+    {
+      "event": "BASE_70_PERCENT",
+      "elapsed_s": 264.355
+    },
+    {
+      "event": "BASE_80_PERCENT",
+      "elapsed_s": 300.972
+    },
+    {
+      "event": "BASE_90_PERCENT",
+      "elapsed_s": 337.781
+    },
+    {
+      "event": "BASE_100_PERCENT",
+      "elapsed_s": 374.514
+    },
+    {
+      "event": "BASE_READBACK_VERIFIED",
+      "elapsed_s": 374.514
+    },
+    {
+      "event": "TAIL_READBACK_VERIFIED",
+      "elapsed_s": 379.572
+    },
+    {
+      "event": "VECTOR_CALL_ENTERED",
+      "elapsed_s": 379.734
+    },
+    {
+      "event": "VECTOR_ACK_RETURNED",
+      "elapsed_s": 379.735
+    }
+  ],
+  "supervisor": {
+    "status": "CHILD_EXITED",
+    "child_exit": 0,
+    "retry_allowed": false
+  },
+  "native_desktop": "OWNER_CONFIRMATION_PENDING",
+  "wifi_association": "PENDING",
+  "wifi_ip_configuration": "PENDING",
+  "internet_access": "NOT_TESTED",
+  "benchmarks": "NOT_RUN",
+  "frequency_change": "NOT_RUN",
+  "raw_network_log_collected": false,
+  "session": "ACTIVE_AWAITING_NETWORK_TEST",
+  "macintosh_hd_return": "PENDING",
+  "macintosh_hd_default": "PENDING",
+  "retry_allowed": false,
+  "automatic_fallback": false,
+  "preservation": {
+    "status": "PASS",
+    "prior_inventories": 18,
+    "prior_files_unchanged": 374,
+    "current_source_pins_unchanged": 30,
+    "verifier_note": "initial path-base assertion corrected before this complete check; root-relative inventory names used"
+  }
+}
