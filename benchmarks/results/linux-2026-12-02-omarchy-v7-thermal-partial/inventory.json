@@ -1,0 +1,38 @@
+{
+  "README.md": {
+    "bytes": 314,
+    "sha256": "a0012a7d585497742c9d9993d4a0e0c382fa2be5ad3eadf4d63984afde8011ba"
+  },
+  "comparison.txt": {
+    "bytes": 2308,
+    "sha256": "e017274d81e7a27a76409ab6b955ad075fdb18533c0121e728fa499e881f4274"
+  },
+  "environment.json": {
+    "bytes": 318,
+    "sha256": "ddf5bc1b0f36ff23f9926698aef5e680212eb32e7813cc4fc74b79e44f67407e"
+  },
+  "guard-result.json": {
+    "bytes": 900,
+    "sha256": "7107f8077bd861309e664063380f159149b110bf06f64d66ec1672f206c9b446"
+  },
+  "post-stop-readback.json": {
+    "bytes": 1561,
+    "sha256": "6e3e449737a9bb47d52bc6729d9f7948b50ac8f281e25cc2705d7818323e69d1"
+  },
+  "runs.jsonl": {
+    "bytes": 1628,
+    "sha256": "d66e48fbf0a31766646aa2047130160edd8b74ed56a9dfa174a34347730d2dd3"
+  },
+  "smc.jsonl": {
+    "bytes": 129109,
+    "sha256": "f13cc5db3f5e73db599d69d46592d0bd307aa456658dcc1513362d3875c5bd7a"
+  },
+  "summary.json": {
+    "bytes": 3319,
+    "sha256": "520ef2f52978a30481138ea9d9bc4757ec923a566b4bb69da3a3547496fe67eb"
+  },
+  "telemetry.jsonl": {
+    "bytes": 380098,
+    "sha256": "e480eb0ea8a4537d55467ba4fc4f0463c6e4b25a11aaf23abaccc21e5f9abeaf"
+  }
+}

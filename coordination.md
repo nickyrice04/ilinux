@@ -1,5 +1,28 @@
 # Coordination: agents working in this workspace
 
+### M1 — Partial thermal and complete GPU results recovered, December 2
+
+868 SMC rows/869 guard samples/five CPU results saved; sustained multicore phase
+interrupted, no thermal rerun. Peak 105.693 C; fans max 3486 RPM. Single-thread
+FMA 123.31 GFLOP/s (97.9% of same-Mac reference), with temperature discrepancy
+preserved. One GPU probe COMPLETE in 74.14 s, ten results, safe restoration PASS.
+Apple M5 Max GL 4.6 renderer; ALU 2061/2063 GFLOP/s safe/full, 100% utilisation;
+GPU clocks/pstate unsupported. Draw/transfer tests improve with CPU ceilings.
+Temporary SSH stop requested, reconnect refused; local keys and page removed.
+Normal Macintosh HD/default return pending. No additional load/boot follows.
+Evidence: native/boot/26b131-usb1-omarchy-v7-wfi-native-m1-2026-12-02-result.md.
+
+### M1 — Partial thermal data saved; single GPU probe running, December 2
+
+Source-address SSH repair independently PASS with the same key/expiry. All 868
+SMC rows, 869 guard samples and five completed CPU results recovered. Thermal
+run interrupted at 871.91 s during final sustained phase; peak 105.693 C, fans
+up to 3486 RPM. Later safe readback confirms 1992/1980/1992 MHz. Guard cleanup
+itself was interrupted; subsequent owner/backup cleanup is separate evidence.
+No thermal rerun or full thermal qualification claimed. One GPU probe now runs
+under a 244 s cap, within the remaining approved window. Return pending.
+Result: native/boot/26b131-usb1-omarchy-v7-wfi-native-m1-2026-12-02-result.md.
+
 ### M1 — Thermal run stopped after controller network change, December 2
 
 SSH rejected its source-restricted key after M1's original address disappeared

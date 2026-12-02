@@ -1,0 +1,22 @@
+{
+  "agx_stats_idle": {
+    "utilisation_status": "valid",
+    "util_tiler_percent": 0,
+    "util_renderer_percent": 0,
+    "util_device_percent": 0,
+    "pstate_status": "unsupported",
+    "pstate": "unsupported",
+    "requested_frequency_hz": "unsupported",
+    "achieved_frequency_hz": "unsupported",
+    "busy_ns": "unsupported",
+    "power_mw": "unsupported",
+    "temperature_raw": "unsupported",
+    "utilisation_source": "firmware-statistics-tag-0x13",
+    "utilisation_samples": 0
+  },
+  "renderer": [
+    "Apple M5 Max (G17C B1)",
+    "4.6 (Core Profile) Mesa 26.3.0-devel (git-10161a78e6)"
+  ],
+  "cpu_ceiling_per_run": "safe 1992 MHz, full 4608 MHz"
+}

@@ -1,0 +1,17 @@
+{
+  "power": [
+    {
+      "type": "Mains",
+      "online": "1"
+    },
+    {
+      "type": "Battery",
+      "status": "Charging",
+      "capacity": "98"
+    }
+  ],
+  "selected_process_counts": {
+    "chromium": 10
+  },
+  "ui_state_limitation": "process counts only; focused window and animation activity unverified"
+}

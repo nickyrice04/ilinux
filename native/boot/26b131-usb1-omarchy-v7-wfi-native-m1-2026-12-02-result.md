@@ -1,79 +1,113 @@
-# Omarchy v7 WFI: M1 native transfer, December 2, 2026
+# Omarchy v7 WFI: native thermal and GPU measurements, December 2, 2026
 
-**Measured: one transfer, all readbacks and vector acknowledgement PASS.**
-**Human reported: Omarchy desktop reached.** Source `84d86c2`, independent
-review `ccdb8ce`, profile `desktop-wfi`. One fresh receipt was consumed once.
+**Measured: partial thermal run recovered; one GPU probe completed successfully.**
+All results are native M5 Max/J716c, existing RAM-root Omarchy boot. Source
+`84d86c2`, independent review `ccdb8ce`, profile `desktop-wfi`. Macintosh HD
+return/default confirmation remains pending.
 
-| Event | Seconds from sender start |
-| --- | ---: |
-| Head readback verified | 6.861 |
-| Base readback verified | 374.570 |
-| Tail readback verified | 379.744 |
-| Vector acknowledgement | 379.907 |
+## Findings
 
-Streamed 2,873,486,822 bytes; child exit 0. No resend, reconnect, automatic fallback,
-Recovery visit, enrollment, policy, firmware, partition or saved-default change
-was performed by M1. Original Lab-selection time remains unverified.
+- All 18 CPUs are online. Both kernel WFI enablement messages were observed;
+  physical residency and the power reduction caused by WFI are unmeasured.
+- Completed single-thread FMA: **123.31 GFLOP/s**, about **97.9%** of the same-Mac
+  macOS reference, 125.91 GFLOP/s. This is one run per OS, not a general CPU score.
+- Thermal guard peak **105.693 C**; SMC fan maximum **3486 RPM**. Fans responded
+  under load. The run was interrupted during the final sustained multicore phase;
+  thermal qualification and sustained multicore parity remain **incomplete**.
+- GPU renderer is **Apple M5 Max (G17C B1)**, OpenGL **4.6 Core / Mesa
+  26.3.0-devel (git-10161a78e6)**. The hardware-report GL 3.2 line was insufficient
+  to describe this context; software rendering is not indicated by this probe.
+- Higher CPU ceilings improved draw calls and transfers. ALU throughput stayed
+  near **2.06 TFLOP/s**, with firmware-reported device utilisation reaching 100%.
+  GPU frequency and performance-state counters report **unsupported**; low GPU
+  clocks remain a hypothesis, not an established diagnosis.
 
-The owner confirms the Omarchy desktop after this handoff. The supplied hardware
-report photo shows all 18 CPUs online, the kernel-reported WFI idle path enabled,
-and the thermal manager OK: hotspot **41.3 C**, manager ceiling **1992 MHz**, fans
-**0/0 RPM**. Actual per-cluster ceilings are **1992/1980/1992 MHz**, versus maxima
-4380/4608/4380. Wi-Fi is connected and the clock is set from the network.
+## Partial thermal measurements
 
-The report shows 15 OK / 2 not OK, with no failed systemd units. Sound support and
-nftables remain absent; internal SSD invisibility is intentional. The GPU row names
-aurora and prints GL 3.2 without a renderer string; that line alone does not prove
-a rendering regression. The dedicated GPU probe remains unrun.
+[Sanitized measurements and derived comparison](../../benchmarks/results/linux-2026-12-02-omarchy-v7-thermal-partial/)
+contain 868 SMC rows, 869 guard samples and five completed CPU results. The
+comparison is regenerated with `benchmarks/thermal_summary.py` against the
+committed same-Mac macOS reference. Durations below are sampled spans.
 
-This observes the kernel's selected WFI path and safe-default manager operation.
-It does not independently measure physical idle residency, reduced power, sustained
-idle correctness, full-load throttling or fan response. Fans at zero at this idle
-temperature do not establish a failure. The earlier loaded 101.3 C reading is not
-a comparable idle-power measurement.
-At the hardware-report photo, no benchmark or new SSH service had run yet. The approximately 50-minute
-combined measurement suite is not inferred from the ready cue.
+| Phase | Span | FMA GFLOP/s | Hotspot max C | Fan max RPM | Last-25-sample system power W |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Idle | 118 s | — | 38.2 | 0 | 6.82 |
+| 18 threads, 3 GHz request | 51 s | 1132.91 | 62.8 | 0 | 30.27 |
+| 18 threads, 3.5 GHz request | 53 s | 1285.78 | 79.2 | 0 | 38.58 |
+| 18 threads, 4 GHz request | 52 s | 1522.00 | 100.6 | 1544 | 57.02 |
+| 18 threads, full request | 59 s | 1458.65 | 105.7 | 3414 | 70.14 |
+| One thread, 180 s request | 186 s | 123.31 | 75.4 | 0 | 15.14 |
+| Final 18-thread sustained phase | 27 s, interrupted | no completed result | 104.0 | 1532 | 69.71 |
 
-Next: agree the duration for a bounded thermal qualification and GPU probe.
-Verify actual ceilings and use an outer runtime guard before full-range load. The [offline review](26b131-usb1-omarchy-v7-m1-2026-12-02-review.md)
-records exact artifacts and limits. Macintosh HD desktop/default return is pending.
+Exact throughput values are in the JSONL rows. These short multicore ramp phases
+are not matched-duration macOS comparisons. A lower result in the full request
+than the 4 GHz request does not by itself identify throttling or its cause.
+The macOS idle reference is 8.74 W, 40.6 C last minute; Linux idle was 6.82 W,
+38.2 C. Charging state, desktop activity, thermal history and one-run variation
+limit comparison. Linux was on AC, charging at 98%, with Chromium processes
+present; animation/focused-window state was unverified. This is not a controlled
+WFI on/off experiment or an idle-power parity claim.
 
-## Authorized measurement extension
+The one-thread phase was hotter than macOS (75.4 C vs 56.2 C maximum), despite
+lower reported system power (15.14 W vs 18.33 W). Preserve that discrepancy for
+sensor/thermal-history investigation; these observations do not establish a cause.
 
-The owner explicitly approves up to 35 additional minutes in this existing RAM
-session: temporary key-only SSH, one thermal qualification and one GPU probe.
-No baseline, new boot or fallback is included. The verified short SSH page is
-prepared; no load has started. The outer guard has a 1500-second thermal tool
-cap and 300-second GPU cap, shortened further to fit the remaining visit. It
-checks live sensor state, actual ceilings and 112 C, then requests and reads back
-the safe ceilings. Synthetic controller checks cover stale state, ceiling
-mismatch and temperature-stop paths without executing a host benchmark.
+### Interruption and safe restoration
 
-The first SSH page expired while awaiting bootstrap. No callback, M1 SSH admission
-or load test occurred; local keys were automatically deleted and the listener
-closed. At the owner's request, the short page was restarted with a fresh key and
-command, then both HTTP responses were byte-verified. Existing approved thermal
-and GPU scope is unchanged; no target setup or test is inferred from page readiness.
+M1's source address/route changed, causing the address-restricted temporary SSH
+service to reject its key. This is a controller-network failure, not evidence of
+a Linux crash. The owner stopped the thermal unit; its outer guard recorded
+`INTERRUPTED`, child exit -15, elapsed 871.91 s. The stop also interrupted the
+guard's own safe request (-15), so its recorded `safe_ceiling_verified=false`
+is preserved. It is **not** changed to success.
 
-Temporary key-only SSH is now admitted for the approved extension. Live checks
-confirm both kernel WFI enablement messages, all 18 CPUs, exact installed tool
-and benchmark hashes, a fresh manager state, hotspot 38.321 C, and actual safe
-cluster ceilings 1992/1980/1992 MHz. Linux uptime at admission was 4231.54 s; this
-is not a claim of continuous monitoring during the owner's absence. The single
-thermal qualification is running under its 1500-second outer guard and a separate
-1520-second service limit with root safe-ceiling cleanup. GPU probe has not run.
+Subsequent backup/manual cleanup and an independent repaired-SSH admission
+verified the thermal unit inactive, hotspot 42.696 C and actual safe ceilings
+**1992/1980/1992 MHz**. No thermal rerun occurred. Peak was below the manager's
+106 C step-down threshold; no down/hard event was recorded, so threshold-response
+correctness was not exercised. Neither fan control nor thresholds were changed.
 
-## Monitoring interrupted; thermal run stopped
+## GPU probe
 
-M1's source address and route changed during the qualification. SSH then rejected
-the same key with public-key authentication failure: its temporary configuration
-was restricted to the original M1 address, which is no longer assigned. The new
-route interface subsequently disappeared. This is a controller-network change,
-not evidence that Linux or WFI crashed. M5 remained responsive enough for the
-owner to stop the thermal unit and confirm safe ceilings manually.
+[GPU measurements](../../benchmarks/results/linux-2026-12-02-omarchy-v7-gpu/)
+include all ten completed glbench results, 41 firmware-statistics samples,
+outer-guard telemetry and safe readbacks. One invocation completed in **74.14 s**
+(tool exit 0), under the shortened 244 s outer cap. Peak **66.324 C**; final safe
+request exit 0 and actual safe readback PASS. These are brief synthetic tests.
 
-The last successful poll at 312.36 s showed the 4 GHz step, hotspot 99.178 C,
-fans 1372/1472 RPM and ceilings 3876/3984/3876 MHz. Later peaks, throughput, stop
-status and logs remain in RAM and are not yet collected. The thermal test will
-not be repeated. A verified one-use source-address repair page retains the same
-key and service expiry and starts no load. GPU remains unrun.
+| Test | Safe CPU ceiling | Full CPU ceiling | Full / safe |
+| --- | ---: | ---: | ---: |
+| ALU | 2061 GFLOP/s | 2063 GFLOP/s | 1.00x |
+| Fill | 45.11 Gpix/s | 46.38 Gpix/s | 1.03x |
+| Draw calls | 0.08735 Mdraws/s | 0.2005 Mdraws/s | 2.30x |
+| Upload | 8.473 GB/s | 12.86 GB/s | 1.52x |
+| Readback | 21.12 GB/s | 42.35 GB/s | 2.01x |
+
+Safe CPU ceilings were 1992/1980/1992 MHz; full maxima were
+4380/4608/4380 MHz. This supports CPU/host-path sensitivity of draw and transfer
+work. ALU utilisation reached 100%, fill 90%/93% safe/full. Zero sampled
+utilisation for transfer/draw tests does not prove the GPU was inactive: sampling
+was only twice per second and the counter covers particular firmware activity.
+Frequency, pstate, GPU power and GPU temperature are unsupported by `agx_stats`.
+No GPU clock claim or matched macOS GPU parity percentage follows.
+
+## Transfer, access cleanup and next steps
+
+One sender streamed 2,873,486,822 bytes, verified head/base/tail and received vector
+ACK at 379.907 s, child exit 0. Owner confirmed Omarchy desktop. No resend,
+fallback, new Recovery/enrollment, policy, partition or saved-default change by M1.
+The original Lab-selection timestamp is unverified. Initial setup expired before
+admission; the renewed approved window hosted the two invocations above.
+
+Temporary SSH repair changed only its permitted M1 source, retained its key and
+expiry, and started no load. The client then bound that source explicitly. At
+completion, M1 verified safe ceilings and a 41.306 C hotspot, requested service
+stop, observed its own connection close (255) and a refused reconnect. Local
+private/public keys and known-host file were deleted; the repair page server
+stopped. The Linux session remains available for the owner's normal poweroff.
+
+M5 next: review the partial sustained-test boundary and one-thread temperature
+comparison; make result checkpointing survive cancellation; retain source-bound
+SSH control; investigate GPU telemetry before attributing low ALU performance to
+clocks. No additional load or boot is authorized by this report. Return through
+normal poweroff and Macintosh HD selection, then confirm its saved default.

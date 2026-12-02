@@ -1,0 +1,78 @@
+{
+  "ssh_repaired": true,
+  "thermal": {
+    "die_c": 42.696,
+    "cap_khz": 1992000,
+    "requested_khz": 2100000,
+    "fans_rpm": [
+      0,
+      0
+    ],
+    "events": {
+      "up": 14
+    }
+  },
+  "state_age_s": 0.09,
+  "policies": [
+    {
+      "policy": "policy0",
+      "ceiling_khz": 1992000
+    },
+    {
+      "policy": "policy12",
+      "ceiling_khz": 1980000
+    },
+    {
+      "policy": "policy6",
+      "ceiling_khz": 1992000
+    }
+  ],
+  "guard_result": {
+    "phase": "thermal",
+    "reason": "INTERRUPTED",
+    "tool_exit": -15,
+    "elapsed_s": 871.91,
+    "reported_peak_c": 105.693,
+    "safe_request_exit": -15,
+    "safe_ceiling_verified": false,
+    "final": {
+      "hotspot_c": 105.193,
+      "manager_cap_khz": 4608000,
+      "requested_khz": 99999999,
+      "fans_rpm": [
+        1354,
+        1457
+      ],
+      "events": {
+        "up": 14
+      },
+      "policies": [
+        {
+          "policy": "policy0",
+          "ceiling_khz": 4380000,
+          "current_khz": 300000,
+          "maximum_khz": 4380000
+        },
+        {
+          "policy": "policy12",
+          "ceiling_khz": 4608000,
+          "current_khz": 300000,
+          "maximum_khz": 4608000
+        },
+        {
+          "policy": "policy6",
+          "ceiling_khz": 4380000,
+          "current_khz": 300000,
+          "maximum_khz": 4380000
+        }
+      ]
+    },
+    "new_result_directory_names": [
+      "ilinux-thermal-20261202-221226"
+    ]
+  },
+  "thermal_unit_active": false,
+  "result_directory_names": [
+    "ilinux-thermal-20261202-221226"
+  ]
+}

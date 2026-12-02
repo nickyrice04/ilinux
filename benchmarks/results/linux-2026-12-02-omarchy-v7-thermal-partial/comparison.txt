@@ -1,0 +1,22 @@
+start               2 s  hotspot max 38.3 C, last minute 38.2 C; fans max 0 RPM; power 7.03 W
+idle-120s         118 s  hotspot max 38.2 C, last minute 38.2 C; fans max 0 RPM; power 6.82 W
+                 macOS: 119 s  hotspot max 41.9 C, last minute 40.6 C; fans max 0 RPM; power 8.74 W
+raise-to-3000       7 s  hotspot max 38.2 C, last minute 38.2 C; fans max 0 RPM; power 6.85 W
+fma-18t-3000       51 s  hotspot max 62.8 C, last minute 56.1 C; fans max 0 RPM; power 30.27 W; 1132.9 GFLOP/s
+rest-after-3000     9 s  hotspot max 62.9 C, last minute 53.2 C; fans max 0 RPM; power 11.01 W
+raise-to-3500       6 s  hotspot max 49.1 C, last minute 48.6 C; fans max 0 RPM; power 6.98 W
+fma-18t-3500       53 s  hotspot max 79.2 C, last minute 72.1 C; fans max 0 RPM; power 38.58 W; 1285.8 GFLOP/s
+rest-after-3500     9 s  hotspot max 79.0 C, last minute 61.8 C; fans max 0 RPM; power 13.42 W
+raise-to-4000       6 s  hotspot max 57.1 C, last minute 56.2 C; fans max 0 RPM; power 7.06 W
+fma-18t-4000       52 s  hotspot max 100.6 C, last minute 92.9 C; fans max 1544 RPM from 21 s; power 57.02 W; 1522.0 GFLOP/s
+rest-after-4000     9 s  hotspot max 100.8 C, last minute 72.4 C; fans max 1527 RPM from 0 s; power 19.57 W
+raise-to-full      10 s  hotspot max 63.3 C, last minute 61.8 C; fans max 0 RPM; power 7.04 W
+fma-18t-full       59 s  hotspot max 105.7 C, last minute 103.6 C; fans max 3414 RPM from 8 s; power 70.14 W; 1458.6 GFLOP/s
+rest-after-full     8 s  hotspot max 105.4 C, last minute 70.7 C; fans max 3486 RPM from 0 s; power 20.79 W
+settle-120s       119 s  hotspot max 59.4 C, last minute 46.1 C; fans max 3215 RPM from 0 s; power 6.63 W
+fma-1t-180s       186 s  hotspot max 75.4 C, last minute 75.3 C; fans max 0 RPM; power 15.14 W; 123.3 GFLOP/s
+                 macOS: 182 s  hotspot max 56.2 C, last minute 55.2 C; fans max 0 RPM; power 18.33 W; 125.9 GFLOP/s
+cool-120s         119 s  hotspot max 75.3 C, last minute 45.1 C; fans max 0 RPM; power 7.64 W
+                 macOS: 120 s  hotspot max 66.8 C, last minute 48.9 C; fans max 0 RPM; power 8.7 W
+fma-18t-300s       27 s  hotspot max 104.0 C, last minute 90.3 C; fans max 1532 RPM from 16 s; power 69.71 W
+                 macOS: 401 s  hotspot max 108.1 C, last minute 102.0 C; fans max 5657 RPM from 16 s; power 75.81 W; 1704.6 GFLOP/s

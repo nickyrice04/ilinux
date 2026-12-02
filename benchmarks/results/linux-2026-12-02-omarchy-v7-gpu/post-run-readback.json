@@ -1,0 +1,29 @@
+{
+  "thermal": {
+    "die_c": 41.665,
+    "cap_khz": 1992000,
+    "requested_khz": 2100000,
+    "fans_rpm": [
+      0,
+      0
+    ],
+    "events": {
+      "up": 28
+    }
+  },
+  "state_age_s": 0.91,
+  "policies": [
+    {
+      "policy": "policy0",
+      "ceiling_khz": 1992000
+    },
+    {
+      "policy": "policy12",
+      "ceiling_khz": 1980000
+    },
+    {
+      "policy": "policy6",
+      "ceiling_khz": 1992000
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "phase": "gpu",
+  "reason": "COMPLETE",
+  "tool_exit": 0,
+  "elapsed_s": 74.14,
+  "reported_peak_c": 66.324,
+  "safe_request_exit": 0,
+  "safe_ceiling_verified": true,
+  "final": {
+    "hotspot_c": 42.79,
+    "manager_cap_khz": 1992000,
+    "requested_khz": 2100000,
+    "fans_rpm": [
+      0,
+      0
+    ],
+    "events": {
+      "up": 28
+    },
+    "policies": [
+      {
+        "policy": "policy0",
+        "ceiling_khz": 1992000,
+        "current_khz": 300000,
+        "maximum_khz": 4380000
+      },
+      {
+        "policy": "policy12",
+        "ceiling_khz": 1980000,
+        "current_khz": 300000,
+        "maximum_khz": 4608000
+      },
+      {
+        "policy": "policy6",
+        "ceiling_khz": 1992000,
+        "current_khz": 300000,
+        "maximum_khz": 4380000
+      }
+    ]
+  },
+  "new_result_directory_names": [
+    "ilinux-gpu-20261202-223850"
+  ]
+}

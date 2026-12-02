@@ -3,7 +3,7 @@
   "date": "2026-12-02",
   "source_commit": "84d86c2",
   "review_commit": "ccdb8ce",
-  "status": "TRANSFER_DESKTOP_AND_SAFE_IDLE_REPORT_OBSERVED",
+  "status": "PARTIAL_THERMAL_AND_COMPLETE_GPU_COLLECTED_RETURN_PENDING",
   "profile": "desktop-wfi",
   "owner_cue": "pull main, usb controller ready",
   "kit": {
@@ -108,8 +108,8 @@
   "owner_desktop": "HUMAN_CONFIRMED_OMARCHY_DESKTOP",
   "wfi_operation": "PHOTO_REPORTS_KERNEL_WFI_PATH_ENABLED; residency and long-term correctness unmeasured",
   "thermal_manager_runtime": "PHOTO_OK_41_3C_SAFE_CEILING_1992MHZ_FANS_0_0_RPM",
-  "stress_tests": "ONE_THERMAL_RUN_STOPPED_BY_OWNER; GPU_NOT_STARTED",
-  "ssh": "TEMPORARY_ACCESS_REJECTED_AFTER_M1_SOURCE_ADDRESS_ROUTE_CHANGE; repair page verified",
+  "stress_tests": "ONE_THERMAL_RUN_INTERRUPTED; ONE_GPU_PROBE_COMPLETE",
+  "ssh": "TEMPORARY_SERVICE_STOP_REQUESTED_AND_RECONNECT_REFUSED; local ephemeral keys deleted",
   "session_selection_timestamp": "UNVERIFIED",
   "extended_duration_suite": "NOT_INFERRED_FROM_THIS_CUE",
   "macintosh_hd_return": "PENDING",
@@ -194,7 +194,7 @@
     "thermal_tool_wall_cap_s": 1500,
     "gpu_tool_wall_cap_s": 300,
     "runtime_caps_shorten_to_remaining_window": true,
-    "status": "PARTIAL_THERMAL_STOPPED_AWAITING_DATA_RECOVERY",
+    "status": "MEASUREMENTS_COLLECTED_RETURN_PENDING",
     "prior_setup_window": "EXPIRED_BEFORE_M1_SSH_ADMISSION; no tests started",
     "owner_server_restart_requested": true,
     "admission": {
@@ -268,8 +268,8 @@
       "owner_confirmed_thermal_stopped": true,
       "owner_confirmed_safe_ceilings": true,
       "thermal_repeat": false,
-      "gpu_started": false,
-      "partial_data_location": "LINUX_RAM; not yet collected",
+      "gpu_started": true,
+      "partial_data_location": "benchmarks/results/linux-2026-12-02-omarchy-v7-thermal-partial",
       "last_successful_sample": {
         "unit": {
           "ActiveState": "active",
@@ -337,7 +337,454 @@
           "cap_mhz": 3984
         }
       },
-      "repair": "same temporary key and service expiry; source-address restriction only; verified page ready"
+      "repair": "OWNER_CONFIRMED_AND_M1_SOURCE_BOUND_SSH_VERIFIED"
+    },
+    "thermal_partial": {
+      "result_directory": "benchmarks/results/linux-2026-12-02-omarchy-v7-thermal-partial",
+      "smc_samples": 868,
+      "guard_samples": 869,
+      "completed_cpu_results": 5,
+      "phases": {
+        "start": {
+          "seconds": 2,
+          "hotspot_max_c": 38.3,
+          "hotspot_last60_c": 38.2,
+          "fans_max_rpm": 0,
+          "fans_start_s": null,
+          "power_last25_w": 7.03
+        },
+        "idle-120s": {
+          "seconds": 118,
+          "hotspot_max_c": 38.2,
+          "hotspot_last60_c": 38.2,
+          "fans_max_rpm": 0,
+          "fans_start_s": null,
+          "power_last25_w": 6.82
+        },
+        "raise-to-3000": {
+          "seconds": 7,
+          "hotspot_max_c": 38.2,
+          "hotspot_last60_c": 38.2,
+          "fans_max_rpm": 0,
+          "fans_start_s": null,
+          "power_last25_w": 6.85
+        },
+        "fma-18t-3000": {
+          "seconds": 51,
+          "hotspot_max_c": 62.8,
+          "hotspot_last60_c": 56.1,
+          "fans_max_rpm": 0,
+          "fans_start_s": null,
+          "power_last25_w": 30.27,
+          "gflops": 1132.91
+        },
+        "rest-after-3000": {
+          "seconds": 9,
+          "hotspot_max_c": 62.9,
+          "hotspot_last60_c": 53.2,
+          "fans_max_rpm": 0,
+          "fans_start_s": null,
+          "power_last25_w": 11.01
+        },
+        "raise-to-3500": {
+          "seconds": 6,
+          "hotspot_max_c": 49.1,
+          "hotspot_last60_c": 48.6,
+          "fans_max_rpm": 0,
+          "fans_start_s": null,
+          "power_last25_w": 6.98
+        },
+        "fma-18t-3500": {
+          "seconds": 53,
+          "hotspot_max_c": 79.2,
+          "hotspot_last60_c": 72.1,
+          "fans_max_rpm": 0,
+          "fans_start_s": null,
+          "power_last25_w": 38.58,
+          "gflops": 1285.779
+        },
+        "rest-after-3500": {
+          "seconds": 9,
+          "hotspot_max_c": 79.0,
+          "hotspot_last60_c": 61.8,
+          "fans_max_rpm": 0,
+          "fans_start_s": null,
+          "power_last25_w": 13.42
+        },
+        "raise-to-4000": {
+          "seconds": 6,
+          "hotspot_max_c": 57.1,
+          "hotspot_last60_c": 56.2,
+          "fans_max_rpm": 0,
+          "fans_start_s": null,
+          "power_last25_w": 7.06
+        },
+        "fma-18t-4000": {
+          "seconds": 52,
+          "hotspot_max_c": 100.6,
+          "hotspot_last60_c": 92.9,
+          "fans_max_rpm": 1544,
+          "fans_start_s": 21,
+          "power_last25_w": 57.02,
+          "gflops": 1522.0
+        },
+        "rest-after-4000": {
+          "seconds": 9,
+          "hotspot_max_c": 100.8,
+          "hotspot_last60_c": 72.4,
+          "fans_max_rpm": 1527,
+          "fans_start_s": 0,
+          "power_last25_w": 19.57
+        },
+        "raise-to-full": {
+          "seconds": 10,
+          "hotspot_max_c": 63.3,
+          "hotspot_last60_c": 61.8,
+          "fans_max_rpm": 0,
+          "fans_start_s": null,
+          "power_last25_w": 7.04
+        },
+        "fma-18t-full": {
+          "seconds": 59,
+          "hotspot_max_c": 105.7,
+          "hotspot_last60_c": 103.6,
+          "fans_max_rpm": 3414,
+          "fans_start_s": 8,
+          "power_last25_w": 70.14,
+          "gflops": 1458.646
+        },
+        "rest-after-full": {
+          "seconds": 8,
+          "hotspot_max_c": 105.4,
+          "hotspot_last60_c": 70.7,
+          "fans_max_rpm": 3486,
+          "fans_start_s": 0,
+          "power_last25_w": 20.79
+        },
+        "settle-120s": {
+          "seconds": 119,
+          "hotspot_max_c": 59.4,
+          "hotspot_last60_c": 46.1,
+          "fans_max_rpm": 3215,
+          "fans_start_s": 0,
+          "power_last25_w": 6.63
+        },
+        "fma-1t-180s": {
+          "seconds": 186,
+          "hotspot_max_c": 75.4,
+          "hotspot_last60_c": 75.3,
+          "fans_max_rpm": 0,
+          "fans_start_s": null,
+          "power_last25_w": 15.14,
+          "gflops": 123.31
+        },
+        "cool-120s": {
+          "seconds": 119,
+          "hotspot_max_c": 75.3,
+          "hotspot_last60_c": 45.1,
+          "fans_max_rpm": 0,
+          "fans_start_s": null,
+          "power_last25_w": 7.64
+        },
+        "fma-18t-300s": {
+          "seconds": 27,
+          "hotspot_max_c": 104.0,
+          "hotspot_last60_c": 90.3,
+          "fans_max_rpm": 1532,
+          "fans_start_s": 16,
+          "power_last25_w": 69.71
+        }
+      },
+      "guard_result": {
+        "phase": "thermal",
+        "reason": "INTERRUPTED",
+        "tool_exit": -15,
+        "elapsed_s": 871.91,
+        "reported_peak_c": 105.693,
+        "safe_request_exit": -15,
+        "safe_ceiling_verified": false,
+        "final": {
+          "hotspot_c": 105.193,
+          "manager_cap_khz": 4608000,
+          "requested_khz": 99999999,
+          "fans_rpm": [
+            1354,
+            1457
+          ],
+          "events": {
+            "up": 14
+          },
+          "policies": [
+            {
+              "policy": "policy0",
+              "ceiling_khz": 4380000,
+              "current_khz": 300000,
+              "maximum_khz": 4380000
+            },
+            {
+              "policy": "policy12",
+              "ceiling_khz": 4608000,
+              "current_khz": 300000,
+              "maximum_khz": 4608000
+            },
+            {
+              "policy": "policy6",
+              "ceiling_khz": 4380000,
+              "current_khz": 300000,
+              "maximum_khz": 4380000
+            }
+          ]
+        },
+        "new_result_directory_names": [
+          "ilinux-thermal-20261202-221226"
+        ]
+      },
+      "later_safe_readback": {
+        "thermal_unit_active": false,
+        "thermal": {
+          "die_c": 42.696,
+          "cap_khz": 1992000,
+          "requested_khz": 2100000,
+          "fans_rpm": [
+            0,
+            0
+          ],
+          "events": {
+            "up": 14
+          }
+        },
+        "policies": [
+          {
+            "policy": "policy0",
+            "ceiling_khz": 1992000
+          },
+          {
+            "policy": "policy12",
+            "ceiling_khz": 1980000
+          },
+          {
+            "policy": "policy6",
+            "ceiling_khz": 1992000
+          }
+        ]
+      },
+      "qualification": "INCOMPLETE; interrupted during final 18-thread phase; no thermal rerun"
+    },
+    "gpu_launch": {
+      "launch_exit": 0,
+      "active": true,
+      "wall_cap_s": 244,
+      "initial_hotspot_c": 41.103,
+      "initial_ceilings_khz": [
+        1992000,
+        1992000,
+        1980000
+      ]
+    },
+    "gpu_result": {
+      "result_directory": "benchmarks/results/linux-2026-12-02-omarchy-v7-gpu",
+      "guard": {
+        "phase": "gpu",
+        "reason": "COMPLETE",
+        "tool_exit": 0,
+        "elapsed_s": 74.14,
+        "reported_peak_c": 66.324,
+        "safe_request_exit": 0,
+        "safe_ceiling_verified": true,
+        "final": {
+          "hotspot_c": 42.79,
+          "manager_cap_khz": 1992000,
+          "requested_khz": 2100000,
+          "fans_rpm": [
+            0,
+            0
+          ],
+          "events": {
+            "up": 28
+          },
+          "policies": [
+            {
+              "policy": "policy0",
+              "ceiling_khz": 1992000,
+              "current_khz": 300000,
+              "maximum_khz": 4380000
+            },
+            {
+              "policy": "policy12",
+              "ceiling_khz": 1980000,
+              "current_khz": 300000,
+              "maximum_khz": 4608000
+            },
+            {
+              "policy": "policy6",
+              "ceiling_khz": 1992000,
+              "current_khz": 300000,
+              "maximum_khz": 4380000
+            }
+          ]
+        },
+        "new_result_directory_names": [
+          "ilinux-gpu-20261202-223850"
+        ]
+      },
+      "information": {
+        "agx_stats_idle": {
+          "utilisation_status": "valid",
+          "util_tiler_percent": 0,
+          "util_renderer_percent": 0,
+          "util_device_percent": 0,
+          "pstate_status": "unsupported",
+          "pstate": "unsupported",
+          "requested_frequency_hz": "unsupported",
+          "achieved_frequency_hz": "unsupported",
+          "busy_ns": "unsupported",
+          "power_mw": "unsupported",
+          "temperature_raw": "unsupported",
+          "utilisation_source": "firmware-statistics-tag-0x13",
+          "utilisation_samples": 0
+        },
+        "renderer": [
+          "Apple M5 Max (G17C B1)",
+          "4.6 (Core Profile) Mesa 26.3.0-devel (git-10161a78e6)"
+        ],
+        "cpu_ceiling_per_run": "safe 1992 MHz, full 4608 MHz"
+      },
+      "benchmarks": {
+        "safe:alu": [
+          2061,
+          "GFLOPS"
+        ],
+        "safe:fill": [
+          45.11,
+          "Gpix/s"
+        ],
+        "safe:draws": [
+          0.08735,
+          "Mdraws/s"
+        ],
+        "safe:upload": [
+          8.473,
+          "GB/s"
+        ],
+        "safe:readback": [
+          21.12,
+          "GB/s"
+        ],
+        "full:alu": [
+          2063,
+          "GFLOPS"
+        ],
+        "full:fill": [
+          46.38,
+          "Gpix/s"
+        ],
+        "full:draws": [
+          0.2005,
+          "Mdraws/s"
+        ],
+        "full:upload": [
+          12.86,
+          "GB/s"
+        ],
+        "full:readback": [
+          42.35,
+          "GB/s"
+        ]
+      },
+      "statistics": {
+        "safe:alu": {
+          "samples": 4,
+          "device_util_max_pct": 100,
+          "device_util_median_pct": 99.0
+        },
+        "safe:fill": {
+          "samples": 4,
+          "device_util_max_pct": 90,
+          "device_util_median_pct": 89.5
+        },
+        "safe:draws": {
+          "samples": 4,
+          "device_util_max_pct": 0,
+          "device_util_median_pct": 0.0
+        },
+        "safe:upload": {
+          "samples": 5,
+          "device_util_max_pct": 0,
+          "device_util_median_pct": 0.0
+        },
+        "safe:readback": {
+          "samples": 4,
+          "device_util_max_pct": 0,
+          "device_util_median_pct": 0.0
+        },
+        "full:alu": {
+          "samples": 4,
+          "device_util_max_pct": 100,
+          "device_util_median_pct": 99.5
+        },
+        "full:fill": {
+          "samples": 4,
+          "device_util_max_pct": 93,
+          "device_util_median_pct": 93.0
+        },
+        "full:draws": {
+          "samples": 4,
+          "device_util_max_pct": 0,
+          "device_util_median_pct": 0.0
+        },
+        "full:upload": {
+          "samples": 4,
+          "device_util_max_pct": 0,
+          "device_util_median_pct": 0
+        },
+        "full:readback": {
+          "samples": 4,
+          "device_util_max_pct": 0,
+          "device_util_median_pct": 0.0
+        }
+      },
+      "post_run_readback": {
+        "thermal": {
+          "die_c": 41.665,
+          "cap_khz": 1992000,
+          "requested_khz": 2100000,
+          "fans_rpm": [
+            0,
+            0
+          ],
+          "events": {
+            "up": 28
+          }
+        },
+        "state_age_s": 0.91,
+        "policies": [
+          {
+            "policy": "policy0",
+            "ceiling_khz": 1992000
+          },
+          {
+            "policy": "policy12",
+            "ceiling_khz": 1980000
+          },
+          {
+            "policy": "policy6",
+            "ceiling_khz": 1992000
+          }
+        ]
+      }
+    },
+    "cleanup": {
+      "safe_ceilings_khz": [
+        1992000,
+        1992000,
+        1980000
+      ],
+      "hotspot_c": 41.306,
+      "ssh_stop_requested": true,
+      "stop_command_connection_exit": 255,
+      "ssh_reconnect_refused": true,
+      "local_key_material_deleted": true,
+      "local_repair_server_stopped": true
     }
   }
 }

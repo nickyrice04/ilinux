@@ -1,0 +1,34 @@
+{
+  "README.md": {
+    "bytes": 291,
+    "sha256": "84c71fb48b94a9819e708ff1dd065ffe5dfdff73ebb622772e6a0f650cc35a9f"
+  },
+  "agx-stats.jsonl": {
+    "bytes": 18128,
+    "sha256": "4341d7b8eac7cbd4cceba5ca33b6f3cc2ceb633e1084e5bac33b91dfeec3c1d9"
+  },
+  "glbench.json": {
+    "bytes": 472,
+    "sha256": "e0b8b442e556cdb83f215991dcd01ff4c36f58787978a9547b6e67fe32b5daad"
+  },
+  "guard-result.json": {
+    "bytes": 873,
+    "sha256": "1e0b71fb6fa38ebb0ea67c87acdef46096c568ed2bfc28a8b4f2dd54c8eb0a57"
+  },
+  "info.json": {
+    "bytes": 664,
+    "sha256": "4303045c4bce426eb5824ced0ed0ae212df709cff8709a969f97b2450ba18591"
+  },
+  "post-run-readback.json": {
+    "bytes": 428,
+    "sha256": "18489da503d7d6fdd2e92dddb9eff8cdb333c1fd128bbe83fa4c512bd80648c8"
+  },
+  "statistics-summary.json": {
+    "bytes": 1063,
+    "sha256": "d43a3b288aa15ccf3a4dcb6e2a6ce24ba731344e0baadf0f68a0c83f694ea233"
+  },
+  "telemetry.jsonl": {
+    "bytes": 30511,
+    "sha256": "4a9fcd0ed769e2012b48684a6fb837520369d3f18dced8cfe04159d3b4b7d061"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "safe:alu": [
+    2061,
+    "GFLOPS"
+  ],
+  "safe:fill": [
+    45.11,
+    "Gpix/s"
+  ],
+  "safe:draws": [
+    0.08735,
+    "Mdraws/s"
+  ],
+  "safe:upload": [
+    8.473,
+    "GB/s"
+  ],
+  "safe:readback": [
+    21.12,
+    "GB/s"
+  ],
+  "full:alu": [
+    2063,
+    "GFLOPS"
+  ],
+  "full:fill": [
+    46.38,
+    "Gpix/s"
+  ],
+  "full:draws": [
+    0.2005,
+    "Mdraws/s"
+  ],
+  "full:upload": [
+    12.86,
+    "GB/s"
+  ],
+  "full:readback": [
+    42.35,
+    "GB/s"
+  ]
+}
