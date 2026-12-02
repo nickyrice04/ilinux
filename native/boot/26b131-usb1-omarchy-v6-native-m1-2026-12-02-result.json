@@ -3,7 +3,7 @@
   "date": "2026-12-02",
   "review_commit": "8c9474cb079e3dcba14461afe6eec35f2f2aa86c",
   "profile": "desktop",
-  "status": "WIFI_SSH_CAPPED_CPU_MEMORY_GPU_MEASURED_FULL_PHASE_SENSOR_STOP_RETURN_PENDING",
+  "status": "CAPPED_BASELINE_AND_NETWORK_FOLLOWUP_COMPLETE_RETURN_PENDING",
   "scope": "NETWORKING_PLUS_OWNER_AUTHORIZED_SSH_AND_BASELINE_EXTENSION",
   "owner_usb_ready": true,
   "owner_recording": "DECLINED_ACCEPTED",
@@ -136,7 +136,7 @@
   "extension": {
     "owner_request": "Temporary SSH, CPU/memory/GPU baselines, thermals/fans, network speed and N1 utilization",
     "owner_estimated_selection_age": "UNDER_20_MINUTES",
-    "ssh": "KEY_ONLY_ACTIVE_UNTIL_RETURN_OR_EXPIRY",
+    "ssh": "UNREACHABLE_LOCAL_EPHEMERAL_KEYS_DELETED",
     "baseline": "PREINSTALLED_MATCHED_TOOL_PLANNED",
     "n1_internal_utilization": "NOT_MEASURED_NO_COLLECTED_UTILIZATION_COUNTER",
     "new_boot": false,
@@ -225,6 +225,14 @@
     "remaining_tests": "MEMORY_AND_GPU_ONLY_AT_SAFE_CAP_80C_GUARD",
     "result": "26b131-usb1-omarchy-v6-baseline-m1-2026-12-02.md",
     "safe_memory_gpu_reported_peak_c": 61.106,
-    "measurements_complete": true
+    "measurements_complete": true,
+    "network_followup": {
+      "result": "26b131-usb1-omarchy-v6-network-m1-2026-12-02.md",
+      "runtime_s": 40.51,
+      "payload_mib": 640,
+      "icmp_received_transmitted": "120/120",
+      "network_settings_changed": false,
+      "cleanup": "TEST_PEER_STOPPED_KEYS_DELETED"
+    }
   }
 }

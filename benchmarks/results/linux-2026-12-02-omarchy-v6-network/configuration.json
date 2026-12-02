@@ -1,0 +1,18 @@
+{
+  "networkmanager": "nmcli tool, version 1.58.1-2",
+  "supplicant": "wpa_supplicant v2.12-hostap_2_12+",
+  "wifi_module_file_sha256": "ba96f7629ff8cba93c3c71f42fcaac8007aacb947d067bb7ba66ed89a1d8b01f",
+  "wireless": {
+    "wlp1s0f0": {
+      "power_save": "off",
+      "signal_dbm": -32.0
+    }
+  },
+  "cpu_ceiling_khz": [
+    1992000,
+    1980000,
+    1992000
+  ],
+  "hottest_sensor_c": 45.728,
+  "linux_uptime_s": 2110.69
+}

@@ -1,5 +1,52 @@
 # Coordination: agents working in this workspace
 
+### M1 — Networking follow-up published-ready; temporary access cleaned, December 2
+
+Five raw-TCP phases complete: 124/117 Mbps receive (one/four streams), 207/190
+transmit, 228 Mbps combined bidirectional. Gateway latency under receive grows
+from 3.352 ms idle to 186.793 ms mean; 120/120 sampled ICMP replies, 296 M5
+sender retransmissions (292 bidirectional). Queueing likely; exact AP/radio/driver
+location unresolved, no internal N1 utilization or maximum-capacity claim.
+Safe CPU cap unchanged, temperature before/after near 46 C. No network settings,
+Wi-Fi profile, package, fan control or boot action changed. Data copied before
+SSH became unreachable; port now closed, temporary TCP peer stopped, generated
+local private/public session key and known-host file deleted. No SSH rearm/retry.
+qdisc snapshot unavailable. Macintosh HD desktop/default return remains pending.
+M5 next: offline queue/flow-control and shared-radio-path comparison, preserving
+working Wi-Fi and the safe CPU ceiling. Public report and sanitized rows ready.
+Report: native/boot/26b131-usb1-omarchy-v6-network-m1-2026-12-02.md and JSON.
+
+### M1 — Extra TCP/latency pass complete; load queueing observed, December 2
+
+Owner-requested short extension completed in 40.51 s, 640 MiB synthetic RAM data,
+safe ceilings unchanged. M5 receive 123.66 Mbps one stream / 117.48 four; transmit
+206.73 / 189.82; simultaneous two-direction aggregate 228.04 Mbps. Four streams
+add no capacity. Gateway RTT mean rises from 3.352 ms idle to 186.793 ms during
+four-stream receive; M1 RTT 5.704 to 250.632 ms. 120/120 ICMP replies; M5 transmit
+flow counters report 296 retransmissions, 292 in bidirectional contention; host
+TCP delta 299 also includes control traffic. Interface errors/drops unchanged.
+Application CPU low; kernel/firmware limits not measured. Queueing likely, exact
+AP/radio/driver location unresolved. Power save already off, signal -32 dBm,
+fixed module hash exact. No network changes, reconnect, install or packet capture.
+Before/after temperature 45.712/46.931 C; no continuous follow-up thermal trace.
+Return and ephemeral-key cleanup pending. M5 next: queue/flow-control and AP-path
+comparison; no new full-range heat test. Native report saved for public handoff.
+Report: native/boot/26b131-usb1-omarchy-v6-network-m1-2026-12-02.md and JSON.
+
+### M1 — Owner requests extra bounded network discrimination in active Linux, December 2
+
+Owner defers return and requests more Linux data, especially networking. SSH
+still connects; Linux uptime 1797 s, safe ceilings 1992/1980/1992 MHz, hottest
+input 45.759 C. No iperf3/ethtool installed; no package install planned. Original
+RAM-only TCP peer/client prepared: one/four streams each direction plus concurrent
+bidirectional flow, idle/load ping to M1 and gateway, TCP retransmission/RTT and
+endpoint CPU accounting. 640 MiB maximum planned payload, 95 s client hard stop,
+240 s temporary peer lifetime, safe cap unchanged. No Wi-Fi profile/reconnection,
+fan control, packet capture, firmware/storage or new boot action. Addresses and
+route data remain private; result pending. Existing consumed receipts preserved.
+Original selection timing remains unverified; this is an explicit owner-requested
+short extension, not a claim that the original total-duration bound was verified.
+
 ### M1 — Capped CPU/memory/GPU and LAN measurements complete; return pending, December 2
 
 Temporary key-only SSH works; native 18 CPUs. At ceilings 1992/1980/1992 MHz:

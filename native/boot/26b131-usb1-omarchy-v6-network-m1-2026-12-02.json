@@ -1,0 +1,450 @@
+{
+  "schema": "m1-omarchy-v6-native-network-followup-v1",
+  "date": "2026-12-02",
+  "status": "BOUNDED_NETWORK_FOLLOWUP_COMPLETE",
+  "method": "five raw TCP RAM payload phases, single/four stream and simultaneous bidirectional; ten-packet ICMP probes idle and overlapping load",
+  "payload_bytes": 671088640,
+  "runtime_s": 40.51,
+  "hard_client_deadline_s": 95,
+  "results": {
+    "test": "bounded_raw_tcp_stream_and_latency",
+    "elapsed_s": 40.51,
+    "total_payload_bytes": 671088640,
+    "idle_ping": {
+      "M1": {
+        "transmitted": 10,
+        "received": 10,
+        "loss_percent": 0.0,
+        "rtt_min_avg_max_mdev_ms": [
+          4.319,
+          5.704,
+          7.47,
+          1.03
+        ]
+      },
+      "gateway": {
+        "transmitted": 10,
+        "received": 10,
+        "loss_percent": 0.0,
+        "rtt_min_avg_max_mdev_ms": [
+          2.408,
+          3.352,
+          4.628,
+          0.7
+        ]
+      }
+    },
+    "phases": [
+      {
+        "direction": "receive",
+        "streams": 1,
+        "bytes": 134217728,
+        "elapsed_s": 8.68296,
+        "aggregate_mbps": 123.66,
+        "client_cpu_one_core_percent": 1.74,
+        "peer_cpu_one_core_percent": 2.9,
+        "flows": [
+          {
+            "direction": "receive",
+            "bytes": 134217728,
+            "elapsed_s": 8.66185,
+            "tcp": {
+              "rtt_ms": 8.919,
+              "rttvar_ms": 4.572,
+              "snd_cwnd_segments": 10,
+              "total_retrans": 0
+            }
+          }
+        ],
+        "ping_during_transfer": {
+          "M1": {
+            "transmitted": 10,
+            "received": 10,
+            "loss_percent": 0.0,
+            "rtt_min_avg_max_mdev_ms": [
+              8.482,
+              194.967,
+              273.691,
+              86.94
+            ]
+          },
+          "gateway": {
+            "transmitted": 10,
+            "received": 10,
+            "loss_percent": 0.0,
+            "rtt_min_avg_max_mdev_ms": [
+              4.323,
+              131.964,
+              222.63,
+              85.046
+            ]
+          }
+        }
+      },
+      {
+        "direction": "receive",
+        "streams": 4,
+        "bytes": 134217728,
+        "elapsed_s": 9.14008,
+        "aggregate_mbps": 117.48,
+        "client_cpu_one_core_percent": 1.7,
+        "peer_cpu_one_core_percent": 1.47,
+        "flows": [
+          {
+            "direction": "receive",
+            "bytes": 33554432,
+            "elapsed_s": 6.55623,
+            "tcp": {
+              "rtt_ms": 8.42,
+              "rttvar_ms": 4.176,
+              "snd_cwnd_segments": 10,
+              "total_retrans": 0
+            }
+          },
+          {
+            "direction": "receive",
+            "bytes": 33554432,
+            "elapsed_s": 4.01155,
+            "tcp": {
+              "rtt_ms": 6.831,
+              "rttvar_ms": 3.05,
+              "snd_cwnd_segments": 10,
+              "total_retrans": 0
+            }
+          },
+          {
+            "direction": "receive",
+            "bytes": 33554432,
+            "elapsed_s": 9.11474,
+            "tcp": {
+              "rtt_ms": 8.416,
+              "rttvar_ms": 4.164,
+              "snd_cwnd_segments": 10,
+              "total_retrans": 0
+            }
+          },
+          {
+            "direction": "receive",
+            "bytes": 33554432,
+            "elapsed_s": 9.1149,
+            "tcp": {
+              "rtt_ms": 8.127,
+              "rttvar_ms": 4.101,
+              "snd_cwnd_segments": 10,
+              "total_retrans": 0
+            }
+          }
+        ],
+        "ping_during_transfer": {
+          "M1": {
+            "transmitted": 10,
+            "received": 10,
+            "loss_percent": 0.0,
+            "rtt_min_avg_max_mdev_ms": [
+              5.359,
+              250.632,
+              466.444,
+              161.411
+            ]
+          },
+          "gateway": {
+            "transmitted": 10,
+            "received": 10,
+            "loss_percent": 0.0,
+            "rtt_min_avg_max_mdev_ms": [
+              4.315,
+              186.793,
+              379.025,
+              151.14
+            ]
+          }
+        }
+      },
+      {
+        "direction": "transmit",
+        "streams": 1,
+        "bytes": 134217728,
+        "elapsed_s": 5.19399,
+        "aggregate_mbps": 206.73,
+        "client_cpu_one_core_percent": 1.72,
+        "peer_cpu_one_core_percent": 5.59,
+        "flows": [
+          {
+            "direction": "transmit",
+            "bytes": 134217728,
+            "elapsed_s": 5.17792,
+            "tcp": {
+              "rtt_ms": 90.239,
+              "rttvar_ms": 3.115,
+              "snd_cwnd_segments": 1596,
+              "total_retrans": 0
+            }
+          }
+        ],
+        "ping_during_transfer": {
+          "M1": {
+            "transmitted": 10,
+            "received": 10,
+            "loss_percent": 0.0,
+            "rtt_min_avg_max_mdev_ms": [
+              6.615,
+              30.844,
+              98.879,
+              25.176
+            ]
+          },
+          "gateway": {
+            "transmitted": 10,
+            "received": 10,
+            "loss_percent": 0.0,
+            "rtt_min_avg_max_mdev_ms": [
+              2.219,
+              17.754,
+              43.969,
+              11.133
+            ]
+          }
+        }
+      },
+      {
+        "direction": "transmit",
+        "streams": 4,
+        "bytes": 134217728,
+        "elapsed_s": 5.65654,
+        "aggregate_mbps": 189.82,
+        "client_cpu_one_core_percent": 2.26,
+        "peer_cpu_one_core_percent": 10.48,
+        "flows": [
+          {
+            "direction": "transmit",
+            "bytes": 33554432,
+            "elapsed_s": 5.61083,
+            "tcp": {
+              "rtt_ms": 62.844,
+              "rttvar_ms": 7.439,
+              "snd_cwnd_segments": 735,
+              "total_retrans": 0
+            }
+          },
+          {
+            "direction": "transmit",
+            "bytes": 33554432,
+            "elapsed_s": 5.63484,
+            "tcp": {
+              "rtt_ms": 30.827,
+              "rttvar_ms": 5.846,
+              "snd_cwnd_segments": 710,
+              "total_retrans": 2
+            }
+          },
+          {
+            "direction": "transmit",
+            "bytes": 33554432,
+            "elapsed_s": 4.10896,
+            "tcp": {
+              "rtt_ms": 220.208,
+              "rttvar_ms": 27.214,
+              "snd_cwnd_segments": 955,
+              "total_retrans": 2
+            }
+          },
+          {
+            "direction": "transmit",
+            "bytes": 33554432,
+            "elapsed_s": 5.32204,
+            "tcp": {
+              "rtt_ms": 105.905,
+              "rttvar_ms": 5.644,
+              "snd_cwnd_segments": 540,
+              "total_retrans": 0
+            }
+          }
+        ],
+        "ping_during_transfer": {
+          "M1": {
+            "transmitted": 10,
+            "received": 10,
+            "loss_percent": 0.0,
+            "rtt_min_avg_max_mdev_ms": [
+              7.883,
+              65.317,
+              110.536,
+              31.251
+            ]
+          },
+          "gateway": {
+            "transmitted": 10,
+            "received": 10,
+            "loss_percent": 0.0,
+            "rtt_min_avg_max_mdev_ms": [
+              3.414,
+              24.892,
+              59.916,
+              14.926
+            ]
+          }
+        }
+      },
+      {
+        "direction": "both",
+        "streams": 2,
+        "bytes": 134217728,
+        "elapsed_s": 4.7086,
+        "aggregate_mbps": 228.04,
+        "client_cpu_one_core_percent": 2.95,
+        "peer_cpu_one_core_percent": 5.8,
+        "flows": [
+          {
+            "direction": "receive",
+            "bytes": 67108864,
+            "elapsed_s": 3.74328,
+            "tcp": {
+              "rtt_ms": 9.42,
+              "rttvar_ms": 4.064,
+              "snd_cwnd_segments": 10,
+              "total_retrans": 0
+            }
+          },
+          {
+            "direction": "transmit",
+            "bytes": 67108864,
+            "elapsed_s": 4.68649,
+            "tcp": {
+              "rtt_ms": 41.624,
+              "rttvar_ms": 9.662,
+              "snd_cwnd_segments": 2709,
+              "total_retrans": 292
+            }
+          }
+        ],
+        "ping_during_transfer": {
+          "M1": {
+            "transmitted": 10,
+            "received": 10,
+            "loss_percent": 0.0,
+            "rtt_min_avg_max_mdev_ms": [
+              9.534,
+              147.756,
+              269.608,
+              81.0
+            ]
+          },
+          "gateway": {
+            "transmitted": 10,
+            "received": 10,
+            "loss_percent": 0.0,
+            "rtt_min_avg_max_mdev_ms": [
+              3.004,
+              59.009,
+              131.425,
+              44.604
+            ]
+          }
+        }
+      }
+    ],
+    "before": {
+      "interfaces": {
+        "wlp1s0f0": {
+          "rx_bytes": 97042062,
+          "tx_bytes": 72993869,
+          "rx_errors": 0,
+          "tx_errors": 0,
+          "rx_dropped": 468,
+          "tx_dropped": 0
+        }
+      },
+      "host_tcp_retrans_segments": 14,
+      "max_temp_c": 45.712,
+      "cpu_ceiling_khz": [
+        1992000,
+        1980000,
+        1992000
+      ]
+    },
+    "after": {
+      "interfaces": {
+        "wlp1s0f0": {
+          "rx_bytes": 449456250,
+          "tx_bytes": 429544713,
+          "rx_errors": 0,
+          "tx_errors": 0,
+          "rx_dropped": 468,
+          "tx_dropped": 0
+        }
+      },
+      "host_tcp_retrans_segments": 313,
+      "max_temp_c": 46.931,
+      "cpu_ceiling_khz": [
+        1992000,
+        1980000,
+        1992000
+      ]
+    },
+    "network_settings_changed": false,
+    "packet_capture": false,
+    "endpoints": [
+      "M1",
+      "gateway"
+    ],
+    "timing_note": "under-load ping overlaps transfer but can include post-transfer tail",
+    "n1_internal_utilization": "NOT_MEASURED"
+  },
+  "configuration": {
+    "networkmanager": "nmcli tool, version 1.58.1-2",
+    "supplicant": "wpa_supplicant v2.12-hostap_2_12+",
+    "wifi_module_file_sha256": "ba96f7629ff8cba93c3c71f42fcaac8007aacb947d067bb7ba66ed89a1d8b01f",
+    "wireless": {
+      "wlp1s0f0": {
+        "power_save": "off",
+        "signal_dbm": -32.0
+      }
+    },
+    "cpu_ceiling_khz": [
+      1992000,
+      1980000,
+      1992000
+    ],
+    "hottest_sensor_c": 45.728,
+    "linux_uptime_s": 2110.69
+  },
+  "statistics": {
+    "icmp_transmitted": 120,
+    "icmp_received": 120,
+    "m5_sender_flow_retransmissions": 296,
+    "m5_host_tcp_retransmission_delta": 299
+  },
+  "source_sha256": {
+    "tcp-server.py": "b97fedb0eb918df7ef490472fdfd1962929b45d3002289dd594870ffd6eb6523",
+    "tcp-client-template.py": "456bbc2e113c3e13029c1b62edd607fc25ec6cbc4351b1c5dc0b1c0b6f18537a"
+  },
+  "inference": {
+    "parallel_stream_benefit": "NOT_OBSERVED",
+    "application_process_cpu_saturation": "NOT_OBSERVED; kernel/softirq/firmware load not measured",
+    "queueing_under_saturation": "LIKELY; location and cause unresolved",
+    "n1_internal_utilization": "NOT_MEASURED",
+    "network_settings_changed": false
+  },
+  "limitations": [
+    "One short pass, not a long-term stability or maximum-capacity qualification",
+    "Same M1 and AP path; endpoint radio topology not isolated",
+    "Under-load ping can include post-transfer tail",
+    "TCP_INFO is sampled at flow end; M5 receiver ACK-side info does not measure M1 sender retransmissions",
+    "Host TCP retransmission delta includes SSH/control traffic",
+    "Temperature sampled before/after, not continuously in this follow-up",
+    "Original selection time and original overall duration limit are not attested; explicit owner requested this short extension",
+    "qdisc snapshot unavailable after SSH became unreachable; no reconnect or service rearm"
+  ],
+  "return_to_macintosh_hd": "PENDING",
+  "cleanup": {
+    "tcp_followup_peer_stopped": true,
+    "temporary_ssh_port_closed": true,
+    "ephemeral_key_files_deleted": [
+      "key",
+      "key.pub",
+      "known_hosts"
+    ],
+    "network_queue_snapshot": "UNAVAILABLE_AFTER_SSH_BECAME_UNAVAILABLE; no retry",
+    "return_to_macintosh_hd": "PENDING"
+  }
+}
