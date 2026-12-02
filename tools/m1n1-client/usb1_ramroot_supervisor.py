@@ -50,13 +50,14 @@ class Profile(NamedTuple):
 BASE = Payload("build/usb1-omarchy-m1/omarchy-base.cpio.zst", 2819350337,
                "7ae349d3597f19bae17638dcc0d6ddf32da843850f08c6e6b57d39fa95564ba0")
 PROFILES = {
-    # The GPU and the internal panel are handed to Linux. Kit v5: the fixed Wi-Fi module.
-    "desktop": Profile(Payload("build/usb1-omarchy-m1/omarchy-kit-v5.bin", 52341401,
-                               "b912dbae3b9f005643a0ee2099fe0e395cee1d38de8f6fde4f96aaa3d00679c0"),
+    # The GPU and the internal panel are handed to Linux. Kit v6: the fixed Wi-Fi module and
+    # the matched baseline tool.
+    "desktop": Profile(Payload("build/usb1-omarchy-m1/omarchy-kit-v6.bin", 54099717,
+                               "1a80d27fccae258fa4098558dbb9024cffab5074961a25f275fadb5ae5554573"),
                        BASE, 20937568),
     # Fallback with the same root: the firmware's picture stays and rendering is in software.
-    "framebuffer": Profile(Payload("build/usb1-omarchy-m1/omarchy-kit-v5-framebuffer.bin", 52341367,
-                                   "cdfb1c51a4947769627b974ffefdab98ee9c8a7934df8d36099d3bfdf7affabf"),
+    "framebuffer": Profile(Payload("build/usb1-omarchy-m1/omarchy-kit-v6-framebuffer.bin", 54099683,
+                                   "9392f675822a8de3bd7b9250718e69094bc5ad268ba7c5e5ebd70f339d5975c5"),
                            BASE, 20937534),
 }
 OMARCHY = PROFILES["desktop"]

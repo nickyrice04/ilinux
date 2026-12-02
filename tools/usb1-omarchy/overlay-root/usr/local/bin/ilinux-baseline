@@ -1,0 +1,222 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: MIT
+"""Matched performance baseline for the J716c RAM session, in one command (about 10 minutes).
+
+  ilinux-baseline
+
+Runs the same test list as the macOS baseline (benchmarks/native-parity-set.txt): CPU, memory
+and OpenGL, then the same power phases: total system power from the SMC during a minute idle and
+a minute each of 1- and 18-thread FMA. It runs twice: as booted (CPU ceiling near 2 GHz), then
+at the full frequency range if the temperature sensors answer. The ceiling goes back to the safe value at the end, whatever
+happens. Results go to ~/ilinux-baseline-<time>/, with a comparison against the macOS run.
+Close other programs first; keep the screen brightness where it is.
+"""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import threading
+import time
+
+BENCH = Path("/usr/local/lib/ilinux/bench")
+sys.path.insert(0, str(BENCH))
+import native_parity  # noqa: E402  (installed next to the binaries)
+
+STOP_AT_C = 100.0  # stop launching tests and restore the safe ceiling at this temperature
+TEST_TIMEOUT = 300
+
+
+def read(path, default=""):
+    try:
+        return Path(path).read_text().strip()
+    except OSError:
+        return default
+
+
+def sensors():
+    """[(kind, label, path)] for the SMC's temperature, power and fan inputs."""
+    found = []
+    for hw in sorted(Path("/sys/class/hwmon").glob("hwmon*")):
+        name = read(hw / "name")
+        for path in sorted(hw.glob("*_input")):
+            kind = path.name.split("_")[0].rstrip("0123456789")
+            if kind in ("temp", "power", "fan", "in", "curr"):
+                label = read(path.with_name(path.name.replace("_input", "_label")), f"{name} {path.name}")
+                found.append((kind, label, path))
+    return found
+
+
+def value(path):
+    try:
+        return int(read(path, "x"))
+    except ValueError:
+        return None
+
+
+class Sampler(threading.Thread):
+    """Once a second: total system power, the hottest sensor and each cluster's frequency."""
+
+    def __init__(self, out):
+        super().__init__(daemon=True)
+        self.out, self.label, self.too_hot, self.hottest = out, None, False, 0.0
+        self.stop = threading.Event()
+        all_sensors = sensors()
+        self.power = [p for k, l, p in all_sensors if k == "power" and "total system" in l.lower()]
+        self.temps = [p for k, l, p in all_sensors if k == "temp"]
+        self.policies = sorted(Path("/sys/devices/system/cpu/cpufreq").glob("policy*"))
+
+    def run(self):
+        while not self.stop.is_set():
+            temps = [v / 1000 for v in (value(p) for p in self.temps) if v is not None]
+            hottest = max(temps) if temps else 0.0
+            self.hottest = max(self.hottest, hottest)
+            if hottest >= STOP_AT_C:
+                self.too_hot = True
+            if self.label:
+                watts = value(self.power[0]) if self.power else None
+                row = {"label": self.label, "t": round(time.time(), 1),
+                       "system_mw": round(watts / 1000) if watts is not None else None,
+                       "max_temp_c": round(hottest, 1),
+                       "cluster_mhz": [(value(p / "scaling_cur_freq") or 0) // 1000 for p in self.policies]}
+                with self.out.open("a") as stream:
+                    stream.write(json.dumps(row) + "\n")
+            self.stop.wait(1.0)
+
+
+def environment():
+    policies = {}
+    for p in sorted(Path("/sys/devices/system/cpu/cpufreq").glob("policy*")):
+        policies[p.name] = {k: read(p / k) for k in ("affected_cpus", "scaling_cur_freq", "scaling_min_freq",
+                                                     "scaling_max_freq", "cpuinfo_max_freq", "scaling_governor")}
+    supplies = {}
+    for s in sorted(Path("/sys/class/power_supply").glob("*")):
+        supplies[s.name] = {k: read(s / k) for k in ("type", "status", "capacity", "online", "power_now")
+                            if (s / k).exists()}
+    return {"date": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "kernel": os.uname().release,
+            "cmdline": read("/proc/cmdline"), "loadavg": read("/proc/loadavg"),
+            "cpus_online": os.cpu_count(), "cpuidle_driver": read("/sys/devices/system/cpu/cpuidle/current_driver", "none"),
+            "cpufreq": policies, "power_supplies": supplies,
+            "sensors": {f"{k} {l}": value(p) for k, l, p in sensors()},
+            "memory_kb": read("/proc/meminfo").splitlines()[0] if read("/proc/meminfo") else ""}
+
+
+def ceiling(mode):
+    result = subprocess.run(["sudo", "-n", "/usr/local/bin/ilinux-cpu", mode], capture_output=True, text=True)
+    return result.returncode == 0, (result.stdout + result.stderr).strip()
+
+
+def run(sampler, binary, args, out, label=None):
+    if sampler.too_hot:
+        return "skipped: temperature limit"
+    sampler.label = label
+    try:
+        with out.open("a") as stream:
+            child = subprocess.Popen([str(binary), *args], stdout=stream, stderr=subprocess.PIPE, text=True)
+            deadline = time.time() + TEST_TIMEOUT
+            while child.poll() is None:
+                if sampler.too_hot or time.time() > deadline:
+                    child.kill()
+                    child.wait()
+                    return "stopped: " + ("temperature limit" if sampler.too_hot else "time limit")
+                time.sleep(0.2)
+            error = child.stderr.read()
+        if child.returncode:
+            return f"failed ({child.returncode}): {error.strip()[:160]}"
+        return "ok"
+    finally:
+        sampler.label = None
+
+
+def idle(sampler, seconds=60):
+    sampler.label = "idle-60s"
+    deadline = time.time() + seconds
+    while time.time() < deadline and not sampler.too_hot:
+        time.sleep(0.5)
+    sampler.label = None
+
+
+# The power phases of benchmarks/native_parity.POWER_PHASES, in the same order as on macOS.
+POWER_LOADS = (("fma-1t-60s", ["fma", "-t", "1", "-s", "60", "-r", "1"]),
+               ("fma-18t-60s", ["fma", "-t", "18", "-s", "60", "-r", "1"]))
+
+
+def main():
+    if len(sys.argv) > 1:
+        print(__doc__.strip())
+        return 0 if sys.argv[1] in ("-h", "--help") else 2
+    out = Path.home() / time.strftime("ilinux-baseline-%Y%m%d-%H%M%S")
+    work = out / "bin"
+    work.mkdir(parents=True)
+    tests = [line.split() for line in (BENCH / "native-parity-set.txt").read_text().splitlines()
+             if line.strip() and not line.startswith("#")]
+    binaries = {"cpubench": BENCH / "cpubench", "membench": BENCH / "membench", "glbench": work / "glbench"}
+    built = subprocess.run(["cc", "-O2", str(BENCH / "glbench.c"), "-o", str(work / "glbench"), "-lEGL", "-lOpenGL"],
+                           capture_output=True, text=True)
+    notes = [] if built.returncode == 0 else ["glbench did not build: " + built.stderr.strip()[:200]]
+    (out / "env-start.json").write_text(json.dumps(environment(), indent=1) + "\n")
+    print(f"Baseline run, about 10 minutes. Results: {out}")
+    status = {}
+    sampler = None
+    try:
+        for phase, mode in (("capped", "safe"), ("full", "full")):
+            ok, said = ceiling(mode)
+            notes.append(f"{phase}: ilinux-cpu {mode}: {'ok' if ok else 'refused'}")
+            if not ok:
+                notes.append(said[:300])
+                if phase == "full":
+                    break
+            directory = out / phase
+            directory.mkdir()
+            sampler = Sampler(directory / "power.jsonl")
+            sampler.start()
+            chosen = tests if phase == "full" else [t for t in tests if t[0] == "cpubench" and
+                                                   " ".join(t[1:]) in ("freq -t 1 -r 5", "fma -t 1 -r 5", "fma -t 18 -r 5")]
+            for test in chosen:
+                program, args = test[0], test[1:]
+                if program not in binaries or (program == "glbench" and built.returncode):
+                    continue
+                target = {"cpubench": "cpu.jsonl", "membench": "mem.jsonl", "glbench": "gpu-gl.jsonl"}[program]
+                print(f"[{phase}] {program} {' '.join(args)}")
+                status[f"{phase}: {program} {' '.join(args)}"] = run(sampler, binaries[program], args, directory / target)
+                time.sleep(2)
+            print(f"[{phase}] power: a minute idle, then a minute each of 1- and 18-thread load ...")
+            time.sleep(20)
+            idle(sampler)
+            loads = POWER_LOADS if phase == "full" else POWER_LOADS[1:]
+            for label, args in loads:
+                status[f"{phase}: power {label}"] = run(sampler, binaries["cpubench"], args,
+                                                        directory / "power-runs.jsonl", label)
+                time.sleep(20)
+            sampler.stop.set()
+            sampler.join(timeout=3)
+            if sampler.too_hot:
+                notes.append(f"{phase}: stopped at the temperature limit ({sampler.hottest:.0f} C)")
+                break
+    finally:
+        if sampler is not None:
+            sampler.stop.set()
+        ok, said = ceiling("safe")
+        notes.append(f"end: ilinux-cpu safe: {'ok' if ok else 'refused: ' + said[:200]}")
+    (out / "env-end.json").write_text(json.dumps(environment(), indent=1) + "\n")
+    (out / "status.json").write_text(json.dumps({"tests": status, "notes": notes}, indent=1) + "\n")
+
+    reference = BENCH / "macos-reference.json"
+    mac = {k: tuple(v) for k, v in json.loads(reference.read_text()).items()} if reference.is_file() else {}
+    lines = []
+    for phase in ("capped", "full"):
+        if (out / phase).is_dir():
+            lines += [f"== {phase} (Linux) vs macOS", native_parity.table(mac, native_parity.metrics(out / phase)), ""]
+    failed = {k: v for k, v in status.items() if v != "ok"}
+    lines += ["== notes"] + notes + [f"{k}: {v}" for k, v in failed.items()]
+    text = "\n".join(lines) + "\n"
+    (out / "summary.txt").write_text(text)
+    print(text)
+    print(f"Everything is in {out}  (summary.txt first)")
+    shutil.rmtree(work, ignore_errors=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

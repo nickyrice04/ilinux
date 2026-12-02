@@ -1,0 +1,18 @@
+{"bench":"gpu","families":["apple7","apple8","apple9","metal3","apple10","metal4"],"max_buffer_GB":86.586540032000002,"max_threads_per_threadgroup":1024,"name":"Apple M5 Max","recommended_max_working_set_GB":115.448725504,"test":"info","unified_memory":true}
+{"bench":"gpu","best":14.907958434418481,"median":14.854411122786336,"test":"fma_f32","unit":"TFLOP\/s"}
+{"bench":"gpu","best":17.706261584761496,"median":17.668627596042931,"test":"fma_f16","unit":"TFLOP\/s"}
+{"bench":"gpu","best":548.22954283462968,"bytes_moved":2147483648,"median":546.3176548879602,"test":"copy_bw_shared","unit":"GB\/s"}
+{"bench":"gpu","best":575.9773759464133,"median":518.47582193388621,"test":"read_bw_shared","unit":"GB\/s"}
+{"bench":"gpu","best":550.75451536258947,"bytes_moved":2147483648,"median":550.29583759131458,"test":"copy_bw_private","unit":"GB\/s"}
+{"bench":"gpu","best":575.66857556363721,"median":523.95754156723842,"test":"read_bw_private","unit":"GB\/s"}
+{"bench":"gpu","best":14.909845245152859,"median":14.90304149592116,"n":2048,"test":"mps_gemm_f32","unit":"TFLOP\/s"}
+{"bench":"gpu","best":15.063591491788152,"median":14.839915884648528,"n":4096,"test":"mps_gemm_f32","unit":"TFLOP\/s"}
+{"bench":"gpu","best":13.944046888991693,"median":13.794594072762999,"n":8192,"test":"mps_gemm_f32","unit":"TFLOP\/s"}
+{"bench":"gpu","best":62.644286085174514,"median":56.424757244335524,"n":2048,"test":"mps_gemm_f16","unit":"TFLOP\/s"}
+{"bench":"gpu","best":58.568255814704585,"median":57.329805984728935,"n":4096,"test":"mps_gemm_f16","unit":"TFLOP\/s"}
+{"bench":"gpu","best":54.787250216007081,"median":54.04112034892335,"n":8192,"test":"mps_gemm_f16","unit":"TFLOP\/s"}
+{"bench":"gpu","best":44.768434924352384,"median":43.383687849740241,"n":4096,"test":"mpsgraph_matmul_f16","timing":"wall (includes submit + sync)","unit":"TFLOP\/s"}
+{"bench":"gpu","best":46.103951077972049,"median":44.078662815676978,"n":4096,"test":"mpsgraph_matmul_bf16","timing":"wall (includes submit + sync)","unit":"TFLOP\/s"}
+{"bench":"gpu","best":12.196226683382667,"median":12.018111835538162,"n":4096,"test":"mpsgraph_matmul_f32","timing":"wall (includes submit + sync)","unit":"TFLOP\/s"}
+{"bench":"gpu","median":131.125,"min":83.957999999999998,"p99":239.333,"test":"dispatch_roundtrip_latency","unit":"us"}
+{"bench":"gpu","blit_cost_ms_per_GiB_median":3.9148750001913868,"blit_shared_to_private_GBps_median":274.27231366199635,"buffer_GiB":1,"cpu_memset_shared_1thread_GBps":102.54447732437346,"note":"zero-copy (shared storage) avoids the blit entirely on unified memory","test":"unified_memory"}

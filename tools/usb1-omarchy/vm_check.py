@@ -47,7 +47,7 @@ ExecStartPre=/usr/bin/sleep 20
 ExecStart=/usr/local/lib/ilinux-usb1-smoke/vm-smoke.sh
 StandardOutput=journal+console
 StandardError=journal+console
-TimeoutStartSec=180s
+TimeoutStartSec=420s
 """
 WANTS = "etc/systemd/system/graphical.target.wants/ilinux-usb1-smoke.service"
 
@@ -96,7 +96,7 @@ def main():
                        "--no-net", "--kernel", str(kit_tools.IMAGE), "--initrd", str(initrd), "--cmdline",
                        bootargs.replace("console=tty0 earlycon keep_bootcon", "console=hvc0")
                        + " ilinux.vm_smoke=1 systemd.show_status=1 panic=20"]
-            code = host.launch(command, out / "console.log", 420)
+            code = host.launch(command, out / "console.log", 660)
         finally:
             initrd.unlink()
         lines = (out / "console.log").read_text(errors="replace").splitlines()

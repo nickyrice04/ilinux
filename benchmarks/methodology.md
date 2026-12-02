@@ -33,6 +33,15 @@ subsystem. Every run is reproducible from this repository.
    parity" unless the kernel and precision match. Where they cannot match,
    the scorecard says so.
 
+## Native parity set (December 2026)
+
+[`native-parity-set.txt`](native-parity-set.txt) lists the tests for macOS against native Linux
+on the J716c. [`macos/run_native_parity.sh`](macos/run_native_parity.sh) and the session's
+`ilinux-baseline` both read it, so both systems run the same commands in the same order, with
+no QoS or pinning. Power phases are the same on both (a minute idle and a minute each of 1-
+and 18-thread FMA). [`native_parity.py`](native_parity.py) extracts the metrics and the parity
+percentages from either side's results.
+
 ## Test catalogue
 
 ### CPU (`cpubench`)

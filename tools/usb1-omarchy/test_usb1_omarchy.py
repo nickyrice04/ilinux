@@ -40,6 +40,10 @@ def load_script(name, path):
 
 
 wifi_report = load_script("ilinux_wifi_report", HERE / "overlay-root/usr/local/bin/ilinux-wifi-report")
+_spec = importlib.util.spec_from_file_location("native_parity", ROOT / "benchmarks/native_parity.py")
+native_parity = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(native_parity)
+FAKE_BENCH = [(name, mode, b"\x7fELF fake" if pin else b"text") for name, (_, mode, pin) in build_kit.BENCH_FILES.items()]
 FAKE_MODULE = b"\x7fELF" + b"\0" * 60 + b"vermagic=" + build_kit.RELEASE.encode() + b" SMP preempt mod_unload aarch64\0"
 
 
@@ -246,9 +250,10 @@ def read_newc(data):
 class Archive(unittest.TestCase):
     def setUp(self):
         # The private rebuilt module is not on every machine; the archive logic is tested with a stand-in.
-        patcher = patch.object(build_kit, "wifi_module", return_value=FAKE_MODULE)
-        patcher.start()
-        self.addCleanup(patcher.stop)
+        for name, value in (("wifi_module", FAKE_MODULE), ("bench_files", FAKE_BENCH)):
+            patcher = patch.object(build_kit, name, return_value=value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
 
     def test_round_trip_and_fixed_metadata(self):
         wanted = [("d", stat.S_IFDIR | 0o755, b""), ("d/file", stat.S_IFREG | 0o640, b"hello"),
@@ -377,6 +382,67 @@ class WifiModule(unittest.TestCase):
         self.assertTrue(receipt["image_identical_to_pinned"])
         self.assertEqual(receipt["replaced"], build_kit.WIFI_MODULE.split(build_kit.RELEASE + "/", 1)[1])
         build_kit.wifi_module()
+
+
+class Baseline(unittest.TestCase):
+    def test_programs_are_pinned_and_text_files_come_from_the_repository(self):
+        pinned = {name for name, (_, _, pin) in build_kit.BENCH_FILES.items() if pin is not None}
+        self.assertEqual(pinned, {build_kit.BENCH_DIR + "/cpubench", build_kit.BENCH_DIR + "/membench"})
+        for name, (source, mode, pin) in build_kit.BENCH_FILES.items():
+            self.assertEqual(mode, 0o755 if pin else 0o644)
+            if pin is None:
+                self.assertTrue(source.is_relative_to(ROOT / "benchmarks"), name)
+        with tempfile.TemporaryDirectory() as base:
+            program = Path(base) / "cpubench"
+            program.write_bytes(b"\x7fELF program")
+            files = {build_kit.BENCH_DIR + "/cpubench": (program, 0o755, hashlib.sha256(b"\x7fELF program").hexdigest())}
+            with patch.object(build_kit, "BENCH_FILES", files):
+                self.assertEqual(build_kit.bench_files()[0][2], b"\x7fELF program")
+                program.write_bytes(b"\x7fELF changed")
+                with self.assertRaisesRegex(ValueError, "differs from its pin"):
+                    build_kit.bench_files()
+
+    def test_both_systems_read_the_same_test_list(self):
+        listed = [line.split()[0] for line in (ROOT / "benchmarks/native-parity-set.txt").read_text().splitlines()
+                  if line.strip() and not line.startswith("#")]
+        self.assertEqual(set(listed), {"cpubench", "membench", "glbench"})
+        runner = (ROOT / "benchmarks/macos/run_native_parity.sh").read_text()
+        tool = (HERE / "overlay-root/usr/local/bin/ilinux-baseline").read_text()
+        for text in (runner, tool):
+            self.assertIn("native-parity-set.txt", text)
+        for label in native_parity.POWER_PHASES:
+            self.assertIn(label, runner)
+            self.assertIn(label, tool)
+        self.assertIn('fma -t 18 -s 60 -r 1', runner)
+        self.assertIn('"fma", "-t", "18", "-s", "60", "-r", "1"', tool)
+        self.assertIn("-O3 -mcpu=apple-m4 -pthread", runner)
+        self.assertIn("-O3 -mcpu=apple-m4 -pthread", (ROOT / "virtualization/jobs/102-native-bench-build/run.sh").read_text())
+
+    def test_metrics_and_parity(self):
+        with tempfile.TemporaryDirectory() as base:
+            mac, linux = Path(base) / "mac", Path(base) / "linux"
+            for run, fma, triad, lat, idle in ((mac, 120.0, 140.0, 110.0, 8000), (linux, 60.0, 70.0, 220.0, 16000)):
+                run.mkdir()
+                (run / "cpu.jsonl").write_text(json.dumps({"bench": "cpu", "kernel": "fma", "threads": 1,
+                                                           "unit": "GFLOP/s", "aggregate_median": fma}) + "\nnot json\n")
+                (run / "mem.jsonl").write_text("\n".join(json.dumps(r) for r in (
+                    {"bench": "mem", "test": "stream_triad", "threads": 18, "unit": "GB/s", "median": triad},
+                    {"bench": "mem", "test": "latency_random_chase", "dit": 0, "size_KiB": 16, "unit": "ns", "best": 1.0},
+                    {"bench": "mem", "test": "latency_random_chase", "dit": 0, "size_KiB": 2097152, "unit": "ns", "best": lat})))
+                # 60 samples; only the last 25 s count, so the stale first half does not.
+                (run / "power.jsonl").write_text("\n".join(json.dumps({"label": "idle-60s", "t": 1000 + s,
+                                                                       "system_mw": (idle if s >= 35 else 99999)})
+                                                           for s in range(60)))
+            m, l = native_parity.metrics(mac), native_parity.metrics(linux)
+            self.assertEqual(m["cpu fma 1t"], (120.0, "GFLOP/s"))
+            self.assertEqual(l["mem latency 2048MiB"], (220.0, "ns"))
+            self.assertEqual(l["power idle W"], (16.0, "W"))
+            self.assertEqual(native_parity.parity("cpu fma 1t", 120.0, 60.0), 50.0)
+            self.assertEqual(native_parity.parity("mem latency 2048MiB", 110.0, 220.0), 50.0)
+            self.assertIsNone(native_parity.parity("power idle W", 8.0, 16.0))
+            table = native_parity.table(m, l)
+            self.assertIn("cpu fma 1t", table)
+            self.assertRegex(table, r"cpu fma 1t .* 50%")
 
 
 class WifiReport(unittest.TestCase):
@@ -514,7 +580,7 @@ class DeviceTree(unittest.TestCase):
             desktop_dt.transform(desktop_dt.fdt.encode(root, reservations, boot))
 
     def test_built_kits_carry_these_trees(self):
-        for graphics, directory in (("accelerated", "usb1-omarchy-kit-v5"), ("framebuffer", "usb1-omarchy-kit-v5-framebuffer")):
+        for graphics, directory in (("accelerated", "usb1-omarchy-kit-v6"), ("framebuffer", "usb1-omarchy-kit-v6-framebuffer")):
             manifest = ROOT / "build" / directory / "manifest.json"
             if not manifest.is_file():
                 self.skipTest("private kits not on this machine")

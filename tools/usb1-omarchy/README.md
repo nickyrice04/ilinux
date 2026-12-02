@@ -63,6 +63,7 @@ Only the listed words are accepted. None of them names a storage device.
 | --- | --- |
 | `usr/lib/firmware/apple/…` | Wi-Fi/Bluetooth and trackpad firmware. |
 | `…/centauri/t6050/apple_centauri_t6050.ko` (replaced) | The Wi-Fi driver rebuilt with eight upstream NetworkManager fixes by [job 101](../../virtualization/jobs/101-centauri-wifi-fix/README.md). The kernel and every other module are unchanged. |
+| `ilinux-baseline`, `usr/local/lib/ilinux/bench/` | The matched performance baseline: the same CPU, memory, OpenGL and power tests as the macOS run, as booted and at full frequency, compared with the macOS reference on the spot. The two programs come from [job 102](../../virtualization/jobs/102-native-bench-build/run.sh); the other files from `benchmarks/`. |
 | `ilinux-wifi-report`, `usr/share/ilinux/wifi-module.sha256` | One-command Wi-Fi diagnosis: driver identity, capabilities, profile security, the saved network's security in the scan cache and the relevant log lines, with network names and addresses replaced. `ilinux-wifi-report retry` retries with debug logging. |
 | `etc/environment` (replaced) | Removes the proxy settings of the USB-tethered sessions. |
 | `etc/systemd/system/omarchy-provision-hardware.service` (replaced) | The image's first-boot hardware setup would run before the login screen with no time limit. It now needs `ilinux.omarchy_provision=1`. Its queue is untouched. |

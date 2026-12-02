@@ -1,5 +1,13 @@
 # Performance Parity Scorecard
 
+**New macOS reference, December 2, 2026:** the matched native set
+([`benchmarks/native-parity-set.txt`](../benchmarks/native-parity-set.txt)) ran on this Mac in
+High Power mode on AC. The results are in
+[`results/macos-2026-12-02-native-parity`](../benchmarks/results/macos-2026-12-02-native-parity/)
+and summarized in the [kit v6 note](../native/boot/26b131-usb1-omarchy-kit-v6.md#the-macos-reference-measured-today).
+The J716c session's `ilinux-baseline` runs the same commands; its first native results come
+with the kit v6 boot. They replace the Low Power Mode reference below as the parity target.
+
 **Status update, November 15, 2026:** 31AP now passes real Recovery collection,
 initial admission and read-only mount cleanup. It ran in Recovery, not Linux,
 and adds no performance results to this scorecard. The prior single-core

@@ -1,0 +1,6 @@
+{"bench":"glbench-info","renderer":"Apple M5 Max","version":"4.1 Metal - 90.5"}
+{"bench":"glbench","test":"alu","value":1.265e+04,"unit":"GFLOPS","iterations":820,"seconds":2.007,"size":"2592x1458"}
+{"bench":"glbench","test":"fill_blend","value":206.1,"unit":"Gpix/s","iterations":109056,"seconds":2.000,"size":"2592x1458"}
+{"bench":"glbench","test":"draw_calls","value":2.546,"unit":"Mdraws/s","iterations":5100000,"seconds":2.003,"size":"2592x1458"}
+{"bench":"glbench","test":"tex_upload","value":49.81,"unit":"GB/s","iterations":5940,"seconds":2.001,"size":"2592x1458"}
+{"bench":"glbench","test":"readback","value":11.51,"unit":"GB/s","iterations":1928,"seconds":2.001,"size":"2592x1458"}

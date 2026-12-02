@@ -367,9 +367,9 @@ class Profiles(unittest.TestCase):
 
     def test_pinned_kits_parse_to_their_pinned_layout(self):
         # M1 keeps the kits where the profile says; M5 keeps them where the builder wrote them.
-        places = {"desktop": ("build/usb1-omarchy-m1/omarchy-kit-v5.bin", "build/usb1-omarchy-kit-v5/omarchy-kit.bin"),
-                  "framebuffer": ("build/usb1-omarchy-m1/omarchy-kit-v5-framebuffer.bin",
-                                  "build/usb1-omarchy-kit-v5-framebuffer/omarchy-kit.bin")}
+        places = {"desktop": ("build/usb1-omarchy-m1/omarchy-kit-v6.bin", "build/usb1-omarchy-kit-v6/omarchy-kit.bin"),
+                  "framebuffer": ("build/usb1-omarchy-m1/omarchy-kit-v6-framebuffer.bin",
+                                  "build/usb1-omarchy-kit-v6-framebuffer/omarchy-kit.bin")}
         checked = 0
         for name, profile in supervisor.PROFILES.items():
             for place in places[name]:

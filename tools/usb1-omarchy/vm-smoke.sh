@@ -92,6 +92,27 @@ runuser -u omarchy -- env HOME=/run/ilinux-usb1-smoke-wifi /usr/local/bin/ilinux
 grep -q 'no Wi-Fi interface' /run/wifi-report.out
 grep -q 'fixed module from this kit: yes' /run/ilinux-usb1-smoke-wifi/ilinux-wifi-report.txt
 test "$(stat -c '%a' /run/ilinux-usb1-smoke-wifi/ilinux-wifi-report.txt)" = 600
+# The baseline tool runs end to end. The VM has no frequency driver or SMC, so only the capped
+# phase runs, the full phase is refused, and the safe ceiling is restored at the end.
+install -d -m 0700 -o omarchy -g "$(id -gn omarchy)" /run/ilinux-usb1-smoke-baseline
+runuser -u omarchy -- env HOME=/run/ilinux-usb1-smoke-baseline /usr/local/bin/ilinux-baseline > /run/baseline.out 2>&1
+tail -20 /run/baseline.out
+result=$(ls -d /run/ilinux-usb1-smoke-baseline/ilinux-baseline-*)
+grep -q '"kernel":"fma"' "$result/capped/cpu.jsonl"
+grep -q '"kernel":"freq"' "$result/capped/cpu.jsonl"
+grep -q 'full: ilinux-cpu full: refused' "$result/status.json"
+grep -q 'end: ilinux-cpu safe' "$result/status.json"
+grep -q 'cpu fma 18t' "$result/summary.txt"
+test ! -e "$result/bin"
+say "baseline tool ran: $(grep -c . "$result/capped/cpu.jsonl") CPU results"
+# glbench builds against the root's EGL and OpenGL. Drawing needs a GL 4.1 driver, which the
+# VM may not offer; the result is reported, not required.
+cc -O2 /usr/local/lib/ilinux/bench/glbench.c -o /run/glbench -lEGL -lOpenGL
+if GLB_W=256 GLB_H=256 timeout 60 /run/glbench alu > /run/glbench.out 2>&1; then
+    say "glbench in the VM: $(head -1 /run/glbench.out)"
+else
+    say "glbench in the VM did not draw: $(tail -1 /run/glbench.out)"
+fi
 # Every driver this image relies on resolves against the running kernel.
 for module in aurora appledrm apple_centauri_t6050 btcentauri_t6050 apple-soc-cpufreq macsmc-hwmon macsmc-power; do
     modprobe --show-depends "$module" >/dev/null

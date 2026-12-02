@@ -46,7 +46,8 @@ WIFI_MODULE_SHA256 = "ba96f7629ff8cba93c3c71f42fcaac8007aacb947d067bb7ba66ed89a1
 # Directories the base root does not have. An existing directory is never listed: the kernel
 # would reset its mode and owner to the values given here.
 NEW_DIRECTORIES = ("usr/lib/firmware/apple", "usr/lib/firmware/apple/centauri",
-                   "etc/systemd/system/bluetooth.target.wants", "etc/systemd/sleep.conf.d")
+                   "etc/systemd/system/bluetooth.target.wants", "etc/systemd/sleep.conf.d",
+                   "usr/local/lib/ilinux/bench")
 # Path in the root -> (mode, path under overlay-root/)
 # Every file under overlay-root/ appears here with its mode: nothing is picked up by accident.
 PUBLIC_FILES = {
@@ -54,6 +55,7 @@ PUBLIC_FILES = {
     "usr/local/bin/ilinux-hw-report": 0o755,
     "usr/local/bin/ilinux-battery": 0o755,
     "usr/local/bin/ilinux-wifi-report": 0o755,
+    "usr/local/bin/ilinux-baseline": 0o755,
     "usr/local/lib/ilinux/session-setup": 0o755,
     "usr/share/ilinux/build-info.txt": 0o644,
     "usr/share/ilinux/session-account": 0o644,
@@ -73,6 +75,21 @@ REPLACED = ("etc/environment", "etc/systemd/system/omarchy-provision-hardware.se
             "usr/share/ilinux/build-info.txt", WIFI_MODULE)
 # Written by the builder, not kept under overlay-root/.
 GENERATED = ("usr/share/ilinux/wifi-module.sha256",)
+# The matched baseline (ilinux-baseline): root path -> (source, mode, pinned SHA-256 or None for a
+# repository file). The two programs come from virtualization/jobs/102-native-bench-build.
+BENCH_DIR = "usr/local/lib/ilinux/bench"
+BENCH_BUILD = ROOT / "build/native-bench-v4/job/out"
+BENCH_FILES = {
+    BENCH_DIR + "/cpubench": (BENCH_BUILD / "cpubench", 0o755,
+                              "36e2fb7a4d31ebcc8a1d50963267f5b5ffdbd73a840a661d1e5a5d010ab7b87a"),
+    BENCH_DIR + "/membench": (BENCH_BUILD / "membench", 0o755,
+                              "1dc54d9bda8e32d2d6db661cfece3593bfb9cb013ba2ab86ede8c230daab915e"),
+    BENCH_DIR + "/glbench.c": (ROOT / "benchmarks/src/glbench.c", 0o644, None),
+    BENCH_DIR + "/native-parity-set.txt": (ROOT / "benchmarks/native-parity-set.txt", 0o644, None),
+    BENCH_DIR + "/native_parity.py": (ROOT / "benchmarks/native_parity.py", 0o644, None),
+    BENCH_DIR + "/macos-reference.json":
+        (ROOT / "benchmarks/results/macos-2026-12-02-native-parity/reference.json", 0o644, None),
+}
 # Path in the root -> path under the private firmware directory
 FIRMWARE_FILES = {
     "usr/lib/firmware/apple/centauri/j716c-ftab.bin": "apple/centauri/j716c-ftab.bin",
@@ -145,6 +162,20 @@ def wifi_module(path=None):
     return data
 
 
+def bench_files():
+    """[(root path, mode, data)] for the baseline tool, each checked against its pin."""
+    found = []
+    for name, (source, mode, pin) in BENCH_FILES.items():
+        require(source.is_file() and not source.is_symlink(), "baseline file missing: " + str(source.name))
+        data = source.read_bytes()
+        require(0 < len(data) < 8 << 20, "unexpected baseline file size: " + name)
+        if pin is not None:
+            require(hashlib.sha256(data).hexdigest() == pin, "baseline program differs from its pin: " + name)
+            require(data[:4] == b"\x7fELF", "baseline program is not an ELF file: " + name)
+        found.append((name, mode, data))
+    return found
+
+
 def addon_entries(firmware):
     entries = [(name, stat.S_IFDIR | 0o755, b"") for name in NEW_DIRECTORIES]
     overlay = HERE / "overlay-root"
@@ -162,6 +193,8 @@ def addon_entries(firmware):
         require(path.is_file() and not path.is_symlink() and 0 < path.stat().st_size <= 64 << 20,
                 "firmware file missing: " + source)
         entries.append((name, stat.S_IFREG | 0o644, path.read_bytes()))
+    for name, mode, data in bench_files():
+        entries.append((name, stat.S_IFREG | mode, data))
     module = wifi_module()
     entries.append((WIFI_MODULE, stat.S_IFREG | 0o644, module))
     entries.append((GENERATED[0], stat.S_IFREG | 0o644,
