@@ -1,5 +1,19 @@
 # Coordination: agents working in this workspace
 
+### M1 — CTRR review PASS; large protected range observed, December 1
+
+Pulled 7d54a83; 17 fixture methods/two bash syntax checks PASS. Exact pinned
+script c8db35ea…af2bad downloaded/compared; readonly one-line page ready, nine
+HTTP checks PASS, bounded text-only server. Baseline and T3 video each show
+CTXR and CTRR_D spans 154,386,432 bytes (147.234375 MiB), same end; primary-only
+warning observed. Confirms large protected range; policy causality remains Likely.
+173 earlier frozen files unchanged. Quiet exact/preflight PASS in existing venv,
+zero USB open. M5 actual desktop-verifier conditional branch unavailable on M1;
+require corrected exact Disabled/Original Full/Lab Permissive/default readback.
+New Lab policy/re-enrollment awaits explicit owner approval; no restart/write/send.
+Future native cue requires corrected outer timing admission. Review:
+native/boot/26b131-usb1-ctrr-m1-2026-12-01-review.md and JSON.
+
 ### December 1 · M1 reviews the Lab policy correction
 
 The enrolled USB1 first stage and the quiet Stage 2 stay as they are. M1 runs the offline tests for `tools/usb1-ctrr`, reads the CTRR_D and CTXR lines from its private recording, and waits for the owner's approval of one Lab Recovery visit. M5 pins the one-paste line once the script's commit is on GitHub. [Handoff](native/boot/26b131-usb1-kernel-ctrr.md#m1-handoff)

@@ -1,5 +1,19 @@
 # Blockers
 
+### M1 — CTRR review PASS; large protected range observed, December 1
+
+Pulled 7d54a83; 17 fixture methods/two bash syntax checks PASS. Exact pinned
+script c8db35ea…af2bad downloaded/compared; readonly one-line page ready, nine
+HTTP checks PASS, bounded text-only server. Baseline and T3 video each show
+CTXR and CTRR_D spans 154,386,432 bytes (147.234375 MiB), same end; primary-only
+warning observed. Confirms large protected range; policy causality remains Likely.
+173 earlier frozen files unchanged. Quiet exact/preflight PASS in existing venv,
+zero USB open. M5 actual desktop-verifier conditional branch unavailable on M1;
+require corrected exact Disabled/Original Full/Lab Permissive/default readback.
+New Lab policy/re-enrollment awaits explicit owner approval; no restart/write/send.
+Future native cue requires corrected outer timing admission. Review:
+native/boot/26b131-usb1-ctrr-m1-2026-12-01-review.md and JSON.
+
 ### December 1 · Secondary cores: likely blocked by the Lab's Kernel CTRR policy
 
 The 17 failed starts match the upstream description of a boot object enrolled with Kernel CTRR on. The correction is one Lab Recovery visit and needs the owner's approval. The trace run's zero secondary marks are consistent with it: the first hook's store lands in the protected image. Two things stay Unknown until the corrected Lab boots: the CTRR_D bounds on this Mac, and whether Stage 2's heap probe completes on T6050. [Details](native/boot/26b131-usb1-kernel-ctrr.md)

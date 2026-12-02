@@ -1,5 +1,19 @@
 # Decisions Log
 
+### M1 — CTRR review PASS; large protected range observed, December 1
+
+Pulled 7d54a83; 17 fixture methods/two bash syntax checks PASS. Exact pinned
+script c8db35ea…af2bad downloaded/compared; readonly one-line page ready, nine
+HTTP checks PASS, bounded text-only server. Baseline and T3 video each show
+CTXR and CTRR_D spans 154,386,432 bytes (147.234375 MiB), same end; primary-only
+warning observed. Confirms large protected range; policy causality remains Likely.
+173 earlier frozen files unchanged. Quiet exact/preflight PASS in existing venv,
+zero USB open. M5 actual desktop-verifier conditional branch unavailable on M1;
+require corrected exact Disabled/Original Full/Lab Permissive/default readback.
+New Lab policy/re-enrollment awaits explicit owner approval; no restart/write/send.
+Future native cue requires corrected outer timing admission. Review:
+native/boot/26b131-usb1-ctrr-m1-2026-12-01-review.md and JSON.
+
 ### December 1 · Reverse the enabled-CTRR Lab contract
 
 The November 15 requirement that the enrolled Lab read Kernel CTRR Enabled followed an upstream guide that was replaced on November 17. The Lab's target state is now Permissive with Kernel CTRR Disabled, set by `bputil -nc` before `kmutil configure-boot`, as the public installers do. Macintosh HD stays Full. The change takes effect only through an owner-approved Lab Recovery visit. The 27.3 beta firmware route is recorded and not chosen. [Reasons](native/boot/26b131-usb1-kernel-ctrr.md)

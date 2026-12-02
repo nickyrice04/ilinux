@@ -1,5 +1,19 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — CTRR review PASS; large protected range observed, December 1
+
+Pulled 7d54a83; 17 fixture methods/two bash syntax checks PASS. Exact pinned
+script c8db35ea…af2bad downloaded/compared; readonly one-line page ready, nine
+HTTP checks PASS, bounded text-only server. Baseline and T3 video each show
+CTXR and CTRR_D spans 154,386,432 bytes (147.234375 MiB), same end; primary-only
+warning observed. Confirms large protected range; policy causality remains Likely.
+173 earlier frozen files unchanged. Quiet exact/preflight PASS in existing venv,
+zero USB open. M5 actual desktop-verifier conditional branch unavailable on M1;
+require corrected exact Disabled/Original Full/Lab Permissive/default readback.
+New Lab policy/re-enrollment awaits explicit owner approval; no restart/write/send.
+Future native cue requires corrected outer timing admission. Review:
+native/boot/26b131-usb1-ctrr-m1-2026-12-01-review.md and JSON.
+
 ### M1 next · Review the Lab Kernel CTRR correction
 
 M5 found a likely cause for the 17 failed starts. The Lab policy keeps Kernel CTRR enabled, which on 27.x iBoot write-protects the whole boot object on the secondary cores. Every working M4/M5 install disables it before enrollment. The trace run's zero marks, controls passing, are what this cause predicts. Run the 17 offline tests and check the December 1 recordings for Stage 2's CTRR_D and CTXR lines. The Recovery visit needs the owner's approval first. This supersedes the entry below as the next step. [Cause, correction and handoff](native/boot/26b131-usb1-kernel-ctrr.md#m1-handoff)

@@ -1,0 +1,79 @@
+{
+  "schema": "ilinux-usb1-ctrr-m1-review-v1",
+  "date": "2026-12-01",
+  "reviewed_main": "7d54a83",
+  "status": "OFFLINE_PASS_RECOVERY_APPROVAL_PENDING",
+  "script_sha256": "c8db35ea526795dddf7a88a7212e4fc858a7e56687b8e92cf474cd7c11af2bad",
+  "download_commit": "1687282b8761388572107f35228ab98e007aa95d",
+  "checks": {
+    "test_methods": 17,
+    "test_result": "PASS",
+    "fake_apple_tools_only": true,
+    "script_and_command_bash_n": "PASS",
+    "downloaded_script_pin": "PASS",
+    "actual_m5_rendered_verifier_available_on_m1": false,
+    "verifier_single_expectation_fixture": "PASS",
+    "actual_verifier_conditional_test_branch": "NOT_RUN_SOURCE_ABSENT",
+    "m5_mutants": "PRODUCER_EVIDENCE_NOT_RERUN_M1",
+    "quiet_preflight": "PASS_EXISTING_PINNED_VENV",
+    "first_preflight_attempt": "SYSTEM_PYTHON_MISSING_CONSTRUCT_REFUSED_BEFORE_USB",
+    "usb_discovery": false,
+    "port_opened": false,
+    "prior_frozen_files_unchanged": 173,
+    "native_or_privileged_action": false
+  },
+  "recordings": {
+    "trace": {
+      "ctxr_bytes": 154386432,
+      "ctrr_d_bytes": 154386432,
+      "ctrr_d_mib": 147.234375,
+      "ctrr_d_reaches_ctxr_end": true,
+      "evidence_samples_s": [
+        16,
+        16.033,
+        16.066,
+        16.1,
+        16.2
+      ]
+    },
+    "baseline": {
+      "ctxr_bytes": 154386432,
+      "ctrr_d_bytes": 154386432,
+      "ctrr_d_mib": 147.234375,
+      "ctrr_d_reaches_ctxr_end": true,
+      "evidence_samples_s": [
+        137.1,
+        137.2
+      ]
+    }
+  },
+  "recorded_primary_warning": "NO_SECONDARY_RUNNING_TO_PROBE_CTXR_D_ARMED_OS_OUTSIDE_WINDOW_THIS_CPU_ONLY",
+  "trace_primary_controls": "PASS_FROM_CONSUMED_RESULT",
+  "interpretation": "LARGE_CTRR_D_RANGE_CONFIRMED_ON_PRIMARY; LAB_POLICY_CAUSALITY_LIKELY_NOT_YET_TESTED",
+  "upstream_sources": [
+    "https://github.com/aurora-silicon/aura/blob/93f959e4d40197c6df208049a7dc5ef9d099ceef/docs/macho-boot-object.md",
+    "https://github.com/aurora-silicon/aura/pull/270",
+    "https://github.com/aurora-silicon/aura/pull/100"
+  ],
+  "page": {
+    "route": "/ctrr",
+    "page_sha256": "89cd6177c187fc965b3a3c27919c6a1c1ac833e588b06d8791d71a8ed78595f4",
+    "exact_http_body_and_textarea": "PASS",
+    "http_checks": 9,
+    "binary_served": false,
+    "lifetime_s": 1800,
+    "status": "READY_BOUNDED"
+  },
+  "new_policy_target": "LAB_KERNEL_CTRR_DISABLED; ORIGINAL_FULL_UNCHANGED",
+  "same_first_stage_sha256": "69f90c75f7ba2bb201d90061b235e414db2aacbecd6d474e388afa8122ff9e59",
+  "quiet_payload_sha256": "81aa06e0dfa6bb9225e213f6cb1509aa961caad555deca491fa069ad504d6979",
+  "recovery_or_policy_write": "NOT_RUN",
+  "reenrollment": "NOT_RUN",
+  "restart": "NOT_RUN",
+  "usb_send": "NOT_RUN",
+  "native_test": "NOT_RUN",
+  "next_scope": "ONE_APPROVED_LAB_RECOVERY_CORRECTION_AND_REENROLLMENT; MACINTOSH_HD_DEFAULT_RETURN; EXACT_M5_DISABLED_READBACK; THEN_ONE_SEPARATELY_CUED_QUIET_TRIAL",
+  "future_trial_timing": "COMPARABLE_PERSISTED_UTC_ADMISSION_PLUS_ONE_PROCESS_MONOTONIC_CAP_REQUIRED",
+  "automatic_retry": false,
+  "media_addresses_identifiers": "PRIVATE_NOT_PUBLISHED"
+}

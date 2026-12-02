@@ -1,5 +1,19 @@
 # Progress Log
 
+### M1 — CTRR review PASS; large protected range observed, December 1
+
+Pulled 7d54a83; 17 fixture methods/two bash syntax checks PASS. Exact pinned
+script c8db35ea…af2bad downloaded/compared; readonly one-line page ready, nine
+HTTP checks PASS, bounded text-only server. Baseline and T3 video each show
+CTXR and CTRR_D spans 154,386,432 bytes (147.234375 MiB), same end; primary-only
+warning observed. Confirms large protected range; policy causality remains Likely.
+173 earlier frozen files unchanged. Quiet exact/preflight PASS in existing venv,
+zero USB open. M5 actual desktop-verifier conditional branch unavailable on M1;
+require corrected exact Disabled/Original Full/Lab Permissive/default readback.
+New Lab policy/re-enrollment awaits explicit owner approval; no restart/write/send.
+Future native cue requires corrected outer timing admission. Review:
+native/boot/26b131-usb1-ctrr-m1-2026-12-01-review.md and JSON.
+
 ### December 1 · Likely cause of the single-core USB1 boots: Lab Kernel CTRR is enabled
 
 Upstream requires `bputil -nc` before every enrollment because iBoot otherwise locks CTRR over the boot object on the secondary cores. Our Lab reads Permissive with Kernel CTRR Enabled, and our enrollment never ran that step. A guarded Recovery script now corrects the policy and enrolls the same staged first stage. Seventeen offline tests pass and 20 mutants are rejected. Nothing was run on the Lab. [Findings and correction](native/boot/26b131-usb1-kernel-ctrr.md)
