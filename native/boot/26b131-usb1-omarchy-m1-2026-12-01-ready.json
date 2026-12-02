@@ -1,0 +1,126 @@
+{
+  "schema": "ilinux-usb1-omarchy-m1-ready-v1",
+  "date": "2026-12-01",
+  "source_commit": "59ae4e5",
+  "prior_review_commit": "800ff36",
+  "status": "OFFLINE_PASS_NATIVE_READY_AWAITING_FRESH_PHYSICAL_CUE",
+  "private_intake": {
+    "omarchy-kit.bin": {
+      "bytes": 52253425,
+      "sha256": "4343b50628bb427ab36e533dd4ae898fa9a97dac6defab0f6204dc28d71dcc4f",
+      "source_unchanged_during_intake": true,
+      "method": "APFS_CLONE",
+      "private": true
+    },
+    "omarchy-kit-framebuffer.bin": {
+      "bytes": 52253391,
+      "sha256": "43bfae17fa21ba6c87987d4631fe7279124bd842d4d02e2e398bd03023328d43",
+      "source_unchanged_during_intake": true,
+      "method": "APFS_CLONE",
+      "private": true
+    },
+    "omarchy-base.cpio.zst": {
+      "bytes": 2819350337,
+      "sha256": "7ae349d3597f19bae17638dcc0d6ddf32da843850f08c6e6b57d39fa95564ba0",
+      "source_unchanged_during_intake": true,
+      "method": "APFS_CLONE",
+      "private": true
+    }
+  },
+  "content": {
+    "status": "EXACT_KITS_CONTENT_PASS",
+    "profiles": {
+      "desktop": {
+        "kit_bytes": 52253425,
+        "stage2_matches_native_quiet": true,
+        "kernel_sha256": "623256d6cb8eeaf9c718a382a2bce59de7ab0b3ffb7c2d399cffc4a979292eae",
+        "head_bytes": 20937568,
+        "initramfs_bytes": 2850666032,
+        "addon_entries": 27,
+        "signed_wireless_components": 38,
+        "wireless_component_sha384": "PASS",
+        "per_unit_ticket_fields": "ABSENT",
+        "trackpad_hidf": "PASS",
+        "public_overlay_and_modes": "EXACT",
+        "cpu_nodes": 18,
+        "storage_clock_excluded_devices": "DISABLED",
+        "graphics_opt_ins": {
+          "j716c,gpu-handoff": 1,
+          "j716c,dcp-handoff": 1
+        },
+        "device_tree_bytes": 118479
+      },
+      "framebuffer": {
+        "kit_bytes": 52253391,
+        "stage2_matches_native_quiet": true,
+        "kernel_sha256": "623256d6cb8eeaf9c718a382a2bce59de7ab0b3ffb7c2d399cffc4a979292eae",
+        "head_bytes": 20937534,
+        "initramfs_bytes": 2850666032,
+        "addon_entries": 27,
+        "signed_wireless_components": 38,
+        "wireless_component_sha384": "PASS",
+        "per_unit_ticket_fields": "ABSENT",
+        "trackpad_hidf": "PASS",
+        "public_overlay_and_modes": "EXACT",
+        "cpu_nodes": 18,
+        "storage_clock_excluded_devices": "DISABLED",
+        "graphics_opt_ins": {
+          "j716c,dcp-handoff": 2
+        },
+        "device_tree_bytes": 118445
+      }
+    },
+    "variants_differ_only_in_graphics_chosen_values": true,
+    "original_reference_tree_reconstruction": "NOT_RUN_REFERENCE_NOT_DELIVERED",
+    "base_root_vm_boot": "M5_EVIDENCE_NOT_RERUN_M1",
+    "native_or_usb_action": false
+  },
+  "preflights": {
+    "desktop": {
+      "offline_check": "PASS",
+      "usb_discovery": false,
+      "port_opened": false,
+      "profile": "desktop",
+      "kit_sha256": "4343b50628bb427ab36e533dd4ae898fa9a97dac6defab0f6204dc28d71dcc4f",
+      "base_sha256": "7ae349d3597f19bae17638dcc0d6ddf32da843850f08c6e6b57d39fa95564ba0"
+    },
+    "framebuffer": {
+      "offline_check": "PASS",
+      "usb_discovery": false,
+      "port_opened": false,
+      "profile": "framebuffer",
+      "kit_sha256": "43bfae17fa21ba6c87987d4631fe7279124bd842d4d02e2e398bd03023328d43",
+      "base_sha256": "7ae349d3597f19bae17638dcc0d6ddf32da843850f08c6e6b57d39fa95564ba0"
+    }
+  },
+  "sender_methods_passed": 21,
+  "sender_methods_skipped": 0,
+  "image_methods_passed": 19,
+  "image_methods_skipped": 6,
+  "producer_vm_cases": "REVIEWED_NOT_RERUN_M1",
+  "producer_full_root_vm_boot": "REVIEWED_NOT_RERUN_M1",
+  "preservation": {
+    "prior_inventories": 13,
+    "prior_files_unchanged": 339,
+    "new_source_pins_unchanged": 31,
+    "three_delivered_files": "PASS",
+    "both_offline_preflights": "PASS",
+    "available_gib_after_owner_cleanup": 64.7,
+    "native_trial": "NOT_RUN"
+  },
+  "trial": {
+    "profile": "desktop",
+    "one_lab_selection": true,
+    "sender_deadline_s": 1800,
+    "overall_selection_limit_s": 2400,
+    "post_vector_display_allowance_s": 120,
+    "initial_desktop_check_limit_s": 300,
+    "cpu_ceiling": "DEFAULT",
+    "automatic_retry": false,
+    "automatic_framebuffer_fallback": false,
+    "fresh_usb_ready_cue": "PENDING",
+    "native_send": "NOT_RUN",
+    "recovery_or_policy_or_default_change": false
+  },
+  "private_media_binaries": "NOT_PUBLISHED"
+}

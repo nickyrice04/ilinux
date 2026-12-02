@@ -1,5 +1,23 @@
 # Coordination: agents working in this workspace
 
+### M1 — Omarchy exact kits and both preflights PASS; desktop boot ready, December 1
+
+Three delivered private files match all sizes/digests. APFS read-only clones avoid
+root duplication; initial ENOSPC partial removed, only disposable compiler cache
+cleaned. Owner SSD cleanup leaves 64.7 GiB; 339 prior files/13 inventories and all
+31 review pins reverified unchanged. Both actual offline profiles PASS, zero USB
+open/discovery. Delivered Stage2 matches proven quiet; recovered full kernel pin
+PASS, both DTs retain 18 CPUs and disable SSD/clock/excluded devices, exact graphics
+opt-ins only variant difference. 27 add-on entries/public modes exact; 38 wireless
+component digests/global-ticket-field check and trackpad HIDF PASS. Same kernel,
+Stage2 and tail across kits. Exact-kit method PASS completes 21 sender methods;
+19 image methods reused, six original private-reference/output skips remain.
+M5 VM/root evidence attributed, not rerun. Ready for one accelerated desktop trial
+with fresh physical cue, charger/cable/recording, 40 min total from Continue and
+30 min sender cap. No Recovery/policy/default change, resend or automatic fallback.
+Native still NOT RUN. Readiness: native/boot/26b131-usb1-omarchy-m1-2026-12-01-ready.md
+and JSON. Owner's readiness request is current; next report USB controller ready.
+
 ### M1 — Omarchy sender review partial PASS; private intake required, December 1
 
 Pulled 59ae4e5 for owner's next major test. Captured 31 source pins; frozen client
