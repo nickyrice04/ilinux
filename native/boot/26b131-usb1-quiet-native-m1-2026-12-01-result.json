@@ -1,0 +1,95 @@
+{
+  "date": "2026-12-01",
+  "handoff_commit": "295fee0",
+  "payload_bytes": 18377034,
+  "payload_sha256": "81aa06e0dfa6bb9225e213f6cb1509aa961caad555deca491fa069ad504d6979",
+  "stage_bytes": 4063232,
+  "stage_sha256": "9c29c777dcd400e3f40b52e08059a74ea243d59c7698b1dfb319b29ff8f84c1d",
+  "linux_tail_bytes": 14313802,
+  "linux_tail_byte_equal_baseline": true,
+  "linux_tail_sha256": "d86a5dda033bf17ccac535c405b56a4e158b64ee576a81f9edf0ceb5c04cdc9a",
+  "header": "PASS",
+  "primary_started_marker_present": true,
+  "secondary_rvbar_console_marker_absent": true,
+  "usb_discovery": true,
+  "port_opened": true,
+  "native": "ATTEMPTED",
+  "schema": "ilinux-usb1-quiet-native-m1-result-v1",
+  "sender_commit": "911b166",
+  "status": "QUIET_COMPARISON_ONE_CPU_SAME_FAILURES_REPORTED",
+  "supervisor": {
+    "status": "CHILD_EXITED",
+    "child_exit": 0,
+    "retry_allowed": false
+  },
+  "events": [
+    {
+      "event": "WAITING_FOR_PRIMARY",
+      "elapsed_s": 0.074
+    },
+    {
+      "event": "PRIMARY_METADATA_SELECTED",
+      "elapsed_s": 0.095
+    },
+    {
+      "event": "SENDER_ENTERED_ONCE",
+      "elapsed_s": 0.096
+    },
+    {
+      "event": "PROXY_SETUP_REACHED",
+      "elapsed_s": 0.279
+    },
+    {
+      "event": "BOARD_AND_STAGING_GUARDS_PASSED",
+      "elapsed_s": 1.03
+    },
+    {
+      "event": "FULL_READBACK_VERIFIED",
+      "elapsed_s": 4.624
+    },
+    {
+      "event": "VECTOR_CALL_ENTERED",
+      "elapsed_s": 4.702
+    },
+    {
+      "event": "VECTOR_ACK_RETURNED",
+      "elapsed_s": 4.703
+    }
+  ],
+  "budget": {
+    "elapsed_since_cue_at_sender_start_s": 0.178,
+    "sender_deadline_s": 90.0,
+    "observation_limit_s": 120,
+    "margin_s": 5,
+    "quiet_file_sha256": "81aa06e0dfa6bb9225e213f6cb1509aa961caad555deca491fa069ad504d6979"
+  },
+  "submitted_bytes": 18377038,
+  "full_readback": "MEASURED_PASS",
+  "vector_ack": "MEASURED_PASS",
+  "owner_first_stage_message": "USB_CONTROLLER_READY",
+  "linux_cpu_online": 1,
+  "linux_cpu_online_evidence": "HUMAN_REPORTED",
+  "secondary_start_messages": "SAME_FAILED_START_MESSAGES_HUMAN_REPORTED_RANGE_NOT_INDEPENDENTLY_REVIEWED",
+  "raw_video_review": "NOT_RUN",
+  "recording": "HUMAN_ENDED_EARLY",
+  "fresh_collection_complete": "UNCONFIRMED",
+  "fresh_worker_count_by_type": "UNCONFIRMED",
+  "fresh_ram_timers_heartbeat": "UNCONFIRMED",
+  "baseline_ram_timer_heartbeat": "PASS_IN_SEPARATE_CONSUMED_BASELINE",
+  "macintosh_hd_desktop_default": "HUMAN_CONFIRMED",
+  "new_enrollment_or_security_change": false,
+  "next_stage_query_sent": false,
+  "automatic_retry": false,
+  "further_console_timeout_variants": "STOP",
+  "next_owner": "M5_OFFLINE_FIRST_STAGE_AND_INHERITED_STATE_COMPARISON",
+  "underlying_failure_cause": "UNKNOWN",
+  "offline_preflight": {
+    "status": "PASS",
+    "usb_discovery": false,
+    "port_opened": false,
+    "supervisor_methods": 9,
+    "identity_methods": 16
+  },
+  "native_permission": "OWNER_REQUESTS_NEW_TRIAL_AND_CONFIRMS_PHYSICAL_READINESS",
+  "fresh_video_received": false
+}

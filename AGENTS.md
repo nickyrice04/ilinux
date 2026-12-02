@@ -1,5 +1,18 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — Quiet Stage2 transfer PASS; one core/same failures reported, December 1
+
+Exact quiet hash 81aa06e0…d6979 sent once after owner-reported USB controller ready.
+Full 18,377,038-byte readback PASS at 4.624 s, vector ACK at 4.703 s, child exit 0.
+Owner reports CPUs online 1 and same failed-start messages; recording ended early,
+no new clip reviewed. Fresh complete/worker-type/RAM/timer/heartbeat outcomes remain
+Unknown; full baseline video stays separate. Macintosh HD desktop/default human-
+confirmed. No retry/new enrollment/security change. 96 earlier frozen files and
+both payloads unchanged. M5 next follows handoff: stop console/timeout-only variants;
+compare installed first stage/inherited CPU state offline, qualify a discriminator
+before another proposal. Cause Unknown, no firmware-ban inference. Result:
+native/boot/26b131-usb1-quiet-native-m1-2026-12-01-result.md and JSON.
+
 ### M1 — Quiet Stage2 exact intake/preflight PASS, December 1
 
 Pulled 295fee0 for owner-requested new trial; owner at Startup Options, Continue
