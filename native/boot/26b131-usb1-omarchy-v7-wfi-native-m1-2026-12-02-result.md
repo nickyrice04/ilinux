@@ -128,6 +128,14 @@ receive activity, pairing, profile connection and audio in its hardware summary.
 No service restart, module reload, new SSH, package install or load was performed.
 Macintosh HD return/default remain pending.
 
+The owner explicitly approves **RAM-only Blueman installation**. Manual commands
+`sudo pacman -S --needed blueman` then `blueman-manager` were given for the M5
+Omarchy terminal. The approved scope includes the package and required
+dependencies in this existing RAM root and opening the GUI for the same JBL
+pairing check. Installation and GUI results are pending owner report. This does
+not authorize a macOS install, new SSH service, benchmark, boot or persistent
+image change; the session installation disappears at poweroff.
+
 ## Transfer, access cleanup and next steps
 
 One sender streamed 2,873,486,822 bytes, verified head/base/tail and received vector

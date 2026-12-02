@@ -1,5 +1,14 @@
 # Progress Log
 
+### M1 — Owner approves temporary Blueman GUI install, December 2
+
+Explicit approval: Approve RAM-only Blueman install. Owner given the exact
+pacman install and blueman-manager commands for the existing M5 Omarchy RAM
+session, including required dependencies. Installation/window/pairing results
+pending human report. No persistent image edit, macOS install, SSH rearm, new
+benchmark or boot authorized by this step. Macintosh HD/default return pending.
+Evidence: native/boot/26b131-usb1-omarchy-v7-wfi-native-m1-2026-12-02-result.md.
+
 ### M1 — Bluetooth receive activity and adapter verified in photo, December 2
 
 Photo confirms BlueZ active, hci0 present, rfkill soft/hard blocks both no, and

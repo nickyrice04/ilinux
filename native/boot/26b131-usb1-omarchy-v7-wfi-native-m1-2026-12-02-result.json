@@ -836,6 +836,19 @@
       },
       "classic_bluetooth_pairing": "UNTESTED",
       "audio_playback": "UNTESTED"
+    },
+    "blueman_install": {
+      "owner_answer": "Approve RAM-only Blueman install",
+      "scope": "Install blueman and required dependencies only in the current M5 Linux RAM root; open its GUI for the existing JBL pairing check",
+      "commands": [
+        "sudo pacman -S --needed blueman",
+        "blueman-manager"
+      ],
+      "status": "AUTHORIZED_MANUAL_COMMANDS_GIVEN; execution/result pending owner report",
+      "macintosh_hd_change": false,
+      "ssh_reopened": false,
+      "new_benchmark_or_boot": false,
+      "persistence": "RAM session only"
     }
   }
 }
