@@ -1,5 +1,18 @@
 # Blockers
 
+### M1 — NetworkManager photo: repeated config failure with ssid-not-found, December 2
+
+Second owner photo captures four config-to-failed transitions, all reason
+ssid-not-found. Shown cycles include need-auth/prepare/config and fail after
+about 25 s; no IP-config transition is visible. Network-not-found is the observed
+classification, not proof of a wrong password, DHCP failure or exact driver cause.
+Prioritize profile/AP scan matching and supplicant/association/driver-firmware
+observability; security/band compatibility remains a hypothesis. No new retry,
+packet capture or debug setting. Normal Linux poweroff and Macintosh HD/default
+return instructed; completion pending. Preserve this successful 18-CPU desktop
+baseline and current ceiling. Photo/raw logs private; no identifiers published.
+Result: native/boot/26b131-usb1-omarchy-native-m1-2026-12-02-result.md and JSON.
+
 ### M1 — Omarchy photo confirms 18 CPUs, display/GPU nodes and hardware report, December 2
 
 Owner photo: kernel 7.3.0-j716c-bringup-unified, 18 CPUs, ceilings near 2 GHz;

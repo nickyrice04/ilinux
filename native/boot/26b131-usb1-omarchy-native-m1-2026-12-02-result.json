@@ -189,15 +189,24 @@
     "raw_journal_collected": false,
     "nmtui": "ALSO_UNSUCCESSFUL_HUMAN_REPORTED",
     "failure_wording": "APPROXIMATE_RECOLLECTION_NO_EXACT_ERROR",
-    "state_change_journal": "REQUESTED_PENDING"
+    "state_change_journal": "OWNER_PHOTO_OBSERVED",
+    "failure_reason": "ssid-not-found",
+    "failure_stage": "CONFIG_TO_FAILED",
+    "config_failure_transitions_visible": 4,
+    "config_timeout_s_approx": 25,
+    "ip_config_transition_visible": false,
+    "root_cause": "UNKNOWN",
+    "password_rejection": "NOT_ESTABLISHED",
+    "dhcp_failure": "NOT_OBSERVED_IN_SHOWN_CYCLES",
+    "reference": "https://networkmanager.pages.freedesktop.org/NetworkManager/libnm/libnm-nm-dbus-interface.html"
   },
   "responsiveness": "HUMAN_REPORTED_IMPROVED_VS_PRIOR_ONE_CORE_NOT_BENCHMARKED",
   "next_steps": [
-    "Capture bounded NetworkManager state/reason transitions if current session remains active; no new association attempt required",
-    "Return normally to Macintosh HD/default after capture; return not yet confirmed",
-    "M5 offline investigation of credentials/secret handling, supplicant/authentication/association, driver/firmware and DHCP based on actual failure stage",
-    "Next report distinguish interface presence from connectivity and recover compositor renderer with text-safe extraction",
-    "Investigate trackpad scroll configuration and input events separately from rendering; no current root cause",
-    "Preserve exact baseline; next native trial requires its own reviewed changes/cue"
+    "Normal Linux poweroff and Macintosh HD desktop/default return; instructed, pending confirmation",
+    "M5 offline priority: SSID/profile-to-scan matching, supplicant/association state and driver/firmware behavior during config timeout; security/band/regulatory compatibility are hypotheses",
+    "Do not infer wrong password from need-auth or diagnose DHCP without an IP configuration transition",
+    "Prepare sanitized network diagnostics and text-safe compositor renderer capture for next reviewed trial; controlled test hotspot comparison only on separate cue",
+    "Investigate trackpad scroll configuration/input events separately from rendering; retain baseline and CPU ceiling",
+    "No automatic boot, resend, re-enrollment, policy or firmware change"
   ]
 }

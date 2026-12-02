@@ -21,7 +21,7 @@ observations. The photo and raw media stay outside Git. This is the exact
 | GPU | Render node driven by `aurora` | Compositor renderer not captured; a grep binary-file diagnostic replaces that line; no acceleration claim |
 | Keyboard | One input device; owner says it works well | Human functional report |
 | Trackpad | One input device; clicks work; intermittent sluggish scrolling/acceleration reported | Cause/configuration versus driver versus rendering remains Unknown |
-| Wi-Fi | Interface exists with operstate down; networks visible; GUI and `nmtui` connection attempts fail | No authenticated/associated/IP connection established; exact failure stage Unknown |
+| Wi-Fi | Interface exists with operstate down; networks visible; GUI and `nmtui` connection attempts fail | No successful connection; later photo narrows failure to config/ssid-not-found; root cause Unknown |
 | Bluetooth | One controller | No pairing or data test |
 | Sensors | Seven temperature inputs; hottest 47 C | Single snapshot, no thermal characterization |
 | Battery | 79%, Charging | No capacity, drain or runtime measurement |
@@ -75,8 +75,9 @@ clock, not clocks from separate executions.
 
 Visible networks confirm scanning; they do not establish successful credentials,
 authentication, association or DHCP. The owner's timeout/password/cannot-connect
-wording is approximate recollection, not a captured error. No wrong-password or
-firmware/driver diagnosis is established. Loopback's connected-externally label
+wording was approximate recollection. The subsequent state-change photo below
+supplies an actual reason code. No wrong-password or firmware/driver diagnosis
+is established. Loopback's connected-externally label
 is not an external network path.
 
 This exact image has USB-C data off: left controllers are absent and right ATC2
@@ -93,22 +94,33 @@ SSH has no established transport in this session; no new package was installed.
 
 ## Next steps and return status
 
-1. If this same session is still active, capture only the bounded state/reason
-   transitions with `sudo journalctl -b -u NetworkManager -o cat -n 120 | grep 'state change'`.
-   This is a read-only log query, not another connection or boot attempt. Output
-   remains pending. Keep raw logs, SSIDs, credentials and identifiers private.
-2. End this baseline normally with `systemctl poweroff`, then return through
-   Startup Options to Macintosh HD and confirm its saved default. Return remains
-   **pending**; no shutdown or default restoration is claimed.
-3. M5 should diagnose the actual network failure stage first: credential/secret
-   handling, supplicant authentication/association, driver/firmware, or DHCP.
-   Do not infer the stage from a generic password or timeout message. A later
-   controlled comparison can use a known WPA2-only test hotspot versus the
-   existing network, with logging prepared, after review and a fresh boot cue.
-4. Improve report labels/renderer extraction, then examine trackpad scrolling
+The second owner photo captures the requested bounded, read-only state query.
+There are **four visible `config -> failed` transitions**, each with reason
+**`ssid-not-found`**. Complete visible cycles pass through `need-auth`, `prepare`
+and `config`, then fail after about 25 seconds. No `ip-config` transition appears
+in these cycles. These are transitions within this same boot; the image does not
+establish a count of separate manual connection attempts.
+
+NetworkManager [defines this reason as Wi-Fi network not found](https://networkmanager.pages.freedesktop.org/NetworkManager/libnm/libnm-nm-dbus-interface.html).
+**Inference:** begin with the profile/AP scan match, supplicant/association and
+firmware/driver path before DHCP. The reason code does not prove a bad password,
+a specific firmware fault or a security/band incompatibility; those remain
+unconfirmed. Raw timestamps, network identifiers and media are not published.
+
+1. End this baseline normally with `systemctl poweroff`, then return through
+   Startup Options to Macintosh HD and confirm its saved default. This was
+   instructed; return remains **pending**, with no shutdown/default restoration
+   claimed. No new connection retry or native selection is requested.
+2. M5 should prepare evidence that distinguishes profile/AP matching, supplicant
+   authentication/association and the driver/firmware path during the config
+   timeout. Preserve credentials privately. A later controlled comparison can use
+   a known WPA2-only test hotspot versus the existing network, with logging
+   prepared, after review and a fresh boot cue. DHCP is not the first observed
+   failing phase here.
+3. Improve report labels/renderer extraction, then examine trackpad scrolling
    configuration and input events separately from rendering. Do not unlock the
    CPU ceiling or add benchmark load to explain subjective sluggishness here.
-5. Preserve this exact working baseline. A future network-independent export or
+4. Preserve this exact working baseline. A future network-independent export or
    USB-support change is separate work; no automatic new boot, enrollment,
    security, firmware, partition or saved-default change follows from this result.
 
