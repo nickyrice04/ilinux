@@ -1,0 +1,118 @@
+{
+  "schema": "m1-usb1-omarchy-v7-native-result-v1",
+  "date": "2026-12-02",
+  "source_commit": "84d86c2",
+  "review_commit": "ccdb8ce",
+  "status": "TRANSFER_ACK_PASS_OWNER_DESKTOP_CONFIRMED",
+  "profile": "desktop-wfi",
+  "owner_cue": "pull main, usb controller ready",
+  "kit": {
+    "bytes": 54136481,
+    "sha256": "e4582ed23e285c99f39b17a54f316dbf8f71f3fac3bcccf0587dfb6b018e2650"
+  },
+  "base": {
+    "bytes": 2819350337,
+    "sha256": "7ae349d3597f19bae17638dcc0d6ddf32da843850f08c6e6b57d39fa95564ba0"
+  },
+  "stream_bytes": 2873486822,
+  "sender_deadline_s": 1800,
+  "events": [
+    {
+      "event": "WAITING_FOR_PRIMARY",
+      "elapsed_s": 1.909
+    },
+    {
+      "event": "PRIMARY_METADATA_SELECTED",
+      "elapsed_s": 1.934
+    },
+    {
+      "event": "SENDER_ENTERED_ONCE",
+      "elapsed_s": 1.934
+    },
+    {
+      "event": "PROXY_SETUP_REACHED",
+      "elapsed_s": 2.212
+    },
+    {
+      "event": "BOARD_AND_STAGING_GUARDS_PASSED",
+      "elapsed_s": 2.971
+    },
+    {
+      "event": "HEAD_READBACK_VERIFIED",
+      "elapsed_s": 6.861
+    },
+    {
+      "event": "BASE_10_PERCENT",
+      "elapsed_s": 43.621
+    },
+    {
+      "event": "BASE_20_PERCENT",
+      "elapsed_s": 80.399
+    },
+    {
+      "event": "BASE_30_PERCENT",
+      "elapsed_s": 117.153
+    },
+    {
+      "event": "BASE_40_PERCENT",
+      "elapsed_s": 153.949
+    },
+    {
+      "event": "BASE_50_PERCENT",
+      "elapsed_s": 190.715
+    },
+    {
+      "event": "BASE_60_PERCENT",
+      "elapsed_s": 227.516
+    },
+    {
+      "event": "BASE_70_PERCENT",
+      "elapsed_s": 264.286
+    },
+    {
+      "event": "BASE_80_PERCENT",
+      "elapsed_s": 300.936
+    },
+    {
+      "event": "BASE_90_PERCENT",
+      "elapsed_s": 337.736
+    },
+    {
+      "event": "BASE_100_PERCENT",
+      "elapsed_s": 374.569
+    },
+    {
+      "event": "BASE_READBACK_VERIFIED",
+      "elapsed_s": 374.57
+    },
+    {
+      "event": "TAIL_READBACK_VERIFIED",
+      "elapsed_s": 379.744
+    },
+    {
+      "event": "VECTOR_CALL_ENTERED",
+      "elapsed_s": 379.906
+    },
+    {
+      "event": "VECTOR_ACK_RETURNED",
+      "elapsed_s": 379.907
+    }
+  ],
+  "supervisor": {
+    "status": "CHILD_EXITED",
+    "child_exit": 0,
+    "retry_allowed": false
+  },
+  "sender_invocations": 1,
+  "fallback_or_reconnect": false,
+  "owner_desktop": "HUMAN_CONFIRMED_OMARCHY_DESKTOP",
+  "wfi_operation": "AWAITING_HARDWARE_REPORT_ROWS; bootarg alone is not runtime proof",
+  "thermal_manager_runtime": "AWAITING_HARDWARE_REPORT_ROWS",
+  "stress_tests": "NOT_RUN",
+  "ssh": "NOT_SET_UP_THIS_SESSION",
+  "session_selection_timestamp": "UNVERIFIED",
+  "extended_duration_suite": "NOT_INFERRED_FROM_THIS_CUE",
+  "macintosh_hd_return": "PENDING",
+  "macintosh_hd_default": "PENDING",
+  "new_enrollment_policy_volume_action": false
+}

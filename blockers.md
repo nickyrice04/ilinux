@@ -1,5 +1,16 @@
 # Blockers
 
+### M1 — v7 WFI transfer PASS; Omarchy desktop human-confirmed, December 2
+
+One desktop-wfi sender: head/base/tail verified, vector ACK 379.907 s, child 0;
+2,873,486,822 bytes. Fresh receipt consumed once and sealed; no resend, reconnect
+or automatic fallback. Owner confirms Omarchy desktop. WFI/thermal-manager rows
+and actual ceilings await ilinux-hw-report; no benchmark or SSH setup yet.
+Original Lab-selection timing remains unverified. No new Recovery, enrollment,
+policy, partition or default change by M1. Macintosh HD/default return pending.
+Result: native/boot/26b131-usb1-omarchy-v7-wfi-native-m1-2026-12-02-result.md
+and JSON. No full-range or extended-duration suite inferred from the ready cue.
+
 ### M1 — v7 offline review PASS; one owner-cued WFI boot prepared, December 2
 
 Pulled `84d86c2`. Three delivered v7 kit pins and three offline preflights PASS;
