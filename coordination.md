@@ -1,5 +1,9 @@
 # Coordination: agents working in this workspace
 
+### December 1 · M1 owns intake for the USB1 secondary-entry trial
+
+Use the existing enrolled USB1 first stage. The trace file is private. Qualify its pinned sender profile, capture the end/late T3 rows and report the independent Linux CPU counts. [Commands and observation sequence](native/boot/26b131-usb1-secondary-entry.md#m1-handoff)
+
 ### M1 — Quiet Stage2 transfer PASS; one core/same failures reported, December 1
 
 Exact quiet hash 81aa06e0…d6979 sent once after owner-reported USB controller ready.

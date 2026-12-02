@@ -1,5 +1,9 @@
 # Progress Log
 
+### December 1 · J716c secondary startup observation ready offline
+
+Quiet USB1 still showed one online CPU. The new RAM Stage 2 records five milestones per physical core and compares them with the primary’s actual check-in flags. Positive-control, executable-layout, transfer and shared Linux payload checks passed offline. [Findings and handoff](native/boot/26b131-usb1-secondary-entry.md)
+
 ### M1 — Quiet Stage2 transfer PASS; one core/same failures reported, December 1
 
 Exact quiet hash 81aa06e0…d6979 sent once after owner-reported USB controller ready.

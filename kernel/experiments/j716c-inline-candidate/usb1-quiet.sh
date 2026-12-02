@@ -31,7 +31,17 @@ checks['test_reset_path_quiet_on_every_chip']()
 checks['test_secondary_entry_does_not_print_by_chip']()
 PY
 build_stage quiet
-python3 -IB - "$work/reference.bin" "$out" <<'PY'
+variant=quiet
+if [[ -f "$job/prepare_trace.py" ]]; then
+    printf '%s  %s\n' 9c29c777dcd400e3f40b52e08059a74ea243d59c7698b1dfb319b29ff8f84c1d build/aura.bin | sha256sum -c -
+    cc -Wall -Wextra -Werror -O2 -DILINUX_TRACE_FIXTURE "$job/test_trace_slots.c" "$job/trace_slots.S" -o "$work/test-trace"
+    "$work/test-trace"
+    python3 -IB "$job/prepare_trace.py" src
+    build_stage trace
+    python3 -IB "$job/check_trace_elf.py" build/aura-raw.elf build/aura.bin > "$out/trace-layout.json"
+    variant=trace
+fi
+python3 -IB - "$work/reference.bin" "$out" "$variant" <<'PY'
 import hashlib, json, struct, sys
 from pathlib import Path
 
@@ -49,7 +59,7 @@ for stage in old, new:
 assert b'Started, MPIDR' in new and b'Started, MPIDR' not in old
 assert b'RVBAR entry on secondary CPU' in old and b'RVBAR entry on secondary CPU' not in new
 tail = baseline[len(old):]
-candidate = out/'usb1-quiet-stage2.bin'
+candidate = out/f'usb1-{sys.argv[3]}-stage2.bin'
 candidate.write_bytes(new + tail)
 assert candidate.read_bytes()[len(new):] == tail
 (out/'composition.json').write_text(json.dumps(dict(
@@ -59,7 +69,7 @@ assert candidate.read_bytes()[len(new):] == tail
     candidate_bytes=candidate.stat().st_size, candidate_sha256=digest(candidate.read_bytes()),
     upstream_console_tests=2, native_tested=False), indent=2)+'\n')
 PY
-candidate="$out/usb1-quiet-stage2.bin"
+candidate="$out/usb1-$variant-stage2.bin"
 pin=$(sha256sum "$candidate" | cut -d' ' -f1)
 python3 -IB "$job/rehearse_usb.py" "$tree" "$candidate" "$pin" > "$out/replay.json"
 cp "$out/composition.json" "$out/candidate.json"

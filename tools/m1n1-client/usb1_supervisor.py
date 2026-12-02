@@ -33,6 +33,9 @@ BASELINE = Payload("build/m1-session26b131-usb1-2026-12-01/private-transfer/diag
                    18377034, "313cffae2b60a913c6468b722063c1880a233dcd344b78bc75568c733e528f72")
 QUIET = Payload("build/usb1-quiet-m1/usb1-quiet-stage2.bin",
                 18377034, "81aa06e0dfa6bb9225e213f6cb1509aa961caad555deca491fa069ad504d6979")
+TRACE = Payload("build/usb1-trace-m1/usb1-trace-stage2.bin",
+                18377034, "95027ca54f7bd914bfdd8209f55b4906aa1a75a38ba75cffbba75f7ea2c8fdd0")
+PAYLOAD_MODES = {"--quiet-stage2": QUIET, "--trace-stage2": TRACE}
 DEADLINE = 90
 FLAGS = ["--raw", "--relocate", "--vector-only", "--t6050-run-base"]
 
@@ -214,19 +217,21 @@ def main():
     parser.add_argument("--host-tools-root", type=Path, required=True)
     parser.add_argument("--run-dir", type=Path)
     parser.add_argument("--arm", action="store_true")
-    parser.add_argument("--quiet-stage2", action="store_true",
-                        help="Use the pinned USB1 secondary-console comparison payload")
+    modes = parser.add_mutually_exclusive_group()
+    for flag in PAYLOAD_MODES:
+        modes.add_argument(flag, dest="mode", action="store_const", const=flag,
+                           help="Select the pinned " + flag[2:] + " image")
     parser.add_argument("--child", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
     host = args.host_tools_root.resolve()
-    profile = QUIET if args.quiet_stage2 else BASELINE
+    profile = PAYLOAD_MODES.get(args.mode, BASELINE)
     if args.child:
         return child(root, host, args.run_dir.resolve(), profile)
     check(root, host, profile)
     if not args.arm:
         receipt = {"offline_check": "PASS", "usb_discovery": False, "port_opened": False}
-        if args.quiet_stage2:
+        if args.mode:
             receipt["payload_sha256"] = profile.sha256
         print(json.dumps(receipt))
         return 0
@@ -240,8 +245,8 @@ def main():
     signal.signal(signal.SIGTERM, terminated)
     argv = [sys.executable, "-I", "-B", str(Path(__file__).resolve()),
             "--host-tools-root", str(host), "--run-dir", str(run_dir), "--child"]
-    if args.quiet_stage2:
-        argv.append("--quiet-stage2")
+    if args.mode:
+        argv.append(args.mode)
     result = supervise(argv, run_dir)
     print(json.dumps(result))
     return 0 if result["status"] == "CHILD_EXITED" and result["child_exit"] == 0 else 2

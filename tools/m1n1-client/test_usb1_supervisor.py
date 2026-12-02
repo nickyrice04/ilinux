@@ -31,7 +31,8 @@ class SupervisorTests(unittest.TestCase):
     def test_profile_is_preserved_from_parent_preflight_to_child(self):
         root = Path(supervisor.__file__).resolve().parents[2]
         run_dir = root / "build" / "test-fake-receipt"
-        for flags, profile in (([], supervisor.BASELINE), (["--quiet-stage2"], supervisor.QUIET)):
+        for flags, profile in (([], supervisor.BASELINE), (["--quiet-stage2"], supervisor.QUIET),
+                               (["--trace-stage2"], supervisor.TRACE)):
             with self.subTest(flags=flags), patch.object(supervisor, "check") as check, \
                     patch.object(supervisor, "supervise") as launch, patch("builtins.print"), \
                     patch.object(supervisor.signal, "signal"), patch.object(sys, "argv", [

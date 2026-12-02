@@ -1,5 +1,9 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 next · Observe secondary entry on the existing USB1 Lab
+
+M5 reproduced the first-stage package and built a traced RAM Stage 2 on top of the tested quiet image. The physical test is pending. Receive `usb1-trace-stage2.bin` privately, preflight with `--trace-stage2`, and get the camera ready for the two T3 rows before cueing the owner. [Handoff and result interpretation](native/boot/26b131-usb1-secondary-entry.md#m1-handoff)
+
 ### M1 — Quiet Stage2 transfer PASS; one core/same failures reported, December 1
 
 Exact quiet hash 81aa06e0…d6979 sent once after owner-reported USB controller ready.
