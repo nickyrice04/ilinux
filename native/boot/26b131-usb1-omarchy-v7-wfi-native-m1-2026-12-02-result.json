@@ -844,7 +844,7 @@
         "sudo pacman -S --needed blueman",
         "blueman-manager"
       ],
-      "status": "DOWNLOAD_SUCCEEDED_INSTALL_TRANSACTION_REFUSED_KEYRING; repair instructions given, result pending",
+      "status": "OWNER_REPORTS_BLUEMAN_WINDOW_OPENS_AFTER_APPROVED_REPAIR_AND_INSTALL",
       "macintosh_hd_change": false,
       "ssh_reopened": false,
       "new_benchmark_or_boot": false,
@@ -872,7 +872,7 @@
           "sudo pacman-key --populate archlinuxarm"
         ],
         "source": "https://archlinuxarm.org/about/package-signing",
-        "status": "MANUAL_INSTRUCTIONS_GIVEN; result pending",
+        "status": "HUMAN_REPORTS_END_TO_END_GUI_SUCCESS; individual command exits not captured",
         "builtin_public_bundle_verified": true,
         "signature_verification_disabled": false,
         "arbitrary_key_import": false,
@@ -908,7 +908,10 @@
           }
         },
         "executed_archive_content": false
-      }
+      },
+      "owner_result": "Blueman window opens",
+      "pairing": "PENDING_OWNER_GUI_CHECK",
+      "verification_limit": "No remote admission, package query or GUI screenshot after installation"
     }
   }
 }

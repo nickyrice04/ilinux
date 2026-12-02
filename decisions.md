@@ -1,5 +1,15 @@
 # Decisions Log
 
+### M1 — Blueman GUI opens after RAM-only keyring repair/install, December 2
+
+Owner reports Blueman window opens after prescribed init/populate/install
+sequence. GUI setup blocker cleared by human report; individual command exits,
+final version and GUI adapter state not independently queried. JBL Search/Pair/
+Connect guidance given; discovery, pairing, profiles/audio remain pending. No
+signature bypass or broader provisioning instructed/reported. No persistent
+image change, SSH, new load or boot. Macintosh HD/default return still pending.
+Evidence: native/boot/26b131-usb1-omarchy-v7-wfi-native-m1-2026-12-02-result.md.
+
 ### M1 — Blueman download passes; pacman keyring setup blocks install, December 2
 
 Owner photo: Blueman 2.4.6-2 downloaded (1.30 MiB), transaction refused missing/

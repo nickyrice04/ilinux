@@ -147,9 +147,15 @@ were given as necessary setup for the already approved installation, following
 [Arch Linux ARM's instructions](https://archlinuxarm.org/about/package-signing):
 `sudo pacman-key --init`, then `sudo pacman-key --populate archlinuxarm`.
 Only if both succeed does the owner retry the same Blueman installation and GUI.
-Repair, installation and pairing results remain pending. No signature bypass,
-arbitrary key import, signing-key export or blanket provisioning enablement was
-proposed. M5 should consider this missing runtime setup in the next image.
+The owner subsequently reports **Blueman window opens** after the prescribed
+repair/install sequence. The GUI setup blocker is therefore cleared by human
+report; individual command exits, final package version and GUI adapter state
+were not independently queried. JBL discovery, pairing, profile connection and
+audio remain pending. The owner was guided to Search, select the JBL device,
+Pair and Connect in the GUI. No signature bypass, arbitrary key import,
+signing-key export or blanket provisioning enablement was proposed or reported.
+M5 should include a usable Bluetooth interface and supported runtime keyring setup
+in its next prepared image; no persistent image edit was made in this session.
 
 This approval does not authorize a macOS install, new SSH service, benchmark,
 boot or persistent image change; the session installation disappears at poweroff.
