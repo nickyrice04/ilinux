@@ -150,9 +150,13 @@ Only if both succeed does the owner retry the same Blueman installation and GUI.
 The owner subsequently reports **Blueman window opens** after the prescribed
 repair/install sequence. The GUI setup blocker is therefore cleared by human
 report; individual command exits, final package version and GUI adapter state
-were not independently queried. JBL discovery, pairing, profile connection and
-audio remain pending. The owner was guided to Search, select the JBL device,
-Pair and Connect in the GUI. No signature bypass, arbitrary key import,
+were not independently queried. Blueman Search did not find the JBL headphones, even though the owner confirms
+they announce pairing mode. Exact model is unknown and is not being pursued.
+JBL pairing, profiles and audio remain untested. To distinguish the demonstrated
+advertisement reception from Classic inquiry, the owner was instructed to stop
+GUI discovery and run one bounded `bluetoothctl --timeout 20 scan bredr` check.
+That result remains pending; no Classic-driver defect is established by the
+missing JBL name alone. No signature bypass, arbitrary key import,
 signing-key export or blanket provisioning enablement was proposed or reported.
 M5 should include a usable Bluetooth interface and supported runtime keyring setup
 in its next prepared image; no persistent image edit was made in this session.

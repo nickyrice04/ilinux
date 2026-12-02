@@ -910,8 +910,16 @@
         "executed_archive_content": false
       },
       "owner_result": "Blueman window opens",
-      "pairing": "PENDING_OWNER_GUI_CHECK",
-      "verification_limit": "No remote admission, package query or GUI screenshot after installation"
+      "pairing": "BLUEMAN_SEARCH_DID_NOT_FIND_JBL; owner confirms headphones announce pairing",
+      "verification_limit": "No remote admission, package query or GUI screenshot after installation",
+      "accessory_pairing_mode": "HUMAN_CONFIRMED_AUDIO_PAIRING_ANNOUNCEMENT",
+      "exact_model": "UNKNOWN; no longer requested",
+      "classic_discovery_check": {
+        "command": "bluetoothctl --timeout 20 scan bredr",
+        "scope": "One 20-second Classic Bluetooth discovery check after stopping GUI discovery",
+        "status": "OWNER_INSTRUCTED; result pending",
+        "source": "https://man.archlinux.org/man/bluetoothctl.1.en"
+      }
     }
   }
 }

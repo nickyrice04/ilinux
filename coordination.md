@@ -4,10 +4,12 @@
 
 Owner reports Blueman window opens after prescribed init/populate/install
 sequence. GUI setup blocker cleared by human report; individual command exits,
-final version and GUI adapter state not independently queried. JBL Search/Pair/
-Connect guidance given; discovery, pairing, profiles/audio remain pending. No
-signature bypass or broader provisioning instructed/reported. No persistent
-image change, SSH, new load or boot. Macintosh HD/default return still pending.
+final version and GUI adapter state not independently queried. GUI Search did
+not find JBL despite owner-confirmed pairing announcement. Exact model unknown,
+not pursued. One 20-second Classic-only discovery check instructed; result
+pending. Pairing/profiles/audio untested; no Classic-driver defect established.
+No signature bypass, broader provisioning, persistent image change, SSH, load
+or boot. Macintosh HD/default return still pending.
 Evidence: native/boot/26b131-usb1-omarchy-v7-wfi-native-m1-2026-12-02-result.md.
 
 ### M1 — Blueman download passes; pacman keyring setup blocks install, December 2
