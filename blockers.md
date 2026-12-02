@@ -1,5 +1,19 @@
 # Blockers
 
+### M1 — First Omarchy desktop reached; full USB readback and ACK PASS, December 2
+
+Owner starts one accelerated desktop trial and reports the Omarchy desktop after
+the handoff. One sender, board/staging guards PASS; head/base/tail readback PASS,
+2,871,603,766 streamed bytes, vector ACK at 379.722 s, child exit 0. No resend,
+reconnect or framebuffer fallback. Partial recording accepted; in-session agent
+hardware report planned, not yet received. GPU acceleration, current CPU count,
+input/connectivity and stability remain unverified. Session is active; Macintosh
+HD/default return pending. Original selection time/independent 40-minute timer
+not supplied, so total selection-duration compliance is not established.
+Known report first: ilinux-hw-report; default CPU ceiling, save before RAM shutdown.
+358 frozen files/15 inventories and 31 review source pins unchanged after send.
+Result: native/boot/26b131-usb1-omarchy-native-m1-2026-12-02-result.md and JSON.
+
 ### M1 — Omarchy exact kits and both preflights PASS; desktop boot ready, December 1
 
 Three delivered private files match all sizes/digests. APFS read-only clones avoid
