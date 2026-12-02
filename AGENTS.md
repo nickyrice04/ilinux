@@ -1,15 +1,16 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
-### M1 — JBL pairing, connection and Bluetooth audio pass by owner report, December 2
+### M1 — v7 session closed; Macintosh HD desktop/default confirmed, December 2
 
-Owner reports JBL paired/connected and audible headphone playback after the
-approved RAM-only keyring/Blueman setup and two-minute CLI Classic discovery
-window with the GUI open. Earlier short scan did not allow a pairing attempt.
-Codec/profile, audio quality/latency, microphone, reconnect and suspend/resume
-unmeasured. Internal-speaker support not established. GUI-only discovery cause
-unresolved; no driver/application defect assigned. M5 next: usable GUI/keyring
-setup, brightness and notch/sensitivity defaults. No new benchmark, SSH, boot
-or persistent image edit. Macintosh HD/default return pending.
+Owner confirms usual Macintosh HD desktop and Macintosh HD selected as default.
+Native results preserved: partial thermal (105.693 C peak; sustained phase
+interrupted), complete brief GPU probe, and human-reported JBL pairing/connection/
+headphone audio PASS. Brightness and notch/sensitivity issues documented; codec,
+mic, reconnect and suspend/resume untested. Temporary SSH keys absent/page closed;
+review 6, consumed sender 4 and sealed measurement 35 files verify unchanged.
+Session receipt sealed; no reset/rearm, extra test or boot. M5 next: offline
+analysis, thermal/GPU follow-up and GUI/keyring/desktop usability improvements.
+No independent M5 default/policy query or new native authorization inferred.
 Evidence: native/boot/26b131-usb1-omarchy-v7-wfi-native-m1-2026-12-02-result.md.
 
 ### M1 — Blueman download passes; pacman keyring setup blocks install, December 2

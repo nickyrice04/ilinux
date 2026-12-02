@@ -3,7 +3,7 @@
   "date": "2026-12-02",
   "source_commit": "84d86c2",
   "review_commit": "ccdb8ce",
-  "status": "PARTIAL_THERMAL_COMPLETE_GPU_AND_HUMAN_REPORTED_BLUETOOTH_AUDIO_PASS_RETURN_PENDING",
+  "status": "SESSION_CLOSED_PARTIAL_THERMAL_COMPLETE_GPU_BLUETOOTH_AUDIO_AND_ORIGINAL_RETURN_HUMAN_CONFIRMED",
   "profile": "desktop-wfi",
   "owner_cue": "pull main, usb controller ready",
   "kit": {
@@ -112,8 +112,8 @@
   "ssh": "TEMPORARY_SERVICE_STOP_REQUESTED_AND_RECONNECT_REFUSED; local ephemeral keys deleted",
   "session_selection_timestamp": "UNVERIFIED",
   "extended_duration_suite": "NOT_INFERRED_FROM_THIS_CUE",
-  "macintosh_hd_return": "PENDING",
-  "macintosh_hd_default": "PENDING",
+  "macintosh_hd_return": "HUMAN_CONFIRMED_USUAL_DESKTOP",
+  "macintosh_hd_default": "HUMAN_CONFIRMED_IN_STARTUP_DISK",
   "new_enrollment_policy_volume_action": false,
   "hardware_report": {
     "evidence": "OWNER_SUPPLIED_PHOTO_VISUALLY_READ; sanitized fields only",
@@ -194,7 +194,7 @@
     "thermal_tool_wall_cap_s": 1500,
     "gpu_tool_wall_cap_s": 300,
     "runtime_caps_shorten_to_remaining_window": true,
-    "status": "MEASUREMENTS_COLLECTED_RETURN_PENDING",
+    "status": "CLOSED_PARTIAL_THERMAL_COMPLETE_GPU; original return/default human confirmed",
     "prior_setup_window": "EXPIRED_BEFORE_M1_SSH_ADMISSION; no tests started",
     "owner_server_restart_requested": true,
     "admission": {
@@ -804,7 +804,7 @@
       "Use bottom bar or reserve center notch area on J716c",
       "Provide a usable Bluetooth GUI and supported RAM-session signing-keyring initialization"
     ],
-    "host_return": "PENDING",
+    "host_return": "HUMAN_CONFIRMED_MACINTOSH_HD_DESKTOP_AND_DEFAULT",
     "bluetooth_followup": {
       "evidence": "OWNER_PHOTO_VISUALLY_READ; no image, addresses, aliases or manufacturer payload copied",
       "earlier_hex_entries": "REPORTED; no functional discovery claim",
@@ -944,5 +944,33 @@
         "internal_speaker_support": "NOT_ESTABLISHED; earlier hardware report found no internal sound card"
       }
     }
+  },
+  "session_close": {
+    "owner_answer": "Macintosh HD desktop and default confirmed",
+    "usual_desktop": "HUMAN_CONFIRMED",
+    "saved_default": "HUMAN_CONFIRMED_STARTUP_DISK",
+    "independent_m5_query": false,
+    "local_ephemeral_key_material_absent": true,
+    "local_temporary_page_port_closed": true,
+    "preserved_closures": [
+      {
+        "evidence": "m1-review26b131-usb1-omarchy-v7-2026-12-02",
+        "files": 6,
+        "unchanged": true
+      },
+      {
+        "evidence": "m1-usb1-omarchy-v7-wfi-trial-1",
+        "files": 4,
+        "unchanged": true
+      },
+      {
+        "evidence": "m1-omarchy-v7-ssh-tests-2026-12-02-resume1",
+        "files": 35,
+        "unchanged": true
+      }
+    ],
+    "native_retry_or_rearm": false,
+    "measurement_result_commit": "1bbc756",
+    "bluetooth_audio_result_commit": "d11c0a7"
   }
 }

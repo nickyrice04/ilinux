@@ -1,9 +1,10 @@
-# Omarchy v7 WFI: native thermal and GPU measurements, December 2, 2026
+# Omarchy v7 WFI: native measurements and desktop checks, December 2, 2026
 
 **Measured: partial thermal run recovered; one GPU probe completed successfully.**
 All results are native M5 Max/J716c, existing RAM-root Omarchy boot. Source
-`84d86c2`, independent review `ccdb8ce`, profile `desktop-wfi`. Macintosh HD
-return/default confirmation remains pending.
+`84d86c2`, independent review `ccdb8ce`, profile `desktop-wfi`. The owner confirms return to the usual Macintosh HD desktop and Macintosh HD
+selected as the default Startup Disk. This is human confirmation, not a new
+independent M5 policy/default query.
 
 ## Findings
 
@@ -159,7 +160,7 @@ M5 should provide a discoverable graphical pairing entry, supported RAM-session
 keyring setup, sensitivity preferences and a notch-safe bar layout. Brightness
 needs a separate key-binding/backlight investigation. No persistent image edit,
 service restart/module reload, new SSH access, benchmark or boot was performed
-for these manual checks. Macintosh HD desktop/default return remains pending.
+for these manual checks. The owner subsequently confirms Macintosh HD desktop/default return.
 The approved package/keyring changes are confined to this RAM session and
 disappear at poweroff.
 
@@ -181,5 +182,15 @@ stopped. The Linux session remains available for the owner's normal poweroff.
 M5 next: review the partial sustained-test boundary and one-thread temperature
 comparison; make result checkpointing survive cancellation; retain source-bound
 SSH control; investigate GPU telemetry before attributing low ALU performance to
-clocks. No additional load or boot is authorized by this report. Return through
-normal poweroff and Macintosh HD selection, then confirm its saved default.
+clocks. Include a usable Bluetooth GUI and supported RAM-session keyring setup,
+and investigate brightness plus notch/sensitivity defaults. The owner confirms
+the usual Macintosh HD desktop and Macintosh HD selected as default after the
+requested normal return. No return problem was reported. Temporary package,
+keyring and pairing state was confined to the RAM session; no persistent image
+edit or macOS package install was performed by M1. No additional native load or
+boot is authorized by this report.
+
+At closure, the retained review (6 files), consumed sender (4 files) and sealed
+measurement evidence (35 files) all verify unchanged. Local ephemeral SSH key
+material is absent and the temporary page listener is closed. No receipt was
+reset or rearmed. Raw media, journals, addresses and credentials are excluded.
