@@ -1,5 +1,9 @@
 # Blockers
 
+### December 1 · Secondary cores: likely blocked by the Lab's Kernel CTRR policy
+
+The 17 failed starts match the upstream description of a boot object enrolled with Kernel CTRR on. The correction is one Lab Recovery visit and needs the owner's approval. The trace run's zero secondary marks are consistent with it: the first hook's store lands in the protected image. Two things stay Unknown until the corrected Lab boots: the CTRR_D bounds on this Mac, and whether Stage 2's heap probe completes on T6050. [Details](native/boot/26b131-usb1-kernel-ctrr.md)
+
 ### M1 — Trace controls PASS; zero secondary marks, Linux one core, December 1
 
 Exact trace 95027ca5…8fdd0 sent once; full readback 4.081 s/vector ACK 4.160 s,

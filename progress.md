@@ -1,5 +1,9 @@
 # Progress Log
 
+### December 1 · Likely cause of the single-core USB1 boots: Lab Kernel CTRR is enabled
+
+Upstream requires `bputil -nc` before every enrollment because iBoot otherwise locks CTRR over the boot object on the secondary cores. Our Lab reads Permissive with Kernel CTRR Enabled, and our enrollment never ran that step. A guarded Recovery script now corrects the policy and enrolls the same staged first stage. Seventeen offline tests pass and 20 mutants are rejected. Nothing was run on the Lab. [Findings and correction](native/boot/26b131-usb1-kernel-ctrr.md)
+
 ### M1 — Trace controls PASS; zero secondary marks, Linux one core, December 1
 
 Exact trace 95027ca5…8fdd0 sent once; full readback 4.081 s/vector ACK 4.160 s,

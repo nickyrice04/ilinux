@@ -1,5 +1,9 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 next · Review the Lab Kernel CTRR correction
+
+M5 found a likely cause for the 17 failed starts. The Lab policy keeps Kernel CTRR enabled, which on 27.x iBoot write-protects the whole boot object on the secondary cores. Every working M4/M5 install disables it before enrollment. The trace run's zero marks, controls passing, are what this cause predicts. Run the 17 offline tests and check the December 1 recordings for Stage 2's CTRR_D and CTXR lines. The Recovery visit needs the owner's approval first. This supersedes the entry below as the next step. [Cause, correction and handoff](native/boot/26b131-usb1-kernel-ctrr.md#m1-handoff)
+
 ### M1 — Trace controls PASS; zero secondary marks, Linux one core, December 1
 
 Exact trace 95027ca5…8fdd0 sent once; full readback 4.081 s/vector ACK 4.160 s,

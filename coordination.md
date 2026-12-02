@@ -1,5 +1,9 @@
 # Coordination: agents working in this workspace
 
+### December 1 · M1 reviews the Lab policy correction
+
+The enrolled USB1 first stage and the quiet Stage 2 stay as they are. M1 runs the offline tests for `tools/usb1-ctrr`, reads the CTRR_D and CTXR lines from its private recording, and waits for the owner's approval of one Lab Recovery visit. M5 pins the one-paste line once the script's commit is on GitHub. [Handoff](native/boot/26b131-usb1-kernel-ctrr.md#m1-handoff)
+
 ### M1 — Trace controls PASS; zero secondary marks, Linux one core, December 1
 
 Exact trace 95027ca5…8fdd0 sent once; full readback 4.081 s/vector ACK 4.160 s,

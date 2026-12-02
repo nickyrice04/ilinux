@@ -1,5 +1,9 @@
 # Decisions Log
 
+### December 1 · Reverse the enabled-CTRR Lab contract
+
+The November 15 requirement that the enrolled Lab read Kernel CTRR Enabled followed an upstream guide that was replaced on November 17. The Lab's target state is now Permissive with Kernel CTRR Disabled, set by `bputil -nc` before `kmutil configure-boot`, as the public installers do. Macintosh HD stays Full. The change takes effect only through an owner-approved Lab Recovery visit. The 27.3 beta firmware route is recorded and not chosen. [Reasons](native/boot/26b131-usb1-kernel-ctrr.md)
+
 ### M1 — Trace controls PASS; zero secondary marks, Linux one core, December 1
 
 Exact trace 95027ca5…8fdd0 sent once; full readback 4.081 s/vector ACK 4.160 s,
