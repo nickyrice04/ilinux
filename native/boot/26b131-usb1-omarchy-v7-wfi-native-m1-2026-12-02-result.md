@@ -91,6 +91,28 @@ was only twice per second and the counter covers particular firmware activity.
 Frequency, pstate, GPU power and GPU temperature are unsupported by `agx_stats`.
 No GPU clock claim or matched macOS GPU parity percentage follows.
 
+## Manual desktop checks after measurements
+
+**Human reported**, without remote instrumentation: brightness adjustment did
+not work; trackpad works and feels slightly more sensitive than macOS; the
+Wi-Fi reconnect/web check passed. Volume up/down, mute and microphone keys show
+on-screen overlays. No sound was observed, and microphone capture was not tested:
+these overlays demonstrate key/UI handling, not working audio hardware. F4
+focuses the browser search bar.
+
+The camera notch hides the center of the top status bar. The owner moved the bar
+to the bottom and reports that workaround usable. This is a desktop safe-area
+layout issue observed by the owner; no display-driver cause is established.
+M5 should consider a bottom-bar default or reserving the center notch area, and
+expose pointer/scroll sensitivity preferences. Brightness needs separate
+key-binding/backlight investigation rather than assuming a driver diagnosis.
+
+Bluetooth pairing is pending: the owner opened `bluetoothctl` but has not yet
+reported discovery, pairing or connection. Omarchy documents BlueTUI; its presence
+in this exact RAM image has not been verified. Pairing instructions use BlueZ's
+existing interactive tool. No host install, new SSH access, benchmark or boot was
+performed for these observations. Macintosh HD return/default remain pending.
+
 ## Transfer, access cleanup and next steps
 
 One sender streamed 2,873,486,822 bytes, verified head/base/tail and received vector

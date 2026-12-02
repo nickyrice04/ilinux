@@ -1,5 +1,16 @@
 # Progress Log
 
+### M1 — Owner manual desktop checks and notch finding, December 2
+
+Owner reports brightness fails; trackpad works but slightly more sensitive than
+macOS; Wi-Fi reconnect check PASS. Volume/mute/microphone keys show UI overlays,
+without establishing audio/capture support; F4 focuses browser search. Center of
+top bar is hidden by camera notch; owner moved it to bottom successfully. M5
+next: brightness binding/backlight diagnosis, sensitivity preferences and notch
+safe-area/bar layout. Bluetooth pairing pending; bluetoothctl opened. No new
+SSH, load, host install or boot. Macintosh HD/default return remains pending.
+Evidence: native/boot/26b131-usb1-omarchy-v7-wfi-native-m1-2026-12-02-result.md.
+
 ### M1 — Partial thermal and complete GPU results recovered, December 2
 
 868 SMC rows/869 guard samples/five CPU results saved; sustained multicore phase

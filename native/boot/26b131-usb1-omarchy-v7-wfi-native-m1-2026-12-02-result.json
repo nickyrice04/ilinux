@@ -786,5 +786,24 @@
       "local_key_material_deleted": true,
       "local_repair_server_stopped": true
     }
+  },
+  "manual_functional_checks": {
+    "evidence": "OWNER_REPORTED_MANUAL_CHECKS; no remote instrumentation",
+    "brightness": "DID_NOT_WORK; driver/backlight/binding cause unresolved",
+    "trackpad": "WORKING; subjectively slightly more sensitive than macOS",
+    "wifi_reconnect_check": "OWNER_REPORTS_PASS",
+    "volume_and_mute_keys": "ON_SCREEN_UI_APPEARED; no sound observed",
+    "microphone_key": "ON_SCREEN_UI_APPEARED; microphone capture untested",
+    "f4_search_key": "FOCUSED_BROWSER_SEARCH_BAR",
+    "notch": "TOP_BAR_CENTER_OCCLUDED_BY_CAMERA_AREA",
+    "bar_workaround": "OWNER_MOVED_BAR_TO_BOTTOM; reports usable",
+    "bluetooth": "bluetoothctl OPENED; pairing not yet reported",
+    "proposals": [
+      "Investigate brightness key binding and backlight exposure separately",
+      "Expose trackpad pointer/scroll sensitivity controls",
+      "Use bottom bar or reserve center notch area on J716c",
+      "Provide discoverable Bluetooth pairing entry; verify whether bluetui is included"
+    ],
+    "host_return": "PENDING"
   }
 }
