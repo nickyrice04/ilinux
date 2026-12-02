@@ -48,3 +48,9 @@ cap and 300-second GPU cap, shortened further to fit the remaining visit. It
 checks live sensor state, actual ceilings and 112 C, then requests and reads back
 the safe ceilings. Synthetic controller checks cover stale state, ceiling
 mismatch and temperature-stop paths without executing a host benchmark.
+
+The first SSH page expired while awaiting bootstrap. No callback, M1 SSH admission
+or load test occurred; local keys were automatically deleted and the listener
+closed. At the owner's request, the short page was restarted with a fresh key and
+command, then both HTTP responses were byte-verified. Existing approved thermal
+and GPU scope is unchanged; no target setup or test is inferred from page readiness.

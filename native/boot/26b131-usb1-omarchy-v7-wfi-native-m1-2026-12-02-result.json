@@ -194,6 +194,8 @@
     "thermal_tool_wall_cap_s": 1500,
     "gpu_tool_wall_cap_s": 300,
     "runtime_caps_shorten_to_remaining_window": true,
-    "status": "SSH_PAGE_READY_AWAITING_BOOTSTRAP"
+    "status": "SSH_PAGE_RESTARTED_VERIFIED_AWAITING_BOOTSTRAP",
+    "prior_setup_window": "EXPIRED_BEFORE_M1_SSH_ADMISSION; no tests started",
+    "owner_server_restart_requested": true
   }
 }

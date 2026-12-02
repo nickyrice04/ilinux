@@ -1,5 +1,16 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — Temporary v7 SSH page restarted at owner request, December 2
+
+Initial setup window expired before any callback or M1 SSH admission; no thermal
+or GPU load started. Expired local keys were deleted and the listener closed.
+Old private setup evidence sealed unchanged. Owner returned and requested the
+server again: fresh key/command and bounded page now served; page and setup HTTP
+bytes verified. Bootstrap pending. Existing one-thermal/one-GPU approval retained;
+no baseline, native resend, new boot or policy change. Safe idle photo remains the
+latest native observation; normal Macintosh HD return remains pending.
+Result: native/boot/26b131-usb1-omarchy-v7-wfi-native-m1-2026-12-02-result.md.
+
 ### M1 — Owner approves bounded v7 thermal/GPU extension, December 2
 
 Explicit answer: Yes, run thermal and GPU tests, up to 35 additional minutes in
