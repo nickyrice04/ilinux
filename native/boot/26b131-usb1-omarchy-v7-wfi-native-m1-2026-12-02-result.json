@@ -844,11 +844,71 @@
         "sudo pacman -S --needed blueman",
         "blueman-manager"
       ],
-      "status": "AUTHORIZED_MANUAL_COMMANDS_GIVEN; execution/result pending owner report",
+      "status": "DOWNLOAD_SUCCEEDED_INSTALL_TRANSACTION_REFUSED_KEYRING; repair instructions given, result pending",
       "macintosh_hd_change": false,
       "ssh_reopened": false,
       "new_benchmark_or_boot": false,
-      "persistence": "RAM session only"
+      "persistence": "RAM session only",
+      "failure": {
+        "evidence": "OWNER_PHOTO_VISUALLY_READ; sanitized package-manager fields only",
+        "package": "blueman",
+        "version": "2.4.6-2",
+        "download_mib": 1.3,
+        "installed_size_if_successful_mib": 6.87,
+        "download_complete": true,
+        "reported_errors": [
+          "Public keyring not found",
+          "keyring is not writable",
+          "required key missing from keyring",
+          "failed to commit transaction"
+        ],
+        "packages_upgraded": false,
+        "manager_launch": "COMMAND_NOT_FOUND after refused installation"
+      },
+      "keyring_repair": {
+        "scope": "Necessary setup for already approved RAM-only package install",
+        "commands": [
+          "sudo pacman-key --init",
+          "sudo pacman-key --populate archlinuxarm"
+        ],
+        "source": "https://archlinuxarm.org/about/package-signing",
+        "status": "MANUAL_INSTRUCTIONS_GIVEN; result pending",
+        "builtin_public_bundle_verified": true,
+        "signature_verification_disabled": false,
+        "arbitrary_key_import": false,
+        "key_material_exported": false
+      },
+      "image_keyring_inventory": {
+        "archive_entries_read": 217427,
+        "selected_files": {
+          "etc/pacman.conf": {
+            "bytes": 1028,
+            "keyring_and_signature_settings": [
+              "SigLevel = Required DatabaseOptional",
+              "LocalFileSigLevel = Optional"
+            ]
+          },
+          "usr/bin/gpg": {
+            "bytes": 1397904
+          },
+          "usr/bin/gpg-agent": {
+            "bytes": 529760
+          },
+          "usr/bin/pacman-key": {
+            "bytes": 22755
+          },
+          "usr/share/pacman/keyrings/archlinuxarm-revoked": {
+            "bytes": 0
+          },
+          "usr/share/pacman/keyrings/archlinuxarm-trusted": {
+            "bytes": 44
+          },
+          "usr/share/pacman/keyrings/archlinuxarm.gpg": {
+            "bytes": 3098
+          }
+        },
+        "executed_archive_content": false
+      }
     }
   }
 }

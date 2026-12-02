@@ -1,5 +1,16 @@
 # Coordination: agents working in this workspace
 
+### M1 — Blueman download passes; pacman keyring setup blocks install, December 2
+
+Owner photo: Blueman 2.4.6-2 downloaded (1.30 MiB), transaction refused missing/
+uninitialized signing keyring; no packages upgraded, manager absent. Exact base
+has pacman-key/GnuPG and official ALARM public keyring bundle, no initialized
+pubring.gpg. Required signatures remain enabled. Owner given ordinary RAM-only
+keyring init/populate as necessary setup for the approved GUI install, then same
+install retry only on success. Results pending. No signature bypass, arbitrary
+key import/export, blanket provisioning, new SSH, load or boot. Return pending.
+Evidence: native/boot/26b131-usb1-omarchy-v7-wfi-native-m1-2026-12-02-result.md.
+
 ### M1 — Owner approves temporary Blueman GUI install, December 2
 
 Explicit approval: Approve RAM-only Blueman install. Owner given the exact

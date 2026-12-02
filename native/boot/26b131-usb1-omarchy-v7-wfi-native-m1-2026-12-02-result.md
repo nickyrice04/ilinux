@@ -132,9 +132,27 @@ The owner explicitly approves **RAM-only Blueman installation**. Manual commands
 `sudo pacman -S --needed blueman` then `blueman-manager` were given for the M5
 Omarchy terminal. The approved scope includes the package and required
 dependencies in this existing RAM root and opening the GUI for the same JBL
-pairing check. Installation and GUI results are pending owner report. This does
-not authorize a macOS install, new SSH service, benchmark, boot or persistent
-image change; the session installation disappears at poweroff.
+pairing check. The owner photo shows the 1.30 MiB Blueman 2.4.6-2 download completed,
+but the transaction refused an absent/uninitialized signing keyring: public
+keyring not found, keyring not writable and required key missing. Pacman reports
+no packages upgraded; the subsequent manager command is absent. This is a
+package-manager setup failure, not a demonstrated Bluetooth hardware failure.
+
+Read-only base inspection confirms `pacman-key`, `gpg`, `gpg-agent` and the bundled
+Arch Linux ARM public/trusted/revoked keyring files are present, with no initialized
+`pubring.gpg`. Required package signature checking remains enabled. First-boot
+provisioning was disabled in this image's smoke procedure; its deferred queue
+was preserved. The ordinary session-keyring initialization/population commands
+were given as necessary setup for the already approved installation, following
+[Arch Linux ARM's instructions](https://archlinuxarm.org/about/package-signing):
+`sudo pacman-key --init`, then `sudo pacman-key --populate archlinuxarm`.
+Only if both succeed does the owner retry the same Blueman installation and GUI.
+Repair, installation and pairing results remain pending. No signature bypass,
+arbitrary key import, signing-key export or blanket provisioning enablement was
+proposed. M5 should consider this missing runtime setup in the next image.
+
+This approval does not authorize a macOS install, new SSH service, benchmark,
+boot or persistent image change; the session installation disappears at poweroff.
 
 ## Transfer, access cleanup and next steps
 
