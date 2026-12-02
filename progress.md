@@ -1,5 +1,17 @@
 # Progress Log
 
+### M1 — Owner approves bounded v7 thermal/GPU extension, December 2
+
+Explicit answer: Yes, run thermal and GPU tests, up to 35 additional minutes in
+this RAM session. Fresh key-only SSH page prepared and byte-verified; bootstrap
+pending. No baseline, new boot, policy or fan-control change. Original outer
+guard adds 1500 s thermal / 300 s GPU tool caps, reduced to the remaining window,
+live state freshness and actual ceiling checks, 112 C stop and verified safe
+cleanup. Synthetic stale-state/ceiling/temperature stop checks PASS. No native
+load yet. Results will distinguish kernel-reported WFI from measured idle/load
+power and qualify fan response; collection precedes normal Macintosh HD return.
+Result: native/boot/26b131-usb1-omarchy-v7-wfi-native-m1-2026-12-02-result.md.
+
 ### M1 — v7 WFI and safe thermal state observed in photo, December 2
 
 Owner photo: 18/18 CPUs, kernel-reported WFI idle enabled, manager OK at 41.3 C,

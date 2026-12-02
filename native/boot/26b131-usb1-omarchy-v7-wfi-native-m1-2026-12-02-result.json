@@ -174,5 +174,26 @@
       "Safe ceiling and idle temperature only; full-load throttling and fan response untested",
       "GL version line alone does not establish renderer or GPU regression"
     ]
+  },
+  "extension": {
+    "owner_answer": "Yes, run thermal and GPU tests",
+    "max_additional_seconds": 2100,
+    "scope": [
+      "temporary key-only SSH",
+      "one guarded thermal qualification",
+      "one GPU probe"
+    ],
+    "baseline": false,
+    "new_boot": false,
+    "guard_sha256": "5941f60e7e984946fed8286acf0214ea7c9ca882d57ac7f17918445793bbe184",
+    "guard_tests": [
+      "stale-state refusal",
+      "actual-ceiling mismatch stops child group and verifies safe restore",
+      "112 C stops child group and verifies safe restore"
+    ],
+    "thermal_tool_wall_cap_s": 1500,
+    "gpu_tool_wall_cap_s": 300,
+    "runtime_caps_shorten_to_remaining_window": true,
+    "status": "SSH_PAGE_READY_AWAITING_BOOTSTRAP"
   }
 }

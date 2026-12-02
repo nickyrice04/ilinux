@@ -37,3 +37,14 @@ combined measurement suite is not inferred from the ready cue.
 Next: agree the duration for a bounded thermal qualification and GPU probe.
 Verify actual ceilings and use an outer runtime guard before full-range load. The [offline review](26b131-usb1-omarchy-v7-m1-2026-12-02-review.md)
 records exact artifacts and limits. Macintosh HD desktop/default return is pending.
+
+## Authorized measurement extension
+
+The owner explicitly approves up to 35 additional minutes in this existing RAM
+session: temporary key-only SSH, one thermal qualification and one GPU probe.
+No baseline, new boot or fallback is included. The verified short SSH page is
+prepared; no load has started. The outer guard has a 1500-second thermal tool
+cap and 300-second GPU cap, shortened further to fit the remaining visit. It
+checks live sensor state, actual ceilings and 112 C, then requests and reads back
+the safe ceilings. Synthetic controller checks cover stale state, ceiling
+mismatch and temperature-stop paths without executing a host benchmark.
