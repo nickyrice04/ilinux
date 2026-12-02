@@ -31,7 +31,7 @@ It does not independently measure physical idle residency, reduced power, sustai
 idle correctness, full-load throttling or fan response. Fans at zero at this idle
 temperature do not establish a failure. The earlier loaded 101.3 C reading is not
 a comparable idle-power measurement.
-No benchmark or new SSH service has run in this visit. The approximately 50-minute
+At the hardware-report photo, no benchmark or new SSH service had run yet. The approximately 50-minute
 combined measurement suite is not inferred from the ready cue.
 
 Next: agree the duration for a bounded thermal qualification and GPU probe.
@@ -54,3 +54,11 @@ or load test occurred; local keys were automatically deleted and the listener
 closed. At the owner's request, the short page was restarted with a fresh key and
 command, then both HTTP responses were byte-verified. Existing approved thermal
 and GPU scope is unchanged; no target setup or test is inferred from page readiness.
+
+Temporary key-only SSH is now admitted for the approved extension. Live checks
+confirm both kernel WFI enablement messages, all 18 CPUs, exact installed tool
+and benchmark hashes, a fresh manager state, hotspot 38.321 C, and actual safe
+cluster ceilings 1992/1980/1992 MHz. Linux uptime at admission was 4231.54 s; this
+is not a claim of continuous monitoring during the owner's absence. The single
+thermal qualification is running under its 1500-second outer guard and a separate
+1520-second service limit with root safe-ceiling cleanup. GPU probe has not run.

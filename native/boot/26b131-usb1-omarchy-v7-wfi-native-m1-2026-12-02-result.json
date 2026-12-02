@@ -108,8 +108,8 @@
   "owner_desktop": "HUMAN_CONFIRMED_OMARCHY_DESKTOP",
   "wfi_operation": "PHOTO_REPORTS_KERNEL_WFI_PATH_ENABLED; residency and long-term correctness unmeasured",
   "thermal_manager_runtime": "PHOTO_OK_41_3C_SAFE_CEILING_1992MHZ_FANS_0_0_RPM",
-  "stress_tests": "NOT_RUN",
-  "ssh": "NOT_SET_UP_THIS_SESSION",
+  "stress_tests": "ONE_THERMAL_QUALIFICATION_RUNNING",
+  "ssh": "EPHEMERAL_KEY_ONLY_CONNECTED_FOR_AUTHORIZED_EXTENSION",
   "session_selection_timestamp": "UNVERIFIED",
   "extended_duration_suite": "NOT_INFERRED_FROM_THIS_CUE",
   "macintosh_hd_return": "PENDING",
@@ -194,8 +194,72 @@
     "thermal_tool_wall_cap_s": 1500,
     "gpu_tool_wall_cap_s": 300,
     "runtime_caps_shorten_to_remaining_window": true,
-    "status": "SSH_PAGE_RESTARTED_VERIFIED_AWAITING_BOOTSTRAP",
+    "status": "THERMAL_RUNNING",
     "prior_setup_window": "EXPIRED_BEFORE_M1_SSH_ADMISSION; no tests started",
-    "owner_server_restart_requested": true
+    "owner_server_restart_requested": true,
+    "admission": {
+      "cpu_count": 18,
+      "kernel": "7.3.0-j716c-bringup-unified",
+      "uptime_s": 4231.54,
+      "thermal_state_age_s": 0.52,
+      "thermal": {
+        "die_c": 38.321,
+        "cap_khz": 1992000,
+        "requested_khz": 2100000,
+        "fans_rpm": [
+          0,
+          0
+        ],
+        "events": {},
+        "config": {
+          "die_high_c": 106.0,
+          "die_low_c": 100.0,
+          "die_hard_c": 110.0,
+          "raise_after_s": 3,
+          "hard_hold_s": 10,
+          "safe_mhz": 2100,
+          "floor_mhz": 1344
+        }
+      },
+      "policies": [
+        {
+          "policy": "policy0",
+          "ceiling_khz": 1992000,
+          "current_khz": 300000,
+          "maximum_khz": 4380000
+        },
+        {
+          "policy": "policy12",
+          "ceiling_khz": 1980000,
+          "current_khz": 1980000,
+          "maximum_khz": 4608000
+        },
+        {
+          "policy": "policy6",
+          "ceiling_khz": 1992000,
+          "current_khz": 300000,
+          "maximum_khz": 4380000
+        }
+      ],
+      "wfi_enabled_message": true,
+      "wfi_probe_enabled_message": true,
+      "thermald_active": true,
+      "sha256": {
+        "ilinux-thermal-qual": "af92edc03234b6d5506188e2a585900d8371184f702fb1cb71ba0ccfce90d03b",
+        "ilinux-gpu-report": "958b900f31215547f60fdac7ba51629c5013209c6e805ee88a7957bbded6318d",
+        "thermald": "6a74c37d63bede4a4f2b5cf403b4cfc0b4d552c2fe0cb050eff899a1f1509a06",
+        "ilinux-cpu": "4e30c8d5a4fa25f48cf8137835c9be6683df750ce80735efcdfa0dc40e0908fe",
+        "cpubench": "36e2fb7a4d31ebcc8a1d50963267f5b5ffdbd73a840a661d1e5a5d010ab7b87a",
+        "glbench.c": "be92cf8ab3dab309ec196db11ac6f3a5d15b65c6b1ac4aa6f8edf84b889ce6ac"
+      }
+    },
+    "thermal_launch": {
+      "launch_exit": 0,
+      "active": true,
+      "tool_wall_cap_s": 1500,
+      "service_wall_cap_s": 1520,
+      "guard_sha256": "5941f60e7e984946fed8286acf0214ea7c9ca882d57ac7f17918445793bbe184",
+      "native_phase": "THERMAL_STARTED"
+    }
   }
 }

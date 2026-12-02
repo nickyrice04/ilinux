@@ -1,5 +1,16 @@
 # Progress Log
 
+### M1 — v7 SSH admitted; one guarded thermal qualification running, December 2
+
+Live admission PASS: 18 CPUs, both WFI messages, exact tool/benchmark hashes,
+fresh 38.321 C thermal state and actual safe ceilings 1992/1980/1992 MHz. Initial
+idle clocks fall to 300 MHz on all clusters. One qualification started, with
+1500 s guard / 1520 s service caps and independent root safe-ceiling cleanup;
+no fan control or threshold change. Same RAM boot, uptime 4231.54 s at admission,
+not continuously observed during owner absence. GPU remains unrun; shortened
+limits will preserve the renewed 35-minute window. No baseline or extra boot.
+Result: native/boot/26b131-usb1-omarchy-v7-wfi-native-m1-2026-12-02-result.md.
+
 ### M1 — Temporary v7 SSH page restarted at owner request, December 2
 
 Initial setup window expired before any callback or M1 SSH admission; no thermal
