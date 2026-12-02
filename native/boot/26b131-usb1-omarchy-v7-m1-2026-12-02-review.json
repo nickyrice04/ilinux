@@ -1,0 +1,224 @@
+{
+  "schema": "m1-usb1-omarchy-v7-offline-review-v1",
+  "date": "2026-12-02",
+  "source_commit": "84d86c2e1c1de40b8d7b332b214c4ee540b44c34",
+  "status": "OFFLINE_PASS_SINGLE_BOOT_ADMITTED_BY_OWNER_CUE",
+  "source_pins": {
+    "AGENTS.md": "010fd1897c0f55b5a26f6657fe7b3861604e98ba35aa0f7163dea6d01dc0c789",
+    "benchmarks/macos/run_thermal_reference.sh": "13522e4653ac6a4b0c5c0dba3bf42671af642aef49a2ba5229f4e7c7ec7d92aa",
+    "benchmarks/methodology.md": "ad590c8d74ed0b738fbe88c80136d666b2becde2ded1f42580e5a305ea2bc6d4",
+    "benchmarks/native-parity-set.txt": "9e016dfa75e3f0a7851eb20502a7de658d67eaa0f9936a3e48c51f06658452c6",
+    "benchmarks/native_parity.py": "93a9ef5b56556a796aee07e8fce02cf4abc7e88012cafd37a51683b534755e0d",
+    "benchmarks/results/macos-2026-12-02-native-parity/reference.json": "251df72668185d43c849aac142da8a0c61adb82c3e87322594a36465bf438203",
+    "benchmarks/results/macos-2026-12-02-thermal/README.md": "a2f89267637f5bff4f8afdbd3f13cf2dcf9d2e18fc9acaac5ee35a1d48d5fe8f",
+    "benchmarks/results/macos-2026-12-02-thermal/env.txt": "6f4c845bac2091aa1cf5317699c55798179da670b528ad3e5ff308435f73b520",
+    "benchmarks/results/macos-2026-12-02-thermal/reference.json": "818f125581a3c58ea23ed620a93e847000bb709d09d58f7a66f7f88c965f517e",
+    "benchmarks/results/macos-2026-12-02-thermal/runs.jsonl": "a726d2c5c7fe3f2022c1ed57ec4c832f61c89331b2909878431ff565c8bf29f0",
+    "benchmarks/results/macos-2026-12-02-thermal/smc.jsonl": "404630217de093b8dc55f8bb9faeb17267e1a000a13355aa41290c7aa8d5ab0c",
+    "benchmarks/src/glbench.c": "be92cf8ab3dab309ec196db11ac6f3a5d15b65c6b1ac4aa6f8edf84b889ce6ac",
+    "benchmarks/src/smcread.c": "2d8cce2a1fef601733d313f9dfa7a375bc62367c2b2c8bf0f786c592cff10c16",
+    "benchmarks/thermal_summary.py": "fa275588a5e36661328d4f0be28c3726c789eb6977f1ba2b4267a78f9da26751",
+    "blockers.md": "fb64f6a1a5081d0a0b976baef8ba601a13b314dfc503a82aa44b979342fcb687",
+    "coordination.md": "dbd08a2fdf194711aa5043ba95c7c7197f3a2bebdc75fbd1db3d1221bc665a69",
+    "decisions.md": "e6826a1978a6cf448d6f3a4c0e15299d807049bcac3e034f3bfbb3003d83d0e5",
+    "native/boot/26b131-usb1-omarchy-kit-v6.md": "57020a51f921f3a9e419eb232fac579d1d64f253278a204d4f631ee10642d007",
+    "native/boot/26b131-usb1-omarchy-kit-v7.md": "202c665f83c72f8e9746b5cc2cb540e1ed9bd3772e6b8463bc5b33068f99ae7f",
+    "native/boot/26b131-usb1-omarchy-wifi-fix.md": "11bc043cdd864c400695962fbd7293c51f950aa000ebf191b57a3979b6e8e6ce",
+    "progress.md": "9c0f523c0a77ed96028eea433f57ad1eb4051bdb5ca8d361b2416dd62f430476",
+    "reports/j716c-component-status.csv": "88790a50956c022cfdbae0fca9fea6292366669c815b662ea66f71d8da29a6be",
+    "reports/j716c-component-status.md": "e1f284aa7df0012df4951f74c9c306ddc423863176519e7d5c36fd3a83600922",
+    "reports/performance-parity.md": "a5617b053a15c75b0f4a7e68a27593c0d7b21b15af5adb74a0d826b90cd30f62",
+    "tools/m1n1-client/test_usb1_ramroot.py": "0dc888b75abaf0827d98ec7fc9603a81049a8ca8a903db3992ee49cf3a6775af",
+    "tools/m1n1-client/usb1_ramroot.py": "d4ded6ba2e3c83f335defaa2ee42d74f151083e5876f5f5a01ceb03ffad3c95f",
+    "tools/m1n1-client/usb1_ramroot_supervisor.py": "4f39443f711f79cde497800a82f8005ddb50e3fc7108ab68130283d8ce32a15e",
+    "tools/m1n1-client/usb_identity.py": "72cc8c2a916b8964b2e4b5afc4c1aac22fe8031a2c2f8658df6882b063a47137",
+    "tools/usb1-omarchy/README.md": "ce560733df126706ee043198fe829d97797c37e402669755b49a39fafc166758",
+    "tools/usb1-omarchy/build_kit.py": "3d09a95510bf3ebbd6a1cf78951c9d2c0b558432fb50025d780a576e55d52ec1",
+    "tools/usb1-omarchy/desktop_dt.py": "35d59ebf7edf1b6654283a89ac39fa266c07d9f19047b7f29fdbf062e457d76b",
+    "tools/usb1-omarchy/firmware.py": "6bd353357c0433a46d3e56c0868888eda2db3d290dcbf52dc9ca172689504398",
+    "tools/usb1-omarchy/overlay-root/etc/ilinux/thermal.json": "d769dbad5a8709495c5f68810d9fcef45ec1a9027a885ad1c9709d7776a39422",
+    "tools/usb1-omarchy/overlay-root/etc/systemd/system/ilinux-thermald.service": "6c0df3f7aa8a6be16b89a4d37e09c10136dcde368e67d5a80ed27b4c566c9741",
+    "tools/usb1-omarchy/overlay-root/usr/local/bin/ilinux-baseline": "04b9d3aec141576eb5c611185e621bcfaa7b8927321d5d7d8a35ad93080f9f55",
+    "tools/usb1-omarchy/overlay-root/usr/local/bin/ilinux-cpu": "4e30c8d5a4fa25f48cf8137835c9be6683df750ce80735efcdfa0dc40e0908fe",
+    "tools/usb1-omarchy/overlay-root/usr/local/bin/ilinux-gpu-report": "958b900f31215547f60fdac7ba51629c5013209c6e805ee88a7957bbded6318d",
+    "tools/usb1-omarchy/overlay-root/usr/local/bin/ilinux-hw-report": "1ced931f4494aea85e7cbe79e3fb1cdb8fa162ab8927c752e258742150e3b06c",
+    "tools/usb1-omarchy/overlay-root/usr/local/bin/ilinux-thermal-qual": "af92edc03234b6d5506188e2a585900d8371184f702fb1cb71ba0ccfce90d03b",
+    "tools/usb1-omarchy/overlay-root/usr/local/bin/ilinux-wifi-report": "4409d7e95dc6ca6cea2690ac013b780e0cc3d7ab24eb0345856102e18f0386d8",
+    "tools/usb1-omarchy/overlay-root/usr/local/lib/ilinux/thermald": "6a74c37d63bede4a4f2b5cf403b4cfc0b4d552c2fe0cb050eff899a1f1509a06",
+    "tools/usb1-omarchy/overlay-root/usr/share/ilinux/build-info.txt": "8504132439f4e666a328b8a38af120af62d352d9e1f4a6466d24e304eb4c4ed0",
+    "tools/usb1-omarchy/test_usb1_omarchy.py": "f9b9859d35c20288841d8d88b296c76a2c72e0a17cc984f65ef12eb4ad478c20",
+    "tools/usb1-omarchy/vm-smoke.sh": "64db2360d2f6e4d57edcba23a5d6e2b64916ec83a607fca2e8e0b0c6db206c90",
+    "tools/usb1-omarchy/vm_check.py": "5002cba1f45b8c2368715fe29413c93ef93c9bb594b8d89a081213e4b9c78429",
+    "virtualization/jobs/101-centauri-wifi-fix/README.md": "db8120b8a64989b1d8c05e12bb7a925271e29c3fd31892aa5fca6576b75d60f7",
+    "virtualization/jobs/101-centauri-wifi-fix/apply_fixes.py": "7edf2bb6167367bf2b1c0446e870f013c2c004b271663e0d5dded78ad13925f9",
+    "virtualization/jobs/101-centauri-wifi-fix/compare.py": "416252a8a29cace858cf116467a0968d481e9db1336e7d42a5c58736f31ff7cc",
+    "virtualization/jobs/101-centauri-wifi-fix/fetch_fixes.py": "0cd378997c9f1b28b29a4bd7e7a63d497805f398ff68ea65c9c22efee8bcb8c3",
+    "virtualization/jobs/101-centauri-wifi-fix/fixes.json": "f467bfbc96bcb640cca5881e36bf832f3841a248f677380f7a6bfec56da29f6d",
+    "virtualization/jobs/101-centauri-wifi-fix/run-host.py": "626c281b804a308af691923b129bbf7f4a187b7135490920c32be4dd93d7f568",
+    "virtualization/jobs/101-centauri-wifi-fix/run.sh": "879742cc64562fcd3f2c674302aae08b307ce333293fd22f24f3eb8d64b299da",
+    "virtualization/jobs/102-native-bench-build/run-host.py": "f70d59b259072bb378072567b961d5673e1c48cce4a7ce7db91ed976496d0e17",
+    "virtualization/jobs/102-native-bench-build/run.sh": "003cd5e9da76e8d645553eab4321b5fe780ef361f9cd75f0c996d73904fc6a75"
+  },
+  "artifacts": {
+    "status": "DELIVERED_V7_CONTENT_PASS",
+    "profiles": {
+      "desktop": {
+        "bytes": 54136465,
+        "sha256": "7b03cdeffd817830dcdd6626d8e62a2925d3454efa14c136610dfea99abe9417",
+        "head_bytes": 20937568,
+        "initramfs_bytes": 2852549072,
+        "addon_entries": 47,
+        "unchanged_stage2_dt_kernel_and_initramfs_magic": true,
+        "safe_cpu_default_unchanged": true,
+        "only_wfi_extra_bootarg": false,
+        "firmware_unchanged": true,
+        "source_entries_and_modes_exact": true,
+        "wifi_module_exact_and_matching_aarch64_vermagic": true,
+        "changed_v6_entries": [
+          "usr/local/bin/ilinux-baseline",
+          "usr/local/bin/ilinux-cpu",
+          "usr/local/bin/ilinux-hw-report"
+        ],
+        "new_entries": [
+          "etc/ilinux",
+          "etc/ilinux/thermal.json",
+          "etc/systemd/system/ilinux-thermald.service",
+          "etc/systemd/system/multi-user.target.wants/ilinux-thermald.service",
+          "usr/local/bin/ilinux-gpu-report",
+          "usr/local/bin/ilinux-thermal-qual",
+          "usr/local/lib/ilinux/bench/macos-thermal-reference.json",
+          "usr/local/lib/ilinux/bench/thermal_summary.py",
+          "usr/local/lib/ilinux/thermald"
+        ]
+      },
+      "desktop-wfi": {
+        "bytes": 54136481,
+        "sha256": "e4582ed23e285c99f39b17a54f316dbf8f71f3fac3bcccf0587dfb6b018e2650",
+        "head_bytes": 20937568,
+        "initramfs_bytes": 2852549072,
+        "addon_entries": 47,
+        "unchanged_stage2_dt_kernel_and_initramfs_magic": true,
+        "safe_cpu_default_unchanged": true,
+        "only_wfi_extra_bootarg": true,
+        "firmware_unchanged": true,
+        "source_entries_and_modes_exact": true,
+        "wifi_module_exact_and_matching_aarch64_vermagic": true,
+        "changed_v6_entries": [
+          "usr/local/bin/ilinux-baseline",
+          "usr/local/bin/ilinux-cpu",
+          "usr/local/bin/ilinux-hw-report"
+        ],
+        "new_entries": [
+          "etc/ilinux",
+          "etc/ilinux/thermal.json",
+          "etc/systemd/system/ilinux-thermald.service",
+          "etc/systemd/system/multi-user.target.wants/ilinux-thermald.service",
+          "usr/local/bin/ilinux-gpu-report",
+          "usr/local/bin/ilinux-thermal-qual",
+          "usr/local/lib/ilinux/bench/macos-thermal-reference.json",
+          "usr/local/lib/ilinux/bench/thermal_summary.py",
+          "usr/local/lib/ilinux/thermald"
+        ]
+      },
+      "framebuffer": {
+        "bytes": 54136431,
+        "sha256": "9cf97a94bcb619c5a54f9c235740e141df08cc456bd78b667da6ff45d7fce71e",
+        "head_bytes": 20937534,
+        "initramfs_bytes": 2852549072,
+        "addon_entries": 47,
+        "unchanged_stage2_dt_kernel_and_initramfs_magic": true,
+        "safe_cpu_default_unchanged": true,
+        "only_wfi_extra_bootarg": false,
+        "firmware_unchanged": true,
+        "source_entries_and_modes_exact": true,
+        "wifi_module_exact_and_matching_aarch64_vermagic": true,
+        "changed_v6_entries": [
+          "usr/local/bin/ilinux-baseline",
+          "usr/local/bin/ilinux-cpu",
+          "usr/local/bin/ilinux-hw-report"
+        ],
+        "new_entries": [
+          "etc/ilinux",
+          "etc/ilinux/thermal.json",
+          "etc/systemd/system/ilinux-thermald.service",
+          "etc/systemd/system/multi-user.target.wants/ilinux-thermald.service",
+          "usr/local/bin/ilinux-gpu-report",
+          "usr/local/bin/ilinux-thermal-qual",
+          "usr/local/lib/ilinux/bench/macos-thermal-reference.json",
+          "usr/local/lib/ilinux/bench/thermal_summary.py",
+          "usr/local/lib/ilinux/thermald"
+        ]
+      }
+    },
+    "all_three_addons_identical": true,
+    "executed_delivered_binaries": false,
+    "benchmarks_run": false,
+    "native_or_usb_action": false
+  },
+  "preflights": {
+    "desktop": {
+      "offline_check": "PASS",
+      "usb_discovery": false,
+      "port_opened": false,
+      "profile": "desktop",
+      "kit_sha256": "7b03cdeffd817830dcdd6626d8e62a2925d3454efa14c136610dfea99abe9417",
+      "base_sha256": "7ae349d3597f19bae17638dcc0d6ddf32da843850f08c6e6b57d39fa95564ba0"
+    },
+    "desktop-wfi": {
+      "offline_check": "PASS",
+      "usb_discovery": false,
+      "port_opened": false,
+      "profile": "desktop-wfi",
+      "kit_sha256": "e4582ed23e285c99f39b17a54f316dbf8f71f3fac3bcccf0587dfb6b018e2650",
+      "base_sha256": "7ae349d3597f19bae17638dcc0d6ddf32da843850f08c6e6b57d39fa95564ba0"
+    },
+    "framebuffer": {
+      "offline_check": "PASS",
+      "usb_discovery": false,
+      "port_opened": false,
+      "profile": "framebuffer",
+      "kit_sha256": "9cf97a94bcb619c5a54f9c235740e141df08cc456bd78b667da6ff45d7fce71e",
+      "base_sha256": "7ae349d3597f19bae17638dcc0d6ddf32da843850f08c6e6b57d39fa95564ba0"
+    }
+  },
+  "tests": {
+    "sender": {
+      "pass": 21,
+      "skips": 0
+    },
+    "image": {
+      "pass": 37,
+      "skips": 8,
+      "reasons": [
+        "five private reference DT cases",
+        "private firmware output",
+        "private standalone Wi-Fi module",
+        "complete private kernel archive absent"
+      ]
+    },
+    "changed_shell_syntax": "PASS",
+    "macos_thermal_reference_regenerated_from_committed_rows": "EXACT_PASS"
+  },
+  "local_environment_note": "Initial default-interpreter preflights refused for missing construct; existing pinned client environment passed all profiles. No package installed.",
+  "primary_source_review": {
+    "url": "https://github.com/cameroncooper/linux/blob/a59e709c737777495c84541c6afb6c862bb79227/arch/arm64/kernel/idle.c",
+    "scope": "Read pinned idle source as data; experimental exact-board opt-in, register-save path and report messages present; no kernel archive reproduction or native WFI proof"
+  },
+  "producer_vm_evidence": "REVIEWED_NOT_RERUN_M1",
+  "thermal_review": {
+    "thresholds_c": {
+      "start_throttle": 106,
+      "safe_cap": 110,
+      "qualification_stop": 112
+    },
+    "safe_boot_default": true,
+    "fan_control": "READ_ONLY",
+    "sysfs_write_readback": "DAEMON_DOES_NOT_INDEPENDENTLY_VERIFY_WRITES; verify actual ceilings before full load",
+    "qualification_watchdog": "PER_LOAD_WALL_TIMEOUT_ABSENT; require outer runtime guard for remote execution",
+    "physical_thermal_safety": "NOT_PROVED_BY_MACOS_REFERENCE"
+  },
+  "owner_cue": "pull main, usb controller ready",
+  "admitted_scope": "ONE desktop-wfi USB send and desktop/hardware-row observation; no automatic fallback, full-range load or extended-duration benchmark inferred",
+  "session_selection_time": "UNVERIFIED",
+  "native": "NOT_RUN"
+}

@@ -1,5 +1,18 @@
 # Decisions Log
 
+### M1 — v7 offline review PASS; one owner-cued WFI boot prepared, December 2
+
+Pulled `84d86c2`. Three delivered v7 kit pins and three offline preflights PASS;
+47 exact source-listed entries per add-on, v6 kernel/DT/firmware/Wi-Fi unchanged.
+Sender 21 PASS; image 37 PASS/8 private-input skips. macOS thermal reference
+regenerates exactly. Pinned upstream idle source reviewed as data; native WFI
+remains experimental/unproved. Existing client environment reused, no installs.
+Owner says USB controller ready: one desktop-wfi send and desktop/hardware-row
+observation only, no automatic fallback or inferred full-range/50-minute suite.
+Verify actual ceilings before later stress; qualification needs an outer timeout.
+No new Recovery, enrollment, policy, partition or default change. Native pending.
+Review: native/boot/26b131-usb1-omarchy-v7-m1-2026-12-02-review.md and JSON.
+
 ### M1 next · Review Omarchy kit v7: CPU thermal manager, idle-in-WFI experiment, thermal and GPU probes, December 2
 
 Kit v7 replaces v6 before any boot. A macOS thermal run on this Mac today puts v6's 101.3 °C stop in context. Under all-core load macOS reaches 108.1 °C, with fans from 16 s, and then holds about 102 °C at about 4,000 RPM without lowering clocks (1,704.6 GFLOP/s for five minutes). Its power-management processor targets 110 °C. On one thread macOS peaks at 56 °C, so the hot Linux reading under one thread points to `idle=nop`: idle cores spin at the busy cluster's clock. v7 adds `ilinux-thermald`. It throttles the CPU from 106 °C, drops to the safe ceiling at 110 °C, and restores that ceiling on any exit. Two tools are new as well: `ilinux-thermal-qual` (23 minutes, phases matched to macOS) and `ilinux-gpu-report` (3 minutes). A new `desktop-wfi` profile adds the kernel's `j716c.wfi=probe` idle opt-in, with `desktop` as its fallback. All tools together need about 50 minutes for one kit, beyond the 40 minutes reviewed so far. Kits, tests, VM results and the proposed order are in [native/boot/26b131-usb1-omarchy-kit-v7.md](native/boot/26b131-usb1-omarchy-kit-v7.md). No boot without the owner's go-ahead.
