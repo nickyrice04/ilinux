@@ -108,8 +108,8 @@
   "owner_desktop": "HUMAN_CONFIRMED_OMARCHY_DESKTOP",
   "wfi_operation": "PHOTO_REPORTS_KERNEL_WFI_PATH_ENABLED; residency and long-term correctness unmeasured",
   "thermal_manager_runtime": "PHOTO_OK_41_3C_SAFE_CEILING_1992MHZ_FANS_0_0_RPM",
-  "stress_tests": "ONE_THERMAL_QUALIFICATION_RUNNING",
-  "ssh": "EPHEMERAL_KEY_ONLY_CONNECTED_FOR_AUTHORIZED_EXTENSION",
+  "stress_tests": "ONE_THERMAL_RUN_STOPPED_BY_OWNER; GPU_NOT_STARTED",
+  "ssh": "TEMPORARY_ACCESS_REJECTED_AFTER_M1_SOURCE_ADDRESS_ROUTE_CHANGE; repair page verified",
   "session_selection_timestamp": "UNVERIFIED",
   "extended_duration_suite": "NOT_INFERRED_FROM_THIS_CUE",
   "macintosh_hd_return": "PENDING",
@@ -194,7 +194,7 @@
     "thermal_tool_wall_cap_s": 1500,
     "gpu_tool_wall_cap_s": 300,
     "runtime_caps_shorten_to_remaining_window": true,
-    "status": "THERMAL_RUNNING",
+    "status": "PARTIAL_THERMAL_STOPPED_AWAITING_DATA_RECOVERY",
     "prior_setup_window": "EXPIRED_BEFORE_M1_SSH_ADMISSION; no tests started",
     "owner_server_restart_requested": true,
     "admission": {
@@ -260,6 +260,84 @@
       "service_wall_cap_s": 1520,
       "guard_sha256": "5941f60e7e984946fed8286acf0214ea7c9ca882d57ac7f17918445793bbe184",
       "native_phase": "THERMAL_STARTED"
+    },
+    "monitoring_interruption": {
+      "ssh_error": "PUBLICKEY_AUTHENTICATION_REFUSED",
+      "local_original_source_no_longer_assigned": true,
+      "route_interface_changed_then_disappeared": true,
+      "owner_confirmed_thermal_stopped": true,
+      "owner_confirmed_safe_ceilings": true,
+      "thermal_repeat": false,
+      "gpu_started": false,
+      "partial_data_location": "LINUX_RAM; not yet collected",
+      "last_successful_sample": {
+        "unit": {
+          "ActiveState": "active",
+          "SubState": "running",
+          "Result": "success",
+          "ExecMainStatus": "0"
+        },
+        "thermal": {
+          "die_c": 99.178,
+          "cap_khz": 3984000,
+          "requested_khz": 4000000,
+          "fans_rpm": [
+            1372,
+            1472
+          ],
+          "events": {
+            "up": 8
+          }
+        },
+        "state_age_s": 0.65,
+        "last_guard_sample": {
+          "hotspot_c": 99.178,
+          "manager_cap_khz": 3984000,
+          "requested_khz": 4000000,
+          "fans_rpm": [
+            1372,
+            1472
+          ],
+          "events": {
+            "up": 8
+          },
+          "policies": [
+            {
+              "policy": "policy0",
+              "ceiling_khz": 3876000,
+              "current_khz": 3876000,
+              "maximum_khz": 4380000
+            },
+            {
+              "policy": "policy12",
+              "ceiling_khz": 3984000,
+              "current_khz": 3984000,
+              "maximum_khz": 4608000
+            },
+            {
+              "policy": "policy6",
+              "ceiling_khz": 3876000,
+              "current_khz": 3876000,
+              "maximum_khz": 4380000
+            }
+          ],
+          "elapsed_s": 312.36
+        },
+        "phase": {
+          "label": "fma-18t-4000",
+          "TCMb": 99.381,
+          "F0Ac": 1371,
+          "F1Ac": 1485,
+          "PSTR": 56.434,
+          "cluster_mhz": [
+            3876,
+            3984,
+            3876
+          ],
+          "cap_mhz": 3984
+        }
+      },
+      "repair": "same temporary key and service expiry; source-address restriction only; verified page ready"
     }
   }
 }

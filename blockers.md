@@ -1,5 +1,16 @@
 # Blockers
 
+### M1 — Thermal run stopped after controller network change, December 2
+
+SSH rejected its source-restricted key after M1's original address disappeared
+and routing changed; the new route interface then disappeared too. Owner confirms
+thermal unit stopped and safe ceilings shown. No Linux crash inferred. Last poll
+at 312.36 s: 4 GHz step, 99.178 C, fans 1372/1472 RPM, actual ceilings
+3876/3984/3876 MHz. Later data remain in Linux RAM. Verified temporary SSH repair
+updates only M1's allowed source, preserving key and expiry; awaiting execution.
+Collect partial data first; no thermal rerun. GPU has not started. Return pending.
+Result: native/boot/26b131-usb1-omarchy-v7-wfi-native-m1-2026-12-02-result.md.
+
 ### M1 — v7 SSH admitted; one guarded thermal qualification running, December 2
 
 Live admission PASS: 18 CPUs, both WFI messages, exact tool/benchmark hashes,

@@ -62,3 +62,18 @@ cluster ceilings 1992/1980/1992 MHz. Linux uptime at admission was 4231.54 s; th
 is not a claim of continuous monitoring during the owner's absence. The single
 thermal qualification is running under its 1500-second outer guard and a separate
 1520-second service limit with root safe-ceiling cleanup. GPU probe has not run.
+
+## Monitoring interrupted; thermal run stopped
+
+M1's source address and route changed during the qualification. SSH then rejected
+the same key with public-key authentication failure: its temporary configuration
+was restricted to the original M1 address, which is no longer assigned. The new
+route interface subsequently disappeared. This is a controller-network change,
+not evidence that Linux or WFI crashed. M5 remained responsive enough for the
+owner to stop the thermal unit and confirm safe ceilings manually.
+
+The last successful poll at 312.36 s showed the 4 GHz step, hotspot 99.178 C,
+fans 1372/1472 RPM and ceilings 3876/3984/3876 MHz. Later peaks, throughput, stop
+status and logs remain in RAM and are not yet collected. The thermal test will
+not be repeated. A verified one-use source-address repair page retains the same
+key and service expiry and starts no load. GPU remains unrun.
