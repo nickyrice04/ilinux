@@ -1,0 +1,70 @@
+{
+  "native": true,
+  "environment": {
+    "kernel": "7.3.0-j716c-bringup-unified",
+    "cpus_online": 18,
+    "cpuidle_driver": "apple_idle",
+    "cpufreq": {
+      "policy0": {
+        "affected_cpus": "0 1 2 3 4 5",
+        "scaling_cur_freq": "1344000",
+        "scaling_min_freq": "300000",
+        "scaling_max_freq": "1992000",
+        "cpuinfo_max_freq": "4380000",
+        "scaling_governor": "schedutil"
+      },
+      "policy12": {
+        "affected_cpus": "12 13 14 15 16 17",
+        "scaling_cur_freq": "1980000",
+        "scaling_min_freq": "300000",
+        "scaling_max_freq": "1980000",
+        "cpuinfo_max_freq": "4608000",
+        "scaling_governor": "schedutil"
+      },
+      "policy6": {
+        "affected_cpus": "6 7 8 9 10 11",
+        "scaling_cur_freq": "1992000",
+        "scaling_min_freq": "300000",
+        "scaling_max_freq": "1992000",
+        "cpuinfo_max_freq": "4380000",
+        "scaling_governor": "schedutil"
+      }
+    },
+    "power_supplies": {
+      "macsmc-ac": {
+        "type": "Mains",
+        "online": "1"
+      },
+      "macsmc-battery": {
+        "type": "Battery",
+        "status": "Charging",
+        "capacity": "96",
+        "power_now": "-12081000"
+      }
+    }
+  },
+  "tools": {
+    "os": {
+      "NAME": "Omarchy",
+      "ID": "omarchy",
+      "BUILD_ID": "4.0.0.r7028.g33783b1",
+      "VERSION_ID": "4.0.0.r7028.g33783b1"
+    },
+    "python": "3.14.8",
+    "compiler_first_line": "cc (GCC) 16.1.1 20260430",
+    "sha256": {
+      "cpubench": "36e2fb7a4d31ebcc8a1d50963267f5b5ffdbd73a840a661d1e5a5d010ab7b87a",
+      "membench": "1dc54d9bda8e32d2d6db661cfece3593bfb9cb013ba2ab86ede8c230daab915e",
+      "glbench_source": "be92cf8ab3dab309ec196db11ac6f3a5d15b65c6b1ac4aa6f8edf84b889ce6ac",
+      "baseline": "29966e07389407a844e0d40c50b4670467c0113129ec1606c8f8fed72ee3b333",
+      "native_parity": "93a9ef5b56556a796aee07e8fce02cf4abc7e88012cafd37a51683b534755e0d"
+    },
+    "linux_uptime_s": 1550.96
+  },
+  "cpu_ceiling_mhz": [
+    1992,
+    1980,
+    1992
+  ],
+  "ui_state": "browser closure and reported animation during initial capped phase; timing not verified"
+}

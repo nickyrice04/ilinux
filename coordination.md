@@ -1,5 +1,63 @@
 # Coordination: agents working in this workspace
 
+### M1 — Capped CPU/memory/GPU and LAN measurements complete; return pending, December 2
+
+Temporary key-only SSH works; native 18 CPUs. At ceilings 1992/1980/1992 MHz:
+FMA 54.533 GFLOP/s single-thread, 766.405 on 18 threads; STREAM copy median/best
+286.86/311.09 GB/s, triad 267.48/288.03. Hardware OpenGL renderer Apple M5 Max
+(G17C B1), shader ALU 2.063 TFLOP/s. LAN M5 receive 108–113 Mbps, transmit
+174–180 Mbps; N1 internal utilization unavailable from collected interfaces.
+One full-range attempt stopped on reported TCMb 101.278 C; safe restoration and
+actual ceilings verified. Fan inputs always 0 RPM; owner says case feels cool.
+Sensor/fan accuracy and physical overheating are unqualified. Safe memory/GPU
+peak 61.106 C; 2 GiB latency sweep hit a 90 s bound, no claimed largest sample.
+No full-range repeat, fan override, install, new boot/enrollment or storage action.
+Sanitized raw rows and limitations saved; normal Macintosh HD/default return and
+final ephemeral-key cleanup pending. M5 next: thermal/fan/DVFS and GPU-gap analysis.
+Report: native/boot/26b131-usb1-omarchy-v6-baseline-m1-2026-12-02.md and JSON.
+
+### M1 — Full-frequency sensor guard stopped baseline; safe cap restored, December 2
+
+At 206.68 s of the one baseline, SoC die TCMb reports 101.278 C; automatic guard
+stops the process group, safe restoration exits 0 and actual ceilings recheck at
+1992/1980/1992 MHz. Subsequent reading 50.993 C. Both fan inputs report 0 RPM;
+owner says the case does not feel hot. Physical overheating, sensor accuracy and
+fan malfunction are NOT established. Thermal-zone and hwmon die values agree but
+may share the same underlying source; no fan-control change or full-range retry.
+Capped CPU FMA: 54.533 GFLOP/s single thread, 766.405 on 18 threads; full phase
+records only a 4.195 GHz estimate before stopping. Missing memory/GPU tests now
+run only at the verified safe cap, with an 80 C guard and bounded runtime.
+SSH remains key-only/temporary; original networking and LAN-speed results kept.
+Performance result and Macintosh HD/default return pending.
+
+### M1 — SSH connected; LAN throughput measured; matched baseline active, December 2
+
+Owner-authorized RAM SSH works with an ephemeral key, no password/root login or
+forwarding, and automatic expiry. Native admission: 18 CPUs, seven temperatures,
+two fans, AC online. Two 32 MiB transfers per direction at the safe CPU ceiling:
+M5 receives 107.74/112.63 Mbps, sends 179.81/173.56 Mbps, to M1 on the same LAN.
+This measures the M1/AP path, not internet speed or N1 maximum. 5 GHz link;
+collected survey output has no occupancy counters, N1 internal utilization unknown.
+One preinstalled matched baseline is running with a 900 s service cap, 100 C
+stop, extra read-only temperature/fan/power sampling and safe-cap restoration.
+Owner asked to close browsers/dismiss the reported animation; no idle-policy or
+fan-control change. Baseline outcome and Macintosh HD/default return pending.
+No new boot/enrollment, host install, firmware or volume/default action.
+
+### M1 — Owner expands active v6 session to temporary SSH and baseline, December 2
+
+Wi-Fi connection and HTTPS page load pass by owner report. Before return, owner
+requests temporary SSH and CPU/memory/GPU, thermals/fans, network and N1 metrics;
+this supersedes the earlier networking-only scope and return instruction. Owner
+estimates this boot under 20 minutes. Key-only RAM SSH setup prepared, both served
+script and short page HTTP-byte verified, bash-n PASS; target execution/SSH still
+pending. New ephemeral key remains ignored; no password/root login or forwarding.
+Plan: existing matched baseline with temperature stop/safe-cap restoration and
+bounded runtime; extra read-only fan telemetry and bounded LAN throughput. N1
+internal utilization is not established; report only counters actually exposed.
+No new boot, enrollment, host install, firmware or volume/default action. No data
+or private key is published. Return remains pending after this authorized extension.
+
 ### M1 — v6 Wi-Fi and browser access PASS; return pending, December 2
 
 Owner reports Wi-Fi connected and the requested HTTPS example page loads in

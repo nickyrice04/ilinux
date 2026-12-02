@@ -1,0 +1,918 @@
+{
+  "schema": "m1-omarchy-v6-bounded-native-baseline-v1",
+  "date": "2026-12-02",
+  "status": "CAPPED_MEASUREMENTS_COMPLETE_FULL_RANGE_STOPPED_BY_SENSOR_GUARD",
+  "environment": {
+    "kernel": "7.3.0-j716c-bringup-unified",
+    "cpus_online": 18,
+    "cpuidle_driver": "apple_idle",
+    "cpufreq": {
+      "policy0": {
+        "affected_cpus": "0 1 2 3 4 5",
+        "scaling_cur_freq": "1344000",
+        "scaling_min_freq": "300000",
+        "scaling_max_freq": "1992000",
+        "cpuinfo_max_freq": "4380000",
+        "scaling_governor": "schedutil"
+      },
+      "policy12": {
+        "affected_cpus": "12 13 14 15 16 17",
+        "scaling_cur_freq": "1980000",
+        "scaling_min_freq": "300000",
+        "scaling_max_freq": "1980000",
+        "cpuinfo_max_freq": "4608000",
+        "scaling_governor": "schedutil"
+      },
+      "policy6": {
+        "affected_cpus": "6 7 8 9 10 11",
+        "scaling_cur_freq": "1992000",
+        "scaling_min_freq": "300000",
+        "scaling_max_freq": "1992000",
+        "cpuinfo_max_freq": "4380000",
+        "scaling_governor": "schedutil"
+      }
+    },
+    "power_supplies": {
+      "macsmc-ac": {
+        "type": "Mains",
+        "online": "1"
+      },
+      "macsmc-battery": {
+        "type": "Battery",
+        "status": "Charging",
+        "capacity": "96",
+        "power_now": "-12081000"
+      }
+    }
+  },
+  "cpu_ceiling_mhz": [
+    1992,
+    1980,
+    1992
+  ],
+  "gpu_renderer": {
+    "bench": "glbench-info",
+    "renderer": "Apple M5 Max (G17C B1)",
+    "version": "4.6 (Core Profile) Mesa 26.3.0-devel (git-10161a78e6)"
+  },
+  "metrics": {
+    "cpu freq 1t": [
+      1.967,
+      "GHz(est)"
+    ],
+    "cpu fma 1t": [
+      54.533,
+      "GFLOP/s"
+    ],
+    "cpu fma 18t": [
+      766.405,
+      "GFLOP/s"
+    ],
+    "mem stream_copy 1t": [
+      57.05,
+      "GB/s"
+    ],
+    "mem stream_scale 1t": [
+      57.03,
+      "GB/s"
+    ],
+    "mem stream_add 1t": [
+      56.96,
+      "GB/s"
+    ],
+    "mem stream_triad 1t": [
+      56.97,
+      "GB/s"
+    ],
+    "mem stream_copy 6t": [
+      148.83,
+      "GB/s"
+    ],
+    "mem stream_scale 6t": [
+      146.28,
+      "GB/s"
+    ],
+    "mem stream_add 6t": [
+      130.34,
+      "GB/s"
+    ],
+    "mem stream_triad 6t": [
+      129.39,
+      "GB/s"
+    ],
+    "mem stream_copy 18t": [
+      286.86,
+      "GB/s"
+    ],
+    "mem stream_scale 18t": [
+      273.84,
+      "GB/s"
+    ],
+    "mem stream_add 18t": [
+      264.82,
+      "GB/s"
+    ],
+    "mem stream_triad 18t": [
+      267.48,
+      "GB/s"
+    ],
+    "gl alu": [
+      2063,
+      "GFLOPS"
+    ],
+    "gl fill_blend": [
+      46.22,
+      "Gpix/s"
+    ],
+    "gl draw_calls": [
+      0.08929,
+      "Mdraws/s"
+    ],
+    "gl tex_upload": [
+      8.906,
+      "GB/s"
+    ],
+    "gl readback": [
+      0.8405,
+      "GB/s"
+    ],
+    "power idle W": [
+      9.84,
+      "W"
+    ],
+    "power fma 18t W": [
+      19.81,
+      "W"
+    ]
+  },
+  "comparison": {
+    "cpu freq 1t": {
+      "linux": 1.967,
+      "macos": 4.365,
+      "unit": "GHz(est)",
+      "linux_percent_of_macos": 45.06
+    },
+    "cpu fma 1t": {
+      "linux": 54.533,
+      "macos": 122.654,
+      "unit": "GFLOP/s",
+      "linux_percent_of_macos": 44.46
+    },
+    "cpu fma 18t": {
+      "linux": 766.405,
+      "macos": 1685.27,
+      "unit": "GFLOP/s",
+      "linux_percent_of_macos": 45.48
+    },
+    "mem stream_copy 1t": {
+      "linux": 57.05,
+      "macos": 137.98,
+      "unit": "GB/s",
+      "linux_percent_of_macos": 41.35
+    },
+    "mem stream_scale 1t": {
+      "linux": 57.03,
+      "macos": 121.48,
+      "unit": "GB/s",
+      "linux_percent_of_macos": 46.95
+    },
+    "mem stream_add 1t": {
+      "linux": 56.96,
+      "macos": 122.94,
+      "unit": "GB/s",
+      "linux_percent_of_macos": 46.33
+    },
+    "mem stream_triad 1t": {
+      "linux": 56.97,
+      "macos": 122.6,
+      "unit": "GB/s",
+      "linux_percent_of_macos": 46.47
+    },
+    "mem stream_copy 6t": {
+      "linux": 148.83,
+      "macos": 382.45,
+      "unit": "GB/s",
+      "linux_percent_of_macos": 38.91
+    },
+    "mem stream_scale 6t": {
+      "linux": 146.28,
+      "macos": 371.41,
+      "unit": "GB/s",
+      "linux_percent_of_macos": 39.39
+    },
+    "mem stream_add 6t": {
+      "linux": 130.34,
+      "macos": 345.22,
+      "unit": "GB/s",
+      "linux_percent_of_macos": 37.76
+    },
+    "mem stream_triad 6t": {
+      "linux": 129.39,
+      "macos": 345.18,
+      "unit": "GB/s",
+      "linux_percent_of_macos": 37.48
+    },
+    "mem stream_copy 18t": {
+      "linux": 286.86,
+      "macos": 372.18,
+      "unit": "GB/s",
+      "linux_percent_of_macos": 77.08
+    },
+    "mem stream_scale 18t": {
+      "linux": 273.84,
+      "macos": 374.06,
+      "unit": "GB/s",
+      "linux_percent_of_macos": 73.21
+    },
+    "mem stream_add 18t": {
+      "linux": 264.82,
+      "macos": 349.79,
+      "unit": "GB/s",
+      "linux_percent_of_macos": 75.71
+    },
+    "mem stream_triad 18t": {
+      "linux": 267.48,
+      "macos": 350.51,
+      "unit": "GB/s",
+      "linux_percent_of_macos": 76.31
+    },
+    "gl alu": {
+      "linux": 2063,
+      "macos": 12650.0,
+      "unit": "GFLOPS",
+      "linux_percent_of_macos": 16.31
+    },
+    "gl fill_blend": {
+      "linux": 46.22,
+      "macos": 206.1,
+      "unit": "Gpix/s",
+      "linux_percent_of_macos": 22.43
+    },
+    "gl draw_calls": {
+      "linux": 0.08929,
+      "macos": 2.546,
+      "unit": "Mdraws/s",
+      "linux_percent_of_macos": 3.51
+    },
+    "gl tex_upload": {
+      "linux": 8.906,
+      "macos": 49.81,
+      "unit": "GB/s",
+      "linux_percent_of_macos": 17.88
+    },
+    "gl readback": {
+      "linux": 0.8405,
+      "macos": 11.51,
+      "unit": "GB/s",
+      "linux_percent_of_macos": 7.3
+    },
+    "power idle W": {
+      "linux": 9.84,
+      "macos": 13.75,
+      "unit": "W",
+      "linux_percent_of_macos": null
+    },
+    "power fma 18t W": {
+      "linux": 19.81,
+      "macos": 77.64,
+      "unit": "W",
+      "linux_percent_of_macos": null
+    }
+  },
+  "cpu_rows": [
+    {
+      "bench": "cpu",
+      "kernel": "freq",
+      "threads": 1,
+      "qos": "none",
+      "reps": 5,
+      "unit": "GHz(est)",
+      "aggregate_median": 1.967,
+      "aggregate_min": 1.948,
+      "aggregate_max": 1.976,
+      "per_thread_median": 1.967,
+      "cpus_last_rep": "8>14"
+    },
+    {
+      "bench": "cpu",
+      "kernel": "fma",
+      "threads": 1,
+      "qos": "none",
+      "reps": 5,
+      "unit": "GFLOP/s",
+      "aggregate_median": 54.533,
+      "aggregate_min": 54.283,
+      "aggregate_max": 59.773,
+      "per_thread_median": 54.533,
+      "cpus_last_rep": "2>12"
+    },
+    {
+      "bench": "cpu",
+      "kernel": "fma",
+      "threads": 18,
+      "qos": "none",
+      "reps": 5,
+      "unit": "GFLOP/s",
+      "aggregate_median": 766.405,
+      "aggregate_min": 764.588,
+      "aggregate_max": 774.566,
+      "per_thread_median": 43.884,
+      "cpus_last_rep": "3>15,8>17,14>12,15>14,4>6,6>16,0>13,11>15,16>14,2>12,9>7,17>2,1>17,7>8,13>16,5>14,10>10,12>12"
+    }
+  ],
+  "memory_rows": [
+    {
+      "bench": "mem",
+      "test": "stream_copy",
+      "threads": 1,
+      "array_MiB": 1024,
+      "reps": 9,
+      "unit": "GB/s",
+      "best": 57.07,
+      "median": 57.05,
+      "worst": 56.87
+    },
+    {
+      "bench": "mem",
+      "test": "stream_scale",
+      "threads": 1,
+      "array_MiB": 1024,
+      "reps": 9,
+      "unit": "GB/s",
+      "best": 57.04,
+      "median": 57.03,
+      "worst": 56.88
+    },
+    {
+      "bench": "mem",
+      "test": "stream_add",
+      "threads": 1,
+      "array_MiB": 1024,
+      "reps": 9,
+      "unit": "GB/s",
+      "best": 57.02,
+      "median": 56.96,
+      "worst": 56.92
+    },
+    {
+      "bench": "mem",
+      "test": "stream_triad",
+      "threads": 1,
+      "array_MiB": 1024,
+      "reps": 9,
+      "unit": "GB/s",
+      "best": 57.01,
+      "median": 56.97,
+      "worst": 50.87
+    },
+    {
+      "bench": "mem",
+      "test": "stream_copy",
+      "threads": 6,
+      "array_MiB": 1024,
+      "reps": 9,
+      "unit": "GB/s",
+      "best": 150.51,
+      "median": 148.83,
+      "worst": 122.17
+    },
+    {
+      "bench": "mem",
+      "test": "stream_scale",
+      "threads": 6,
+      "array_MiB": 1024,
+      "reps": 9,
+      "unit": "GB/s",
+      "best": 153.25,
+      "median": 146.28,
+      "worst": 142.36
+    },
+    {
+      "bench": "mem",
+      "test": "stream_add",
+      "threads": 6,
+      "array_MiB": 1024,
+      "reps": 9,
+      "unit": "GB/s",
+      "best": 132.06,
+      "median": 130.34,
+      "worst": 129.18
+    },
+    {
+      "bench": "mem",
+      "test": "stream_triad",
+      "threads": 6,
+      "array_MiB": 1024,
+      "reps": 9,
+      "unit": "GB/s",
+      "best": 135.72,
+      "median": 129.39,
+      "worst": 97.39
+    },
+    {
+      "bench": "mem",
+      "test": "stream_copy",
+      "threads": 18,
+      "array_MiB": 1024,
+      "reps": 9,
+      "unit": "GB/s",
+      "best": 311.09,
+      "median": 286.86,
+      "worst": 259.64
+    },
+    {
+      "bench": "mem",
+      "test": "stream_scale",
+      "threads": 18,
+      "array_MiB": 1024,
+      "reps": 9,
+      "unit": "GB/s",
+      "best": 303.29,
+      "median": 273.84,
+      "worst": 234.7
+    },
+    {
+      "bench": "mem",
+      "test": "stream_add",
+      "threads": 18,
+      "array_MiB": 1024,
+      "reps": 9,
+      "unit": "GB/s",
+      "best": 284.98,
+      "median": 264.82,
+      "worst": 213.98
+    },
+    {
+      "bench": "mem",
+      "test": "stream_triad",
+      "threads": 18,
+      "array_MiB": 1024,
+      "reps": 9,
+      "unit": "GB/s",
+      "best": 288.03,
+      "median": 267.48,
+      "worst": 253.49
+    },
+    {
+      "bench": "mem",
+      "test": "latency_random_chase",
+      "dit": 0,
+      "size_KiB": 16,
+      "unit": "ns",
+      "best": 1.52,
+      "sink": 0
+    },
+    {
+      "bench": "mem",
+      "test": "latency_random_chase",
+      "dit": 0,
+      "size_KiB": 32,
+      "unit": "ns",
+      "best": 1.52,
+      "sink": 0
+    },
+    {
+      "bench": "mem",
+      "test": "latency_random_chase",
+      "dit": 0,
+      "size_KiB": 64,
+      "unit": "ns",
+      "best": 1.52,
+      "sink": 0
+    },
+    {
+      "bench": "mem",
+      "test": "latency_random_chase",
+      "dit": 0,
+      "size_KiB": 96,
+      "unit": "ns",
+      "best": 1.52,
+      "sink": 0
+    },
+    {
+      "bench": "mem",
+      "test": "latency_random_chase",
+      "dit": 0,
+      "size_KiB": 128,
+      "unit": "ns",
+      "best": 1.52,
+      "sink": 0
+    },
+    {
+      "bench": "mem",
+      "test": "latency_random_chase",
+      "dit": 0,
+      "size_KiB": 192,
+      "unit": "ns",
+      "best": 5.51,
+      "sink": 0
+    },
+    {
+      "bench": "mem",
+      "test": "latency_random_chase",
+      "dit": 0,
+      "size_KiB": 256,
+      "unit": "ns",
+      "best": 5.98,
+      "sink": 0
+    },
+    {
+      "bench": "mem",
+      "test": "latency_random_chase",
+      "dit": 0,
+      "size_KiB": 512,
+      "unit": "ns",
+      "best": 6.05,
+      "sink": 0
+    },
+    {
+      "bench": "mem",
+      "test": "latency_random_chase",
+      "dit": 0,
+      "size_KiB": 1024,
+      "unit": "ns",
+      "best": 12.76,
+      "sink": 0
+    },
+    {
+      "bench": "mem",
+      "test": "latency_random_chase",
+      "dit": 0,
+      "size_KiB": 2048,
+      "unit": "ns",
+      "best": 16.58,
+      "sink": 0
+    },
+    {
+      "bench": "mem",
+      "test": "latency_random_chase",
+      "dit": 0,
+      "size_KiB": 4096,
+      "unit": "ns",
+      "best": 29.83,
+      "sink": 0
+    },
+    {
+      "bench": "mem",
+      "test": "latency_random_chase",
+      "dit": 0,
+      "size_KiB": 8192,
+      "unit": "ns",
+      "best": 45.68,
+      "sink": 0
+    },
+    {
+      "bench": "mem",
+      "test": "latency_random_chase",
+      "dit": 0,
+      "size_KiB": 12288,
+      "unit": "ns",
+      "best": 85.87,
+      "sink": 0
+    },
+    {
+      "bench": "mem",
+      "test": "latency_random_chase",
+      "dit": 0,
+      "size_KiB": 16384,
+      "unit": "ns",
+      "best": 114.85,
+      "sink": 0
+    },
+    {
+      "bench": "mem",
+      "test": "latency_random_chase",
+      "dit": 0,
+      "size_KiB": 24576,
+      "unit": "ns",
+      "best": 123.69,
+      "sink": 0
+    },
+    {
+      "bench": "mem",
+      "test": "latency_random_chase",
+      "dit": 0,
+      "size_KiB": 32768,
+      "unit": "ns",
+      "best": 124.29,
+      "sink": 0
+    },
+    {
+      "bench": "mem",
+      "test": "latency_random_chase",
+      "dit": 0,
+      "size_KiB": 49152,
+      "unit": "ns",
+      "best": 131.08,
+      "sink": 0
+    },
+    {
+      "bench": "mem",
+      "test": "latency_random_chase",
+      "dit": 0,
+      "size_KiB": 65536,
+      "unit": "ns",
+      "best": 129.95,
+      "sink": 0
+    },
+    {
+      "bench": "mem",
+      "test": "latency_random_chase",
+      "dit": 0,
+      "size_KiB": 98304,
+      "unit": "ns",
+      "best": 129.44,
+      "sink": 0
+    },
+    {
+      "bench": "mem",
+      "test": "latency_random_chase",
+      "dit": 0,
+      "size_KiB": 131072,
+      "unit": "ns",
+      "best": 128.74,
+      "sink": 0
+    },
+    {
+      "bench": "mem",
+      "test": "latency_random_chase",
+      "dit": 0,
+      "size_KiB": 262144,
+      "unit": "ns",
+      "best": 129.82,
+      "sink": 0
+    },
+    {
+      "bench": "mem",
+      "test": "latency_random_chase",
+      "dit": 0,
+      "size_KiB": 524288,
+      "unit": "ns",
+      "best": 131.8,
+      "sink": 0
+    }
+  ],
+  "gpu_rows": [
+    {
+      "bench": "glbench-info",
+      "renderer": "Apple M5 Max (G17C B1)",
+      "version": "4.6 (Core Profile) Mesa 26.3.0-devel (git-10161a78e6)"
+    },
+    {
+      "bench": "glbench",
+      "test": "alu",
+      "value": 2063,
+      "unit": "GFLOPS",
+      "iterations": 136,
+      "seconds": 2.041,
+      "size": "2592x1458"
+    },
+    {
+      "bench": "glbench",
+      "test": "fill_blend",
+      "value": 46.22,
+      "unit": "Gpix/s",
+      "iterations": 24464,
+      "seconds": 2.0,
+      "size": "2592x1458"
+    },
+    {
+      "bench": "glbench",
+      "test": "draw_calls",
+      "value": 0.08929,
+      "unit": "Mdraws/s",
+      "iterations": 180000,
+      "seconds": 2.016,
+      "size": "2592x1458"
+    },
+    {
+      "bench": "glbench",
+      "test": "tex_upload",
+      "value": 8.906,
+      "unit": "GB/s",
+      "iterations": 1064,
+      "seconds": 2.004,
+      "size": "2592x1458"
+    },
+    {
+      "bench": "glbench",
+      "test": "readback",
+      "value": 0.8405,
+      "unit": "GB/s",
+      "iterations": 142,
+      "seconds": 2.018,
+      "size": "2592x1458"
+    }
+  ],
+  "power_method": "60s phase; mean of last 25s; total system SMC input",
+  "network": {
+    "test": "bounded_single_tcp_http_lan",
+    "endpoint": "M1_ON_SAME_LAN",
+    "cpu_ceiling": "SAFE_DEFAULT",
+    "bytes_each_direction": 67108864,
+    "radio_before": {
+      "wlp1s0f0": {
+        "frequency_mhz": 5220.0,
+        "signal_dbm": -33.0,
+        "rx_bytes": 17230458,
+        "rx_packets": 16201,
+        "tx_bytes": 840230,
+        "tx_packets": 4682,
+        "channel_survey_counters": [],
+        "channel_survey_command_succeeded": true
+      }
+    },
+    "transfers": [
+      {
+        "direction": "download",
+        "attempt": 1,
+        "bytes": 33554432,
+        "elapsed_s": 2.4915,
+        "mbps": 107.74
+      },
+      {
+        "direction": "download",
+        "attempt": 2,
+        "bytes": 33554432,
+        "elapsed_s": 2.3833,
+        "mbps": 112.63
+      },
+      {
+        "direction": "upload",
+        "attempt": 1,
+        "bytes": 33554432,
+        "elapsed_s": 1.4929,
+        "mbps": 179.81
+      },
+      {
+        "direction": "upload",
+        "attempt": 2,
+        "bytes": 33554432,
+        "elapsed_s": 1.5467,
+        "mbps": 173.56
+      }
+    ],
+    "radio_after": {
+      "wlp1s0f0": {
+        "frequency_mhz": 5220.0,
+        "signal_dbm": -34.0,
+        "rx_bytes": 96462758,
+        "rx_packets": 72675,
+        "tx_bytes": 72564081,
+        "tx_packets": 74042,
+        "channel_survey_counters": [],
+        "channel_survey_command_succeeded": true
+      }
+    },
+    "n1_internal_utilization": "NOT_EXPOSED_BY_THIS_TEST",
+    "internet_speed_test": false
+  },
+  "thermal": {
+    "full_range_reported_peak_c": 101.278,
+    "safe_memory_gpu_reported_peak_c": 61.106,
+    "fan_input_values_rpm": [
+      0
+    ],
+    "owner_case_feels_hot": false,
+    "sensor_accuracy": "NOT_INDEPENDENTLY_VERIFIED",
+    "fan_function": "NOT_INDEPENDENTLY_VERIFIED",
+    "hwmon_and_thermal_zone_may_share_source": true
+  },
+  "full_range_attempt": {
+    "reason": "TEMPERATURE_STOP",
+    "baseline_exit": -2,
+    "safe_restore_exit": 0,
+    "elapsed_s": 206.83,
+    "hottest_c": 101.278
+  },
+  "partial_full_range_rows": [
+    {
+      "bench": "cpu",
+      "kernel": "freq",
+      "threads": 1,
+      "qos": "none",
+      "reps": 5,
+      "unit": "GHz(est)",
+      "aggregate_median": 4.195,
+      "aggregate_min": 4.193,
+      "aggregate_max": 4.198,
+      "per_thread_median": 4.195,
+      "cpus_last_rep": "5>12"
+    }
+  ],
+  "memory_gpu_probe": {
+    "tests": [
+      {
+        "command": [
+          "membench",
+          "stream",
+          "-t",
+          "1",
+          "-m",
+          "1024",
+          "-r",
+          "10"
+        ],
+        "status": "COMPLETE",
+        "exit": 0
+      },
+      {
+        "command": [
+          "membench",
+          "stream",
+          "-t",
+          "6",
+          "-m",
+          "1024",
+          "-r",
+          "10"
+        ],
+        "status": "COMPLETE",
+        "exit": 0
+      },
+      {
+        "command": [
+          "membench",
+          "stream",
+          "-t",
+          "18",
+          "-m",
+          "1024",
+          "-r",
+          "10"
+        ],
+        "status": "COMPLETE",
+        "exit": 0
+      },
+      {
+        "command": [
+          "membench",
+          "latency",
+          "-m",
+          "2048"
+        ],
+        "status": "TIME_STOP",
+        "exit": -2
+      }
+    ],
+    "safe_restore_exit": 0,
+    "elapsed_s": 109.58,
+    "cpu_ceiling": "SAFE",
+    "temperature_stop_c": 80
+  },
+  "gpu_only_probe": {
+    "tests": [
+      {
+        "command": [
+          "glbench",
+          "alu",
+          "fill",
+          "draws",
+          "upload",
+          "readback"
+        ],
+        "status": "COMPLETE",
+        "exit": 0
+      }
+    ],
+    "safe_restore_exit": 0,
+    "elapsed_s": 15.76,
+    "cpu_ceiling": "SAFE",
+    "temperature_stop_c": 80
+  },
+  "final_cpu_ceiling": "policy0: CPUs 0,1,2,3,4,5, now 1992 MHz, ceiling 1992 of 4380 MHz\npolicy12: CPUs 12,13,14,15,16,17, now 1980 MHz, ceiling 1980 of 4608 MHz\npolicy6: CPUs 6,7,8,9,10,11, now 1992 MHz, ceiling 1992 of 4380 MHz\n",
+  "n1_internal_utilization": "NOT_AVAILABLE_FROM_COLLECTED_INTERFACES",
+  "limitations": [
+    "CPU capped near 2 GHz versus full-performance macOS reference",
+    "One native run; no error bars",
+    "Full-frequency baseline stopped at reported 100 C guard; no full-range FMA/memory/GPU completion",
+    "2 GiB latency sweep hit its 90-second bound; largest requested sample incomplete",
+    "Browser closure and reported animation occurred during initial capped phase; idle power has UI-state uncertainty",
+    "GPU frequency not exposed through collected devfreq interface",
+    "Network measured local M1/AP path, not internet bandwidth or N1 maximum",
+    "Temperature/fan readout accuracy remains unqualified; owner reports cool case",
+    "No per-chip N1 utilization counter measured"
+  ],
+  "ssh": "EPHEMERAL_KEY_ONLY_ACTIVE_UNTIL_RETURN_OR_EXPIRY",
+  "macintosh_hd_return": "PENDING",
+  "macintosh_hd_default": "PENDING",
+  "new_boot_or_enrollment": false,
+  "runtime_tools": {
+    "os": {
+      "NAME": "Omarchy",
+      "ID": "omarchy",
+      "BUILD_ID": "4.0.0.r7028.g33783b1",
+      "VERSION_ID": "4.0.0.r7028.g33783b1"
+    },
+    "python": "3.14.8",
+    "compiler_first_line": "cc (GCC) 16.1.1 20260430",
+    "sha256": {
+      "cpubench": "36e2fb7a4d31ebcc8a1d50963267f5b5ffdbd73a840a661d1e5a5d010ab7b87a",
+      "membench": "1dc54d9bda8e32d2d6db661cfece3593bfb9cb013ba2ab86ede8c230daab915e",
+      "glbench_source": "be92cf8ab3dab309ec196db11ac6f3a5d15b65c6b1ac4aa6f8edf84b889ce6ac",
+      "baseline": "29966e07389407a844e0d40c50b4670467c0113129ec1606c8f8fed72ee3b333",
+      "native_parity": "93a9ef5b56556a796aee07e8fce02cf4abc7e88012cafd37a51683b534755e0d"
+    },
+    "linux_uptime_s": 1550.96
+  }
+}

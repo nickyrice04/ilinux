@@ -1,0 +1,34 @@
+{"bench": "mem", "test": "stream_copy", "threads": 1, "array_MiB": 1024, "reps": 9, "unit": "GB/s", "best": 57.07, "median": 57.05, "worst": 56.87}
+{"bench": "mem", "test": "stream_scale", "threads": 1, "array_MiB": 1024, "reps": 9, "unit": "GB/s", "best": 57.04, "median": 57.03, "worst": 56.88}
+{"bench": "mem", "test": "stream_add", "threads": 1, "array_MiB": 1024, "reps": 9, "unit": "GB/s", "best": 57.02, "median": 56.96, "worst": 56.92}
+{"bench": "mem", "test": "stream_triad", "threads": 1, "array_MiB": 1024, "reps": 9, "unit": "GB/s", "best": 57.01, "median": 56.97, "worst": 50.87}
+{"bench": "mem", "test": "stream_copy", "threads": 6, "array_MiB": 1024, "reps": 9, "unit": "GB/s", "best": 150.51, "median": 148.83, "worst": 122.17}
+{"bench": "mem", "test": "stream_scale", "threads": 6, "array_MiB": 1024, "reps": 9, "unit": "GB/s", "best": 153.25, "median": 146.28, "worst": 142.36}
+{"bench": "mem", "test": "stream_add", "threads": 6, "array_MiB": 1024, "reps": 9, "unit": "GB/s", "best": 132.06, "median": 130.34, "worst": 129.18}
+{"bench": "mem", "test": "stream_triad", "threads": 6, "array_MiB": 1024, "reps": 9, "unit": "GB/s", "best": 135.72, "median": 129.39, "worst": 97.39}
+{"bench": "mem", "test": "stream_copy", "threads": 18, "array_MiB": 1024, "reps": 9, "unit": "GB/s", "best": 311.09, "median": 286.86, "worst": 259.64}
+{"bench": "mem", "test": "stream_scale", "threads": 18, "array_MiB": 1024, "reps": 9, "unit": "GB/s", "best": 303.29, "median": 273.84, "worst": 234.7}
+{"bench": "mem", "test": "stream_add", "threads": 18, "array_MiB": 1024, "reps": 9, "unit": "GB/s", "best": 284.98, "median": 264.82, "worst": 213.98}
+{"bench": "mem", "test": "stream_triad", "threads": 18, "array_MiB": 1024, "reps": 9, "unit": "GB/s", "best": 288.03, "median": 267.48, "worst": 253.49}
+{"bench": "mem", "test": "latency_random_chase", "dit": 0, "size_KiB": 16, "unit": "ns", "best": 1.52, "sink": 0}
+{"bench": "mem", "test": "latency_random_chase", "dit": 0, "size_KiB": 32, "unit": "ns", "best": 1.52, "sink": 0}
+{"bench": "mem", "test": "latency_random_chase", "dit": 0, "size_KiB": 64, "unit": "ns", "best": 1.52, "sink": 0}
+{"bench": "mem", "test": "latency_random_chase", "dit": 0, "size_KiB": 96, "unit": "ns", "best": 1.52, "sink": 0}
+{"bench": "mem", "test": "latency_random_chase", "dit": 0, "size_KiB": 128, "unit": "ns", "best": 1.52, "sink": 0}
+{"bench": "mem", "test": "latency_random_chase", "dit": 0, "size_KiB": 192, "unit": "ns", "best": 5.51, "sink": 0}
+{"bench": "mem", "test": "latency_random_chase", "dit": 0, "size_KiB": 256, "unit": "ns", "best": 5.98, "sink": 0}
+{"bench": "mem", "test": "latency_random_chase", "dit": 0, "size_KiB": 512, "unit": "ns", "best": 6.05, "sink": 0}
+{"bench": "mem", "test": "latency_random_chase", "dit": 0, "size_KiB": 1024, "unit": "ns", "best": 12.76, "sink": 0}
+{"bench": "mem", "test": "latency_random_chase", "dit": 0, "size_KiB": 2048, "unit": "ns", "best": 16.58, "sink": 0}
+{"bench": "mem", "test": "latency_random_chase", "dit": 0, "size_KiB": 4096, "unit": "ns", "best": 29.83, "sink": 0}
+{"bench": "mem", "test": "latency_random_chase", "dit": 0, "size_KiB": 8192, "unit": "ns", "best": 45.68, "sink": 0}
+{"bench": "mem", "test": "latency_random_chase", "dit": 0, "size_KiB": 12288, "unit": "ns", "best": 85.87, "sink": 0}
+{"bench": "mem", "test": "latency_random_chase", "dit": 0, "size_KiB": 16384, "unit": "ns", "best": 114.85, "sink": 0}
+{"bench": "mem", "test": "latency_random_chase", "dit": 0, "size_KiB": 24576, "unit": "ns", "best": 123.69, "sink": 0}
+{"bench": "mem", "test": "latency_random_chase", "dit": 0, "size_KiB": 32768, "unit": "ns", "best": 124.29, "sink": 0}
+{"bench": "mem", "test": "latency_random_chase", "dit": 0, "size_KiB": 49152, "unit": "ns", "best": 131.08, "sink": 0}
+{"bench": "mem", "test": "latency_random_chase", "dit": 0, "size_KiB": 65536, "unit": "ns", "best": 129.95, "sink": 0}
+{"bench": "mem", "test": "latency_random_chase", "dit": 0, "size_KiB": 98304, "unit": "ns", "best": 129.44, "sink": 0}
+{"bench": "mem", "test": "latency_random_chase", "dit": 0, "size_KiB": 131072, "unit": "ns", "best": 128.74, "sink": 0}
+{"bench": "mem", "test": "latency_random_chase", "dit": 0, "size_KiB": 262144, "unit": "ns", "best": 129.82, "sink": 0}
+{"bench": "mem", "test": "latency_random_chase", "dit": 0, "size_KiB": 524288, "unit": "ns", "best": 131.8, "sink": 0}

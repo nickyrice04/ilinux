@@ -1,0 +1,91 @@
+{
+  "baseline": {
+    "reason": "TEMPERATURE_STOP",
+    "baseline_exit": -2,
+    "safe_restore_exit": 0,
+    "elapsed_s": 206.83,
+    "hottest_c": 101.278
+  },
+  "memory": {
+    "tests": [
+      {
+        "command": [
+          "membench",
+          "stream",
+          "-t",
+          "1",
+          "-m",
+          "1024",
+          "-r",
+          "10"
+        ],
+        "status": "COMPLETE",
+        "exit": 0
+      },
+      {
+        "command": [
+          "membench",
+          "stream",
+          "-t",
+          "6",
+          "-m",
+          "1024",
+          "-r",
+          "10"
+        ],
+        "status": "COMPLETE",
+        "exit": 0
+      },
+      {
+        "command": [
+          "membench",
+          "stream",
+          "-t",
+          "18",
+          "-m",
+          "1024",
+          "-r",
+          "10"
+        ],
+        "status": "COMPLETE",
+        "exit": 0
+      },
+      {
+        "command": [
+          "membench",
+          "latency",
+          "-m",
+          "2048"
+        ],
+        "status": "TIME_STOP",
+        "exit": -2
+      }
+    ],
+    "safe_restore_exit": 0,
+    "elapsed_s": 109.58,
+    "cpu_ceiling": "SAFE",
+    "temperature_stop_c": 80
+  },
+  "gpu": {
+    "tests": [
+      {
+        "command": [
+          "glbench",
+          "alu",
+          "fill",
+          "draws",
+          "upload",
+          "readback"
+        ],
+        "status": "COMPLETE",
+        "exit": 0
+      }
+    ],
+    "safe_restore_exit": 0,
+    "elapsed_s": 15.76,
+    "cpu_ceiling": "SAFE",
+    "temperature_stop_c": 80
+  },
+  "no_full_frequency_repeat": true,
+  "final_safe_restore_verified": true
+}

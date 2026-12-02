@@ -38,8 +38,13 @@ or debug collection is needed for this trial.
 **Pending:** normal Macintosh HD desktop/default return. No raw network journal,
 credential, address or report has been collected by M1.
 
-The optional baseline and full-frequency tool were not run. No Recovery visit,
-enrollment, policy, firmware, volume or saved-default change was performed by M1.
+After the networking result, the owner explicitly requested temporary SSH and
+benchmarks before return, superseding the earlier networking-only scope. SSH and
+capped CPU/memory/GPU/LAN measurements completed. The one full-frequency phase
+stopped on a reported sensor threshold; the safe CPU cap was restored and verified.
+The [measurement report](26b131-usb1-omarchy-v6-baseline-m1-2026-12-02.md) records
+results and limitations. No Recovery visit, enrollment, policy, firmware, volume
+or saved-default change was performed by M1.
 USB-C Ethernet remains unavailable in this image. No additional native selection
 or automatic fallback follows from this receipt.
 

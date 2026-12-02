@@ -3,8 +3,8 @@
   "date": "2026-12-02",
   "review_commit": "8c9474cb079e3dcba14461afe6eec35f2f2aa86c",
   "profile": "desktop",
-  "status": "V6_WIFI_AND_HTTPS_BROWSER_PASS_HUMAN_REPORTED_RETURN_PENDING",
-  "scope": "NETWORKING_ONLY",
+  "status": "WIFI_SSH_CAPPED_CPU_MEMORY_GPU_MEASURED_FULL_PHASE_SENSOR_STOP_RETURN_PENDING",
+  "scope": "NETWORKING_PLUS_OWNER_AUTHORIZED_SSH_AND_BASELINE_EXTENSION",
   "owner_usb_ready": true,
   "owner_recording": "DECLINED_ACCEPTED",
   "sender_attempts": 1,
@@ -107,10 +107,10 @@
   "wifi_association": "CONNECTED_HUMAN_REPORTED",
   "wifi_ip_configuration": "NOT_SEPARATELY_CAPTURED",
   "internet_access": "HTTPS_PAGE_LOAD_HUMAN_REPORTED",
-  "benchmarks": "NOT_RUN",
-  "frequency_change": "NOT_RUN",
+  "benchmarks": "CAPPED_RESULTS_COMPLETE_FULL_RANGE_INCOMPLETE_SENSOR_GUARD",
+  "frequency_change": "SAFE_CEILING_RESTORED_AND_VERIFIED",
   "raw_network_log_collected": false,
-  "session": "NETWORK_TEST_COMPLETE_RETURN_PENDING",
+  "session": "MEASUREMENTS_COMPLETE_AWAITING_RETURN",
   "macintosh_hd_return": "PENDING",
   "macintosh_hd_default": "PENDING",
   "retry_allowed": false,
@@ -132,5 +132,99 @@
     "browser_result": "PAGE_LOADS_OWNER_CONFIRMED",
     "dhcp_and_protocol_details": "NOT_SEPARATELY_CAPTURED",
     "throughput_or_reliability": "NOT_MEASURED"
+  },
+  "extension": {
+    "owner_request": "Temporary SSH, CPU/memory/GPU baselines, thermals/fans, network speed and N1 utilization",
+    "owner_estimated_selection_age": "UNDER_20_MINUTES",
+    "ssh": "KEY_ONLY_ACTIVE_UNTIL_RETURN_OR_EXPIRY",
+    "baseline": "PREINSTALLED_MATCHED_TOOL_PLANNED",
+    "n1_internal_utilization": "NOT_MEASURED_NO_COLLECTED_UTILIZATION_COUNTER",
+    "new_boot": false,
+    "runtime_cap_s": 900,
+    "telemetry": {
+      "temperature_inputs": 7,
+      "fan_inputs": 2,
+      "fan_control": "UNCHANGED_READ_ONLY"
+    },
+    "network_benchmark": {
+      "test": "bounded_single_tcp_http_lan",
+      "endpoint": "M1_ON_SAME_LAN",
+      "cpu_ceiling": "SAFE_DEFAULT",
+      "bytes_each_direction": 67108864,
+      "radio_before": {
+        "wlp1s0f0": {
+          "frequency_mhz": 5220.0,
+          "signal_dbm": -33.0,
+          "rx_bytes": 17230458,
+          "rx_packets": 16201,
+          "tx_bytes": 840230,
+          "tx_packets": 4682,
+          "channel_survey_counters": [],
+          "channel_survey_command_succeeded": true
+        }
+      },
+      "transfers": [
+        {
+          "direction": "download",
+          "attempt": 1,
+          "bytes": 33554432,
+          "elapsed_s": 2.4915,
+          "mbps": 107.74
+        },
+        {
+          "direction": "download",
+          "attempt": 2,
+          "bytes": 33554432,
+          "elapsed_s": 2.3833,
+          "mbps": 112.63
+        },
+        {
+          "direction": "upload",
+          "attempt": 1,
+          "bytes": 33554432,
+          "elapsed_s": 1.4929,
+          "mbps": 179.81
+        },
+        {
+          "direction": "upload",
+          "attempt": 2,
+          "bytes": 33554432,
+          "elapsed_s": 1.5467,
+          "mbps": 173.56
+        }
+      ],
+      "radio_after": {
+        "wlp1s0f0": {
+          "frequency_mhz": 5220.0,
+          "signal_dbm": -34.0,
+          "rx_bytes": 96462758,
+          "rx_packets": 72675,
+          "tx_bytes": 72564081,
+          "tx_packets": 74042,
+          "channel_survey_counters": [],
+          "channel_survey_command_succeeded": true
+        }
+      },
+      "n1_internal_utilization": "NOT_EXPOSED_BY_THIS_TEST",
+      "internet_speed_test": false
+    },
+    "full_frequency_guard": {
+      "reported_peak_c": 101.278,
+      "sensor": "SoC die TCMb",
+      "baseline_elapsed_s": 206.83,
+      "baseline_exit": -2,
+      "safe_restore_exit": 0,
+      "post_stop_c": 50.993,
+      "fan_readings_rpm": [
+        0,
+        0
+      ],
+      "owner_case_observation": "DOES_NOT_FEEL_HOT",
+      "sensor_accuracy_and_fan_function": "NOT_INDEPENDENTLY_VERIFIED"
+    },
+    "remaining_tests": "MEMORY_AND_GPU_ONLY_AT_SAFE_CAP_80C_GUARD",
+    "result": "26b131-usb1-omarchy-v6-baseline-m1-2026-12-02.md",
+    "safe_memory_gpu_reported_peak_c": 61.106,
+    "measurements_complete": true
   }
 }

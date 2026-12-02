@@ -1,0 +1,6 @@
+{"bench": "glbench-info", "renderer": "Apple M5 Max (G17C B1)", "version": "4.6 (Core Profile) Mesa 26.3.0-devel (git-10161a78e6)"}
+{"bench": "glbench", "test": "alu", "value": 2063, "unit": "GFLOPS", "iterations": 136, "seconds": 2.041, "size": "2592x1458"}
+{"bench": "glbench", "test": "fill_blend", "value": 46.22, "unit": "Gpix/s", "iterations": 24464, "seconds": 2.0, "size": "2592x1458"}
+{"bench": "glbench", "test": "draw_calls", "value": 0.08929, "unit": "Mdraws/s", "iterations": 180000, "seconds": 2.016, "size": "2592x1458"}
+{"bench": "glbench", "test": "tex_upload", "value": 8.906, "unit": "GB/s", "iterations": 1064, "seconds": 2.004, "size": "2592x1458"}
+{"bench": "glbench", "test": "readback", "value": 0.8405, "unit": "GB/s", "iterations": 142, "seconds": 2.018, "size": "2592x1458"}
