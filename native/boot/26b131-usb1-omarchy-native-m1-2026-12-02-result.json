@@ -123,5 +123,20 @@
     "frozen_files_unchanged": 358,
     "review_source_pins_unchanged": 31,
     "actual_render_sha256": "13efc7dd46e6c256ba534804c056e36385aa898285a4e5d1b2867507372d19e8"
+  },
+  "network_followup": {
+    "source": "HUMAN_REPORTED",
+    "wifi_scan": "NETWORKS_VISIBLE",
+    "wifi_connect": "UNSUCCESSFUL",
+    "wifi_failure_stage": "UNKNOWN",
+    "ethernet_adapter": "NO_INTERFACE_REPORTED",
+    "image_usb_c_data": "OFF_LEFT_CONTROLLERS_ABSENT_RIGHT_ATC2_DISABLED",
+    "ethernet_advice": "CORRECTED_UNSUPPORTED_IN_CURRENT_IMAGE",
+    "ssh_server_in_base": "PRESENT_READONLY_ARCHIVE_INSPECTION",
+    "ssh_setup_on_linux": "NOT_RUN",
+    "ssh_connection": "NOT_RUN",
+    "temporary_m1_setup_page": "VERIFIED_THEN_STOPPED_NO_M5_FETCH",
+    "local_state_reason_output": "PENDING",
+    "raw_journal_collected": false
   }
 }

@@ -1,5 +1,20 @@
 # Blockers
 
+### M1 — Desktop Wi-Fi scans but cannot join; USB Ethernet unavailable, December 2
+
+Owner reports visible wireless networks but failed connection, and no Ethernet
+interface after attaching an adapter. Cause of Wi-Fi failure remains Unknown;
+no authentication, association or DHCP-stage diagnosis is claimed. This exact
+image has USB-C data off: left controllers absent, right ATC2 disabled. M1's
+initial advice to use a left-port Ethernet adapter was incorrect and is withdrawn.
+OpenSSH/key-only configuration and host-key generator exist in the delivered
+base (read-only archive inspection); no SSH connection or Linux SSH setup ran.
+Temporary M1 key/page prepared, byte/syntax checks PASS, no M5 page/key fetch;
+listener stopped. No package installation, fallback send or new boot. Next is
+local ilinux-hw-report and identifier-free nmcli GENERAL.STATE/GENERAL.REASON.
+Keep raw logs/private identifiers out of Git. Linux remains active; return pending.
+Result: native/boot/26b131-usb1-omarchy-native-m1-2026-12-02-result.md and JSON.
+
 ### M1 — First Omarchy desktop reached; full USB readback and ACK PASS, December 2
 
 Owner starts one accelerated desktop trial and reports the Omarchy desktop after

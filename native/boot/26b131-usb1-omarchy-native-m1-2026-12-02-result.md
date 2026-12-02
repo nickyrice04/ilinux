@@ -49,3 +49,28 @@ or saved-default change was part of this send. Consumed receipts remain intact.
 Post-send preservation passes: **358 frozen files in 15 inventories** and all
 **31 review source pins** are unchanged. The actual child rendering still matches
 `13efc7dd46e6c256ba534804c056e36385aa898285a4e5d1b2867507372d19e8`.
+
+## In-session network follow-up
+
+**Human-reported:** wireless networks are visible, but joining fails. An attached
+USB Ethernet adapter does not appear. The Wi-Fi failure stage and cause remain
+Unknown: scanning is not evidence of authentication, association or DHCP success.
+
+The exact delivered tree has USB-C data off: the left controllers are absent and
+the right ATC2 group is disabled, as the [producer handoff](26b131-usb1-omarchy-desktop.md)
+already states. M1 initially suggested a left-port Ethernet adapter, missed this
+limitation, and corrected that advice. The missing adapter interface is expected
+for this image; no adapter-driver defect is established.
+
+Read-only inspection of the delivered base confirms the OpenSSH server, standard
+service/host-key generator and key-only configuration are present. M1 prepared a
+temporary local key/setup page and verified its page/key bytes, private-key route
+refusal and command syntax. No M5 request fetched either page or key. The listener
+was stopped after the USB limitation was recognized; no Linux SSH setup or remote
+connection occurred, and no package installation or new boot was performed.
+
+Offline collection remains available: `ilinux-hw-report` and
+`nmcli -f GENERAL.STATE,GENERAL.REASON device show`. The latter returns state/reason
+without requesting SSIDs, passwords or MAC addresses. Actual output is pending.
+Raw journal data is not collected or published. The current Linux session and
+Macintosh HD/default return remain pending.
