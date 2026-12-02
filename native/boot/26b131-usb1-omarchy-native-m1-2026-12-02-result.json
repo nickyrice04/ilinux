@@ -161,9 +161,9 @@
     "wifi": "SCAN_VISIBLE_CONNECTION_FAILED",
     "ethernet": "UNAVAILABLE_USB_DATA_OFF"
   },
-  "session": "ACTIVE",
-  "macintosh_hd_return": "PENDING",
-  "macintosh_hd_default": "PENDING",
+  "session": "CLOSED_HUMAN_RETURN_CONFIRMED",
+  "macintosh_hd_return": "HUMAN_CONFIRMED",
+  "macintosh_hd_default": "HUMAN_CONFIRMED",
   "retry_allowed": false,
   "automatic_fallback": false,
   "preservation": {
@@ -202,11 +202,12 @@
   },
   "responsiveness": "HUMAN_REPORTED_IMPROVED_VS_PRIOR_ONE_CORE_NOT_BENCHMARKED",
   "next_steps": [
-    "Normal Linux poweroff and Macintosh HD desktop/default return; instructed, pending confirmation",
+    "M5 offline investigation; normal Macintosh HD desktop/default return is now human confirmed; no new native boot",
     "M5 offline priority: SSID/profile-to-scan matching, supplicant/association state and driver/firmware behavior during config timeout; security/band/regulatory compatibility are hypotheses",
     "Do not infer wrong password from need-auth or diagnose DHCP without an IP configuration transition",
     "Prepare sanitized network diagnostics and text-safe compositor renderer capture for next reviewed trial; controlled test hotspot comparison only on separate cue",
     "Investigate trackpad scroll configuration/input events separately from rendering; retain baseline and CPU ceiling",
     "No automatic boot, resend, re-enrollment, policy or firmware change"
-  ]
+  ],
+  "independent_return_policy_query": false
 }

@@ -1,5 +1,21 @@
 # Decisions Log
 
+### M1 — Omarchy baseline closed; Macintosh HD/default confirmed, December 2
+
+Owner confirms usual Macintosh HD desktop and saved default after normal-return
+instructions. Native result: full root readback/vector ACK PASS; desktop photo,
+18 CPUs, Apple display/Aurora render node, sensors/battery and working reported
+keyboard/trackpad; intermittent scrolling issue. Wi-Fi scans but four shown
+config failures report ssid-not-found; root cause Unknown, no IP-config transition
+shown. Compositor acceleration, active refresh and performance remain unmeasured.
+M5 next is offline network scan/association/supplicant/driver-firmware diagnosis,
+clearer report labels/text-safe renderer capture, and trackpad scroll analysis.
+No repeat native trial, enrollment, policy or firmware action follows. USB data
+is unavailable in this image; temporary SSH page stopped/unused keys removed.
+Consumed receipts intact; native session closed by human return, no M1 policy
+query or restart. Original selection timing/independent timer remain unverified.
+Result: native/boot/26b131-usb1-omarchy-native-m1-2026-12-02-result.md and JSON.
+
 ### M1 — NetworkManager photo: repeated config failure with ssid-not-found, December 2
 
 Second owner photo captures four config-to-failed transitions, all reason

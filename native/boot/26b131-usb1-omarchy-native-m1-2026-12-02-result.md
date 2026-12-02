@@ -92,7 +92,7 @@ key/page, but M5 fetched neither page nor key. The listener was stopped and the
 unused temporary keys deleted. No Linux SSH setup or SSH connection occurred.
 SSH has no established transport in this session; no new package was installed.
 
-## Next steps and return status
+## Captured Wi-Fi failure and next steps
 
 The second owner photo captures the requested bounded, read-only state query.
 There are **four visible `config -> failed` transitions**, each with reason
@@ -107,10 +107,12 @@ firmware/driver path before DHCP. The reason code does not prove a bad password,
 a specific firmware fault or a security/band incompatibility; those remain
 unconfirmed. Raw timestamps, network identifiers and media are not published.
 
-1. End this baseline normally with `systemctl poweroff`, then return through
-   Startup Options to Macintosh HD and confirm its saved default. This was
-   instructed; return remains **pending**, with no shutdown/default restoration
-   claimed. No new connection retry or native selection is requested.
+1. **Return complete by human confirmation:** normal `systemctl poweroff` and
+   Macintosh HD return were instructed. The owner subsequently confirms its usual
+   desktop and Macintosh HD selected as the saved default. The shutdown command
+   itself was not independently observed, and no target policy/default query was
+   made. No return problem was reported. The native session is closed; no new
+   connection retry or Lab selection is requested.
 2. M5 should prepare evidence that distinguishes profile/AP matching, supplicant
    authentication/association and the driver/firmware path during the config
    timeout. Preserve credentials privately. A later controlled comparison can use
@@ -128,3 +130,8 @@ Post-send preservation passes: **358 frozen files in 15 inventories** and all
 **31 review source pins** unchanged. Actual child rendering matches
 `13efc7dd46e6c256ba534804c056e36385aa898285a4e5d1b2867507372d19e8`.
 Consumed receipts remain intact. No M1 restart occurred.
+
+The owner confirmed Macintosh HD desktop/default after the captured network
+photo. All remaining work is offline proposal/preparation. A new physical trial
+needs its own reviewed scope and cue; this report does not authorize a resend,
+re-enrollment, new USB support or policy change.
