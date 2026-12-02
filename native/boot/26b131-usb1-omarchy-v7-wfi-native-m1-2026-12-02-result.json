@@ -911,7 +911,7 @@
         "executed_archive_content": false
       },
       "owner_result": "Blueman window opens",
-      "pairing": "PENDING_OWNER_PAIR_CONNECT_IN_BLUEMAN_AFTER_CLASSIC_DISCOVERY",
+      "pairing": "NOT_ATTEMPTED_IN_20_SECOND_WINDOW; longer bounded discovery window instructed",
       "verification_limit": "No remote admission, package query or GUI screenshot after installation",
       "accessory_pairing_mode": "HUMAN_CONFIRMED_AUDIO_PAIRING_ANNOUNCEMENT",
       "exact_model": "UNKNOWN; no longer requested",
@@ -921,7 +921,14 @@
         "status": "HUMAN_REPORTED_JBL_APPEARS",
         "source": "https://man.archlinux.org/man/bluetoothctl.1.en",
         "owner_answer": "JBL appears",
-        "independent_capture": false
+        "independent_capture": false,
+        "owner_clarification": "JBL showed up, possibly only while bluetoothctl was running; owner had no opportunity to connect"
+      },
+      "gui_pair_window": {
+        "command": "bluetoothctl --timeout 120 scan bredr",
+        "scope": "Keep existing Blueman open and Pair/Connect while one two-minute Classic discovery window is active",
+        "status": "INSTRUCTIONS_GIVEN; result pending",
+        "new_boot_or_ssh": false
       }
     }
   }

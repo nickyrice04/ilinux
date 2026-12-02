@@ -161,10 +161,13 @@ GUI discovery and run one bounded `bluetoothctl --timeout 20 scan bredr` check.
 The owner reports **JBL appears** in that Classic-only check. This establishes
 human-reported Classic discovery of the target accessory as well as the earlier
 advertisement receive observation. Pairing, authentication, profiles and audio
-remain untested. The owner was guided to reopen Blueman, select the discovered
-JBL entry, Pair and Connect; that result is pending. The difference from the
-previous GUI scan is not a controlled filter/timing comparison and does not
-establish a driver defect or an application defect. No signature bypass,
+remain untested. The owner clarifies that JBL appeared, possibly only while the CLI scan was
+active, and there was **no opportunity to attempt connection**. No pairing
+failure is therefore inferred. The owner was guided to keep Blueman open and
+use one two-minute `bluetoothctl --timeout 120 scan bredr` window, then select
+JBL, Pair and Connect while that discovery remains active. That result is
+pending. The difference from the previous GUI scan is not a controlled
+filter/timing comparison and does not establish a driver or application defect. No signature bypass,
 arbitrary key import,
 signing-key export or blanket provisioning enablement was proposed or reported.
 M5 should include a usable Bluetooth interface and supported runtime keyring setup

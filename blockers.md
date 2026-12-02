@@ -5,7 +5,9 @@
 Owner reports Blueman window opens after approved RAM-only keyring repair/install.
 GUI Search first found no JBL despite pairing announcement, but the bounded
 20-second Classic-only scan now finds JBL (human report; no independent capture).
-Pair/Connect in reopened Blueman is next; authentication/profiles/audio untested.
+Owner clarifies there was no opportunity to connect during the short scan;
+no pairing failure inferred. One two-minute Classic discovery window instructed
+with Blueman already open; pairing/authentication/profiles/audio still untested.
 Tool/filter/timing cause of differing discovery results unresolved; no driver or
 application defect established. No signature bypass, broader provisioning,
 persistent image change, SSH, new load or boot. Macintosh HD/default return
