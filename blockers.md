@@ -1,5 +1,23 @@
 # Blockers
 
+### M1 — Omarchy photo confirms 18 CPUs, display/GPU nodes and hardware report, December 2
+
+Owner photo: kernel 7.3.0-j716c-bringup-unified, 18 CPUs, ceilings near 2 GHz;
+apple-drm/panel mode 3456x2234/loader published, aurora render node. Actual
+compositor renderer is absent (grep binary-file diagnostic); refresh/acceleration
+and performance remain unmeasured. One keyboard/trackpad device each, Bluetooth
+controller, seven temperatures/hottest 47 C, battery 79% Charging, zero failed
+units; internal NVMe not visible. Sound/clock/firewall limitations match image.
+Owner: keyboard works well, trackpad clicks work with intermittent sluggish scroll,
+Wi-Fi scans but nmtui also fails, desktop feels much faster than prior one-core.
+These input/usability comparisons are human reports, not benchmarks. Helper's
+Wi-Fi OK is presence-only with operstate down; 12 OK/3 not OK is not functional
+acceptance. Failure stage Unknown; one bounded read-only NetworkManager state
+capture requested before shutdown. Current session/HD default return pending.
+M5 next: diagnose network stages, improve report labels/renderer query and inspect
+trackpad scrolling; preserve this baseline, no automatic new boot or policy change.
+Result: native/boot/26b131-usb1-omarchy-native-m1-2026-12-02-result.md and JSON.
+
 ### M1 — Desktop Wi-Fi scans but cannot join; USB Ethernet unavailable, December 2
 
 Owner reports visible wireless networks but failed connection, and no Ethernet

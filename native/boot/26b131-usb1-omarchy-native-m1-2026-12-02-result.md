@@ -1,15 +1,52 @@
 # M1 first Omarchy desktop trial — December 2, 2026
 
-**The owner reports the Omarchy desktop. The complete USB transfer, readback and
-handoff acknowledgement pass.** This is the first reported native desktop result
-for the [reviewed accelerated profile](26b131-usb1-omarchy-m1-2026-12-01-ready.md),
-not a measured GPU or performance result.
+**Native Omarchy desktop observed in the owner's photo, with 18 CPUs available,
+Apple display and Aurora render drivers, working reported input and responsive
+usability. Wi-Fi scans but cannot connect.** The complete USB transfer, readback
+and handoff acknowledgement pass. GPU acceleration and performance parity are
+not yet measured.
+
+## Evidence and interpretation
+
+The owner supplied a terminal photo of `ilinux-hw-report` and accompanying input
+observations. The photo and raw media stay outside Git. This is the exact
+[reviewed accelerated profile](26b131-usb1-omarchy-m1-2026-12-01-ready.md).
+
+| Area | Observed evidence | Limit |
+|---|---|---|
+| Desktop/kernel | Omarchy terminal; `7.3.0-j716c-bringup-unified` | No long-duration stability result |
+| CPUs | Report says 18 of 18 online | No throughput or parity benchmark |
+| Frequency | Ceiling/max MHz per cluster: 1992/4380, 1980/4608, 1992/4380 | Configured ceilings/maxima, not measured running frequencies; ceiling unchanged |
+| Display | `apple-drm`, panel mode entry 3456x2234, loader status `published` | Active refresh rate not captured |
+| GPU | Render node driven by `aurora` | Compositor renderer not captured; a grep binary-file diagnostic replaces that line; no acceleration claim |
+| Keyboard | One input device; owner says it works well | Human functional report |
+| Trackpad | One input device; clicks work; intermittent sluggish scrolling/acceleration reported | Cause/configuration versus driver versus rendering remains Unknown |
+| Wi-Fi | Interface exists with operstate down; networks visible; GUI and `nmtui` connection attempts fail | No authenticated/associated/IP connection established; exact failure stage Unknown |
+| Bluetooth | One controller | No pairing or data test |
+| Sensors | Seven temperature inputs; hottest 47 C | Single snapshot, no thermal characterization |
+| Battery | 79%, Charging | No capacity, drain or runtime measurement |
+| Services | Zero failed system units | Does not establish network connectivity |
+| Internal SSD | No NVMe block devices visible to the helper | Matches the intentionally disabled controller |
+| Sound | No sound card | Expected image limitation |
+| Clock/firewall | Network clock not synchronized; firewall off/no nftables support | Expected image limitations; not claimed as Wi-Fi causes |
+
+The helper prints **12 OK, 3 not OK**, but that is not a functional acceptance
+score. In particular, it labels Wi-Fi OK when an interface merely exists, even
+while down. Bluetooth and GPU rows likewise establish device/driver presence,
+not successful pairing or compositor acceleration. The next package should make
+those distinctions explicit and fix text-safe renderer extraction.
+
+The owner reports that the desktop feels much more responsive than the previous
+one-core Omarchy boot. Record that as a subjective comparison, alongside the
+current 18-CPU observation; no numerical speedup or causal attribution is claimed.
+
+## One sender, verified handoff
 
 The owner gave a fresh USB-ready start cue and chose partial recording, with an
-agent inside Omarchy to prepare a hardware report. M1 ran the unchanged sender
-once under `caffeinate -i`, with a new consumed receipt and a 1800-second supervisor
-cap. Its armed checks reverified the exact input files, frozen client and rendered
-sender before USB discovery. No source or payload changed.
+in-session agent report planned. M1 ran the unchanged sender once under
+`caffeinate -i`, using a fresh spent receipt and an 1800-second supervisor cap.
+Armed checks reverified exact inputs, frozen client and rendered sender before USB
+discovery. No source or payload changed.
 
 | Sender observation | Elapsed seconds |
 |---|---:|
@@ -24,53 +61,58 @@ sender before USB discovery. No source or payload changed.
 All ten ordered base progress steps completed. The stream totals **2,871,603,766
 bytes**. The supervisor returned `CHILD_EXITED`, child exit **0**, retry allowed
 **false**. No reconnect, second send, next-stage proxy query or framebuffer fallback
-was performed. The acknowledgement establishes completion of the sender handoff;
-the separate human reply establishes the reported desktop observation.
+was performed. The acknowledgement proves sender handoff completion; the separate
+human reply and photo establish the desktop observation.
 
 The reviewed overall limit is 40 minutes from one Lab selection, with up to two
-minutes for useful display after transfer and five minutes of initial desktop
-checks at the default CPU ceiling. Actual selection time and independent timer
-confirmation were not supplied, so total selection duration is unverified. The
-379.722-second measurement uses one child event clock, not clocks from separate
-executions.
+minutes for useful display after transfer and five minutes of initial checks at
+the default CPU ceiling. The owner subsequently requested continued local network
+diagnostics. Actual selection time and independent timer confirmation were not
+supplied, so total selection duration is unverified. Sender timing uses one child
+clock, not clocks from separate executions.
 
-**Pending:** `ilinux-hw-report`, current CPU count, compositor renderer/GPU
-acceleration, panel mode, keyboard/trackpad, Wi-Fi association, service errors and
-stability. A desktop alone does not verify those. The prior quiet diagnostic's
-18-core result is separate evidence and is not reused as a current measurement.
-The owner plans an in-session agent report; none has been received yet. Save that
-report before shutdown because this root is in RAM. Keep raw details and video
-private; publish only sanitized findings.
+## Network limitation and corrected Ethernet guidance
 
-The Linux session remains active. Normal shutdown and Macintosh HD desktop/default
-return are **pending**. No Recovery visit, enrollment, policy, firmware, partition
-or saved-default change was part of this send. Consumed receipts remain intact.
+Visible networks confirm scanning; they do not establish successful credentials,
+authentication, association or DHCP. The owner's timeout/password/cannot-connect
+wording is approximate recollection, not a captured error. No wrong-password or
+firmware/driver diagnosis is established. Loopback's connected-externally label
+is not an external network path.
+
+This exact image has USB-C data off: left controllers are absent and right ATC2
+is disabled, as the [producer handoff](26b131-usb1-omarchy-desktop.md) states.
+M1 initially suggested a left-port Ethernet adapter, missed this limitation and
+withdrew that advice. The adapter not appearing is expected for this image; it
+is not evidence of an adapter-driver defect.
+
+Read-only delivered-base inspection confirms OpenSSH, standard service/host-key
+generation and key-only configuration. M1 prepared and checked a temporary local
+key/page, but M5 fetched neither page nor key. The listener was stopped and the
+unused temporary keys deleted. No Linux SSH setup or SSH connection occurred.
+SSH has no established transport in this session; no new package was installed.
+
+## Next steps and return status
+
+1. If this same session is still active, capture only the bounded state/reason
+   transitions with `sudo journalctl -b -u NetworkManager -o cat -n 120 | grep 'state change'`.
+   This is a read-only log query, not another connection or boot attempt. Output
+   remains pending. Keep raw logs, SSIDs, credentials and identifiers private.
+2. End this baseline normally with `systemctl poweroff`, then return through
+   Startup Options to Macintosh HD and confirm its saved default. Return remains
+   **pending**; no shutdown or default restoration is claimed.
+3. M5 should diagnose the actual network failure stage first: credential/secret
+   handling, supplicant authentication/association, driver/firmware, or DHCP.
+   Do not infer the stage from a generic password or timeout message. A later
+   controlled comparison can use a known WPA2-only test hotspot versus the
+   existing network, with logging prepared, after review and a fresh boot cue.
+4. Improve report labels/renderer extraction, then examine trackpad scrolling
+   configuration and input events separately from rendering. Do not unlock the
+   CPU ceiling or add benchmark load to explain subjective sluggishness here.
+5. Preserve this exact working baseline. A future network-independent export or
+   USB-support change is separate work; no automatic new boot, enrollment,
+   security, firmware, partition or saved-default change follows from this result.
 
 Post-send preservation passes: **358 frozen files in 15 inventories** and all
-**31 review source pins** are unchanged. The actual child rendering still matches
+**31 review source pins** unchanged. Actual child rendering matches
 `13efc7dd46e6c256ba534804c056e36385aa898285a4e5d1b2867507372d19e8`.
-
-## In-session network follow-up
-
-**Human-reported:** wireless networks are visible, but joining fails. An attached
-USB Ethernet adapter does not appear. The Wi-Fi failure stage and cause remain
-Unknown: scanning is not evidence of authentication, association or DHCP success.
-
-The exact delivered tree has USB-C data off: the left controllers are absent and
-the right ATC2 group is disabled, as the [producer handoff](26b131-usb1-omarchy-desktop.md)
-already states. M1 initially suggested a left-port Ethernet adapter, missed this
-limitation, and corrected that advice. The missing adapter interface is expected
-for this image; no adapter-driver defect is established.
-
-Read-only inspection of the delivered base confirms the OpenSSH server, standard
-service/host-key generator and key-only configuration are present. M1 prepared a
-temporary local key/setup page and verified its page/key bytes, private-key route
-refusal and command syntax. No M5 request fetched either page or key. The listener
-was stopped after the USB limitation was recognized; no Linux SSH setup or remote
-connection occurred, and no package installation or new boot was performed.
-
-Offline collection remains available: `ilinux-hw-report` and
-`nmcli -f GENERAL.STATE,GENERAL.REASON device show`. The latter returns state/reason
-without requesting SSIDs, passwords or MAC addresses. Actual output is pending.
-Raw journal data is not collected or published. The current Linux session and
-Macintosh HD/default return remain pending.
+Consumed receipts remain intact. No M1 restart occurred.

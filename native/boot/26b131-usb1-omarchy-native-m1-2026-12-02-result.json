@@ -3,7 +3,7 @@
   "date": "2026-12-02",
   "review_commit": "6be35d98b52feec2ee204e3da98961d78d2fd453",
   "profile": "desktop",
-  "status": "TRANSFER_READBACK_ACK_PASS_DESKTOP_HUMAN_REPORTED",
+  "status": "NATIVE_DESKTOP_PHOTO_HARDWARE_OBSERVED_WIFI_CONNECTION_FAILED",
   "owner_usb_ready": true,
   "owner_partial_recording": true,
   "owner_in_session_agent_report_planned": true,
@@ -106,12 +106,61 @@
   "native_desktop": {
     "status": "HUMAN_REPORTED",
     "source": "fresh chat reply after vector acknowledgement",
-    "media_received": false
+    "media_received": true,
+    "media": "OWNER_PHOTO_NOT_COMMITTED"
   },
-  "hardware_report": "PENDING",
-  "gpu_acceleration": "NOT_VERIFIED",
-  "current_cpu_count": "NOT_VERIFIED",
-  "input_connectivity": "NOT_VERIFIED",
+  "hardware_report": {
+    "status": "PHOTO_OBSERVED",
+    "observed": {
+      "kernel": "7.3.0-j716c-bringup-unified",
+      "cpus_online_reported": 18,
+      "cluster_ceiling_max_mhz": [
+        [
+          1992,
+          4380
+        ],
+        [
+          1980,
+          4608
+        ],
+        [
+          1992,
+          4380
+        ]
+      ],
+      "display_driver": "apple-drm",
+      "listed_panel_mode": "3456x2234",
+      "loader_display_status": "published",
+      "gpu_render_node_driver": "aurora",
+      "compositor_renderer": "NOT_CAPTURED; grep binary-file diagnostic appears",
+      "keyboard_devices": 1,
+      "trackpad_devices": 1,
+      "wifi_interface": "PRESENT_OPERSTATE_DOWN",
+      "bluetooth_controllers": 1,
+      "temperature_inputs": 7,
+      "hottest_c": 47,
+      "battery_percent": 79,
+      "battery_status": "Charging",
+      "sound_cards": "NONE",
+      "internal_nvme_block_devices": "NOT_VISIBLE",
+      "network_clock_sync": false,
+      "firewall": "OFF; nftables unsupported by this build",
+      "failed_system_units": 0,
+      "helper_score": {
+        "ok": 12,
+        "not_ok": 3
+      }
+    },
+    "helper_score_is_functional_acceptance": false
+  },
+  "gpu_acceleration": "RENDER_NODE_DRIVER_OBSERVED_COMPOSITOR_RENDERER_NOT_VERIFIED",
+  "current_cpu_count": "18_PHOTO_OBSERVED",
+  "input_connectivity": {
+    "keyboard": "HUMAN_REPORTED_WORKING_WELL",
+    "trackpad": "HUMAN_REPORTED_CLICKS_WORK_SCROLL_INTERMITTENTLY_SLUGGISH",
+    "wifi": "SCAN_VISIBLE_CONNECTION_FAILED",
+    "ethernet": "UNAVAILABLE_USB_DATA_OFF"
+  },
   "session": "ACTIVE",
   "macintosh_hd_return": "PENDING",
   "macintosh_hd_default": "PENDING",
@@ -137,6 +186,18 @@
     "ssh_connection": "NOT_RUN",
     "temporary_m1_setup_page": "VERIFIED_THEN_STOPPED_NO_M5_FETCH",
     "local_state_reason_output": "PENDING",
-    "raw_journal_collected": false
-  }
+    "raw_journal_collected": false,
+    "nmtui": "ALSO_UNSUCCESSFUL_HUMAN_REPORTED",
+    "failure_wording": "APPROXIMATE_RECOLLECTION_NO_EXACT_ERROR",
+    "state_change_journal": "REQUESTED_PENDING"
+  },
+  "responsiveness": "HUMAN_REPORTED_IMPROVED_VS_PRIOR_ONE_CORE_NOT_BENCHMARKED",
+  "next_steps": [
+    "Capture bounded NetworkManager state/reason transitions if current session remains active; no new association attempt required",
+    "Return normally to Macintosh HD/default after capture; return not yet confirmed",
+    "M5 offline investigation of credentials/secret handling, supplicant/authentication/association, driver/firmware and DHCP based on actual failure stage",
+    "Next report distinguish interface presence from connectivity and recover compositor renderer with text-safe extraction",
+    "Investigate trackpad scroll configuration and input events separately from rendering; no current root cause",
+    "Preserve exact baseline; next native trial requires its own reviewed changes/cue"
+  ]
 }
