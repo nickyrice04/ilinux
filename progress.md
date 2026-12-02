@@ -1,5 +1,17 @@
 # Progress Log
 
+### M1 — Quiet Stage2 exact intake/preflight PASS, December 1
+
+Pulled 295fee0 for owner-requested new trial; owner at Startup Options, Continue
+unpressed. Quiet file 18,377,034 bytes/81aa06e0…d6979 and Stage2 9c29c777…4c1d
+verify. All 14,313,802 Linux-tail bytes equal consumed baseline. Exact upstream
+console patch digest PASS, reviewed as data; no host execution/rebuild. Nine
+supervisor and 16 identity methods PASS; preflight PASS with zero USB discovery/
+port opens. 96 prior frozen files unchanged. Existing enrolled USB1 reused.
+Recording/timer readiness pending; next one selection/120-second observation,
+then one bounded quiet sender after USB-controller-ready report. No retry/native
+result yet. Review: native/boot/26b131-usb1-quiet-m1-2026-12-01-ready.md and JSON.
+
 ### December 1 · USB1 secondary CPU comparison ready offline
 
 The same-board 18-core report uses identical secondary startup and frequency sources. The upstream quiet-console change is built against the reproduced native baseline. All nine simulated transfers passed. Next result needed is Linux's pinned worker count by core type on this M5 Max. [Comparison and build evidence](native/boot/26b131-usb1-quiet-core-comparison.md)

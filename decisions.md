@@ -1,5 +1,17 @@
 # Decisions Log
 
+### M1 — Quiet Stage2 exact intake/preflight PASS, December 1
+
+Pulled 295fee0 for owner-requested new trial; owner at Startup Options, Continue
+unpressed. Quiet file 18,377,034 bytes/81aa06e0…d6979 and Stage2 9c29c777…4c1d
+verify. All 14,313,802 Linux-tail bytes equal consumed baseline. Exact upstream
+console patch digest PASS, reviewed as data; no host execution/rebuild. Nine
+supervisor and 16 identity methods PASS; preflight PASS with zero USB discovery/
+port opens. 96 prior frozen files unchanged. Existing enrolled USB1 reused.
+Recording/timer readiness pending; next one selection/120-second observation,
+then one bounded quiet sender after USB-controller-ready report. No retry/native
+result yet. Review: native/boot/26b131-usb1-quiet-m1-2026-12-01-ready.md and JSON.
+
 ### M1 — Video proves USB1 Linux completion; secondary cores fail, December 1
 
 Private 224.268 s video reviewed at 45 distinct times. Stage2 reports CPU 1–17
