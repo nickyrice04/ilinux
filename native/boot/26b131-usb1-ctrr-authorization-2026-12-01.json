@@ -1,0 +1,27 @@
+{
+  "schema": "ilinux-usb1-ctrr-owner-authorization-v1",
+  "date": "2026-12-01",
+  "recorded_utc": "2026-12-02T02:39:10.787469+00:00",
+  "owner_response": "Approve Lab-only correction and subsequent verified trial",
+  "review_commit": "209857f",
+  "scope": {
+    "temporary_lab_startup_disk": true,
+    "lab_paired_recovery": true,
+    "lab_kernel_ctrr_disabled": true,
+    "same_usb1_reenrollment": true,
+    "macintosh_hd_desktop_and_default_return": true,
+    "exact_m5_disabled_readback_required": true,
+    "one_quiet_trial_only_after_successful_readback_and_fresh_cue": true
+  },
+  "script_sha256": "c8db35ea526795dddf7a88a7212e4fc858a7e56687b8e92cf474cd7c11af2bad",
+  "unchanged_first_stage_sha256": "69f90c75f7ba2bb201d90061b235e414db2aacbecd6d474e388afa8122ff9e59",
+  "original_full_required": true,
+  "recording_off_during_authentication": true,
+  "automatic_retry": false,
+  "firmware_update_authorized": false,
+  "new_volume_or_partition_authorized": false,
+  "recovery_or_policy_write": "NOT_RUN",
+  "reenrollment": "NOT_RUN",
+  "native_trial": "NOT_RUN",
+  "page_reverified": "EXACT_HTTP_PASS"
+}

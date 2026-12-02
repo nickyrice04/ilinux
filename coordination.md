@@ -1,5 +1,16 @@
 # Coordination: agents working in this workspace
 
+### M1 — Owner authorizes Lab CTRR correction and gated quiet trial, December 1
+
+Explicit owner approval received for one Lab-only Kernel CTRR disable/same USB1
+re-enrollment, necessary temporary Lab default/paired Recovery, Macintosh HD
+return/default/exact Disabled readback, then one fresh-cued quiet trial on PASS.
+Original stays Full; recording off during Apple authentication; no firmware,
+new volumes, retries or fallback sends. Exact page/script reverified; Recovery
+arrival, policy/enrollment/readback/native remain NOT RUN. Earlier pending
+approval records remain historical. Authorization:
+native/boot/26b131-usb1-ctrr-authorization-2026-12-01.json.
+
 ### M1 — CTRR review PASS; large protected range observed, December 1
 
 Pulled 7d54a83; 17 fixture methods/two bash syntax checks PASS. Exact pinned
