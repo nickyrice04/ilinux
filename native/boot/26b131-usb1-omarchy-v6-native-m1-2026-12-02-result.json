@@ -3,7 +3,7 @@
   "date": "2026-12-02",
   "review_commit": "8c9474cb079e3dcba14461afe6eec35f2f2aa86c",
   "profile": "desktop",
-  "status": "CAPPED_BASELINE_AND_NETWORK_FOLLOWUP_COMPLETE_RETURN_PENDING",
+  "status": "CAPPED_BASELINE_AND_NETWORK_FOLLOWUP_COMPLETE_SESSION_CLOSED",
   "scope": "NETWORKING_PLUS_OWNER_AUTHORIZED_SSH_AND_BASELINE_EXTENSION",
   "owner_usb_ready": true,
   "owner_recording": "DECLINED_ACCEPTED",
@@ -110,9 +110,9 @@
   "benchmarks": "CAPPED_RESULTS_COMPLETE_FULL_RANGE_INCOMPLETE_SENSOR_GUARD",
   "frequency_change": "SAFE_CEILING_RESTORED_AND_VERIFIED",
   "raw_network_log_collected": false,
-  "session": "MEASUREMENTS_COMPLETE_AWAITING_RETURN",
-  "macintosh_hd_return": "PENDING",
-  "macintosh_hd_default": "PENDING",
+  "session": "CLOSED",
+  "macintosh_hd_return": "HUMAN_CONFIRMED",
+  "macintosh_hd_default": "HUMAN_CONFIRMED",
   "retry_allowed": false,
   "automatic_fallback": false,
   "preservation": {
@@ -136,8 +136,8 @@
   "extension": {
     "owner_request": "Temporary SSH, CPU/memory/GPU baselines, thermals/fans, network speed and N1 utilization",
     "owner_estimated_selection_age": "UNDER_20_MINUTES",
-    "ssh": "UNREACHABLE_LOCAL_EPHEMERAL_KEYS_DELETED",
-    "baseline": "PREINSTALLED_MATCHED_TOOL_PLANNED",
+    "ssh": "CLOSED_PORT_OBSERVED_LOCAL_EPHEMERAL_KEYS_DELETED_OWNER_RETURN_CONFIRMED",
+    "baseline": "CAPPED_MEASUREMENTS_COMPLETE_FULL_RANGE_STOPPED_BY_SENSOR_GUARD",
     "n1_internal_utilization": "NOT_MEASURED_NO_COLLECTED_UTILIZATION_COUNTER",
     "new_boot": false,
     "runtime_cap_s": 900,
@@ -222,7 +222,7 @@
       "owner_case_observation": "DOES_NOT_FEEL_HOT",
       "sensor_accuracy_and_fan_function": "NOT_INDEPENDENTLY_VERIFIED"
     },
-    "remaining_tests": "MEMORY_AND_GPU_ONLY_AT_SAFE_CAP_80C_GUARD",
+    "remaining_tests": "NONE_IN_THIS_CLOSED_SESSION; full-range throughput remains incomplete",
     "result": "26b131-usb1-omarchy-v6-baseline-m1-2026-12-02.md",
     "safe_memory_gpu_reported_peak_c": 61.106,
     "measurements_complete": true,
@@ -234,5 +234,18 @@
       "network_settings_changed": false,
       "cleanup": "TEST_PEER_STOPPED_KEYS_DELETED"
     }
+  },
+  "closure": {
+    "date": "2026-12-02",
+    "session": "CLOSED",
+    "macintosh_hd_return": "HUMAN_CONFIRMED",
+    "macintosh_hd_default": "HUMAN_CONFIRMED",
+    "evidence": "Owner confirms usual Macintosh HD desktop and default in Startup Disk",
+    "independent_post_return_policy_query": false,
+    "temporary_m1_test_endpoints_closed": true,
+    "local_ephemeral_key_files_absent": true,
+    "ssh_rearmed": false,
+    "additional_native_action": false,
+    "original_selection_timestamp": "UNVERIFIED"
   }
 }

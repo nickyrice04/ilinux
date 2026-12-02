@@ -1,5 +1,24 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — Omarchy v6 session closed; Macintosh HD/default confirmed, December 2
+
+The owner confirms the usual Macintosh HD desktop and Macintosh HD selected as
+Startup Disk default. Temporary M1 test endpoints are closed and generated local
+session keys are absent. No SSH rearm, further native test, enrollment or policy
+query was performed. Native, baseline and network result records now mark this
+human-confirmed return; original Lab-selection timing remains unverified.
+
+Wi-Fi/browser access and capped CPU/memory/GPU measurements are positive results.
+Full-range throughput remains incomplete after the reported sensor guard stop;
+sensor/fan accuracy and physical overheating are unresolved. The short TCP pass
+shows load latency and retransmissions on the shared LAN path, without isolating
+an N1 bottleneck or measuring internal chip utilization. M5 next: offline thermal,
+fan/DVFS, GPU-gap and network queue/flow-control analysis, retaining the safe CPU
+ceiling. Measurements and consumed receipts are unchanged; this closes the visit.
+Reports: native/boot/26b131-usb1-omarchy-v6-native-m1-2026-12-02-result.md,
+native/boot/26b131-usb1-omarchy-v6-baseline-m1-2026-12-02.md and
+native/boot/26b131-usb1-omarchy-v6-network-m1-2026-12-02.md, with adjacent JSON.
+
 ### M1 — Networking follow-up published-ready; temporary access cleaned, December 2
 
 Five raw-TCP phases complete: 124/117 Mbps receive (one/four streams), 207/190

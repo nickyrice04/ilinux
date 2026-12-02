@@ -893,9 +893,9 @@
     "Temperature/fan readout accuracy remains unqualified; owner reports cool case",
     "No per-chip N1 utilization counter measured"
   ],
-  "ssh": "EPHEMERAL_KEY_ONLY_ACTIVE_UNTIL_RETURN_OR_EXPIRY",
-  "macintosh_hd_return": "PENDING",
-  "macintosh_hd_default": "PENDING",
+  "ssh": "CLOSED_PORT_OBSERVED_LOCAL_EPHEMERAL_KEYS_DELETED_OWNER_RETURN_CONFIRMED",
+  "macintosh_hd_return": "HUMAN_CONFIRMED",
+  "macintosh_hd_default": "HUMAN_CONFIRMED",
   "new_boot_or_enrollment": false,
   "runtime_tools": {
     "os": {
@@ -914,5 +914,19 @@
       "native_parity": "93a9ef5b56556a796aee07e8fce02cf4abc7e88012cafd37a51683b534755e0d"
     },
     "linux_uptime_s": 1550.96
+  },
+  "session": "CLOSED",
+  "closure": {
+    "date": "2026-12-02",
+    "session": "CLOSED",
+    "macintosh_hd_return": "HUMAN_CONFIRMED",
+    "macintosh_hd_default": "HUMAN_CONFIRMED",
+    "evidence": "Owner confirms usual Macintosh HD desktop and default in Startup Disk",
+    "independent_post_return_policy_query": false,
+    "temporary_m1_test_endpoints_closed": true,
+    "local_ephemeral_key_files_absent": true,
+    "ssh_rearmed": false,
+    "additional_native_action": false,
+    "original_selection_timestamp": "UNVERIFIED"
   }
 }

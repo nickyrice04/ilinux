@@ -92,4 +92,6 @@ known-host entry were deleted. No service was rearmed. A later qdisc snapshot
 could not be collected; the qdisc algorithm is not established by this report.
 The original Lab-selection timestamp remains unverified; this was an explicitly
 requested short extension, not proof of compliance with the original overall
-duration limit. Macintosh HD/default return remains pending.
+duration limit. The owner confirms return to the usual Macintosh HD desktop and
+Macintosh HD selected as the default in Startup Disk. The session is closed; no
+SSH rearm, further test or independent post-return policy query was performed.

@@ -31,12 +31,14 @@ resolved the earlier failure. No diagnostic retry was needed or instructed.
 
 **Human reported: browser internet access PASS.** The owner confirms that the
 requested HTTPS example page loads in Omarchy. This establishes a usable browser
-network path in this session; DHCP details, address families, throughput and
-long-term reliability were not separately measured. No further networking retry
-or debug collection is needed for this trial.
+network path in this session. That initial check did not separately capture DHCP
+details, address families, throughput or long-term reliability. The later
+owner-requested throughput measurements are linked below.
 
-**Pending:** normal Macintosh HD desktop/default return. No raw network journal,
-credential, address or report has been collected by M1.
+**Human confirmed: usual Macintosh HD desktop and Macintosh HD default restored.**
+The session is closed. Temporary M1 test endpoints are closed and generated local
+session keys are deleted. No further native action or SSH rearm was performed.
+No independent post-return policy query is claimed.
 
 After the networking result, the owner explicitly requested temporary SSH and
 benchmarks before return, superseding the earlier networking-only scope. SSH and
@@ -44,7 +46,10 @@ capped CPU/memory/GPU/LAN measurements completed. The one full-frequency phase
 stopped on a reported sensor threshold; the safe CPU cap was restored and verified.
 The [measurement report](26b131-usb1-omarchy-v6-baseline-m1-2026-12-02.md) records
 results and limitations. No Recovery visit, enrollment, policy, firmware, volume
-or saved-default change was performed by M1.
+or saved-default change was performed by M1. The owner also requested a short
+[TCP/latency follow-up](26b131-usb1-omarchy-v6-network-m1-2026-12-02.md), which
+completed before return. Its queueing inference and path limitations remain
+qualified; internal N1 utilization is unmeasured.
 USB-C Ethernet remains unavailable in this image. No additional native selection
 or automatic fallback follows from this receipt.
 

@@ -1,7 +1,7 @@
 # Omarchy v6: first bounded native measurements, December 2, 2026
 
-**Measured:** temporary key-only SSH works. Capped CPU, memory, hardware OpenGL
-and local network tests completed. The full-frequency baseline stopped at its
+**Measured:** temporary key-only SSH enabled collection. Capped CPU, memory,
+hardware OpenGL and local network tests completed. The full-frequency baseline stopped at its
 reported temperature limit; it is incomplete and was not repeated.
 
 The owner explicitly expanded the successful Wi-Fi trial to SSH and baseline
@@ -99,4 +99,7 @@ The adjacent JSON records bounds, partial results and limitations.
 M5 next: preserve working networking and the safe CPU cap; investigate thermal/fan
 telemetry and the full-range transition; then analyze GPU submission/clock/driver
 limits and network throughput. Do not infer maximum performance from this capped
-run. Macintosh HD desktop/default return is pending.
+run. The owner confirms return to the usual Macintosh HD desktop and Macintosh
+HD selected as the default in Startup Disk. Temporary test endpoints are closed
+and generated local session keys are deleted. The session is closed; no further
+benchmark, SSH rearm or independent post-return policy query was performed.

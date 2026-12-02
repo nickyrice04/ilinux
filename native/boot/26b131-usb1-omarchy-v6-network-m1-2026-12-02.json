@@ -435,7 +435,7 @@
     "Original selection time and original overall duration limit are not attested; explicit owner requested this short extension",
     "qdisc snapshot unavailable after SSH became unreachable; no reconnect or service rearm"
   ],
-  "return_to_macintosh_hd": "PENDING",
+  "return_to_macintosh_hd": "HUMAN_CONFIRMED",
   "cleanup": {
     "tcp_followup_peer_stopped": true,
     "temporary_ssh_port_closed": true,
@@ -445,6 +445,21 @@
       "known_hosts"
     ],
     "network_queue_snapshot": "UNAVAILABLE_AFTER_SSH_BECAME_UNAVAILABLE; no retry",
-    "return_to_macintosh_hd": "PENDING"
+    "return_to_macintosh_hd": "HUMAN_CONFIRMED"
+  },
+  "macintosh_hd_default": "HUMAN_CONFIRMED",
+  "session": "CLOSED",
+  "closure": {
+    "date": "2026-12-02",
+    "session": "CLOSED",
+    "macintosh_hd_return": "HUMAN_CONFIRMED",
+    "macintosh_hd_default": "HUMAN_CONFIRMED",
+    "evidence": "Owner confirms usual Macintosh HD desktop and default in Startup Disk",
+    "independent_post_return_policy_query": false,
+    "temporary_m1_test_endpoints_closed": true,
+    "local_ephemeral_key_files_absent": true,
+    "ssh_rearmed": false,
+    "additional_native_action": false,
+    "original_selection_timestamp": "UNVERIFIED"
   }
 }
