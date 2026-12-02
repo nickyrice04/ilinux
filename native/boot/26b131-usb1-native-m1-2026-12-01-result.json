@@ -1,0 +1,164 @@
+{
+  "date": "2026-12-01",
+  "status": "NATIVE_LINUX_PID1_COMPLETE_SINGLE_CORE_CPU_TARGET_FAIL",
+  "events": [
+    {
+      "event": "WAITING_FOR_PRIMARY",
+      "elapsed_s": 0.077
+    },
+    {
+      "event": "PRIMARY_METADATA_SELECTED",
+      "elapsed_s": 0.098
+    },
+    {
+      "event": "SENDER_ENTERED_ONCE",
+      "elapsed_s": 0.098
+    },
+    {
+      "event": "PROXY_SETUP_REACHED",
+      "elapsed_s": 0.3
+    },
+    {
+      "event": "BOARD_AND_STAGING_GUARDS_PASSED",
+      "elapsed_s": 1.045
+    },
+    {
+      "event": "FULL_READBACK_VERIFIED",
+      "elapsed_s": 4.609
+    },
+    {
+      "event": "VECTOR_CALL_ENTERED",
+      "elapsed_s": 4.687
+    },
+    {
+      "event": "VECTOR_ACK_RETURNED",
+      "elapsed_s": 4.687
+    }
+  ],
+  "supervisor": {
+    "status": "CHILD_EXITED",
+    "child_exit": 0,
+    "retry_allowed": false
+  },
+  "payload_source_bytes": 18377034,
+  "submitted_bytes": 18377038,
+  "actual_sender_invocations": 1,
+  "automatic_retry": false,
+  "retry_explicitly_requested_by_owner": true,
+  "new_lab_selection_instructed": false,
+  "fresh_human_timer_limit_s": 120,
+  "linux_pid1": "VIDEO_OBSERVED",
+  "smp_cpu_ram_results": {
+    "schema": "ilinux-usb1-video-observations-v1",
+    "date": "2026-12-01",
+    "duration_seconds": 224.26833333333335,
+    "width": 1920,
+    "height": 1080,
+    "distinct_sample_times": [
+      0,
+      15,
+      30,
+      45,
+      60,
+      75,
+      90,
+      105,
+      120,
+      135,
+      136,
+      137,
+      138,
+      139,
+      140,
+      141,
+      142,
+      143,
+      144,
+      145,
+      146,
+      147,
+      148,
+      149,
+      150,
+      165,
+      180,
+      195,
+      198,
+      199,
+      200,
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210,
+      211,
+      212,
+      220,
+      224
+    ],
+    "audio_analyzed": false,
+    "linux_pid1_banner": "OBSERVED",
+    "collection_complete": "OBSERVED",
+    "secondary_start_failures": "CPUS_1_THROUGH_17_OBSERVED_IN_STAGE2",
+    "cpu_map_pruning_before_linux": "OBSERVED",
+    "kernel": "7.3.0-j716c-bringup-unified",
+    "os_loader": "mBoot-20457.41.3",
+    "os_loader_match": true,
+    "storage_census": {
+      "block_class": 0,
+      "block_numbers": 0,
+      "onboard_ans_dt": "DISABLED"
+    },
+    "cpus_online": 1,
+    "workers_passed": 1,
+    "workers_expected": 18,
+    "observed_logical_cpu_ids": [
+      0
+    ],
+    "performance_online": 1,
+    "performance_workers_passed": 1,
+    "performance_expected": 12,
+    "super_online": 0,
+    "super_workers_passed": 0,
+    "super_expected": 6,
+    "worker_check": "FAIL",
+    "available_worker_timers": "PASS",
+    "worker_overlap_ms": 250,
+    "ram_checksum_mib": 64,
+    "ram_checksum": "PASS",
+    "heartbeat_completed_iterations": 60,
+    "advancing_heartbeat_records_observed": true,
+    "dt_core_ids_incomplete": 0,
+    "workers_no_longer_online": 0,
+    "smp_full_target": "FAIL",
+    "gpu_omarchy_performance": "NOT_RUN",
+    "failure_underlying_cause": "UNKNOWN",
+    "macintosh_hd_return_default": "HUMAN_CONFIRMED",
+    "media_published": false
+  },
+  "human_video": "REVIEWED_LOCALLY_NOT_PUBLISHED",
+  "macintosh_hd_return_default": "HUMAN_CONFIRMED",
+  "next_stage_query_sent": false,
+  "schema": "ilinux-usb1-m1-native-result-v1",
+  "first_receipt": {
+    "status": "DISCOVERY_EXCEPTION_BEFORE_PORT_OPEN",
+    "elapsed_s": 70.765,
+    "child_exit": 2,
+    "upstream_sender_entered": false,
+    "payload_sent": false,
+    "exception_class": "NOT_RETAINED",
+    "cause": "UNKNOWN",
+    "receipt_reset": false
+  },
+  "human_reported_installed_readback": "ALL_REQUESTED_FIELDS_PASS_RAW_NOT_RECEIVED",
+  "human_first_stage_message": "USB_CONTROLLER_READY",
+  "source_payload_sha256": "313cffae2b60a913c6468b722063c1880a233dcd344b78bc75568c733e528f72",
+  "stop_and_return_instructed_at_observation_limit": true,
+  "independent_final_saved_default_query_by_m1": false,
+  "media_checkpoint_fields_superseded": true
+}

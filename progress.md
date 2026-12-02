@@ -1,5 +1,18 @@
 # Progress Log
 
+### M1 — Video proves USB1 Linux completion; secondary cores fail, December 1
+
+Private 224.268 s video reviewed at 45 distinct times. Stage2 reports CPU 1–17
+start failures then prunes CPU map; exact USB1 Linux PID1 and COLLECTION COMPLETE
+observed. Kernel 7.3.0-j716c-bringup-unified, mBoot-20457.41.3 MATCH. One Performance
+CPU/worker passes; zero Super CPUs, overall 1/18 worker check FAIL. Available-worker
+timers, 64 MiB RAM checksum and advancing 60 heartbeats PASS. Both block census
+counts 0; ANS DT DISABLED. Full readback/vector ACK PASS; Macintosh HD desktop/
+default human-confirmed. Media stays private, prior receipts frozen. M5 next audits
+exact Stage2 secondary-start/inherited-state/CPU pruning offline; root cause Unknown,
+no firmware-ban inference or next native test. Report:
+native/boot/26b131-usb1-native-m1-2026-12-01-result.md and JSON.
+
 ### M1 — USB1 readback reported PASS; bounded sender ready, December 1
 
 Owner reports all exact M5 USB1/policy/saved-default checks PASS; raw result not
