@@ -1,20 +1,17 @@
 # Progress Log
 
-### M1 — v6 transfer/readback and vector ACK PASS; Wi-Fi result pending, December 2
+### M1 — v6 Wi-Fi connects; browser reachability and return pending, December 2
 
-One owner-cued desktop send completed: board/staging guards, head/base/tail
-readback and vector ACK PASS; 2,873,450,058 bytes, ACK at 379.735 s, child exit 0.
-No resend, reconnect or fallback. Both v6 kit hashes/content and preflights PASS;
-38 source-listed add-on entries (producer prose says 37), fixed Wi-Fi module/ABI
-exact. Sender 21/21 PASS; image 25 PASS/7 private-input skips. Eight upstream
-patch diffs match pins; M5 rebuild/VM results attributed, not rerun on M1.
-Owner declines video; networking-only scope, baseline/full-frequency tools unrun.
-Desktop, Wi-Fi join/IP configuration and Macintosh HD/default return pending.
-Selection timestamp/timer remain unverified. All 374 prior files/18 inventories
-and 30 current review pins verified unchanged. Raw network logs not collected.
-No Recovery, enrollment, policy/volume/default change or M1 restart.
-Review/result: native/boot/26b131-usb1-omarchy-v6-m1-2026-12-02-review.md and
-native/boot/26b131-usb1-omarchy-v6-native-m1-2026-12-02-result.md.
+Owner reports Wi-Fi connected after the one v6 desktop transfer and requested
+nmtui/hardware-report flow. No raw output/photo received, IP details not captured;
+prior ssid-not-found is resolved in this reported attempt, but individual patch
+causality is not isolated. One browser reachability check is requested; then
+normal Macintosh HD/default return. No diagnostic retry, benchmark or frequency
+change. Owner declines video. One sender/readbacks/ACK PASS at 379.735 s, child 0;
+no resend/fallback. Both exact kits/preflights PASS; sender 21 PASS, image 25 PASS/
+7 private-input skips. 374 prior files/18 inventories and 30 source pins intact.
+No Recovery, enrollment, policy/volume/default action or M1 restart.
+Result: native/boot/26b131-usb1-omarchy-v6-native-m1-2026-12-02-result.md and JSON.
 
 ### M1 next · Review Omarchy kit v6: Wi-Fi fix plus the matched performance baseline, December 2
 

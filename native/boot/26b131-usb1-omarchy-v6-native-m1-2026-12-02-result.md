@@ -22,11 +22,16 @@ independent timer were not supplied; compliance with the overall 40-minute limit
 from selection cannot be established. An acknowledgement alone does not prove
 desktop entry or Wi-Fi operation.
 
-**Pending:** owner desktop confirmation, Wi-Fi association/IP configuration and
-Macintosh HD desktop/default return. After the desktop appears, the owner is
-asked to join once with `nmtui`, wait up to a minute and run `ilinux-hw-report`.
-If disconnected, the next reviewed diagnostic is one `ilinux-wifi-report retry`.
-No raw network journal, credential, address or report has been collected by M1.
+**Human reported: Wi-Fi connected on v6.** This follows the request to join once
+with `nmtui`, wait up to a minute and run `ilinux-hw-report`. No raw output or
+photo was supplied; the IP configuration details are not separately captured.
+The prior v4 trial failed repeatedly with `ssid-not-found`; this v6 connection is
+a positive result for the combined driver fixes, without isolating which change
+resolved the earlier failure. No diagnostic retry was needed or instructed.
+
+**Pending:** one browser internet-access check and Macintosh HD desktop/default
+return. No raw network journal, credential, address or report has been collected
+by M1.
 
 The optional baseline and full-frequency tool were not run. No Recovery visit,
 enrollment, policy, firmware, volume or saved-default change was performed by M1.
