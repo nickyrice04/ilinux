@@ -1,15 +1,15 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
-### M1 — v6 Wi-Fi connects; browser reachability and return pending, December 2
+### M1 — v6 Wi-Fi and browser access PASS; return pending, December 2
 
-Owner reports Wi-Fi connected after the one v6 desktop transfer and requested
-nmtui/hardware-report flow. No raw output/photo received, IP details not captured;
-prior ssid-not-found is resolved in this reported attempt, but individual patch
-causality is not isolated. One browser reachability check is requested; then
-normal Macintosh HD/default return. No diagnostic retry, benchmark or frequency
-change. Owner declines video. One sender/readbacks/ACK PASS at 379.735 s, child 0;
+Owner reports Wi-Fi connected and the requested HTTPS example page loads in
+Omarchy. Networking trial passes by human report; no raw output/photo, addresses
+or journals collected. DHCP/protocol details, throughput and reliability remain
+unmeasured; individual patch causality is not isolated. Normal Macintosh HD/
+default return is next. No diagnostic retry, benchmark or frequency change.
+Owner declines video. One sender/readbacks/ACK PASS at 379.735 s, child 0;
 no resend/fallback. Both exact kits/preflights PASS; sender 21 PASS, image 25 PASS/
-7 private-input skips. 374 prior files/18 inventories and 30 source pins intact.
+7 private-input skips. Prior inventories and current source pins preserved.
 No Recovery, enrollment, policy/volume/default action or M1 restart.
 Result: native/boot/26b131-usb1-omarchy-v6-native-m1-2026-12-02-result.md and JSON.
 

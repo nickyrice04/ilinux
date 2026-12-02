@@ -3,7 +3,7 @@
   "date": "2026-12-02",
   "review_commit": "8c9474cb079e3dcba14461afe6eec35f2f2aa86c",
   "profile": "desktop",
-  "status": "V6_WIFI_CONNECTED_HUMAN_REPORTED_INTERNET_CHECK_PENDING",
+  "status": "V6_WIFI_AND_HTTPS_BROWSER_PASS_HUMAN_REPORTED_RETURN_PENDING",
   "scope": "NETWORKING_ONLY",
   "owner_usb_ready": true,
   "owner_recording": "DECLINED_ACCEPTED",
@@ -106,11 +106,11 @@
   "native_desktop": "HUMAN_REPORTED_VIA_DESKTOP_WIFI_TEST",
   "wifi_association": "CONNECTED_HUMAN_REPORTED",
   "wifi_ip_configuration": "NOT_SEPARATELY_CAPTURED",
-  "internet_access": "CHECK_REQUESTED_PENDING",
+  "internet_access": "HTTPS_PAGE_LOAD_HUMAN_REPORTED",
   "benchmarks": "NOT_RUN",
   "frequency_change": "NOT_RUN",
   "raw_network_log_collected": false,
-  "session": "ACTIVE_AWAITING_INTERNET_CHECK",
+  "session": "NETWORK_TEST_COMPLETE_RETURN_PENDING",
   "macintosh_hd_return": "PENDING",
   "macintosh_hd_default": "PENDING",
   "retry_allowed": false,
@@ -127,6 +127,10 @@
     "answer": "Wi-Fi connected",
     "raw_output_received": false,
     "root_cause_of_prior_failure": "NOT_ISOLATED",
-    "individual_patch_effect": "NOT_ISOLATED"
+    "individual_patch_effect": "NOT_ISOLATED",
+    "browser_test": "HTTPS_EXAMPLE_PAGE",
+    "browser_result": "PAGE_LOADS_OWNER_CONFIRMED",
+    "dhcp_and_protocol_details": "NOT_SEPARATELY_CAPTURED",
+    "throughput_or_reliability": "NOT_MEASURED"
   }
 }

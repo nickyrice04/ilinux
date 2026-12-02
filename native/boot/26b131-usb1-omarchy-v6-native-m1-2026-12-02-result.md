@@ -29,9 +29,14 @@ The prior v4 trial failed repeatedly with `ssid-not-found`; this v6 connection i
 a positive result for the combined driver fixes, without isolating which change
 resolved the earlier failure. No diagnostic retry was needed or instructed.
 
-**Pending:** one browser internet-access check and Macintosh HD desktop/default
-return. No raw network journal, credential, address or report has been collected
-by M1.
+**Human reported: browser internet access PASS.** The owner confirms that the
+requested HTTPS example page loads in Omarchy. This establishes a usable browser
+network path in this session; DHCP details, address families, throughput and
+long-term reliability were not separately measured. No further networking retry
+or debug collection is needed for this trial.
+
+**Pending:** normal Macintosh HD desktop/default return. No raw network journal,
+credential, address or report has been collected by M1.
 
 The optional baseline and full-frequency tool were not run. No Recovery visit,
 enrollment, policy, firmware, volume or saved-default change was performed by M1.
