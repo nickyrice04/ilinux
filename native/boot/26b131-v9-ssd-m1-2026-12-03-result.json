@@ -202,5 +202,15 @@
     "m1_storage": "process memory only",
     "usb_sender_armed": false
   },
-  "wired_headphone_playback": "OWNER_CONFIRMED_AUDIBLE"
+  "wired_headphone_playback": "OWNER_CONFIRMED_AUDIBLE",
+  "camera_preview": {
+    "status": "OWNER_CONFIRMED_WORKING",
+    "browser_stream_pixels": [
+      640,
+      480
+    ],
+    "noise": "owner reports less static than v8, with some still visible",
+    "sensor_tuning_readback": "PENDING",
+    "matched_lighting_comparison": "NOT_RUN"
+  }
 }

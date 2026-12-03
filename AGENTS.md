@@ -1,5 +1,11 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — v9 camera preview confirmed, December 3
+
+The owner confirmed the v9 camera preview works at 640 × 480, with less
+static than v8. The post-stream camera tuning line remains pending.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 wired headphone playback passed, December 3
 
 The owner confirmed audible wired headphone playback in v9. The camera

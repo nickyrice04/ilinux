@@ -1,5 +1,11 @@
 # Progress Log
 
+### M1 — v9 camera preview confirmed, December 3
+
+Verified a 640 × 480 v9 browser camera preview by owner photo. The owner
+reported some static, reduced from the earlier v8 preview.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 wired headphone playback passed, December 3
 
 V9 wired headphone playback is audible by owner report, following silent

@@ -1,5 +1,11 @@
 # Coordination: agents working in this workspace
 
+### M1 — v9 camera preview confirmed, December 3
+
+M5 remains in RAM. The camera preview is confirmed. Collect the camera
+tuning line before moving on to the remaining hardware checks.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 wired headphone playback passed, December 3
 
 M5 remains in Omarchy RAM. Wired headphone playback passed by owner

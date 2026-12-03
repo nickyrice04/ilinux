@@ -1,5 +1,11 @@
 # Decisions Log
 
+### M1 — v9 camera preview confirmed, December 3
+
+Record camera capture as passed and keep noise and tuning open. Use the
+post-stream hardware report for the tuning result.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 wired headphone playback passed, December 3
 
 Use the local camera-only preview to compare the v9 image and exercise
