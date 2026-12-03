@@ -1,5 +1,12 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — v8 fullscreen camera housing, December 2
+
+The v8 M5 fullscreen browser can draw behind the camera housing. Apple
+documents automatic safe-area placement in standard fullscreen. The measured
+16-inch M1 reference inset is 32 logical points at 2× scale.
+Evidence: native/boot/26b131-usb1-omarchy-v8-m1-2026-12-02-result.md.
+
 ### M1 — v8 thermal qualification complete, December 2
 
 The M5 finished all six FMA stages and cooldown in 24m47s. M1 collected

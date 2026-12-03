@@ -1,5 +1,12 @@
 # Blockers
 
+### M1 — v8 fullscreen camera housing, December 2
+
+V8 clears the top bar center. Fullscreen browser content still reaches behind
+the camera housing. The target M5 safe-area measurement and a fullscreen
+geometry fix remain open.
+Evidence: native/boot/26b131-usb1-omarchy-v8-m1-2026-12-02-result.md.
+
 ### M1 — v8 thermal qualification complete, December 2
 
 Thermal qualification collection is complete. The 18-thread FMA result reached

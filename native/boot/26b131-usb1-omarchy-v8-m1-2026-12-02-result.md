@@ -87,6 +87,34 @@ unspecified. The earlier Hyprland command filtered for lowercase `monitor`,
 so the empty filtered output is inconclusive. The DRM snapshot establishes
 the kernel's observed connector state.
 
+## Fullscreen camera housing
+
+**Observed.** On the M5 in Omarchy, the fullscreen browser placed the center of
+the YouTube search field beneath the camera housing. The v8 desktop defaults
+move the top bar's center widgets to the sides on the stock layout. That code
+changes the bar layout and pointer sensitivity, and provides no fullscreen
+window geometry.
+
+**Documented.** macOS places standard AppKit fullscreen window content inside
+the display safe area automatically. Custom fullscreen layouts can read
+`NSScreen.safeAreaInsets` and the two visible regions beside the housing.
+macOS also offers per-app compatibility mode below the camera.
+[AppKit fullscreen safe area](https://developer.apple.com/documentation/appkit/nsscreen/safeareainsets),
+[Apple compatibility setting](https://support.apple.com/en-us/102125).
+
+**Measured.** On the 16-inch M1 MacBook Pro, AppKit reported a 1728 × 1117
+logical-point built-in display at 2× scale, with a top inset of 32 points
+(64 backing pixels). Applying the inset gave an unobscured 1728 × 1085
+logical-point rectangle. This is a reference from the M1. The M5 inset and
+browser fullscreen behavior in macOS remain to be checked on the same machine.
+
+**Candidate.** Give the internal output a measured top inset in Hyprland and
+test whether its separate internal and client fullscreen states can keep the
+browser in fullscreen while fitting it below the housing. Test browser-window
+fullscreen and in-page video fullscreen separately. Check the top bar on the
+desktop, the screen edges when fullscreen exits, and external displays.
+[Hyprland fullscreen states](https://github.com/hyprwm/hyprland-wiki/blob/main/content/configuring/core/dispatchers.md#fullscreen_state).
+
 ## Sustained thermal qualification
 
 The M5 ran all six FMA stages and the final cooldown in Omarchy on

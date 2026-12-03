@@ -1,5 +1,12 @@
 # Progress Log
 
+### M1 — v8 fullscreen camera housing, December 2
+
+Owner photo shows the M5 camera housing obscuring part of the fullscreen
+browser search field. AppKit on the 16-inch M1 reported a 32-point top inset
+at 2× scale. Apple documents automatic safe-area placement in standard fullscreen.
+Evidence: native/boot/26b131-usb1-omarchy-v8-m1-2026-12-02-result.md.
+
 ### M1 — v8 thermal qualification complete, December 2
 
 The v8 qualification finished all six FMA stages in 24m47s including cooldown.

@@ -1,5 +1,12 @@
 # Decisions Log
 
+### M1 — v8 fullscreen camera housing, December 2
+
+Use macOS fullscreen safe-area placement as the reference. The candidate
+Hyprland change should constrain the internal panel using a measured inset.
+Test browser-window and in-page video fullscreen separately.
+Evidence: native/boot/26b131-usb1-omarchy-v8-m1-2026-12-02-result.md.
+
 ### M1 — v8 thermal qualification complete, December 2
 
 Use the completed v8 run as the measured FMA and thermal reference for this

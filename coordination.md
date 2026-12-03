@@ -1,5 +1,11 @@
 # Coordination: agents working in this workspace
 
+### M1 — v8 fullscreen camera housing, December 2
+
+M1 documented the M5 browser photo and measured the 16-inch M1 macOS inset.
+A matched M5 macOS check and a Hyprland fullscreen geometry trial remain open.
+Evidence: native/boot/26b131-usb1-omarchy-v8-m1-2026-12-02-result.md.
+
 ### M1 — v8 thermal qualification complete, December 2
 
 M1 finished collection for the owner-started v8 run. Temporary SSH stop was
