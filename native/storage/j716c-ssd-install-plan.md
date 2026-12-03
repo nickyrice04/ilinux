@@ -278,8 +278,8 @@ version kits v8 and v9 use.
       partition and the ESP Stage 2 path.
     - It then runs the same `kmutil configure-boot --custom-boot-object … --compress` as the
       USB1 enrollment and reads the policy back.
-    - Its one-paste line pins the commit that holds it, rendered after the push with
-      `prepare.py command`.
+    - Its one-paste line, `tools/ssd-stage1/recovery-command.txt`, downloads it from commit
+      `df06a5ee` and checks its SHA-256 (`73389463…bc24`) before it runs.
   - Rollback: the USB1 re-enrollment (`tools/usb1-ctrr`) puts the USB1 Stage 1 back, as long as
     its staged object (`iLinux-USB1/usb1.macho`) is still on the Lab's data volume.
     `prepare.py` doesn't touch it.
@@ -363,7 +363,7 @@ final kit `c0cfbf9d…7eb3`; private logs under `build/`; the kit is in the M1 h
    - Install the new Stage 1 on the Lab volume (option A below), keeping its reduced-security
      policy and CTRR setting.
    - Before the visit, from macOS: `prepare.py fill`, then `sudo … prepare.py stage`.
-   - In the Lab's Recovery: the one-paste line for `enroll_recovery.sh`.
+   - In the Lab's Recovery: the one-paste line in `tools/ssd-stage1/recovery-command.txt`.
    - The current Stage 1 image is kept for a rollback. Optional, if the owner approves at the visit: delete the Lab's unused
    models and sleep image (see "Space the Lab doesn't use"), about 13 GB back to macOS.
 7. **Owner approval: first SSD boot.** Choose the Lab at startup. Then check the hardware
@@ -386,7 +386,7 @@ One sitting, with each risky piece shown working before the next one depends on 
 3. **Only if step 2 passed: the Recovery visit and the first boot without the M1** (steps 6 and
    7, about 40 minutes).
    - Back in macOS: `prepare.py fill` and `stage`.
-   - In the Lab's Recovery: the one-paste line.
+   - In the Lab's Recovery: the one-paste line in `tools/ssd-stage1/recovery-command.txt`.
    - Choose the Lab at startup and check the hardware report.
    - Check that the M1 can still reach the USB proxy: an `aura-proxy` file on the EFI partition,
      or its debug reboot.

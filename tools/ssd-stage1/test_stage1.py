@@ -125,6 +125,19 @@ class Prepare(unittest.TestCase):
             prepare.command("HEAD")
 
 
+class RecoveryLine(unittest.TestCase):
+    def test_the_committed_line_downloads_this_exact_script(self):
+        line = (HERE / "recovery-command.txt").read_text()
+        self.assertTrue(line.endswith("\n") and line.count("\n") == 1)
+        commit = re.search(r"/nickyrice04/ilinux/([0-9a-f]{40})/tools/ssd-stage1/enroll_recovery.sh", line).group(1)
+        self.assertEqual(line[:-1], prepare.command(commit))  # re-render after any script change
+        stored = subprocess.run(["git", "-C", str(ROOT), "show", f"{commit}:tools/ssd-stage1/enroll_recovery.sh"],
+                                capture_output=True)
+        if stored.returncode:
+            self.skipTest("the pinned commit is not in this checkout")
+        self.assertEqual(stored.stdout, SCRIPT.encode())
+
+
 class Script(unittest.TestCase):
     def test_syntax_guard_and_constants(self):
         subprocess.run(["/bin/bash", "-n", "-c", SCRIPT], check=True, timeout=5)

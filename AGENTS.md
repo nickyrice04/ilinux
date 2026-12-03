@@ -26,7 +26,8 @@ approval). Nothing is written to them yet, and the boot policy and Recovery are 
   in the Linux partitions. The benchmark runs end to end in the installed system.
 
 Tests: 94 image-tool, 19 installer, 28 sender, 15 Stage 1, 4 storage, 37 speaker. The Recovery
-line is rendered after the push. Evidence: native/storage/j716c-ssd-install-plan.md (Test sitting).
+visit's one-paste line is tools/ssd-stage1/recovery-command.txt. Evidence:
+native/storage/j716c-ssd-install-plan.md (Test sitting).
 
 ### M5 — Kit v9: power, fans, notch, audio, speakers, camera, keyboard light and HDMI, for M1 review, December 3
 
