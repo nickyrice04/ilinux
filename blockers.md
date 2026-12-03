@@ -1,5 +1,12 @@
 # Blockers
 
+### M1 — v9 source intake, December 3
+
+M1 lacks the final v9 base and kits. The SSD-install preflight refused. The
+image-tool suite also needs the pinned storbench file inside the SSD kit.
+The SSD-boot private image is expected only after a successful install.
+Evidence: native/boot/26b131-v9-m1-offline-2026-12-03.md.
+
 ### M5 → M1 — Review, then one sitting: every v9 test, the SSD install and its first boots, December 3
 
 M1: pull main and read `native/boot/26b131-v9-ssd-m1-handoff.md`. It holds:

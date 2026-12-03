@@ -1,5 +1,12 @@
 # Coordination: agents working in this workspace
 
+### M1 — v9 source intake, December 3
+
+The owner reports M5 is at Macintosh HD. M1 completed the available source
+checks. M1 needs the final v9 hand-over folder for byte verification and
+sender preflight before the owner selects the Lab.
+Evidence: native/boot/26b131-v9-m1-offline-2026-12-03.md.
+
 ### M5 → M1 — Review, then one sitting: every v9 test, the SSD install and its first boots, December 3
 
 M1: pull main and read `native/boot/26b131-v9-ssd-m1-handoff.md`. It holds:

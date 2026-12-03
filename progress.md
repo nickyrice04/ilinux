@@ -1,5 +1,12 @@
 # Progress Log
 
+### M1 — v9 source intake, December 3
+
+M1 reviewed the M5 v9 handoff at 4875c63. The pinned sender rendered correctly
+and the v8 fallback passed no-USB preflight. V9 binary qualification is
+pending local delivery.
+Evidence: native/boot/26b131-v9-m1-offline-2026-12-03.md.
+
 ### M5 → M1 — Review, then one sitting: every v9 test, the SSD install and its first boots, December 3
 
 M1: pull main and read `native/boot/26b131-v9-ssd-m1-handoff.md`. It holds:

@@ -1,5 +1,12 @@
 # Decisions Log
 
+### M1 — v9 source intake, December 3
+
+Complete v9 byte review and sender preflight before requesting the first
+Lab selection. Use the install kit's dry run to check the native layout.
+Disk writes and Recovery enrollment are separately approved steps.
+Evidence: native/boot/26b131-v9-m1-offline-2026-12-03.md.
+
 ### M5 → M1 — Review, then one sitting: every v9 test, the SSD install and its first boots, December 3
 
 M1: pull main and read `native/boot/26b131-v9-ssd-m1-handoff.md`. It holds:
