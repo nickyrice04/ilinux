@@ -73,11 +73,15 @@ limit. Immediate service exit was not independently verified.
 
 ## Headphone and HDMI observations
 
-The owner reported no audible playback with an older pair of wired earbuds
-and no picture over HDMI. The headphone codec and sound cards registered
-earlier in the session. Jack detection, selected audio output, earbud condition,
-HDMI connection type and compositor output detection remain open. A short
-port and output check can distinguish detection from routing or display enablement.
+The owner reported that Linux detected the wired earbuds and playback
+remained silent. The active audio output and earbud condition remain open.
+The headphone codec and sound cards registered earlier in the session.
+
+The HDMI display stayed blank. The owner reported no lines from the
+Hyprland command filtered for monitor headings. HDMI connection type,
+kernel connector status and compositor output detection remain open.
+Reading the DRM connector status with the display plugged in can establish
+whether the kernel sees it.
 
 Macintosh HD return remains pending.
 

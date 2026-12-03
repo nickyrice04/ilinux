@@ -2,10 +2,10 @@
 
 ### M1 — v8 headphone jack and HDMI observations, December 2
 
-The owner reports silence with older wired earbuds and no external picture
-over HDMI. Jack detection and audio routing remain open. HDMI connection type
-and external output detection remain open. The earlier report records two
-registered sound cards and working USB-C Ethernet.
+The owner reports wired headphones detected with silent playback and a blank
+HDMI display. The active audio route remains open. The filtered Hyprland
+monitor command produced no lines by owner report. Kernel connector status
+and HDMI connection type remain to be checked.
 Evidence: native/boot/26b131-usb1-omarchy-v8-m1-2026-12-02-result.md.
 
 ### M1 — v8 SSH diagnostics and GPU comparison, December 2

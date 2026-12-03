@@ -198,17 +198,20 @@
       "observation": "No audible playback reported using an older pair of wired earbuds",
       "open_checks": [
         "earbuds verified elsewhere",
-        "jack detection",
-        "active PipeWire output port"
-      ]
+        "active PipeWire output port",
+        "cause of silent playback"
+      ],
+      "followup": "The owner reports the headphones were detected and playback remained silent."
     },
     "hdmi": {
       "evidence": "owner report",
       "observation": "No external picture reported with HDMI",
       "open_checks": [
         "built-in port or adapter",
-        "external output detected by compositor"
-      ]
+        "kernel connector state",
+        "compositor output detection"
+      ],
+      "followup": "The owner reports no output from hyprctl monitors all filtered for lines beginning with Monitor."
     }
   },
   "ssh_diagnostics": {
