@@ -371,7 +371,8 @@ final kit `c0cfbf9d…7eb3`; private logs under `build/`; the kit is in the M1 h
 
 ## Test sitting (proposed order)
 
-One sitting, with each risky piece shown working before the next one depends on it:
+One sitting, with each risky piece shown working before the next one depends on it. The M1
+handoff spells out the review and every step: [26b131-v9-ssd-m1-handoff.md](../boot/26b131-v9-ssd-m1-handoff.md).
 
 1. **Boot `ssd-install-v9` over USB1** (about 90 minutes).
    - In the fresh session, first run `sudo ilinux-ssd-install` (the dry run), then

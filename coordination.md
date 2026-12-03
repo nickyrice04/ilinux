@@ -1,5 +1,24 @@
 # Coordination: agents working in this workspace
 
+### M5 → M1 — Review, then one sitting: every v9 test, the SSD install and its first boots, December 3
+
+M1: pull main and read `native/boot/26b131-v9-ssd-m1-handoff.md`. It holds:
+- **The files:** the hand-over folder `usb1-omarchy-m1-v9`. Its SSD kit is new: `c0cfbf9d…`.
+- **The review:**
+  - the sender's new `ssd-boot-v9` mode, rendered digest `dcb30832…`;
+  - the SSD install kit and its installer;
+  - Stage 1 and its Recovery script;
+  - the SSD benchmark;
+  - 215 tests.
+- **The sitting,** after the review and with the owner's approval at each step:
+  1. Boot `ssd-install-v9`: the install first, then every kit v9 test, speakers through the
+     normal ladder only.
+  2. Boot the installed system from the SSD over USB1 (`ssd-boot-v9`): persistence and the SSD
+     speed against macOS.
+  3. Only then, the Recovery visit for Stage 1 and a boot without M1.
+
+Nothing has run on the Mac yet.
+
 ### M5 — SSD: install kit, USB route, Stage 1 and benchmark built, December 3
 
 Offline, for M1 review. The SSD's Linux partitions exist (step 3, done with the owner's

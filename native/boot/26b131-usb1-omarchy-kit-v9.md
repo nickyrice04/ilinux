@@ -331,6 +331,9 @@ a PHY. Its route code keeps a fixed HDMI output first and a tree's own USB-C rou
 
 ## M1 handoff
 
+**Update, December 3:** the next sitting boots the SSD install kit, which carries every v9
+test below plus the SSD install. Its handoff is [26b131-v9-ssd-m1-handoff.md](26b131-v9-ssd-m1-handoff.md).
+
 v9 runs on its own base root. Add the three files to `build/usb1-omarchy-m1/`, delivered as
 the folder `usb1-omarchy-m1-v9` with a `SHA256SUMS`:
 
