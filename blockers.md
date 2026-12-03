@@ -1,5 +1,11 @@
 # Blockers
 
+### M1 — owner approved v9 SSD installation, December 3
+
+The SSD write approval is in. Native install output is pending. Ethernet
+has no NetworkManager interface and the reconnect raised no USB events.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — M5 SSD dry run passed, December 3
 
 The native SSD dry-run check is closed. The write step awaits explicit

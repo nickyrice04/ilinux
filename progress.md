@@ -1,5 +1,12 @@
 # Progress Log
 
+### M1 — owner approved v9 SSD installation, December 3
+
+Owner approved the prepared SSD partition format and v9 installation.
+Ethernet adapter reconnect yielded no kernel USB add or remove events by
+owner report.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — M5 SSD dry run passed, December 3
 
 The dry run matched all five M5 partitions and built an 8.0 MiB initramfs

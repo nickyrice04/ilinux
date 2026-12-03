@@ -159,6 +159,11 @@
     "lsusb_available": false,
     "usb_enumeration": "NO_ENTRIES_REPORTED",
     "usb_sysfs_observation": "owner reported no output from ls /sys/bus/usb/devices",
-    "usb_hotplug_events": "PENDING"
+    "usb_hotplug_events": "OWNER_REPORTED_NO_ADD_OR_REMOVE_EVENTS_ON_RECONNECT"
+  },
+  "ssd_install_authorization": {
+    "status": "OWNER_APPROVED",
+    "scope": "format the prepared 2 GiB EFI and 1.5 TB Linux partitions and install v9",
+    "date": "2026-12-03"
   }
 }

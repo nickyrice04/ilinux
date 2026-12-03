@@ -1,5 +1,12 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — owner approved v9 SSD installation, December 3
+
+The owner approved the v9 write to the prepared EFI and Linux partitions
+after the dry run passed. Ethernet adapter reconnect produced no USB events
+by owner report.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — M5 SSD dry run passed, December 3
 
 The M5 native SSD dry run matched all five partitions and built an 8.0 MiB

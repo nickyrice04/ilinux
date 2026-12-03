@@ -1,5 +1,12 @@
 # Coordination: agents working in this workspace
 
+### M1 — owner approved v9 SSD installation, December 3
+
+The owner now has approval to run the v9 installer write on M5. Await the
+installer result in the existing Omarchy session. The installed-system boot
+and Recovery steps remain separate.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — M5 SSD dry run passed, December 3
 
 M5 is still in the v9 RAM session. The exact SSD dry run passed. The owner
