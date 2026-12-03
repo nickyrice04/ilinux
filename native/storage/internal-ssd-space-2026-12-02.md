@@ -68,7 +68,9 @@ container free for updates and swap.
 1. Free the space above. Re-measure the Data volume.
 2. Make a full backup of Macintosh HD.
 3. Hold any staged macOS update until it has been checked against the Lab. The working
-   boot depends on exact firmware versions.
+   boot depends on exact firmware versions. Checked December 3: the staged macOS 26.7.3
+   (25G342) carries an older iBoot than the system firmware the Lab's 26B131 install
+   brought, so it can install. Details are in `j716c-ssd-install-plan.md` (Risks).
 4. Right before resizing, recheck for local Time Machine snapshots. If a new snapshot
    prevents shrinking, obtain approval to remove it.
 5. With the owner's explicit approval, shrink the container with macOS's own tool

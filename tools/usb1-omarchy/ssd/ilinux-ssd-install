@@ -1,0 +1,594 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: MIT
+"""Install this RAM session onto the internal SSD's Linux partitions (the SSD install kit).
+
+  sudo ilinux-ssd-install                     check everything and show what would be written
+  sudo ilinux-ssd-install --write             install: asks for the account's new password, then
+                                              for a typed confirmation
+  sudo ilinux-ssd-install --write --reinstall the same over an earlier install
+
+It writes only the EFI system partition and the Linux partition that macOS created on December 3,
+2026 (native/storage/j716c-ssd-install-plan.md in the iLinux repository), and only after it has
+found exactly that partition table, every partition's type, offset and size, on exactly one disk.
+The first install expects them as macOS left them: no file system on the Linux partition, and on
+the EFI partition at most the empty FAT32 that diskutil wrote (checked read-only). Anything else
+on either needs --reinstall. It never writes the partition table. Before and after it reads the
+partition table and the first and last MiB of each Apple partition, and it fails if anything there
+changed.
+
+What it writes:
+  * the Linux partition: btrfs with subvolumes @ (the root), @home and @snapshots, compressed; a
+    copy of this running system without its runtime state; fstab; a new machine ID; the account's
+    new password. What suits only a RAM session goes: the throwaway password and its seed file,
+    and sudo without a password (administration asks for the account's password, as on macOS).
+  * the EFI system partition: FAT32 with aurora/stage2.bin (Aura's Stage 2 with its boot= and
+    chosen.bootargs= lines naming the two partitions by the IDs it reads from the disk) and
+    aurora/v9/ (the kernel, the device tree and an initramfs that mounts the root).
+It refuses while the speakers are not locked the way the kit ships them: the copy keeps /etc, so
+masks that ilinux-speaker-test lifted in this session would carry over. Partition IDs are never
+printed or written to a report.
+"""
+import argparse
+import getpass
+import gzip
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import stat
+import subprocess
+import sys
+import time
+import uuid
+
+MARKER = Path("/usr/share/ilinux/ssd-install-kit")
+PAYLOAD = Path("/usr/local/lib/ilinux/ssd")
+MOUNTS = Path("/mnt/ilinux-ssd")
+DISK_BYTES = 2001111162880
+MIB = 1 << 20
+APFS_ISC = "69646961-6700-11AA-AA11-00306543ECAC"
+APFS = "7C3457EF-0000-11AA-AA11-00306543ECAC"
+APFS_RECOVERY = "52637672-7900-11AA-AA11-00306543ECAC"
+ESP = "C12A7328-F81F-11D2-BA4B-00A0C93EC93B"
+LINUX = "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+# The internal SSD after the December 3 resize, in disk order: (type, offset, bytes, role). Taken
+# from macOS (diskutil and the I/O registry's partition types).
+LAYOUT = (
+    (APFS_ISC, 24576, 576716800, "apple"),
+    (APFS, 576741376, 493017997312, "apple"),
+    (ESP, 493594738688, 2147483648, "esp"),
+    (LINUX, 495742222336, 1499866038272, "root"),
+    (APFS_RECOVERY, 1995742478336, 5368664064, "apple"),
+)
+ACCOUNT = "omarchy"
+# Names macOS or Windows may leave on a FAT volume they mounted; they do not count as content.
+FAT_LEFTOVERS = {".fseventsd", ".Spotlight-V100", ".Trashes", ".TemporaryItems", "System Volume Information"}
+SUBVOLUMES = ("@", "@home", "@snapshots")
+MOUNT_OPTIONS = "noatime,compress=zstd"
+# Never copied. Other file systems are skipped anyway (-x). These are runtime state of this RAM
+# session, keys and seeds the installed system makes for itself, and the install kit's own files.
+EXCLUDES = ("/mnt/*", "/var/log/journal/*", "/var/cache/pacman/pkg/*", "/var/lib/systemd/random-seed",
+            "/var/lib/systemd/credential.secret", "/var/tmp/*", "/etc/pacman.d/gnupg/*",
+            "/etc/ssh/ssh_host_*", "/usr/local/bin/ilinux-ssd-install", "/usr/local/lib/ilinux/ssd",
+            "/usr/share/ilinux/ssd-install-kit", "/usr/share/ilinux/session-account",
+            "/etc/sudoers.d/90-ilinux-ram-session")
+INSTALLED_SUDOERS = "etc/sudoers.d/90-ilinux-installed"
+SESSION_UNIT = "etc/systemd/system/ilinux-session.service"
+INSTALLED_SESSION_UNIT = """\
+# SPDX-License-Identifier: MIT
+# Written by ilinux-ssd-install. In the RAM session this unit also gave the desktop account a
+# throwaway password; an installed system keeps the password chosen at install time.
+[Unit]
+Description=Apply the J716c desktop defaults
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/ilinux/desktop-defaults
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
+"""
+# Speaker units (system, user) and where their masks live; every one must be masked.
+SPEAKER_UNITS = (("usr/lib/systemd/system", "etc/systemd/system"), ("usr/lib/systemd/user", "etc/systemd/user"))
+SPEAKER_PREFIXES = ("speakerguardd", "aurora-speaker")
+SPEAKER_LOCKS = ("etc/tmpfiles.d/ilinux-speakers-locked.conf",
+                 "etc/wireplumber/wireplumber.conf.d/59-ilinux-speakers-locked.conf")
+# What the initramfs needs to find and mount the btrfs root, then start systemd.
+INITRAMFS_PROGRAMS = ("/usr/bin/bash", "/usr/bin/kmod", "/usr/bin/mount", "/usr/bin/switch_root",
+                      "/usr/bin/blkid", "/usr/bin/sleep", "/usr/bin/mkdir", "/usr/bin/cat")
+INITRAMFS_MODULES = ("apple_sart", "nvme_apple", "btrfs")
+# The initramfs keeps the root's merged layout: these names are links, never directories.
+TOP_LINKS = (("bin", "usr/bin"), ("sbin", "usr/bin"), ("lib", "usr/lib"), ("lib64", "usr/lib"))
+INIT = r"""#!/usr/bin/bash
+# Find the btrfs root on the internal SSD by its partition ID and start systemd from it.
+# Written by ilinux-ssd-install. A failure stays on screen.
+export PATH=/usr/bin
+shopt -s execfail
+mkdir -p /proc /sys /dev /run /new_root
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+mount -t tmpfs -o mode=0755,nosuid,nodev tmpfs /run
+say() {
+    echo "ilinux initramfs: $1" > /dev/console
+    echo "ilinux initramfs: $1" > /dev/kmsg
+}
+fail() {
+    say "$1. Hold the power button to turn the Mac off."
+    while :; do sleep 3600; done
+}
+@INSMOD@
+root= flags=subvol=@
+for word in $(cat /proc/cmdline); do
+    case $word in
+        root=PARTUUID=*) root=${word#root=PARTUUID=} ;;
+        rootflags=*) flags=${word#rootflags=} ;;
+    esac
+done
+[ -n "$root" ] || fail "no root=PARTUUID= on the command line"
+device=
+for ((i = 0; i < 300; i++)); do
+    device=$(blkid -l -o device -t "PARTUUID=$root" 2>/dev/null)
+    [ -n "$device" ] && break
+    sleep 0.1
+done
+[ -n "$device" ] || fail "the root partition did not appear"
+mount -t btrfs -o "rw,$flags" "$device" /new_root || fail "the root partition did not mount"
+exec switch_root /new_root /usr/lib/systemd/systemd
+fail "systemd did not start"
+"""
+
+
+class Refused(Exception):
+    pass
+
+
+def require(condition, message):
+    if not condition:
+        raise Refused(message)
+
+
+def run(*command, input=None, check=True):
+    result = subprocess.run(command, input=input, capture_output=True, text=True)
+    if check and result.returncode:
+        raise Refused(f"{command[0]} failed: {(result.stderr or result.stdout).strip()[:300]}")
+    return result
+
+
+def say(message):
+    print(message, flush=True)
+
+
+# ---- the disk ----
+
+def table(node):
+    """The disk's partition table as sfdisk reads it (read-only)."""
+    return json.loads(run("sfdisk", "--json", node).stdout)["partitiontable"]
+
+
+def layout_of(dump):
+    """[(type, offset, bytes)] in disk order, in bytes whatever the sector size."""
+    sector = int(dump.get("sectorsize", 512))
+    parts = sorted(dump.get("partitions", []), key=lambda p: int(p["start"]))
+    return [(str(p["type"]).upper(), int(p["start"]) * sector, int(p["size"]) * sector) for p in parts]
+
+
+def matches(dump):
+    return dump.get("label") == "gpt" and layout_of(dump) == [(t, o, n) for t, o, n, _ in LAYOUT]
+
+
+def find_disk(block=Path("/sys/block"), read_table=table):
+    """(device node, partition table) of the one disk that holds exactly LAYOUT."""
+    found = []
+    for disk in sorted(block.iterdir()):
+        if disk.name.startswith(("loop", "ram", "zram", "sr", "dm-", "md")):
+            continue
+        try:
+            size = int((disk / "size").read_text()) * 512
+        except (OSError, ValueError):
+            continue
+        if size != DISK_BYTES:
+            continue
+        dump = read_table("/dev/" + disk.name)
+        if matches(dump):
+            found.append(("/dev/" + disk.name, dump))
+    require(len(found) == 1, "expected exactly one disk with the recorded partition table, found "
+            + str(len(found)) + "; nothing was written")
+    return found[0]
+
+
+def roles(dump):
+    """{role: [partition entries]} matched to LAYOUT by disk order."""
+    parts = sorted(dump["partitions"], key=lambda p: int(p["start"]))
+    found = {}
+    for part, (_, _, _, role) in zip(parts, LAYOUT):
+        found.setdefault(role, []).append(part)
+    return found
+
+
+def partuuid(part):
+    value = str(part["uuid"]).lower()
+    require(len(value) == 36 and value.count("-") == 4 and all(c in "0123456789abcdef-" for c in value),
+            "unexpected partition ID")
+    return value
+
+
+def apple_fingerprint(dump):
+    """SHA-256 of the first and last MiB of every Apple partition, read only."""
+    found = []
+    for part in roles(dump)["apple"]:
+        fd = os.open(part["node"], os.O_RDONLY)
+        try:
+            size = os.lseek(fd, 0, os.SEEK_END)
+            head = os.pread(fd, MIB, 0)
+            tail = os.pread(fd, MIB, size - MIB)
+        finally:
+            os.close(fd)
+        found.append(hashlib.sha256(head + tail).hexdigest())
+    return found
+
+
+def signature(node):
+    """The file system blkid finds on a partition, or ''."""
+    result = run("blkid", "-p", "-o", "value", "-s", "TYPE", node, check=False)
+    return result.stdout.strip()
+
+
+def mounted(node):
+    real = os.path.realpath(node)
+    return any(line.split()[0] == real for line in Path("/proc/self/mounts").read_text().splitlines())
+
+
+def fat_names(node):
+    """Top-level names on a FAT partition, mounted read-only for the look."""
+    place = MOUNTS / "check"
+    place.mkdir(parents=True, exist_ok=True)
+    run("mount", "-t", "vfat", "-o", "ro,nosuid,nodev,noexec", node, str(place))
+    try:
+        return {entry.name for entry in place.iterdir()}
+    finally:
+        run("umount", str(place), check=False)
+
+
+def target_problem(role, node, reinstall, read_signature=signature, read_fat=fat_names):
+    """Why a target partition may not be formatted without --reinstall, or None."""
+    found = read_signature(node)
+    if not found or reinstall:
+        return None
+    if role == "esp" and found == "vfat":
+        extra = sorted(read_fat(node) - FAT_LEFTOVERS)
+        if not extra:
+            return None  # the empty FAT32 diskutil wrote when it made the partition
+        return f"{node} holds files ({', '.join(extra[:3])}); use --reinstall to replace them"
+    return f"{node} already holds {found}; use --reinstall to replace it"
+
+
+# ---- this session ----
+
+def speaker_problem(root=Path("/")):
+    """Why the speakers are not locked the way the kit ships them, or None."""
+    units = 0
+    for source, masks in SPEAKER_UNITS:
+        for unit in sorted((root / source).glob("*")):
+            if not unit.name.startswith(SPEAKER_PREFIXES):
+                continue
+            units += 1
+            mask = root / masks / unit.name
+            if not (mask.is_symlink() and os.readlink(mask) == "/dev/null"):
+                return f"speaker unit {unit.name} is not masked"
+    if not units:
+        return "no speaker units found"
+    for name in SPEAKER_LOCKS:
+        if not (root / name).is_file():
+            return "speaker lock file missing: /" + name
+    if (root / "etc/speakerguardd").exists():
+        return "the speaker test was prepared in this session (/etc/speakerguardd exists)"
+    return None
+
+
+def speaker_units(root=Path("/")):
+    return sum(1 for source, _ in SPEAKER_UNITS for unit in (root / source).glob("*")
+               if unit.name.startswith(SPEAKER_PREFIXES))
+
+
+def payload():
+    manifest = json.loads((PAYLOAD / "manifest.json").read_text())
+    for name, entry in manifest["files"].items():
+        data = (PAYLOAD / name).read_bytes()
+        require(len(data) == entry["bytes"] and hashlib.sha256(data).hexdigest() == entry["sha256"],
+                "kit payload damaged: " + name)
+    return manifest
+
+
+# ---- the initramfs ----
+
+def newc(entries):
+    """entries: [(path without leading /, mode with type bits, data[, (major, minor)])] -> padded newc."""
+    out = bytearray()
+    for inode, entry in enumerate(list(entries) + [("TRAILER!!!", 0, b"")], start=1):
+        name, mode, data = entry[:3]
+        major, minor = entry[3] if len(entry) > 3 else (0, 0)
+        path = name.encode() + b"\0"
+        trailer = name == "TRAILER!!!"
+        fields = (0 if trailer else inode, mode, 0, 0, 1, 0, len(data), 0, 0, major, minor, len(path), 0)
+        out += b"070701" + b"".join(b"%08x" % field for field in fields) + path
+        out += bytes(-len(out) % 4) + data
+        out += bytes(-len(out) % 4)
+    return bytes(out + bytes(-len(out) % 512))
+
+
+def normal(path):
+    """A path as the initramfs stores it: its top-level links followed ('/lib/x' -> 'usr/lib/x')."""
+    name = path.strip("/")
+    for link, target in TOP_LINKS:
+        if name == link or name.startswith(link + "/"):
+            return target + name[len(link):]
+    return name
+
+
+def real_path(root, path, hops=0):
+    """path inside root with every symbolic link followed inside root, as 'usr/lib/x'."""
+    parts = [part for part in path.strip("/").split("/") if part not in ("", ".")]
+    done = []
+    for index, part in enumerate(parts):
+        if part == "..":
+            if done:
+                done.pop()
+            continue
+        here = Path(root).joinpath(*done, part)
+        if here.is_symlink():
+            require(hops < 40, "too many links: /" + path.strip("/"))
+            target = os.readlink(here)
+            start = [] if target.startswith("/") else done
+            return real_path(root, "/".join(start + [target.strip("/")] + parts[index + 1:]), hops + 1)
+        done.append(part)
+    return "/".join(done)
+
+
+def libraries(program, ldd):
+    """Absolute paths of the shared libraries and loader a program needs, as ldd names them."""
+    found = []
+    for line in ldd(program).splitlines():
+        require("not found" not in line, f"{os.path.basename(program)} needs a missing library: {line.strip()}")
+        words = line.split()
+        path = (words[2] if "=>" in words and len(words) > 2
+                else words[0] if words and words[0].startswith("/") else None)
+        if path and path.startswith("/") and path not in found:
+            found.append(path)
+    return found
+
+
+def module_order(root, release, show=None):
+    """[(path inside the root, parameters)] to insmod, dependencies first, each once."""
+    show = show or (lambda name: run("modprobe", "-d", str(root), "-S", release, "--show-depends", name).stdout)
+    prefix = str(root).rstrip("/") + "/"
+    order = []
+    for name in INITRAMFS_MODULES:
+        for line in show(name).splitlines():
+            words = line.split()
+            if len(words) >= 2 and words[0] == "insmod":
+                path = "/" + words[1][len(prefix):] if words[1].startswith(prefix) else words[1]
+                if path not in [p for p, _ in order]:
+                    order.append((path, words[2:]))
+    return order
+
+
+def build_initramfs(root, release, programs=INITRAMFS_PROGRAMS, ldd=None, show=None):
+    """(gzip of a newc initramfs made from the root's own files, [module paths in load order])."""
+    root = Path(root)
+    entries, seen = [], set()
+    ldd = ldd or (lambda path: run("ldd", path).stdout)
+
+    def add_dir(name):
+        parts = name.split("/")
+        for i in range(1, len(parts) + 1):
+            sub = "/".join(parts[:i])
+            if sub and sub not in seen:
+                seen.add(sub)
+                entries.append((sub, stat.S_IFDIR | 0o755, b""))
+
+    def add_link(name, target):
+        if name not in seen:
+            add_dir(os.path.dirname(name))
+            seen.add(name)
+            entries.append((name, stat.S_IFLNK | 0o777, target.encode()))
+
+    def add_file(path, mode=None):
+        """Copy a file by the name a program or modprobe uses, links included; returns its path."""
+        real = real_path(root, path)
+        source = root / real
+        require(source.is_file(), "missing in the root: " + path)
+        if real not in seen:
+            add_dir(os.path.dirname(real))
+            seen.add(real)
+            entries.append((real, stat.S_IFREG | (source.stat().st_mode & 0o777 if mode is None else mode),
+                            source.read_bytes()))
+        if normal(path) != real:
+            add_link(normal(path), "/" + real)
+        return "/" + real
+
+    for link, target in TOP_LINKS:
+        seen.add(link)
+        entries.append((link, stat.S_IFLNK | 0o777, target.encode()))
+    for name in ("proc", "sys", "dev", "run", "new_root"):
+        add_dir(name)
+    seen.add("dev/console")
+    entries.append(("dev/console", stat.S_IFCHR | 0o600, b"", (5, 1)))
+    for program in programs:
+        add_file(program)
+        for library in libraries(str(root / real_path(root, program)), ldd):
+            add_file(library)
+    for name in ("insmod", "modprobe"):
+        add_link("usr/bin/" + name, "kmod")
+    modules = [(add_file(path, 0o644), params) for path, params in module_order(root, release, show)]
+    require(len(modules) >= len(INITRAMFS_MODULES), "the SSD and btrfs modules were not found")
+    insmod = "\n".join(f'insmod {" ".join([path] + params)} || say "insmod {os.path.basename(path)} failed"'
+                       for path, params in modules)
+    entries.append(("init", stat.S_IFREG | 0o755, INIT.replace("@INSMOD@", insmod).encode()))
+    return gzip.compress(newc(entries), compresslevel=9, mtime=0), [path for path, _ in modules]
+
+
+# ---- the install ----
+
+def fstab(root_id, esp_id):
+    lines = ["# Written by ilinux-ssd-install. Partitions are named by their partition IDs."]
+    for subvolume, target in (("@", "/"), ("@home", "/home"), ("@snapshots", "/.snapshots")):
+        lines.append(f"PARTUUID={root_id} {target} btrfs rw,{MOUNT_OPTIONS},subvol={subvolume} 0 0")
+    lines.append(f"PARTUUID={esp_id} /boot/efi vfat rw,noatime,umask=0077,nofail 0 2")
+    return "\n".join(lines) + "\n"
+
+
+def stage2(manifest, esp_id, root_id):
+    """Aura's ESP Stage 2 and its two lines. No terminator: Stage 1 appends its own lines, then one."""
+    data = (PAYLOAD / manifest["stage2"]).read_bytes()
+    base = f"aurora/{manifest['label']}"
+    boot = f"boot={esp_id};{base}/{manifest['kernel']};{base}/{manifest['tree']};{base}/initramfs.cpio.gz\n"
+    args = f"chosen.bootargs={manifest['bootargs']} root=PARTUUID={root_id} rootflags=subvol=@,{MOUNT_OPTIONS}\n"
+    return data + boot.encode() + args.encode()
+
+
+def adapt(target, account=ACCOUNT, check_sudoers=True):
+    """Turn the copy of the RAM session into an installed system (see the module text)."""
+    target = Path(target)
+    machine_id = target / "etc/machine-id"
+    if machine_id.exists():
+        machine_id.unlink()
+    machine_id.write_text(uuid.uuid4().hex + "\n")
+    machine_id.chmod(0o444)
+    rule = target / INSTALLED_SUDOERS
+    rule.write_text("# Written by ilinux-ssd-install: administration asks for the account's password.\n"
+                    f"{account} ALL=(ALL:ALL) ALL\n")
+    rule.chmod(0o440)
+    if check_sudoers and shutil.which("visudo"):
+        run("visudo", "-c", "-q", "-f", str(rule))
+    (target / SESSION_UNIT).write_text(INSTALLED_SESSION_UNIT)
+    (target / SESSION_UNIT).chmod(0o644)
+
+
+def ask_password(path):
+    if path:
+        text = Path(path).read_text().strip()
+    else:
+        text = getpass.getpass(f"New password for {ACCOUNT}: ")
+        require(text == getpass.getpass("Again: "), "the two passwords differ; nothing was written")
+    require(len(text) >= 8 and ":" not in text and "\n" not in text, "use a password of at least 8 characters")
+    return text
+
+
+def install(args):
+    require(os.geteuid() == 0, "run it with sudo")
+    require(MARKER.is_file(), "this is not the SSD install kit; nothing was written")
+    manifest = payload()
+    require(os.uname().release == manifest["release"],
+            f"this session runs kernel {os.uname().release}, the kit carries {manifest['release']}")
+    problem = speaker_problem()
+    require(problem is None, f"{problem}. Restart the install kit and install before any speaker test; "
+            "nothing was written")
+    node, dump = find_disk()
+    parts = roles(dump)
+    esp, root = parts["esp"][0], parts["root"][0]
+    say(f"Disk {node}: the recorded partition table, all {len(LAYOUT)} partitions as expected.")
+    for role, part in (("esp", esp), ("root", root)):
+        require(not mounted(part["node"]), part["node"] + " is mounted; nothing was written")
+        problem = target_problem(role, part["node"], args.reinstall)
+        require(problem is None, f"{problem}; nothing was written")
+    say(f"  {esp['node']}: EFI system partition, 2 GiB -> FAT32: aurora/stage2.bin and aurora/{manifest['label']}/")
+    say(f"  {root['node']}: Linux, 1.5 TB -> btrfs (@, @home, @snapshots) with a copy of this system")
+    say("  Apple partitions: read only, checked before and after.")
+    say(f"  Speakers: locked, all {speaker_units()} units masked; the installed system keeps them so.")
+    if not args.write:
+        initramfs, modules = build_initramfs(Path("/"), manifest["release"])
+        say(f"  Initramfs from this system: {len(modules)} modules, {len(initramfs) / MIB:.1f} MiB.")
+        say("Dry run: nothing was written. Run again with --write to install.")
+        return 0
+    password = ask_password(args.password_file)
+    if not args.yes:
+        erased = "everything on them, an earlier install's home included" if args.reinstall else "they are empty"
+        require(input(f"Type INSTALL to format these two partitions ({erased}): ").strip() == "INSTALL",
+                "not confirmed; nothing was written")
+    before = (dump, apple_fingerprint(dump))
+    esp_id, root_id = partuuid(esp), partuuid(root)
+    top, target, efi = MOUNTS / "top", MOUNTS / "root", MOUNTS / "esp"
+    mounted_here = []
+    try:
+        say("Formatting...")
+        run("mkfs.vfat", "-F", "32", "-n", "EFI", esp["node"])
+        run("mkfs.btrfs", *(("-f",) if args.reinstall else ()), "-L", "omarchy", root["node"])
+        top.mkdir(parents=True, exist_ok=True)
+        run("mount", "-o", MOUNT_OPTIONS, root["node"], str(top))
+        mounted_here.append(top)
+        for subvolume in SUBVOLUMES:
+            run("btrfs", "subvolume", "create", str(top / subvolume))
+        run("umount", str(top))
+        mounted_here.remove(top)
+        target.mkdir(parents=True, exist_ok=True)
+        run("mount", "-o", f"{MOUNT_OPTIONS},subvol=@", root["node"], str(target))
+        mounted_here.append(target)
+        for subvolume, place in (("@home", "home"), ("@snapshots", ".snapshots")):
+            (target / place).mkdir(exist_ok=True)
+            run("mount", "-o", f"{MOUNT_OPTIONS},subvol={subvolume}", root["node"], str(target / place))
+            mounted_here.append(target / place)
+        say("Copying this system (a few minutes)...")
+        run("rsync", "-aHAXS", "--numeric-ids", "--one-file-system",
+            *[f"--exclude={item}" for item in EXCLUDES], "/", str(target) + "/")
+        require(speaker_problem(target) is None, "the copy lost the speaker lock: " + str(speaker_problem(target)))
+        adapt(target)
+        (target / "etc/fstab").write_text(fstab(root_id, esp_id))
+        (target / "boot/efi").mkdir(parents=True, exist_ok=True)
+        (target / "etc/ilinux").mkdir(exist_ok=True)
+        (target / "etc/ilinux/installed.json").write_text(json.dumps(
+            {"installed": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "kit": manifest["label"],
+             "kernel": manifest["release"]}, indent=1) + "\n")
+        run("chpasswd", "-R", str(target), input=f"{ACCOUNT}:{password}\n")
+        say("Building the initramfs...")
+        initramfs, modules = build_initramfs(target, manifest["release"])
+        say("Writing the EFI system partition...")
+        efi.mkdir(parents=True, exist_ok=True)
+        run("mount", "-t", "vfat", esp["node"], str(efi))
+        mounted_here.append(efi)
+        folder = efi / "aurora" / manifest["label"]
+        folder.mkdir(parents=True, exist_ok=True)
+        written = {
+            folder / manifest["kernel"]: (PAYLOAD / manifest["kernel"]).read_bytes(),
+            folder / manifest["tree"]: (PAYLOAD / manifest["tree"]).read_bytes(),
+            folder / "initramfs.cpio.gz": initramfs,
+            efi / "aurora/stage2.bin": stage2(manifest, esp_id, root_id),
+        }
+        for path, data in written.items():
+            path.write_bytes(data)
+        os.sync()
+        for path, data in written.items():
+            require(path.read_bytes() == data, "the EFI system partition did not keep " + path.name)
+    finally:
+        for place in reversed(mounted_here):
+            run("umount", str(place), check=False)
+        # Also after a failure: say whether macOS's side of the disk is as it was.
+        after = (table(node), apple_fingerprint(dump))
+        require(after[0] == before[0], "THE PARTITION TABLE CHANGED: stop and compare it with the plan")
+        require(after[1] == before[1], "AN APPLE PARTITION CHANGED: stop and restore from the backup")
+        if sys.exc_info()[0] is not None:
+            say("The install stopped; the partition table and the Apple partitions are unchanged. "
+                "Fix the cause and run again with --reinstall.")
+    say(f"Installed. {len(modules)} modules in the initramfs; the partition table and the Apple "
+        "partitions are unchanged. Next: the Recovery visit that installs Stage 1 (plan step 6).")
+    return 0
+
+
+def main(argv):
+    cli = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    cli.add_argument("--write", action="store_true", help="install; without it nothing is written")
+    cli.add_argument("--reinstall", action="store_true", help="replace an earlier install")
+    cli.add_argument("--yes", action="store_true", help=argparse.SUPPRESS)  # VM tests only
+    cli.add_argument("--password-file", help=argparse.SUPPRESS)  # VM tests only
+    try:
+        return install(cli.parse_args(argv))
+    except Refused as error:
+        print(f"REFUSED: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

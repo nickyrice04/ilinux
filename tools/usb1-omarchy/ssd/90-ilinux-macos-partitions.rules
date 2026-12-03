@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: MIT
+# The internal SSD's Apple partitions (boot support, the macOS container, recovery) belong to
+# macOS. Keep the desktop's disk tools (udisks) from offering to mount, format or repair them.
+# This system has no APFS driver; the rule only hides them. Installed by the iLinux SSD kit.
+SUBSYSTEM=="block", ENV{ID_PART_ENTRY_TYPE}=="69646961-6700-11aa-aa11-00306543ecac", ENV{UDISKS_IGNORE}="1"
+SUBSYSTEM=="block", ENV{ID_PART_ENTRY_TYPE}=="7c3457ef-0000-11aa-aa11-00306543ecac", ENV{UDISKS_IGNORE}="1"
+SUBSYSTEM=="block", ENV{ID_PART_ENTRY_TYPE}=="52637672-7900-11aa-aa11-00306543ecac", ENV{UDISKS_IGNORE}="1"

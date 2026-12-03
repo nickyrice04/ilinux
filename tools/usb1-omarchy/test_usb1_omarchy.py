@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: MIT
 """Tests for the Omarchy kit tools. Inputs are synthetic. Where a private build output is on
 this machine, it is also checked against what the tools promise; elsewhere those tests skip."""
+import gzip
 import hashlib
+import importlib.machinery
 import importlib.util
 import json
 from pathlib import Path
@@ -1225,6 +1227,19 @@ class DeviceTreeV9(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "SMC output command differs"):
             desktop_dt.transform_v9(desktop_dt.fdt.encode(root, reservations, boot))
 
+    def test_the_ssd_tree_only_turns_the_controller_on(self):
+        tree, _ = desktop_dt.transform_v9(self.source)
+        ssd_tree, report = desktop_dt.transform_v9_ssd(self.source)
+        before, after = self.nodes(tree), self.nodes(ssd_tree)
+        self.assertEqual(sorted(after), sorted(before))
+        self.assertEqual([p for p in before if before[p].props != after[p].props], [desktop_dt.V9_SSD])
+        self.assertEqual(before[desktop_dt.V9_SSD].props["status"], desktop_dt.DISABLED)
+        self.assertNotIn("status", after[desktop_dt.V9_SSD].props)
+        self.assertEqual(after[desktop_dt.V9_SSD].props, self.nodes(self.source)[desktop_dt.V9_SSD].props)
+        self.assertEqual(desktop_dt.fdt.text(after[desktop_dt.V9_SSD].props["compatible"])[0], "apple,t6050-nvme-ans2")
+        self.assertEqual((report["ssd_controller"], report["v9_tree_sha256"]),
+                         (desktop_dt.V9_SSD, hashlib.sha256(tree).hexdigest()))
+
     def test_built_v9_kits_carry_this_tree(self):
         tree, _ = desktop_dt.transform_v9(self.source)
         for graphics, directory in (("accelerated", "usb1-omarchy-kit-v9"),
@@ -1294,6 +1309,81 @@ class StackV9(unittest.TestCase):
             name.startswith("etc/systemd/system/speakerguardd-v2") or name.startswith("etc/systemd/user/speakerguardd-v2")
             or name == "etc/systemd/system/aurora-speaker-upgrade.service")]
         self.assertEqual(len(masks), 10)
+
+
+def load_installer():
+    loader = importlib.machinery.SourceFileLoader("ilinux_ssd_install_kit", str(HERE / "ssd/ilinux-ssd-install"))
+    spec = importlib.util.spec_from_loader(loader.name, loader)
+    module = importlib.util.module_from_spec(spec)
+    loader.exec_module(module)
+    return module
+
+
+class SsdInstallKit(unittest.TestCase):
+    """--ssd: kit v9 with the internal SSD reachable, ilinux-ssd-install and what it writes."""
+    PAYLOAD = (b"STAGE2", b"\xd0\x0d\xfe\xedTREE", b"MZ-IMAGE" * 100, "console=tty0 rw")
+
+    def entries(self, ssd=True, stack="v9"):
+        with tempfile.TemporaryDirectory() as base:
+            firmware = Path(base)
+            for source in build_kit.firmware_files(stack).values():
+                (firmware / source).parent.mkdir(parents=True, exist_ok=True)
+                (firmware / source).write_bytes(b"x")
+            return build_kit.addon_entries(firmware, stack, build_kit.ssd_payload(*self.PAYLOAD) if ssd else None)
+
+    def test_the_kit_reaches_the_ssd_and_carries_the_installer(self):
+        entries = {name: (mode, data) for name, mode, data in self.entries()}
+        modprobe = entries[build_kit.MODPROBE][1].decode()
+        self.assertNotIn("nvme_apple", modprobe)
+        self.assertIn("blacklist macsmc_power", modprobe)
+        regular = {name: data for name, _, data in self.entries(ssd=False)}
+        self.assertIn("install nvme_apple /bin/false", regular[build_kit.MODPROBE].decode())
+        self.assertFalse([n for n in regular if "ssd" in n])
+        self.assertEqual(set(entries) - set(regular), {build_kit.SSD_DIR, build_kit.SSD_TOOL, build_kit.SSD_MARKER,
+                                                        build_kit.SSD_UDEV_RULE} | {
+            f"{build_kit.SSD_DIR}/{n}" for n in ("stage2.bin", "Image.gz", "t6050-j716c.dtb", "manifest.json")})
+        self.assertEqual(entries[build_kit.SSD_TOOL], (stat.S_IFREG | 0o755, (HERE / "ssd/ilinux-ssd-install").read_bytes()))
+        self.assertEqual(entries[build_kit.SSD_DIR][0], stat.S_IFDIR | 0o755)
+        self.assertEqual(entries[f"{build_kit.SSD_DIR}/stage2.bin"], (stat.S_IFREG | 0o644, b"STAGE2"))
+        mode, rule = entries[build_kit.SSD_UDEV_RULE]
+        self.assertEqual(mode, stat.S_IFREG | 0o644)
+        hidden = __import__("re").findall(rb'ID_PART_ENTRY_TYPE}=="([0-9a-f-]{36})", ENV{UDISKS_IGNORE}="1"', rule)
+        installer = load_installer()
+        self.assertEqual(sorted(g.decode().upper() for g in hidden),
+                         sorted(kind for kind, _, _, role in installer.LAYOUT if role == "apple"))
+
+    def test_the_payload_manifest_is_what_the_installer_reads(self):
+        payload = {name: data for name, _, data in build_kit.ssd_payload(*self.PAYLOAD)}
+        manifest = json.loads(payload["manifest.json"])
+        self.assertEqual(gzip.decompress(payload["Image.gz"]), self.PAYLOAD[2])
+        self.assertEqual(payload["Image.gz"][4:8], bytes(4))  # no timestamp: reproducible
+        for name, entry in manifest["files"].items():
+            self.assertEqual((entry["bytes"], entry["sha256"]),
+                             (len(payload[name]), hashlib.sha256(payload[name]).hexdigest()))
+        self.assertEqual(sorted(manifest["files"]), ["Image.gz", "stage2.bin", "t6050-j716c.dtb"])
+        self.assertEqual((manifest["label"], manifest["release"], manifest["bootargs"]),
+                         ("v9", build_kit.V8_RELEASE, "console=tty0 rw"))
+        installer = (HERE / "ssd/ilinux-ssd-install").read_text()
+        used = set(__import__("re").findall(r"manifest\[[\"']([a-z0-9]+)[\"']\]", installer))
+        self.assertEqual(used, {"label", "release", "stage2", "kernel", "tree", "bootargs", "files"})
+        self.assertTrue(used <= set(manifest))
+
+    def test_only_on_stack_v9(self):
+        with self.assertRaisesRegex(ValueError, "stack v9"):
+            self.entries(stack="v8")
+
+    def test_the_ssd_addon_fits_the_v9_base_listing(self):
+        listing = ROOT / "build/usb1-omarchy-v9-base-listing.txt"
+        if not listing.is_file():
+            self.skipTest("private v9 base listing not on this machine")
+        found = build_kit.base_listing(listing.read_text())
+        build_kit.check_against_base(self.entries(), found, "v9")
+        for program in ("sfdisk", "blkid", "mkfs.vfat", "mkfs.btrfs", "btrfs", "rsync", "chpasswd", "visudo",
+                        "kmod", "switch_root", "bash", "ldd", "mount", "umount", "fsck.fat", "sleep", "cat", "mkdir"):
+            self.assertIn(found.get("usr/bin/" + program), ("-", "l"), program)
+        modules = [n for n in found if n.startswith(f"usr/lib/modules/{build_kit.V8_RELEASE}/")]
+        for module in ("nvme-apple.ko", "apple-sart.ko", "btrfs.ko"):
+            self.assertEqual(len([n for n in modules if n.endswith("/" + module)]), 1, module)
 
 
 class CameraTuning(unittest.TestCase):

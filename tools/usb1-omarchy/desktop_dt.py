@@ -442,6 +442,41 @@ def transform_v9(source):
     return data, report
 
 
+# ---- the SSD install kit and the installed system (native/storage/j716c-ssd-install-plan.md) ----
+#
+# v9's tree with the internal SSD's controller as the community tree has it: v8 added
+# status = "disabled" to a node that has no status in that tree. Its mailbox and SART are
+# enabled in both. Nothing else differs from v9.
+V9_SSD = SOC + "/nvme@45dcc0000"
+
+
+def transform_v9_ssd(source):
+    """(tree, report): transform_v9's tree with the SSD controller turned on again."""
+    v9_data, v9_report = transform_v9(source)
+    reference = dict(fdt.walk(fdt.parse(source)[0]))[V9_SSD].props
+    root, reservations, boot = fdt.parse(v9_data)
+    nodes = dict(fdt.walk(root))
+    before = {path: dict(node.props) for path, node in nodes.items()}
+    nvme = nodes[V9_SSD]
+    require(compatible(nvme)[:1] == ["apple,t6050-nvme-ans2"] and nvme.props.get("status") == DISABLED
+            and "status" not in reference, "unexpected SSD controller")
+    del nvme.props["status"]
+    data = fdt.encode(root, reservations, boot)
+
+    result, result_reservations, result_boot = fdt.parse(data)
+    after = {path: dict(node.props) for path, node in fdt.walk(result)}
+    require(list(after) == list(before) and (result_reservations, result_boot) == (reservations, boot),
+            "node set or header changed")
+    changed = [path for path in before if before[path] != after[path]]
+    require(changed == [V9_SSD] and after[V9_SSD] == dict(reference), "a node outside the plan changed")
+    require(enabled(dict(fdt.walk(result)), V9_SSD), "the SSD controller is still off")
+    report = dict(v9_report)
+    report.update({"schema": "ilinux-j716c-desktop-dt-v9-ssd", "bytes": len(data),
+                   "sha256": hashlib.sha256(data).hexdigest(), "v9_tree_sha256": v9_report["sha256"],
+                   "ssd_controller": V9_SSD})
+    return data, report
+
+
 def prepare(output, graphics="accelerated"):
     output = output.resolve()
     require(output.parent == ROOT / "build" and not output.exists(), "choose a new directory directly under build/")

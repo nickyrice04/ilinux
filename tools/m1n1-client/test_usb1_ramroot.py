@@ -370,11 +370,11 @@ class Profiles(unittest.TestCase):
     def test_profiles_share_the_base_root_and_differ_in_the_kit(self):
         self.assertEqual(sorted(supervisor.PROFILES),
                          ["desktop", "desktop-v8", "desktop-v9", "desktop-wfi", "framebuffer", "framebuffer-v8",
-                          "framebuffer-v9"])
+                          "framebuffer-v9", "ssd-install-v9"])
         self.assertIs(supervisor.OMARCHY, supervisor.PROFILES["desktop"])
         kits = [profile.kit for profile in supervisor.PROFILES.values()]
-        self.assertEqual(len({kit.path for kit in kits}), 7)
-        self.assertEqual(len({kit.sha256 for kit in kits}), 7)
+        self.assertEqual(len({kit.path for kit in kits}), 8)
+        self.assertEqual(len({kit.sha256 for kit in kits}), 8)
         # The WFI kit is the desktop kit with one more boot argument: same head, 16 bytes longer.
         desktop, wfi = supervisor.PROFILES["desktop"], supervisor.PROFILES["desktop-wfi"]
         self.assertEqual(wfi.head_bytes, desktop.head_bytes)
@@ -385,6 +385,9 @@ class Profiles(unittest.TestCase):
         # So do the two v9 kits, which run on their own base root.
         v9, fb9 = supervisor.PROFILES["desktop-v9"], supervisor.PROFILES["framebuffer-v9"]
         self.assertEqual((v9.kit.size, v9.head_bytes), (fb9.kit.size, fb9.head_bytes))
+        # The SSD install kit's tree only drops the SSD controller's status property (24 bytes).
+        ssd = supervisor.PROFILES["ssd-install-v9"]
+        self.assertEqual(v9.head_bytes - ssd.head_bytes, 24)
         self.assertEqual(len({supervisor.BASE, supervisor.BASE_V8, supervisor.BASE_V9}), 3)
         for name, profile in supervisor.PROFILES.items():
             expected = (supervisor.BASE_V9 if name.endswith("-v9") else
@@ -407,10 +410,12 @@ class Profiles(unittest.TestCase):
                                      "build/usb1-omarchy-kit-v8-framebuffer/omarchy-kit.bin"),
                   "desktop-v9": ("build/usb1-omarchy-m1/omarchy-kit-v9.bin", "build/usb1-omarchy-kit-v9/omarchy-kit.bin"),
                   "framebuffer-v9": ("build/usb1-omarchy-m1/omarchy-kit-v9-framebuffer.bin",
-                                     "build/usb1-omarchy-kit-v9-framebuffer/omarchy-kit.bin")}
+                                     "build/usb1-omarchy-kit-v9-framebuffer/omarchy-kit.bin"),
+                  "ssd-install-v9": ("build/usb1-omarchy-m1/omarchy-kit-v9-ssd.bin",
+                                     "build/usb1-omarchy-kit-v9-ssd/omarchy-kit.bin")}
         last_word = {"desktop": b"arm64.nomte", "desktop-wfi": b"j716c.wfi=probe", "framebuffer": b"arm64.nomte",
                      "desktop-v8": b"arm64.nomte", "framebuffer-v8": b"arm64.nomte",
-                     "desktop-v9": b"arm64.nomte", "framebuffer-v9": b"arm64.nomte"}
+                     "desktop-v9": b"arm64.nomte", "framebuffer-v9": b"arm64.nomte", "ssd-install-v9": b"arm64.nomte"}
         checked = 0
         for name, profile in supervisor.PROFILES.items():
             for place in places[name]:

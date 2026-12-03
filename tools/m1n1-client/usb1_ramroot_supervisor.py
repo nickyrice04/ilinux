@@ -90,6 +90,11 @@ PROFILES = {
     "framebuffer-v9": Profile(Payload("build/usb1-omarchy-m1/omarchy-kit-v9-framebuffer.bin", 50993389,
                                       "45fdf0b0709fae8ed17355cade7b496b81e0001098bff51edbfa5c991d1b04b3"),
                               BASE_V9, 17734532),
+    # The SSD install kit: kit v9 with the internal SSD reachable and ilinux-ssd-install, which
+    # writes only the EFI and Linux partitions (native/storage/j716c-ssd-install-plan.md).
+    "ssd-install-v9": Profile(Payload("build/usb1-omarchy-m1/omarchy-kit-v9-ssd.bin", 68756925,
+                                      "6b73df99cfd41ab36930d42367b5fb7a2c09d37a8921bef7fb9043cb454cbcda"),
+                              BASE_V9, 17734508),
 }
 OMARCHY = PROFILES["desktop"]
 

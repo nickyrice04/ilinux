@@ -1,6 +1,8 @@
 # Omarchy on the internal SSD: install plan, December 3, 2026
 
-**Plan only.** Nothing on the disk, in the boot policy or in Recovery has changed. Every step
+**Status, December 3.** Steps 1–3 are done: the backup was confirmed and the partitions exist
+(see "Space made"). Step 4 is in progress offline: the install kit is built and passes its VM
+test; the Stage 1 image is next. Nothing in the boot policy or Recovery has changed. Every step
 marked **Owner approval** waits for the owner's explicit yes at that step. macOS stays the
 default startup disk throughout.
 
@@ -59,6 +61,55 @@ Linux partitions (see Undo).
 Shrinking the container opens a gap between its new end and the Recovery partition. The Linux
 partitions go into that gap, and the Recovery partition stays where it is.
 
+## Space made, December 3 (step 3 done, with the owner's approval)
+
+The owner confirmed the external backup, a purgeable Time Machine snapshot on the Lab's data
+volume was deleted (it had pinned the container's minimum size at 1.58 TB), and macOS's own
+tool then shrank the container while macOS ran:
+
+```text
+diskutil apfs resizeContainer disk0s2 493017997312 <EFI system type> ESP 2147483648 <Linux filesystem type> Linux 0
+```
+
+It took about 50 minutes, mostly moving data down below the new end. It checked the container
+first ("appears to be OK"; it reported and skipped a few minor deferred repairs of file flags).
+
+| Partition | Offset | Size | Contents |
+| --- | ---: | ---: | --- |
+| disk0s1, Apple_APFS_ISC | 24,576 B | 576.7 MB | unchanged |
+| disk0s2, Apple_APFS | 576,741,376 B | 493,017,997,312 B | macOS and the Lab: 427.9 GB in use (86.8%) |
+| disk0s7, EFI system partition | 493,594,738,688 B | 2,147,483,648 B (2 GiB) | an unnamed FAT32 file system that diskutil wrote when it made the partition; macOS has not mounted it |
+| disk0s4, Linux filesystem | 495,742,222,336 B | 1,499,866,038,272 B | no file system |
+| free space | 1,995,608,260,608 B | 134,217,728 B (128 MiB) | was an empty booter that diskutil adds after a large unrecognized partition; removed with the owner's approval (`diskutil eraseVolume "Free Space" dummy disk0s5`); the Linux partition can grow into it |
+| disk0s3, Apple_APFS_Recovery | 1,995,742,478,336 B | 5.4 GB | unchanged |
+
+The partitions' identifiers are not recorded here. The install tool reads them from the disk.
+
+**Alignment.** diskutil put both new partitions directly after the container. They start on
+128 KiB boundaries, 640 KiB past a 1 MiB boundary, so not on the 1 MiB boundaries the target
+layout below asked for (corrected December 3; an earlier version of this note said 1 MiB).
+This SSD's logical block is 4 KiB, and btrfs aligns its own blocks and nodes from the start
+of the partition, so every write stays aligned. Nothing needs to move.
+
+**What macOS shows (checked December 3).**
+- Storage settings now lists a 494 GB drive, because macOS counts only the APFS space it
+  manages. Macintosh HD and the iLinux Boot Lab share the 493.02 GB container. The Lab takes
+  37.3 GB: 13.8 GB for its system volume and 23.5 GB for its data volume.
+- The EFI and Linux partitions never appear in Storage settings, and they won't after the
+  install either: macOS doesn't mount EFI partitions, and it cannot read btrfs. `diskutil list`,
+  or Disk Utility with View > Show All Devices, shows the whole 2.0 TB disk.
+- Storage settings counts purgeable files as free, so it shows about 98 GB free.
+  `diskutil apfs list` shows 64.4 GB not allocated.
+
+**Space the Lab doesn't use.** The Lab's data volume holds two leftovers from November 30:
+- 11 GB of Apple Intelligence models that its macOS downloaded
+  (`/System/Library/AssetsV2/com_apple_MobileAsset_UAF_FM_GenerativeModels`);
+- a 2 GiB `sleepimage` in `/private/var/vm`.
+
+The Lab only starts Stage 1 now, so neither is used. SIP marks the models folder `restricted`,
+which means macOS can't delete it. Step 6's Recovery visit can, if the owner approves; that gives
+macOS about 13 GB back.
+
 ## Target layout (recommended)
 
 | Partition | Size | Format | Use |
@@ -69,7 +120,7 @@ partitions go into that gap, and the Recovery partition stays where it is.
 | new: Linux root | 1.5 TB (1,500,000,000,000 B) | btrfs | Omarchy: subvolumes for the root, home and snapshots; compressed |
 | disk0s3 | unchanged | APFS | Apple recovery |
 
-Each new partition starts on a 1 MiB boundary.
+Each new partition was to start on a 1 MiB boundary; see Alignment above for where they landed.
 
 **Split.** The owner chose 1.5 TB for Linux. That leaves macOS a container of about 493 GB.
 After the Docker cleanup it is about 88% full (about 57 GB free). That is a little under the 15%
@@ -125,39 +176,137 @@ version kits v8 and v9 use.
 - **The SMC clock** stays disabled, as in every kit, so Linux never rewrites the clock offset
   macOS shares.
 - **Persistence changes.**
-  - The machine ID is created once and kept, so systemd presets run only on the first boot. The
-    speaker units stay masked in the base root either way.
+  - The installer writes a new machine ID, so the first SSD boot is not a systemd "first boot".
+    No presets run, and every unit stays as it was in the tested RAM session. The base root's
+    presets would otherwise enable systemd's own network and DNS services beside
+    NetworkManager. The speaker units stay masked in the base root either way.
+  - The RAM session's password-free sudo is replaced by a rule that asks for the account's
+    password, as macOS does. The throwaway password and its seed file go.
   - The package guard keeps the kernel, loader, Mesa and Hyprland pinned.
-  - btrfs snapshots are taken before each kernel or package change.
+  - Snapshots: the root carries snapper with a `root` configuration, and `/.snapshots` is its
+    own subvolume (`@snapshots`). Nothing takes them automatically yet, because the root has no
+    pacman hook for it. Until one is added, take one by hand before a package change:
+    `sudo snapper -c root create -d before-<change>`.
   - Suspend stays off until it is qualified.
 - **The root's contents** are the current base root (kit v9's, with the speaker kit), unpacked
   onto btrfs, plus the add-on files the kits apply today.
 
+## Install kit (step 4), built December 3
+
+**Confirmed in source:**
+- Aura 1.0.0b19's Stage 1 reads the EFI partition on this chip: its SSD driver adopts the live
+  controller between stages "as T6050 does".
+- The kernel's `nvme_apple` has a T6050 entry ("M5 family … on bare metal") and adopts the
+  controller session it inherits.
+- The SSD driver, `apple_sart` and btrfs are modules in this kernel, so the installed system boots
+  with a small initramfs.
+- The base root has no initramfs generator, but it has every piece of one: bash, kmod, mount,
+  switch_root, blkid and cpio.
+- Aura's own install notes give the ESP Stage 2's form: newline-terminated `boot=` and
+  `chosen.bootargs=` lines after the binary, and no zero terminator, because Stage 1 appends its
+  own lines and then the terminator.
+
+- **The install kit** (`build_kit.py --ssd`; private build `build/usb1-omarchy-kit-v9-ssd`,
+  68,756,925 B, `6b73df99…cbda`; sender profile `ssd-install-v9`) is kit v9 with:
+  - v9's device tree with the SSD controller turned on (its only change);
+  - a modprobe file that no longer refuses `nvme_apple`;
+  - a udev rule that hides the three Apple partitions from the desktop's disk tools;
+  - the install tool and the files the EFI partition will hold: the hardware-tested v9 Stage 2
+    (an `ESP_STAGE2=1` build), the kernel as `Image.gz`, the SSD device tree and their manifest.
+  Regular kits carry none of this.
+- **`ilinux-ssd-install`** runs in the install kit's RAM session, as root. Before it writes
+  anything, it checks:
+  - that the kit is the install kit and runs the kernel it carries;
+  - that the speakers are locked as shipped: all ten units masked, both lock files present, no
+    speaker test prepared (the copy keeps `/etc`, so lifted masks would carry over);
+  - that exactly one disk holds the partition table recorded above, every partition's type,
+    offset and size included (in bytes, so the sector size does not matter);
+  - that both targets are as macOS left them (or `--reinstall`): no file system on the Linux
+    partition, and on the EFI partition at most the empty FAT32 that diskutil wrote (it mounts it
+    read-only to check).
+  The dry run (no options) also builds the initramfs from the running system. The tool writes
+  only with `--write`, the new password asked twice, and a typed confirmation. Writing means:
+  - format the EFI partition (FAT32) and the Linux root (btrfs with `@`, `@home`, `@snapshots`;
+    zstd compression);
+  - copy the running root onto `@`, without its runtime state, its pacman keyring and SSH host
+    keys (the installed system makes its own), or the kit's own files;
+  - write `fstab` by partition ID, a new machine ID and the owner's password; replace the RAM
+    session's password-free sudo with a rule that asks for the password, and drop the throwaway
+    password's seed file;
+  - build the initramfs from the installed root: bash, kmod, mount, blkid and switch_root with
+    their libraries, the SSD and btrfs modules with their dependencies, and an `/init` that
+    finds the root by partition ID, mounts `@` and starts systemd (a failure stays on screen);
+  - write the EFI partition: `aurora/stage2.bin` with its `boot=` and `chosen.bootargs=` lines
+    naming the two partitions by the IDs it reads from the disk, and `aurora/v9/` with the
+    kernel, tree and initramfs.
+  It never writes the partition table. It reads the first and last MiB of each Apple partition
+  before and after, and the partition table too; any difference is reported as a failure.
+- **Stage 1** for step 6: Aura 1.0.0b19 with `RELEASE=1 CHAINLOADING=1 LAB_PROXY=1
+  DEBUGUSB_PROXY=1`, built in the offline VM. Its EFI partition ID and the path `aurora/stage2.bin`
+  are filled in privately at step 6 with Aura's `fill_stage1_config.py`.
+- **VM test** (`tools/usb1-omarchy/ssd/vm_install_check.py`; result in this note's VM section
+  below):
+  - a sparse 2.0 TB image with this disk's partition table (512-byte sectors, the same byte
+    offsets), 54 random marker blocks in the three Apple partitions and nothing else, attached
+    to the VM as its NVMe drive;
+  - phase 1 boots the install kit on its own kernel and root, gives the EFI partition the empty
+    FAT32 macOS left, checks the refusals (an EFI partition with files, an unmasked speaker
+    unit, a short password), runs the dry run and the install, and checks the result from
+    inside;
+  - the host then checks that data lies only in the two Linux partitions (the partition table
+    and every marker unchanged), and compares the EFI partition's files byte for byte: Stage 2
+    with its two lines, the kernel, the tree and the initramfs;
+  - phase 2 boots the installed system from the image with that initramfs and command line, as
+    Stage 2 would on the Mac (the VM's own NVMe drive stands in for Apple's), and checks the
+    mounts, the account, sudo, the speaker lock, and that the first boot enabled no unit.
+
+**VM result, December 3: PASS** (runs `j716c-ssd-install-vm-5` and `-6`, the second on the final
+kit `6b73df99…cbda`; private logs under `build/`; the kit is in the M1 hand-over folder
+`build/usb1-omarchy-m1-v9`).
+- The install took 26 s. The root holds 8.1 GB, which takes 4.9 GiB on disk with compression.
+- The EFI partition holds Stage 2 with its two lines (3,899,697 B), the kernel (13.6 MB), the
+  tree and an 8.3 MB initramfs, all byte for byte as expected.
+- The host found data only in the two Linux partitions. The partition table and all 54 markers
+  were unchanged after the install and again after the boot.
+- The installed system booted from the image through its own initramfs, with no failed unit.
+  Its first boot enabled no unit (29 at install, the same 29 after).
+- The VM cannot show the Apple-specific parts: the SSD driver's adoption of the controller,
+  Stage 2 reading the EFI partition, and this Mac's devices. Steps 5b and 7 cover those.
 ## Steps
 
 1. **Review.** The owner settles the decisions below and the M1 reviews this plan. No change.
 2. **Owner action:** confirm that the external backup of macOS is current.
-3. **Owner approval: make the space.** From macOS:
+3. **Owner approval: make the space** (done December 3). From macOS:
    - shrink the container with macOS's own tool (`diskutil apfs resizeContainer disk0s2 <size>`,
      run live);
    - create the EFI partition in the gap, and leave the rest unformatted for Linux.
    Reversible: see Undo. Afterwards, `diskutil list` is recorded and both new partitions'
    identifiers are noted privately.
-4. **Offline, no change:** build three pieces and test them in the project VM against a virtual
-   disk laid out like this one:
+4. **Offline, no change** (in progress: the install kit and the ESP Stage 2 are built and pass
+   the VM test; the Stage 1 image is next): build three pieces and test them in the project VM
+   against a virtual disk laid out like this one:
    - an install kit: a USB1 RAM session with SSD access and an install tool;
    - the ESP Stage 2;
    - the Stage 1 image, Aura 1.0.0b19 with `RELEASE=1 CHAINLOADING=1 LAB_PROXY=1
      DEBUGUSB_PROXY=1`, configured with the EFI partition's identifier.
-5. **Owner approval: install.** Boot the install kit over USB1 and run the install tool. It
-   checks each target partition's type, size and identifier against the record from step 3, and
-   refuses anything APFS or anything it did not expect. It then:
+5. **Owner approval: install.** Boot the install kit over USB1 (sender profile
+   `ssd-install-v9`) and run `sudo ilinux-ssd-install`, first without options, then with
+   `--write`. It checks every partition's type, offset and size against the record from step 3
+   and refuses anything it did not expect. It then:
    - formats the EFI partition (FAT32) and the Linux root (btrfs);
    - unpacks the root;
    - writes Stage 2, the kernel, the device tree and the initramfs to the EFI partition.
+5b. **Proposed: first SSD boot over USB1, before the Recovery visit.** The Lab's current Stage 1
+   accepts any Stage 2 the M1 sends. The M1 sends the ESP Stage 2 with its `boot=` and
+   `chosen.bootargs=` lines (and a terminator) instead of a RAM kit. Stage 2 starts the SSD itself
+   and boots the installed system from the EFI partition. That proves the installed system on
+   this Mac before anything about the Lab changes, and leaves step 7 only Stage 1's own reading of
+   the EFI partition to show. It needs a sender mode for one plain image without a base root,
+   for M1 review.
 6. **Owner approval: Recovery visit.** Install the new Stage 1 on the Lab volume (option A
    below), keeping its reduced-security policy and CTRR setting. The current Stage 1 image is
-   kept for a rollback.
+   kept for a rollback. Optional, if the owner approves at the visit: delete the Lab's unused
+   models and sleep image (see "Space the Lab doesn't use"), about 13 GB back to macOS.
 7. **Owner approval: first SSD boot.** Choose the Lab at startup. Then check the hardware
    report, persistence across a reboot, and the `aura-proxy` USB fallback with the M1.
 
@@ -181,8 +330,8 @@ version kits v8 and v9 use.
 | Linux tooling offers to mount or format an Apple partition | the udev rule hides them; the image has no APFS driver and no such fstab entry |
 | The new Stage 1 behaves differently from the Lab's current one, including the M1's USB sender | the M1 re-qualifies its sender against the new Stage 1 before step 6; `LAB_PROXY=1` keeps the USB fallback; the old Stage 1 image stays for a Recovery rollback |
 | A bad kernel or Stage 2 on the EFI partition | the last good files stay beside new ones; the `LAB_PROXY` fallback (a Stage 2 that does not start) or the M1's debug reboot (a hung kernel) brings in a USB kit; the RAM path still works |
-| Mistakes now persist, unlike RAM sessions | btrfs snapshots before every kernel or package change |
-| The macOS update staged on Macintosh HD changes firmware the Lab depends on | check it against the Lab's 26B131 pin before installing it, as already noted |
+| Mistakes now persist, unlike RAM sessions | a snapper snapshot before each package change (by hand until a pacman hook is added); the package guard blocks kernel, loader, Mesa, Vulkan and Hyprland changes; the USB1 RAM path still boots |
+| The macOS update staged on Macintosh HD changes firmware the Lab depends on | checked December 3, and it doesn't. The update is macOS 26.7.3 (25G342), and automatic installation is on. Its iBoot (18000.161.10.702.4) is older than the system firmware (20457.41.3, the Lab's 26B131), so it changes neither the system firmware nor the Lab's own. It touches no partition. macOS 27.2.1, also offered, is the Lab's own build. Compare any later update's iBoot with 20457.41.3 the same way |
 
 ## Decisions for the owner
 

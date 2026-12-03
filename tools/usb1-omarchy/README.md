@@ -39,10 +39,14 @@ Run from the repository root on the M5. Each output directory must be new.
 ```sh
 python3 -I -B tools/usb1-omarchy/firmware.py build/<firmware>
 python3 -I -B tools/usb1-omarchy/build_kit.py build/<kit> --firmware build/<firmware> \
-    --base-listing build/usb1-omarchy-v8-base-listing.txt
+    --base-listing build/usb1-omarchy-v9-base-listing.txt
+# kit v8: add --stack v8 and use build/usb1-omarchy-v8-base-listing.txt
 # kits v4-v7: add --stack v7 and use build/usb1-omarchy-base-listing.txt
 python3 -I -B tools/usb1-omarchy/vm_check.py build/<kit> --firmware build/<firmware>
 python3 -I -B tools/usb1-omarchy/test_usb1_omarchy.py
+# the SSD install kit: add --ssd to build_kit.py, then test it on a replica of the SSD
+python3 -I -B tools/usb1-omarchy/ssd/vm_install_check.py build/<kit> <new-run-name>
+python3 -I -B -m unittest discover -s tools/usb1-omarchy/ssd
 ```
 
 - `firmware.py` reads this Mac's own 26B131 restore bundle, read-only, and writes the
@@ -74,6 +78,7 @@ into the matching profile in
 | `--extra-bootargs ilinux.battery=off` | Do not load the battery driver. |
 | `--extra-bootargs nomodeset` | Keep the kernel's display drivers from binding. |
 | `--extra-bootargs loglevel=7` | More kernel messages on the panel. |
+| `--ssd` | v9 only. The SSD install kit: the SSD controller on, its driver allowed, macOS's partitions hidden from the desktop, plus `ilinux-ssd-install` and the files it writes to the EFI partition (this kit's Stage 2, kernel and tree). See [the install plan](../../native/storage/j716c-ssd-install-plan.md). |
 
 Only the listed words are accepted. None of them names a storage device.
 

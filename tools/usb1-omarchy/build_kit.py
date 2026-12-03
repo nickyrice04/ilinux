@@ -13,8 +13,14 @@ and the M1 sender stages the base root between the kit's two halves.
 
 The add-on archive is an uncompressed cpio that the kernel unpacks after the base root. It
 adds this Mac's firmware files and the files under overlay-root/ without rebuilding the root.
+
+--ssd builds the SSD install kit on stack v9 (native/storage/j716c-ssd-install-plan.md): v9 with
+the internal SSD reachable (its controller on in the device tree, its driver no longer refused),
+plus ilinux-ssd-install and the files it writes to the EFI system partition: this kit's Stage 2,
+kernel and device tree, and a manifest of them. Regular kits carry none of this.
 """
 import argparse
+import gzip
 import hashlib
 import importlib.util
 import json
@@ -83,6 +89,21 @@ V9_BASE_SHA256 = "a4aeeb4c7a732c1c5b1d36d2d867e7f4558fc01ef8619886aa03d4f90b952a
 # The camera driver's IMX958 tuning, which firmware.py (schema v2) copies out of macOS.
 V9_FIRMWARE_FILES = {"usr/lib/firmware/apple/isp_2224_01XX.dat": "apple/isp_2224_01XX.dat"}
 STACKS = ("v7", "v8", "v9")
+
+# ---- the SSD install kit (--ssd, stack v9 only) ----
+SSD_TOOL = "usr/local/bin/ilinux-ssd-install"
+SSD_DIR = "usr/local/lib/ilinux/ssd"
+SSD_MARKER = "usr/share/ilinux/ssd-install-kit"
+# Hides macOS's partitions from the desktop's disk tools (native/storage/j716c-ssd-install-plan.md).
+SSD_UDEV_RULE = "etc/udev/rules.d/90-ilinux-macos-partitions.rules"
+SSD_BASE_DIRECTORIES = ("etc/udev", "etc/udev/rules.d")
+SSD_LABEL = "v9"  # the folder under aurora/ on the EFI system partition
+SSD_STAGE2, SSD_KERNEL, SSD_TREE = "stage2.bin", "Image.gz", "t6050-j716c.dtb"
+MODPROBE = "etc/modprobe.d/ilinux-j716c.conf"
+# The RAM kits' refusal of the SSD driver, which the install kit leaves out.
+SSD_REFUSAL = ("\n# The internal SSD holds macOS and stays out of reach of this RAM session. The device tree\n"
+               "# already disables its controller; this also refuses its driver if anything asks for it.\n"
+               "install nvme_apple /bin/false\n")
 
 # Directories the base root does not have. An existing directory is never listed: the kernel
 # would reset its mode and owner to the values given here.
@@ -246,9 +267,22 @@ def firmware_files(stack="v7"):
     return dict(FIRMWARE_FILES, **V9_FIRMWARE_FILES) if stack == "v9" else FIRMWARE_FILES
 
 
-def addon_entries(firmware, stack="v7"):
+def ssd_payload(stage2, tree, image, bootargs):
+    """[(name, mode, data)] for SSD_DIR: what ilinux-ssd-install writes to the EFI system partition."""
+    files = {SSD_STAGE2: stage2, SSD_KERNEL: gzip.compress(image, compresslevel=9, mtime=0), SSD_TREE: tree}
+    manifest = {"schema": "ilinux-ssd-payload-v1", "label": SSD_LABEL, "release": V8_RELEASE,
+                "stage2": SSD_STAGE2, "kernel": SSD_KERNEL, "tree": SSD_TREE, "bootargs": bootargs,
+                "files": {name: {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+                          for name, data in files.items()}}
+    return [(name, 0o644, data) for name, data in files.items()] + [
+        ("manifest.json", 0o644, (json.dumps(manifest, indent=1) + "\n").encode())]
+
+
+def addon_entries(firmware, stack="v7", ssd=None):
+    """The add-on's entries. ssd: ssd_payload()'s entries for the SSD install kit, else None."""
     require(stack in STACKS, "unknown stack " + stack)
-    entries = [(name, stat.S_IFDIR | 0o755, b"") for name in NEW_DIRECTORIES]
+    require(ssd is None or stack == "v9", "the SSD install kit is built on stack v9")
+    entries = [(name, stat.S_IFDIR | 0o755, b"") for name in NEW_DIRECTORIES + ((SSD_DIR,) if ssd else ())]
     overlay = HERE / "overlay-root"
     present = sorted(str(path.relative_to(overlay)) for path in overlay.rglob("*")
                      if not path.is_dir() and path.name != ".DS_Store")
@@ -258,7 +292,21 @@ def addon_entries(firmware, stack="v7"):
         require(path.is_file() and not path.is_symlink(), "overlay entry is not a plain file: " + name)
         data = path.read_bytes()
         require(data and len(data) < 1 << 20, "unexpected overlay file size: " + name)
+        if ssd and name == MODPROBE:
+            text = data.decode("ascii")
+            require(text.count(SSD_REFUSAL) == 1, "the SSD driver refusal changed in " + name)
+            data = text.replace(SSD_REFUSAL, "").encode("ascii")
         entries.append((name, stat.S_IFREG | mode, data))
+    if ssd:
+        tool = HERE / "ssd" / "ilinux-ssd-install"
+        require(tool.is_file() and not tool.is_symlink(), "ssd/ilinux-ssd-install is missing")
+        entries.append((SSD_TOOL, stat.S_IFREG | 0o755, tool.read_bytes()))
+        entries.append((SSD_UDEV_RULE, stat.S_IFREG | 0o644, (HERE / "ssd" / SSD_UDEV_RULE.rsplit("/", 1)[1]).read_bytes()))
+        entries.append((SSD_MARKER, stat.S_IFREG | 0o644,
+                        b"This RAM session is the SSD install kit: see ilinux-ssd-install --help.\n"))
+        names = sorted(name for name, _, _ in ssd)
+        require(names == sorted([SSD_STAGE2, SSD_KERNEL, SSD_TREE, "manifest.json"]), "unexpected SSD payload")
+        entries.extend((f"{SSD_DIR}/{name}", stat.S_IFREG | mode, data) for name, mode, data in ssd)
     for name, source in firmware_files(stack).items():
         path = firmware / source
         require(path.is_file() and not path.is_symlink() and 0 < path.stat().st_size <= 64 << 20,
@@ -280,7 +328,7 @@ def addon_entries(firmware, stack="v7"):
     names = [name for name, _, _ in entries]
     require(len(set(names)) == len(names) and all(
         n and not n.startswith("/") and ".." not in n.split("/") for n in names), "unsafe entry name")
-    bases = base_directories(stack)
+    bases = base_directories(stack) + (SSD_BASE_DIRECTORIES if ssd else ())
     known = set(NEW_DIRECTORIES) | set(bases) | {name for name, mode, _ in entries if stat.S_ISDIR(mode)}
     for index, name in enumerate(names):
         parent = name.rsplit("/", 1)[0]
@@ -299,7 +347,8 @@ def replaced(stack="v7"):
 
 def check_against_base(entries, listing, stack="v7"):
     """listing: {path: type letter} of the base root, as 'tar -tv' prints it."""
-    for name in base_directories(stack):
+    ssd = any(name == SSD_TOOL for name, _, _ in entries)
+    for name in base_directories(stack) + (SSD_BASE_DIRECTORIES if ssd else ()):
         require(listing.get(name) == "d", "base root lacks directory " + name)
     if stack in ("v8", "v9"):
         require(listing.get(V8_WIFI_MODULE) == "-", "base root lacks the kernel's Wi-Fi module")
@@ -329,10 +378,11 @@ def command_line(extra=(), stack="v7"):
     return " ".join(words)
 
 
-def build(output, firmware, listing_path=None, extra_bootargs=(), graphics="accelerated", stack="v7"):
+def build(output, firmware, listing_path=None, extra_bootargs=(), graphics="accelerated", stack="v7", ssd=False):
     output = output.resolve()
     require(output.parent == ROOT / "build" and not output.exists(), "choose a new directory directly under build/")
     require(stack in STACKS and graphics in ("accelerated", "framebuffer"), "unknown stack or graphics variant")
+    require(not ssd or stack == "v9", "--ssd builds on stack v9 only")
     ramroot = load("usb1_ramroot_kit", ROOT / "tools/m1n1-client/usb1_ramroot.py")
     desktop_dt = load("usb1_omarchy_desktop_dt", HERE / "desktop_dt.py")
 
@@ -357,16 +407,18 @@ def build(output, firmware, listing_path=None, extra_bootargs=(), graphics="acce
     reference = reference_path.read_bytes()
     require(hashlib.sha256(reference).hexdigest() == reference_sha256, "pinned reference tree changed")
     transform = {"v7": lambda: desktop_dt.transform(reference, graphics),
-                 "v8": lambda: desktop_dt.transform_v8(reference), "v9": lambda: desktop_dt.transform_v9(reference)}
+                 "v8": lambda: desktop_dt.transform_v8(reference),
+                 "v9": lambda: (desktop_dt.transform_v9_ssd if ssd else desktop_dt.transform_v9)(reference)}
     tree, tree_report = transform[stack]()
+    bootargs = command_line(extra_bootargs, stack)
+    payload = ssd_payload(stage2, tree, image, bootargs) if ssd else None
 
-    entries = addon_entries(firmware.resolve(), stack)
+    entries = addon_entries(firmware.resolve(), stack, payload)
     checked = False
     if listing_path is not None:
         check_against_base(entries, base_listing(listing_path.read_text()), stack)
         checked = True
     addon = newc(entries)
-    bootargs = command_line(extra_bootargs, stack)
     kit = ramroot.compose_kit(stage2, tree, image, base_bytes, addon, bootargs)
     head_bytes, initramfs_bytes = ramroot.ramroot_layout(kit, base_bytes)
 
@@ -385,6 +437,9 @@ def build(output, firmware, listing_path=None, extra_bootargs=(), graphics="acce
                   "entries": [name for name, _, _ in entries], "replaces_base_files": list(replaced(stack)),
                   "checked_against_base_listing": checked},
         "bootargs": bootargs,
+        "ssd_install": None if not payload else {
+            "tool_sha256": hashlib.sha256((HERE / "ssd" / "ilinux-ssd-install").read_bytes()).hexdigest(),
+            "payload": {name: hashlib.sha256(data).hexdigest() for name, _, data in payload}},
     }
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     return manifest
@@ -404,10 +459,12 @@ if __name__ == "__main__":
     cli.add_argument("--graphics", choices=("accelerated", "framebuffer"), default="accelerated",
                      help="v7 framebuffer: no GPU or display hand-off; v8 framebuffer: the community Stage 2, "
                           "which leaves this panel to iBoot")
+    cli.add_argument("--ssd", action="store_true",
+                     help="the SSD install kit (stack v9): SSD access, ilinux-ssd-install and its payload")
     args = cli.parse_args()
     try:
         result = build(args.output, args.firmware, args.base_listing, args.extra_bootargs, args.graphics,
-                       args.stack)
+                       args.stack, args.ssd)
     except (ValueError, OSError) as error:
         print(f"REFUSED: {error}", file=sys.stderr)
         raise SystemExit(1)

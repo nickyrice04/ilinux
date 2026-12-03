@@ -1,5 +1,32 @@
 # Decisions Log
 
+### M5 — SSD partitioned; install kit built and passing in the VM, December 3
+
+Step 3 of the SSD plan is done, with the owner's approval: macOS's own tool shrank the container
+to 493.02 GB and added a 2 GiB EFI partition and a 1.5 TB Linux partition. Step 4 is in progress
+offline. Nothing in the boot policy or Recovery has changed, and nothing is written to the new
+partitions yet.
+
+- **Install kit:** `build_kit.py --ssd` builds kit v9 with the SSD controller on, its driver
+  allowed, macOS's partitions hidden from the desktop, and `ilinux-ssd-install`. Private build
+  68,756,925 B, `6b73df99…cbda`; sender profile `ssd-install-v9`.
+- **Installer:** it writes nothing until it has found the exact partition table, targets as macOS
+  left them and the speakers locked. It formats only the EFI and Linux partitions, copies the
+  session to btrfs and builds its own initramfs. The installed system gets a new machine ID, a
+  real password and sudo that asks for it. It compares the partition table and the Apple
+  partitions before and after, also when it fails.
+- **VM:** on a 2 TB replica of this disk the install passes, the host finds data only in the two
+  Linux partitions, and the installed system boots from the replica through its own initramfs
+  with no failed unit.
+- **Found on the way:** macOS left an empty FAT32 on the EFI partition (now accepted). The new
+  partitions are 128 KiB aligned, not 1 MiB (harmless here). The staged macOS 26.7.3 carries
+  older firmware than the Lab's 26B131, so it can install.
+- **Next:** the Stage 1 image. Proposed: a first SSD boot over USB1 before the Recovery visit,
+  which needs an M1 sender mode for one plain image.
+
+Tests: 94 image-tool, 18 installer, 22 sender. No boot, Recovery, policy or Lab change.
+Evidence: native/storage/j716c-ssd-install-plan.md.
+
 ### M5 — Kit v9: power, fans, notch, audio, speakers, camera, keyboard light and HDMI, for M1 review, December 3
 
 Offline only. Kit v9 keeps v8's kernel and Stage 2 on a new base root: job 104, 2,870,527,497 B,
