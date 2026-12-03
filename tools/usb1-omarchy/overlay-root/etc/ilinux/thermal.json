@@ -1,9 +1,17 @@
 {
   "die_high_c": 106.0,
-  "die_low_c": 100.0,
+  "die_low_c": 102.0,
   "die_hard_c": 110.0,
   "raise_after_s": 3,
   "hard_hold_s": 10,
   "safe_mhz": 2100,
-  "floor_mhz": 1344
+  "floor_mhz": 1344,
+  "fan_assist": true,
+  "fan_engage_c": 92.0,
+  "fan_setpoint_c": 100.0,
+  "fan_gain_rpm_per_c": 40.0,
+  "fan_rise_rpm_s": 300.0,
+  "fan_fall_rpm_s": 50.0,
+  "fan_release_c": 85.0,
+  "fan_release_s": 30
 }

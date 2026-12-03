@@ -1,0 +1,427 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: MIT
+"""Find where the J716c RAM session's idle power goes (about 3 minutes; leave the Mac alone).
+
+  ilinux-power-check [--autosuspend]
+
+Kit v8 drew about 30 W of total system power at idle, against 8.7 W on macOS. The kit v9 device
+tree describes 79 SMC power channels, each a key macOS reads too. This reads all of them once a
+second, compares each with macOS on this Mac (macos-smc-power-reference.json beside the
+benchmarks), then changes one thing at a time and records what each costs:
+
+  baseline     45 s, the session as it is
+  backlight    the panel at 100%, 50% and 10% (8 s each), then as it was
+  keyboard     the keyboard light off, then full (6 s each), then as it was
+  cpu-floor    every cluster capped at its lowest step through ilinux-thermald (12 s), then back
+  autosuspend  only with --autosuspend: runtime power management allowed for 15 s on every PCI
+               and USB device that has it turned off, network and wireless devices (Ethernet,
+               Wi-Fi, Bluetooth) excepted, then as it was
+
+During the baseline it also records what can keep the SoC awake: the busiest processes,
+interrupts, how often each CPU idle state was entered, the GPU driver's statistics, which power
+domains are on (pm_genpd, read with sudo) and each device's runtime power state. Everything it
+changes is put back, also after a stop signal (TERM, HUP, INT).
+Results: ~/ilinux-power-<time>/ (summary.txt first).
+"""
+import json
+import os
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import threading
+import time
+
+BENCH = Path("/usr/local/lib/ilinux/bench")
+REFERENCE = BENCH / "macos-smc-power-reference.json"
+STATE = Path("/run/ilinux-cpu/thermal.json")
+# Labels the community tree gives its own power keys; kit v9's channels are labelled "SMC <key>".
+KNOWN_LABELS = {"Total System Power": "PSTR", "Heatpipe Power": "PHPC", "AC Input Power": "PDTR",
+                "3.8 V Rail Power": "PMVR"}
+SETTLE_S = 2  # samples dropped at the start of each phase
+
+
+def read(path, default=None):
+    try:
+        return Path(path).read_text().strip()
+    except OSError:
+        return default
+
+
+def number(path):
+    value = read(path)
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def as_root(path, value):
+    """Write a sysfs value with sudo (the RAM session allows it without a password)."""
+    result = subprocess.run(["sudo", "-n", "tee", str(path)], input=str(value), text=True,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    return result.returncode == 0
+
+
+def power_channels():
+    """{key: input path} for every power channel of the SMC hwmon device."""
+    found = {}
+    for hw in sorted(Path("/sys/class/hwmon").glob("hwmon*")):
+        if read(hw / "name") != "macsmc_hwmon":
+            continue
+        for label in sorted(hw.glob("power*_label")):
+            text = read(label) or ""
+            key = text[4:] if text.startswith("SMC ") else KNOWN_LABELS.get(text, text)
+            found[key] = label.with_name(label.name.replace("_label", "_input"))
+    return found
+
+
+def gpu_stats():
+    for node in sorted(Path("/sys/class/drm").glob("renderD*")):
+        device = (node / "device").resolve()
+        if (device / "agx_stats").exists():
+            found = {}
+            for line in (read(device / "agx_stats", "") or "").splitlines():
+                parts = line.split()
+                if len(parts) == 2:
+                    found[parts[0]] = int(parts[1]) if parts[1].lstrip("-").isdigit() else parts[1]
+            return found
+    return None
+
+
+class Sampler(threading.Thread):
+    def __init__(self, out, channels):
+        super().__init__(daemon=True)
+        self.out, self.channels, self.label, self.rows = out, channels, "settle", []
+        self.stop = threading.Event()
+        self.policies = sorted(Path("/sys/devices/system/cpu/cpufreq").glob("policy*"))
+
+    def run(self):
+        while not self.stop.is_set():
+            started = time.monotonic()
+            row = {"label": self.label, "t": round(time.time(), 1), "power_w": {}}
+            for key, path in self.channels.items():
+                value = number(path)
+                row["power_w"][key] = None if value is None else round(value / 1e6, 4)
+            row["cluster_mhz"] = [(number(p / "scaling_cur_freq") or 0) // 1000 for p in self.policies]
+            row["gpu"] = gpu_stats()
+            self.rows.append(row)
+            with self.out.open("a") as stream:
+                stream.write(json.dumps(row) + "\n")
+            self.stop.wait(max(0.0, 1.0 - (time.monotonic() - started)))
+
+
+def means(rows, label):
+    """{key: mean W} over one phase, without its first SETTLE_S samples."""
+    picked = [r for r in rows if r["label"] == label][SETTLE_S:]
+    totals = {}
+    for row in picked:
+        for key, value in row["power_w"].items():
+            if value is not None:
+                totals.setdefault(key, []).append(value)
+    return {key: sum(values) / len(values) for key, values in totals.items()}
+
+
+def cpu_times():
+    fields = (read("/proc/stat", "") or "").splitlines()[0].split()[1:]
+    values = [int(v) for v in fields]
+    idle = values[3] + (values[4] if len(values) > 4 else 0)
+    return sum(values), idle
+
+
+def process_times():
+    found = {}
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdigit():
+            continue
+        text = read(entry / "stat")
+        if not text or ")" not in text:
+            continue
+        name = text[text.index("(") + 1:text.rindex(")")]
+        fields = text[text.rindex(")") + 2:].split()
+        try:
+            found[int(entry.name)] = (name, int(fields[11]) + int(fields[12]))
+        except (IndexError, ValueError):
+            continue
+    return found
+
+
+def interrupts():
+    found = {}
+    lines = (read("/proc/interrupts", "") or "").splitlines()
+    if not lines:
+        return found
+    cpus = len(lines[0].split())
+    for line in lines[1:]:
+        parts = line.split()
+        if not parts:
+            continue
+        counts = [int(p) for p in parts[1:1 + cpus] if p.isdigit()]
+        found[parts[0].rstrip(":") + " " + " ".join(parts[1 + len(counts):])[:60]] = sum(counts)
+    return found
+
+
+def idle_states():
+    found = {}
+    for state in sorted(Path("/sys/devices/system/cpu").glob("cpu[0-9]*/cpuidle/state*")):
+        name = read(state / "name", state.name)
+        usage, spent = number(state / "usage") or 0, number(state / "time") or 0
+        old = found.get(name, (0, 0))
+        found[name] = (old[0] + usage, old[1] + spent)
+    return found
+
+
+def runtime_pm():
+    """[(bus, device, control, status, class)] for PCI, USB and platform devices."""
+    found = []
+    for bus in ("pci", "usb", "platform"):
+        for device in sorted(Path(f"/sys/bus/{bus}/devices").glob("*")):
+            control = read(device / "power/control")
+            if control is None:
+                continue
+            found.append((bus, device.name, control, read(device / "power/runtime_status", "?"),
+                          read(device / "class", "")))
+    return found
+
+
+def is_network(bus, name):
+    """Network and wireless devices (Ethernet, Wi-Fi, Bluetooth), which the autosuspend step skips."""
+    device = Path(f"/sys/bus/{bus}/devices/{name}")
+    if bus == "pci":
+        return (read(device / "class", "") or "").startswith(("0x02", "0x0d"))
+    return (any(device.glob("*/net")) or any(device.glob("net")) or any(device.glob("*/bluetooth"))
+            or (read(device / "bDeviceClass", "") or "") == "e0")
+
+
+class Session:
+    """What this run changed, so it can be put back whatever happens."""
+
+    def __init__(self):
+        self.backlight = None   # (path, original)
+        self.keyboard = None    # (path, original)
+        self.cpu_request = None  # original request for ilinux-cpu ("full" or MHz)
+        self.runtime = []       # [(path, original)]
+
+    def restore(self):
+        notes = []
+        if self.backlight:
+            as_root(*self.backlight) or notes.append("backlight not restored")
+            self.backlight = None
+        if self.keyboard:
+            as_root(*self.keyboard) or notes.append("keyboard light not restored")
+            self.keyboard = None
+        if self.cpu_request is not None:
+            result = subprocess.run(["sudo", "-n", "/usr/local/bin/ilinux-cpu", str(self.cpu_request)],
+                                    capture_output=True, text=True)
+            if result.returncode:
+                notes.append("CPU ceiling request not restored")
+            self.cpu_request = None
+        for path, original in self.runtime:
+            as_root(path, original) or notes.append("runtime PM not restored: " + str(path))
+        self.runtime = []
+        return notes
+
+
+class Interrupted(Exception):
+    """A stop signal arrived; the run ends in order."""
+
+
+def on_signal(signum, _frame):
+    for name in ("SIGTERM", "SIGHUP", "SIGINT"):
+        signal.signal(getattr(signal, name), signal.SIG_IGN)
+    raise Interrupted(signal.Signals(signum).name)
+
+
+def hold(sampler, label, seconds):
+    sampler.label = label
+    time.sleep(seconds)
+
+
+def baseline_extras(out, sampler, seconds):
+    """Hold the baseline while recording what keeps the SoC awake."""
+    total0, idle0 = cpu_times()
+    procs0, irq0, idle_states0 = process_times(), interrupts(), idle_states()
+    hold(sampler, "baseline", seconds)
+    total1, idle1 = cpu_times()
+    procs1, irq1, idle_states1 = process_times(), interrupts(), idle_states()
+    ticks = os.sysconf("SC_CLK_TCK")
+    busy = 100.0 * (1 - (idle1 - idle0) / max(1, total1 - total0))
+    top = sorted(((t1 - procs0[pid][1], name, pid) for pid, (name, t1) in procs1.items()
+                  if pid in procs0 and t1 > procs0[pid][1]), reverse=True)[:15]
+    with (out / "processes.txt").open("w") as stream:
+        stream.write(f"all CPUs busy {busy:.1f}% over {seconds} s\n")
+        for spent, name, pid in top:
+            stream.write(f"{100.0 * spent / ticks / seconds:6.1f}% of one CPU  {name} ({pid})\n")
+    rates = sorted(((irq1[k] - irq0.get(k, 0)) / seconds, k) for k in irq1)
+    with (out / "interrupts.txt").open("w") as stream:
+        for rate, name in reversed(rates):
+            if rate > 0:
+                stream.write(f"{rate:9.1f}/s  {name}\n")
+    with (out / "cpuidle.txt").open("w") as stream:
+        for name, (usage, spent) in idle_states1.items():
+            old = idle_states0.get(name, (0, 0))
+            stream.write(f"{name}: entered {usage - old[0]} times, {(spent - old[1]) / 1e6:.1f} CPU-seconds\n")
+    return {"cpu_busy_percent": round(busy, 1),
+            "top_processes": [(name, round(100.0 * spent / ticks / seconds, 1)) for spent, name, _ in top[:5]],
+            "interrupts_per_s": round(sum(r for r, _ in rates), 1),
+            "idle_states": sorted(idle_states1)}
+
+
+def write_snapshots(out):
+    result = subprocess.run(["sudo", "-n", "cat", "/sys/kernel/debug/pm_genpd/pm_genpd_summary"],
+                            capture_output=True, text=True)
+    text = result.stdout if result.returncode == 0 else f"not readable: {result.stderr.strip()}\n"
+    (out / "pm_genpd_summary.txt").write_text(text)
+    domains_on = sum(1 for line in text.splitlines() if len(line.split()) >= 2 and line.split()[1] == "on")
+    rows = runtime_pm()
+    with (out / "runtime-pm.txt").open("w") as stream:
+        for bus, name, control, status, cls in rows:
+            stream.write(f"{bus:8} {name:40} control={control:4} {status:10} {cls}\n")
+    blocked = [(b, n) for b, n, c, s, _ in rows if c == "on" and s == "active"]
+    return {"power_domains_on": domains_on, "devices_runtime_pm_off": len(blocked),
+            "devices_runtime_pm_off_by_bus": {bus: sum(1 for b, _ in blocked if b == bus)
+                                              for bus in ("pci", "usb", "platform")}}
+
+
+def compare(linux, macos, limit=20):
+    rows = []
+    for key, value in linux.items():
+        ref = macos.get(key, {}).get("mean")
+        rows.append((value - (ref or 0.0), key, value, ref))
+    rows.sort(reverse=True)
+    return rows[:limit]
+
+
+def summary_text(results, macos):
+    lines = []
+    base = results.get("baseline")
+    if base:
+        total = base.get("PSTR")
+        lines.append(f"Total system power (PSTR): {total:.2f} W" if total is not None
+                     else "Total system power (PSTR): not read")
+        if "PSTR" in macos:
+            lines[-1] += f"; macOS {macos['PSTR']['mean']:.2f} W in desktop use at 50% brightness"
+        lines.append("")
+        lines.append("Largest excess over macOS (W, baseline mean; macOS reference in parentheses):")
+        for excess, key, value, ref in compare(base, macos):
+            if key in ("PSTR", "PDTR"):
+                continue
+            lines.append(f"  {key:6} {value:7.2f}  ({'n/a' if ref is None else f'{ref:.2f}'})  {excess:+.2f}")
+    for label, title in (("backlight", "Panel backlight"), ("keyboard", "Keyboard light"),
+                         ("cpu-floor", "CPU clusters at their lowest step"), ("autosuspend", "Runtime PM allowed")):
+        steps = results.get(label)
+        if not steps:
+            continue
+        lines.append("")
+        lines.append(f"{title}:")
+        for name, values in steps.items():
+            total = values.get("PSTR")
+            moved = sorted(((v - base.get(k, 0.0), k) for k, v in values.items()
+                            if k not in ("PSTR", "PDTR") and base and k in base), reverse=True)
+            biggest = ", ".join(f"{k} {d:+.2f}" for d, k in (moved[:3] + moved[-3:]) if abs(d) >= 0.05)
+            delta = (total - base["PSTR"]) if total is not None and base and base.get("PSTR") is not None else None
+            lines.append(f"  {name:14} PSTR {('n/a' if total is None else f'{total:6.2f} W')}"
+                         f"{'' if delta is None else f' ({delta:+.2f} vs baseline)'}  {biggest}")
+    return "\n".join(lines) + "\n"
+
+
+def main(argv):
+    options = set(argv)
+    if options - {"--autosuspend"}:
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
+    channels = power_channels()
+    if not channels:
+        print("No SMC power channels: this kit's device tree or the macsmc_hwmon driver is missing.", file=sys.stderr)
+        return 1
+    try:
+        macos = json.loads(REFERENCE.read_text())["keys"]
+    except (OSError, ValueError, KeyError):
+        macos = {}
+    out = Path.home() / time.strftime("ilinux-power-%Y%m%d-%H%M%S")
+    out.mkdir()
+    for name in ("SIGTERM", "SIGHUP", "SIGINT"):
+        signal.signal(getattr(signal, name), on_signal)
+    sampler = Sampler(out / "power.jsonl", channels)
+    session = Session()
+    results, notes, extras, state = {}, [], {}, "running"
+    print(f"{len(channels)} SMC power channels; results in {out}")
+    sampler.start()
+    try:
+        hold(sampler, "settle", 5)
+        extras.update(write_snapshots(out))
+        extras.update(baseline_extras(out, sampler, 45))
+        results["baseline"] = means(sampler.rows, "baseline")
+        print("baseline done")
+
+        lights = sorted(Path("/sys/class/backlight").glob("*"))
+        if lights:
+            light = lights[0]
+            top, original = number(light / "max_brightness"), read(light / "brightness")
+            if top and original is not None:
+                session.backlight = (light / "brightness", original)
+                results["backlight"] = {}
+                for share in (100, 50, 10):
+                    if as_root(light / "brightness", max(1, top * share // 100)):
+                        hold(sampler, f"backlight-{share}", 8)
+                        results["backlight"][f"{share}%"] = means(sampler.rows, f"backlight-{share}")
+                notes += session.restore()
+                hold(sampler, "restore", 3)
+        else:
+            notes.append("no panel backlight device")
+
+        keyboard = Path("/sys/class/leds/kbd_backlight")
+        if keyboard.exists():
+            top, original = number(keyboard / "max_brightness"), read(keyboard / "brightness")
+            if top and original is not None:
+                session.keyboard = (keyboard / "brightness", original)
+                results["keyboard"] = {}
+                for name, value in (("off", 0), ("full", top)):
+                    if as_root(keyboard / "brightness", value):
+                        hold(sampler, f"keyboard-{name}", 6)
+                        results["keyboard"][name] = means(sampler.rows, f"keyboard-{name}")
+                notes += session.restore()
+        else:
+            notes.append("no keyboard light device (kbd_backlight)")
+
+        try:
+            requested = json.loads(read(STATE, "{}") or "{}").get("requested_khz")
+        except ValueError:
+            requested = None
+        if requested:
+            session.cpu_request = "full" if requested >= 9_000_000 else requested // 1000
+            if subprocess.run(["sudo", "-n", "/usr/local/bin/ilinux-cpu", "1000"], capture_output=True).returncode == 0:
+                hold(sampler, "cpu-floor", 14)
+                results["cpu-floor"] = {"lowest step": means(sampler.rows, "cpu-floor")}
+            notes += session.restore()
+            hold(sampler, "restore", 10)
+        else:
+            notes.append("ilinux-thermald state not readable: CPU step skipped")
+
+        if "--autosuspend" in options:
+            for bus, name, control, status, _ in runtime_pm():
+                if bus in ("pci", "usb") and control == "on" and not is_network(bus, name):
+                    path = Path(f"/sys/bus/{bus}/devices/{name}/power/control")
+                    if as_root(path, "auto"):
+                        session.runtime.append((path, "on"))
+            hold(sampler, "autosuspend", 15)
+            results["autosuspend"] = {f"{len(session.runtime)} devices": means(sampler.rows, "autosuspend")}
+            notes += session.restore()
+        state = "done"
+    except Interrupted as stop:
+        state, notes = "interrupted", notes + [f"stopped by {stop}"]
+    finally:
+        notes += session.restore()
+        sampler.stop.set()
+        sampler.join(timeout=3)
+        text = summary_text(results, macos)
+        extra_lines = [f"{k}: {v}" for k, v in extras.items()]
+        (out / "summary.txt").write_text(text + "\n" + "\n".join(extra_lines + [f"note: {n}" for n in notes]) + "\n")
+        (out / "status.json").write_text(json.dumps({"state": state, "results": results, "extras": extras,
+                                                     "notes": notes, "channels": len(channels)}, indent=1) + "\n")
+    print((out / "summary.txt").read_text())
+    return 0 if state == "done" else 3
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

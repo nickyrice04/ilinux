@@ -62,7 +62,10 @@ def main():
     kit = (kit_dir / "omarchy-kit.bin").read_bytes()
     if hashlib.sha256(kit).hexdigest() != manifest["kit"]["sha256"]:
         raise ValueError("Kit differs from its manifest")
-    if manifest.get("stack", "v7") == "v8":
+    stack = manifest.get("stack", "v7")
+    if stack == "v9":
+        base, base_bytes, image = kit_tools.V9_BASE, kit_tools.V9_BASE_BYTES, kit_tools.V8_IMAGE
+    elif stack == "v8":
         base, base_bytes, image = kit_tools.V8_BASE, kit_tools.V8_BASE_BYTES, kit_tools.V8_IMAGE
     else:
         base, base_bytes, image = kit_tools.BASE, kit_tools.BASE_BYTES, kit_tools.IMAGE
@@ -75,7 +78,7 @@ def main():
     bootargs = kit[head_bytes + len(tail):].split(b"\n")[0].decode().split("=", 1)[1]
     sums = b"".join(
         hashlib.sha256((args.firmware / source).read_bytes()).hexdigest().encode() + b"  /" + name.encode() + b"\n"
-        for name, source in kit_tools.FIRMWARE_FILES.items())
+        for name, source in kit_tools.firmware_files(stack).items())
     probe = kit_tools.newc([
         ("usr/local/lib/ilinux-usb1-smoke", stat.S_IFDIR | 0o755, b""),
         ("usr/local/lib/ilinux-usb1-smoke/vm-smoke.sh", stat.S_IFREG | 0o755, (HERE / "vm-smoke.sh").read_bytes()),

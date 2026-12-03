@@ -10,8 +10,18 @@ above die_high_c, back up a step after it has stayed below die_low_c for raise_a
 steps a second while the hotspot is 15 C below that), and straight down to the safe ceiling at
 die_hard_c. It never goes above the ceiling requested with ilinux-cpu (or ilinux.cpu=full on
 the kernel command line), and it holds the safe ceiling if the sensor stops answering. When it
-stops, for any reason, the safe ceiling is put back. The SMC keeps driving the fans; this only
-reads them.
+stops, for any reason, the safe ceiling is put back.
+
+Fan assist (kit v9). Under Linux the SMC's own fan curve stayed far below what macOS asks for
+under the same load (3,454 against 5,657 RPM in the v8 qualification), so the hotspot reached the
+safe ceiling's 110 C. From fan_engage_c this daemon sets the fans' target itself, the way macOS's
+controller behaves on this Mac: each second the target moves by fan_gain_rpm_per_c per degree
+the hotspot is above (or below) fan_setpoint_c, rising at most fan_rise_rpm_s and falling at most
+fan_fall_rpm_s, never below each fan's minimum or the speed the firmware had when the assist took
+over. Both fans get the same share of their own maximum, as under macOS. Once the hotspot has
+stayed below fan_release_c for fan_release_s and the target is back at its minimum, the fans go
+back to the firmware, as they also do if the sensor stops answering and whenever this daemon
+stops. The kernel hands them back at shutdown in any case.
 
 Thresholds live in /etc/ilinux/thermal.json and are re-read every second.
 State: /run/ilinux-cpu/thermal.json. Requests: /run/ilinux-cpu/request (kHz).
@@ -35,9 +45,22 @@ RESCAN_S = 5
 # (from 16 s) caught up, and held 102 C after that, without lowering the clocks. This controller
 # is coarser (one step a second) and reads the SMC's computed hotspot rather than the
 # processor's own sensors, so it keeps a margin: it steps down from 106 C (two steps a second
-# from 108 C), back up below 100 C, and drops to the safe ceiling at 110 C.
-DEFAULTS = {"die_high_c": 106.0, "die_low_c": 100.0, "die_hard_c": 110.0, "raise_after_s": 3,
-            "hard_hold_s": 10, "safe_mhz": 2100, "floor_mhz": 1344}
+# from 108 C), back up at or below 102 C, and drops to the safe ceiling at 110 C.
+#
+# Fans, from the same macOS run: the first fan target (each fan's minimum) came at about 92 C,
+# the target then climbed about 47 RPM a second while the hotspot was above 102 C, fell about 42
+# RPM a second below 100 C, and settled near 4,000 RPM at 102 C. The fans stopped about two
+# minutes after the load. The assist holds 100 C rather than 102 C so that the ceiling can rise
+# again (at or below die_low_c) while the fans hold the hotspot. Its target may rise up to 300 RPM
+# a second: in a two-node model fitted to that run, macOS's pace (about 47) leaves the hotspot
+# above die_high_c for about 28 s of the first minute, and these settings for none (peak 105.8 C),
+# settling at 100 C with the fans about 9% faster than macOS's at 102 C. All of this is a model;
+# the values are re-read every second, so a session can tune them.
+DEFAULTS = {"die_high_c": 106.0, "die_low_c": 102.0, "die_hard_c": 110.0, "raise_after_s": 3,
+            "hard_hold_s": 10, "safe_mhz": 2100, "floor_mhz": 1344,
+            "fan_assist": True, "fan_engage_c": 92.0, "fan_setpoint_c": 100.0, "fan_gain_rpm_per_c": 40.0,
+            "fan_rise_rpm_s": 300.0, "fan_fall_rpm_s": 50.0, "fan_release_c": 85.0, "fan_release_s": 30}
+FAN_WRITE_STEP_RPM = 10  # smaller target changes are not sent to the SMC
 
 
 def read(path, default=None):
@@ -47,11 +70,20 @@ def read(path, default=None):
         return default
 
 
+def valid(key, value):
+    """A setting from the file is used only if it is known and has the default's kind."""
+    if key not in DEFAULTS:
+        return False
+    if isinstance(DEFAULTS[key], bool):
+        return isinstance(value, bool)
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
 def config():
     values = dict(DEFAULTS)
     try:
-        values.update({k: v for k, v in json.loads(CONFIG.read_text()).items() if k in DEFAULTS})
-    except (OSError, ValueError):
+        values.update({k: v for k, v in json.loads(CONFIG.read_text()).items() if valid(k, v)})
+    except (OSError, ValueError, AttributeError):
         pass
     return values
 
@@ -75,6 +107,133 @@ def fans():
             if value is not None and value.lstrip("-").isdigit():
                 found.append(int(value))
     return found
+
+
+def number(path):
+    value = read(path)
+    return int(value) if value is not None and value.lstrip("-").isdigit() else None
+
+
+def fan_channels():
+    """hwmon prefixes (e.g. .../hwmon3/fan1) of the SMC fans whose target this kernel lets root set."""
+    for hw in sorted(Path("/sys/class/hwmon").glob("hwmon*")):
+        if read(hw / "name") != "macsmc_hwmon":
+            continue
+        found = []
+        for target in sorted(hw.glob("fan*_target")):
+            prefix = hw / target.name[:-len("_target")]
+            try:
+                writable = target.stat().st_mode & 0o200
+            except OSError:
+                continue
+            if writable and all(Path(f"{prefix}_{part}").exists() for part in ("input", "min", "max")):
+                found.append(prefix)
+        return found
+    return []
+
+
+def fan_targets(level, mins, maxes):
+    """Each fan's target in RPM for a share of its maximum."""
+    return [int(round(min(top, max(low, level * top)))) for low, top in zip(mins, maxes)]
+
+
+def fan_decide(t, engaged, level, calm, floor, cfg, mins, maxes, actual):
+    """One fan-assist step: (engaged, level, calm seconds, floor, event or None).
+
+    level is the share of each fan's maximum the assist asks for; floor the lowest share it may
+    ask for while engaged (each fan's minimum, or the firmware's speed when the assist took over).
+    t is the hotspot in degrees C, or None when the sensor stopped answering.
+    """
+    lowest = max(low / top for low, top in zip(mins, maxes))
+    if t is None:
+        return False, 0.0, 0, 0.0, ("release-sensor" if engaged else None)
+    if not engaged:
+        if t < cfg["fan_engage_c"]:
+            return False, 0.0, 0, 0.0, None
+        floor = min(1.0, max([lowest] + [now / top for now, top in zip(actual, maxes)]))
+        return True, (1.0 if t >= cfg["die_hard_c"] else floor), 0, floor, "engage"
+    rate = cfg["fan_gain_rpm_per_c"] * (t - cfg["fan_setpoint_c"])
+    rate = max(-cfg["fan_fall_rpm_s"], min(cfg["fan_rise_rpm_s"], rate))
+    level = min(1.0, max(floor, level + rate / maxes[0]))
+    if t >= cfg["die_hard_c"]:
+        level = 1.0  # at the safe ceiling's limit the fans go straight to their maximum
+    calm = calm + 1 if t < cfg["fan_release_c"] else 0
+    if calm >= cfg["fan_release_s"] and level <= floor + 1e-9:
+        return False, 0.0, 0, 0.0, "release"
+    return True, level, calm, floor, None
+
+
+def release_fans(channels=None):
+    """Hand every settable fan back to the firmware (0 asks the driver for automatic mode)."""
+    released = True
+    for prefix in fan_channels() if channels is None else channels:
+        try:
+            Path(f"{prefix}_target").write_text("0")
+        except OSError:
+            released = False
+    return released
+
+
+class FanAssist:
+    """The fan assist's state across seconds. status: off, no settable fans, idle, engaged, no fan
+    range, or unavailable: ... (the SMC refused a target; the fans stay with the firmware)."""
+
+    def __init__(self):
+        self.channels, self.engaged, self.level, self.calm, self.floor = [], False, 0.0, 0, 0.0
+        self.written, self.status, self.engagements = {}, "no settable fans", 0
+
+    def scan(self):
+        if not self.engaged:
+            self.channels = fan_channels()
+
+    def step(self, t, cfg):
+        """Advance one second; returns an event to log or None."""
+        if self.status.startswith("unavailable"):
+            return None
+        if not cfg["fan_assist"] or not self.channels:
+            event = "release-config" if self.engaged else None
+            if self.engaged:
+                self.stop()
+            self.status = "off" if not cfg["fan_assist"] else "no settable fans"
+            return event
+        mins = [number(f"{p}_min") for p in self.channels]
+        maxes = [number(f"{p}_max") for p in self.channels]
+        actual = [number(f"{p}_input") or 0 for p in self.channels]
+        if any(v is None or v <= 0 for v in mins + maxes) or any(lo > hi for lo, hi in zip(mins, maxes)):
+            event = "release-range" if self.engaged else None
+            if self.engaged:
+                self.stop()
+            self.status = "no fan range"
+            return event
+        self.engaged, self.level, self.calm, self.floor, event = fan_decide(
+            t, self.engaged, self.level, self.calm, self.floor, cfg, mins, maxes, actual)
+        if not self.engaged:
+            if event:
+                self.stop()
+            self.status = "idle"
+            return event
+        if event == "engage":
+            self.engagements += 1
+        for prefix, rpm in zip(self.channels, fan_targets(self.level, mins, maxes)):
+            if abs(self.written.get(prefix, -FAN_WRITE_STEP_RPM) - rpm) >= FAN_WRITE_STEP_RPM:
+                try:
+                    Path(f"{prefix}_target").write_text(str(rpm))
+                    self.written[prefix] = rpm
+                except OSError as error:
+                    self.stop()
+                    self.status = f"unavailable: {prefix.name}_target refused ({error.strerror or error})"
+                    return "unavailable"
+        self.status = "engaged"
+        return event
+
+    def stop(self):
+        release_fans(self.channels)
+        self.engaged, self.level, self.calm, self.floor, self.written = False, 0.0, 0, 0.0, {}
+
+    def state(self):
+        return {"status": self.status, "engaged": self.engaged, "level": round(self.level, 3),
+                "targets_rpm": [self.written.get(p) for p in self.channels] if self.engaged else [],
+                "engagements": self.engagements, "fans": [p.name for p in self.channels]}
 
 
 def policies():
@@ -145,10 +304,12 @@ def initial_request(safe_khz):
 
 
 def restore_safe():
-    """Put every cluster back at the safe ceiling (also run by the unit after any stop)."""
+    """Put every cluster back at the safe ceiling and the fans back with the firmware (also run
+    by the unit after any stop)."""
     paths = policies()
     if paths:
         apply(paths, config()["safe_mhz"] * 1000)
+    release_fans()
 
 
 def stop(signum, frame):
@@ -168,7 +329,7 @@ def main():
         run()
     finally:
         restore_safe()
-        syslog.syslog("stopped: safe ceiling restored")
+        syslog.syslog("stopped: safe ceiling restored, fans back with the firmware")
 
 
 def run():
@@ -179,6 +340,7 @@ def run():
     paths, sensor, ladder, scanned = [], None, [safe_khz], -RESCAN_S
     cap = safe_khz
     cool, hold_until, misses, events, last, last_event = 0, 0.0, 0, {}, None, None
+    assist, fan_scanned = FanAssist(), -RESCAN_S
     while True:
         now = time.monotonic()
         cfg = config()
@@ -197,6 +359,11 @@ def run():
                 sensor, misses = found_sensor, 0
                 syslog.syslog(f"SoC hotspot sensor: {sensor}" if sensor
                               else "no SoC hotspot sensor yet: holding the safe ceiling")
+        if not assist.channels and now - fan_scanned >= RESCAN_S:
+            fan_scanned = now
+            assist.scan()
+            if assist.channels:
+                syslog.syslog("fan assist: " + ", ".join(p.name for p in assist.channels) + " settable")
         try:
             requested = int(read(REQUEST, str(first_request)) or first_request)
         except ValueError:
@@ -222,9 +389,14 @@ def run():
         cap = new
         if paths:
             apply(paths, cap)
+        fan_event = assist.step(judged if sensor is not None else None, cfg)
+        if fan_event:
+            events["fan-" + fan_event] = events.get("fan-" + fan_event, 0) + 1
+            syslog.syslog(f"fan assist {fan_event}: hotspot {t if t is not None else 'unreadable'} C, "
+                          f"{assist.status}, targets {assist.state()['targets_rpm']} RPM")
         state = {"t": round(time.time(), 1), "die_c": t, "cap_khz": cap, "requested_khz": requested,
-                 "fans_rpm": fans(), "events": events, "sensor": str(sensor) if sensor else None,
-                 "config": cfg}
+                 "fans_rpm": fans(), "fan_assist": assist.state(), "events": events,
+                 "sensor": str(sensor) if sensor else None, "config": cfg}
         tmp = STATE.with_suffix(".tmp")
         tmp.write_text(json.dumps(state) + "\n")
         tmp.replace(STATE)

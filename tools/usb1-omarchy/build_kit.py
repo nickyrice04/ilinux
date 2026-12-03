@@ -3,10 +3,13 @@
 """Assemble the Omarchy boot kit for the enrolled USB1 Lab. Offline: no USB, no target.
 
 The kit is the small file that changes between builds. It carries Aura Stage 2, the desktop
-device tree, the full J716c kernel, an add-on archive and the kernel command line. Two stacks:
+device tree, the full J716c kernel, an add-on archive and the kernel command line. Three stacks:
 v7 (--stack v7) is kits v4-v7, the physically proven quiet Stage 2 of the exact-board fork with
-its kernel; v8 (the default) is the Aurora testing-20261202.3 kernel with Aura 1.0.0b19. The 2.8 GB base root is not copied: the kit only records its length, and the
-M1 sender stages the base root between the kit's two halves.
+its kernel; v8 is the Aurora testing-20261202.3 kernel with Aura 1.0.0b19; v9 (the default) is
+v8's kernel and Stage 2 on job 104's base root (the speaker engine, locked, and Aurora's PipeWire)
+with kit v9's device tree (SMC power channels, keyboard light, HDMI) and add-on (camera tuning,
+the staged speaker test). The 2.8 GB base root is not copied: the kit only records its length,
+and the M1 sender stages the base root between the kit's two halves.
 
 The add-on archive is an uncompressed cpio that the kernel unpacks after the base root. It
 adds this Mac's firmware files and the files under overlay-root/ without rebuilding the root.
@@ -69,13 +72,24 @@ V8_WIFI_MODULE_SHA256 = "afe49b1324a7dd8c9c98ee6669c05d07999f6eb845f99001374b02c
 V8_EXTRA_BOOTARGS = ("ilinux.cpu=full", "ilinux.battery=off", "nomodeset", "loglevel=7")
 # The v7 kernel had no nftables, so v7 masked the firewall unit; v8's has it as modules.
 V7_ONLY_LINKS = ("etc/systemd/system/ufw.service",)
-STACKS = ("v7", "v8")
+
+# ---- stack v9: v8's kernel and Stage 2 on its own base root; kit v9's device tree and add-on ----
+# Job 104 (virtualization/jobs/104-j716c-v9-speaker-root) builds this root from v8's: the speaker
+# protection engine with every one of its units masked, Aurora's PipeWire 1.6.11 and the audio
+# profiles (alsa-ucm-conf-aurora) as signed packages. The add-on adds no package files.
+V9_BASE = ROOT / "build/j716c-v9-speaker-root-v4/job/out/omarchy-v9.cpio.zst"
+V9_BASE_BYTES = 2870527497
+V9_BASE_SHA256 = "a4aeeb4c7a732c1c5b1d36d2d867e7f4558fc01ef8619886aa03d4f90b952a1f"
+# The camera driver's IMX958 tuning, which firmware.py (schema v2) copies out of macOS.
+V9_FIRMWARE_FILES = {"usr/lib/firmware/apple/isp_2224_01XX.dat": "apple/isp_2224_01XX.dat"}
+STACKS = ("v7", "v8", "v9")
 
 # Directories the base root does not have. An existing directory is never listed: the kernel
 # would reset its mode and owner to the values given here.
 NEW_DIRECTORIES = ("usr/lib/firmware/apple", "usr/lib/firmware/apple/centauri",
                    "etc/systemd/system/bluetooth.target.wants", "etc/systemd/sleep.conf.d",
-                   "usr/local/lib/ilinux/bench", "etc/ilinux")
+                   "usr/local/lib/ilinux/bench", "etc/ilinux", "usr/share/omarchy-platform",
+                   "etc/wireplumber", "etc/wireplumber/wireplumber.conf.d")
 # Path in the root -> (mode, path under overlay-root/)
 # Every file under overlay-root/ appears here with its mode: nothing is picked up by accident.
 PUBLIC_FILES = {
@@ -86,6 +100,14 @@ PUBLIC_FILES = {
     "usr/local/bin/ilinux-baseline": 0o755,
     "usr/local/bin/ilinux-thermal-qual": 0o755,
     "usr/local/bin/ilinux-gpu-report": 0o755,
+    "usr/local/bin/ilinux-power-check": 0o755,
+    "usr/local/bin/ilinux-notch": 0o755,
+    "usr/local/bin/ilinux-speaker-test": 0o755,
+    # Speakers locked: the audio profile's raw speaker output stays hidden while no protection
+    # engine owns the speakers, and the desktop's sound service keeps off the speaker devices.
+    "etc/tmpfiles.d/ilinux-speakers-locked.conf": 0o644,
+    "etc/wireplumber/wireplumber.conf.d/59-ilinux-speakers-locked.conf": 0o644,
+    "usr/share/omarchy-platform/display-cutouts.json": 0o644,
     "usr/local/lib/ilinux/thermald": 0o755,
     "etc/ilinux/thermal.json": 0o644,
     "etc/systemd/system/ilinux-thermald.service": 0o644,
@@ -109,7 +131,7 @@ PUBLIC_FILES = {
 REPLACED = ("etc/environment", "etc/systemd/system/omarchy-provision-hardware.service",
             "usr/share/ilinux/build-info.txt", WIFI_MODULE)
 # Written by the builder, not kept under overlay-root/.
-GENERATED = ("usr/share/ilinux/wifi-module.sha256",)
+GENERATED = ("usr/share/ilinux/wifi-module.sha256", "usr/share/ilinux/kit-stack")
 # The matched baseline (ilinux-baseline): root path -> (source, mode, pinned SHA-256 or None for a
 # repository file). The two programs come from virtualization/jobs/102-native-bench-build.
 BENCH_DIR = "usr/local/lib/ilinux/bench"
@@ -127,6 +149,8 @@ BENCH_FILES = {
     BENCH_DIR + "/macos-thermal-reference.json":
         (ROOT / "benchmarks/results/macos-2026-12-02-thermal/reference.json", 0o644, None),
     BENCH_DIR + "/thermal_summary.py": (ROOT / "benchmarks/thermal_summary.py", 0o644, None),
+    BENCH_DIR + "/macos-smc-power-reference.json":
+        (ROOT / "benchmarks/results/macos-2026-12-02-smc-power/reference.json", 0o644, None),
 }
 # Path in the root -> path under the private firmware directory
 FIRMWARE_FILES = {
@@ -152,8 +176,8 @@ LINKS = {
     "etc/systemd/system/ufw.service": "/dev/null",
 }
 # Parents that must already exist in the base root for the entries above.
-BASE_DIRECTORIES = ("etc", "usr/lib", "usr/lib/firmware", "usr/local/bin", "usr/local/lib/ilinux",
-                    "usr/share/ilinux", "etc/modprobe.d", "etc/sudoers.d", "etc/systemd",
+BASE_DIRECTORIES = ("etc", "etc/tmpfiles.d", "usr/lib", "usr/lib/firmware", "usr/local/bin", "usr/local/lib/ilinux",
+                    "usr/share", "usr/share/ilinux", "etc/modprobe.d", "etc/sudoers.d", "etc/systemd",
                     "etc/systemd/logind.conf.d", "etc/systemd/system",
                     "etc/systemd/system/multi-user.target.wants",
                     "etc/systemd/system/graphical.target.wants", WIFI_MODULE_DIR)
@@ -218,7 +242,12 @@ def bench_files():
     return found
 
 
+def firmware_files(stack="v7"):
+    return dict(FIRMWARE_FILES, **V9_FIRMWARE_FILES) if stack == "v9" else FIRMWARE_FILES
+
+
 def addon_entries(firmware, stack="v7"):
+    require(stack in STACKS, "unknown stack " + stack)
     entries = [(name, stat.S_IFDIR | 0o755, b"") for name in NEW_DIRECTORIES]
     overlay = HERE / "overlay-root"
     present = sorted(str(path.relative_to(overlay)) for path in overlay.rglob("*")
@@ -230,14 +259,14 @@ def addon_entries(firmware, stack="v7"):
         data = path.read_bytes()
         require(data and len(data) < 1 << 20, "unexpected overlay file size: " + name)
         entries.append((name, stat.S_IFREG | mode, data))
-    for name, source in FIRMWARE_FILES.items():
+    for name, source in firmware_files(stack).items():
         path = firmware / source
         require(path.is_file() and not path.is_symlink() and 0 < path.stat().st_size <= 64 << 20,
                 "firmware file missing: " + source)
         entries.append((name, stat.S_IFREG | 0o644, path.read_bytes()))
     for name, mode, data in bench_files():
         entries.append((name, stat.S_IFREG | mode, data))
-    require(stack in STACKS, "unknown stack " + stack)
+    entries.append((GENERATED[1], stat.S_IFREG | 0o644, f"{stack}\n".encode()))
     if stack == "v7":
         module = wifi_module()
         entries.append((WIFI_MODULE, stat.S_IFREG | 0o644, module))
@@ -252,7 +281,7 @@ def addon_entries(firmware, stack="v7"):
     require(len(set(names)) == len(names) and all(
         n and not n.startswith("/") and ".." not in n.split("/") for n in names), "unsafe entry name")
     bases = base_directories(stack)
-    known = set(NEW_DIRECTORIES) | set(bases)
+    known = set(NEW_DIRECTORIES) | set(bases) | {name for name, mode, _ in entries if stat.S_ISDIR(mode)}
     for index, name in enumerate(names):
         parent = name.rsplit("/", 1)[0]
         require(parent in known, "entry without a known parent directory: " + name)
@@ -272,7 +301,7 @@ def check_against_base(entries, listing, stack="v7"):
     """listing: {path: type letter} of the base root, as 'tar -tv' prints it."""
     for name in base_directories(stack):
         require(listing.get(name) == "d", "base root lacks directory " + name)
-    if stack == "v8":
+    if stack in ("v8", "v9"):
         require(listing.get(V8_WIFI_MODULE) == "-", "base root lacks the kernel's Wi-Fi module")
     for name, mode, _ in entries:
         if name in replaced(stack):
@@ -312,11 +341,12 @@ def build(output, firmware, listing_path=None, extra_bootargs=(), graphics="acce
         image_path, image_sha256 = IMAGE, IMAGE_SHA256
         base, base_bytes, base_sha256 = BASE, BASE_BYTES, BASE_SHA256
         reference_path, reference_sha256 = desktop_dt.REFERENCE, desktop_dt.REFERENCE_SHA256
-    else:
+    else:  # v8 and v9 share the kernel and Stage 2; v9 has its own base root
         require(graphics in V8_STAGE2, "the v8 Stage 2 for " + graphics + " is not pinned yet")
         stage2_path, stage2_bytes, stage2_sha256 = V8_STAGE2[graphics]
         image_path, image_sha256 = V8_IMAGE, V8_IMAGE_SHA256
-        base, base_bytes, base_sha256 = V8_BASE, V8_BASE_BYTES, V8_BASE_SHA256
+        base, base_bytes, base_sha256 = ((V9_BASE, V9_BASE_BYTES, V9_BASE_SHA256) if stack == "v9"
+                                         else (V8_BASE, V8_BASE_BYTES, V8_BASE_SHA256))
         reference_path, reference_sha256 = desktop_dt.V8_REFERENCE, desktop_dt.V8_REFERENCE_SHA256
     stage2 = stage2_path.read_bytes()[:stage2_bytes]
     require(len(stage2) == stage2_bytes and hashlib.sha256(stage2).hexdigest() == stage2_sha256,
@@ -326,8 +356,9 @@ def build(output, firmware, listing_path=None, extra_bootargs=(), graphics="acce
     require(base.stat().st_size == base_bytes and sha256_file(base) == base_sha256, "base root differs from its pin")
     reference = reference_path.read_bytes()
     require(hashlib.sha256(reference).hexdigest() == reference_sha256, "pinned reference tree changed")
-    tree, tree_report = (desktop_dt.transform(reference, graphics) if stack == "v7"
-                         else desktop_dt.transform_v8(reference))
+    transform = {"v7": lambda: desktop_dt.transform(reference, graphics),
+                 "v8": lambda: desktop_dt.transform_v8(reference), "v9": lambda: desktop_dt.transform_v9(reference)}
+    tree, tree_report = transform[stack]()
 
     entries = addon_entries(firmware.resolve(), stack)
     checked = False
@@ -364,8 +395,9 @@ if __name__ == "__main__":
     cli.add_argument("output", type=Path, help="new directory under build/")
     cli.add_argument("--firmware", type=Path, required=True, help="private directory written by firmware.py")
     cli.add_argument("--base-listing", type=Path, help="'tar -tvf' listing of the base root, to check the add-on against")
-    cli.add_argument("--stack", choices=STACKS, default="v8",
-                     help="v8 (default): Aurora testing-20261202.3 kernel and Aura 1.0.0b19; v7: kits v4-v7")
+    cli.add_argument("--stack", choices=STACKS, default="v9",
+                     help="v9 (default): v8's kernel and Stage 2 with kit v9's device tree and add-on; "
+                          "v8: Aurora testing-20261202.3 kernel and Aura 1.0.0b19; v7: kits v4-v7")
     cli.add_argument("--extra-bootargs", nargs="*", default=[], metavar="WORD",
                      help="append to the kernel command line; v7: " + ", ".join(EXTRA_BOOTARGS) +
                           "; v8: " + ", ".join(V8_EXTRA_BOOTARGS))

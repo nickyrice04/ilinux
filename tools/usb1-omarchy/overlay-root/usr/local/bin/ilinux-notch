@@ -1,0 +1,209 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: MIT
+"""Show or switch the built-in panel's notch rows (kit v9).
+
+  ilinux-notch                 show the current state
+  ilinux-notch hidden|shown    switch now, for the rest of this session
+  ilinux-notch follow          keep switching: hidden while the built-in panel shows a fullscreen
+                               window, shown otherwise (stop with Ctrl-C; the state it found
+                               comes back)
+
+Shown (the boot default): the desktop uses the whole panel and Omarchy's top bar reaches down
+around the camera housing, as the menu bar does on macOS. Hidden: the rows at the top stay black
+and everything is drawn below them, as macOS places fullscreen apps below the housing. Aura
+passes the panel's notch rows to the kernel (74 on this panel, which leaves a 16:10 area), and
+the kernel switches between the two geometries without a panel mode set, through its connector
+attribute /sys/class/drm/card*-eDP-1/notch. Hyprland then takes the panel's new preferred mode;
+if it has not within two seconds, this reloads Hyprland's configuration so that it does.
+"""
+import json
+import os
+from pathlib import Path
+import signal
+import socket
+import subprocess
+import sys
+import time
+
+WORDS = ("hidden", "shown")
+
+
+def read(path, default=None):
+    try:
+        return Path(path).read_text().strip()
+    except OSError:
+        return default
+
+
+def attribute():
+    found = sorted(Path("/sys/class/drm").glob("card*-eDP-*/notch"))
+    return found[0] if found else None
+
+
+def hypr_env():
+    """The environment hyprctl needs, also from a shell outside the session (SSH)."""
+    env = dict(os.environ)
+    runtime = env.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
+    env["XDG_RUNTIME_DIR"] = runtime
+    if not env.get("HYPRLAND_INSTANCE_SIGNATURE"):
+        instances = sorted(Path(runtime, "hypr").glob("*/.socket.sock"), key=lambda p: p.stat().st_mtime)
+        if instances:
+            env["HYPRLAND_INSTANCE_SIGNATURE"] = instances[-1].parent.name
+    return env
+
+
+def hyprctl(*words):
+    result = subprocess.run(["hyprctl", *words], capture_output=True, text=True, env=hypr_env())
+    return result.stdout if result.returncode == 0 else None
+
+
+def hypr_json(what):
+    try:
+        return json.loads(hyprctl("-j", what) or "null")
+    except ValueError:
+        return None
+
+
+def panel_monitor():
+    for monitor in hypr_json("monitors") or []:
+        if str(monitor.get("name", "")).startswith("eDP"):
+            return monitor
+    return None
+
+
+def wait_height(before, timeout):
+    """Wait until Hyprland's built-in monitor has a height other than @before; return it."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        monitor = panel_monitor()
+        if monitor and monitor.get("height") != before:
+            return monitor.get("height")
+        time.sleep(0.1)
+    return None
+
+
+def switch(word):
+    path = attribute()
+    if path is None:
+        print("This kernel offers no notch control for the built-in panel.", file=sys.stderr)
+        return False
+    if read(path) == word:
+        return True
+    monitor = panel_monitor()
+    before = monitor.get("height") if monitor else None
+    result = subprocess.run(["sudo", "-n", "tee", str(path)], input=word, text=True,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    if result.returncode != 0:
+        print(f"Could not write {path}: {result.stderr.strip()}", file=sys.stderr)
+        return False
+    if before is None:
+        return True  # no Hyprland session to follow the change
+    if wait_height(before, 2.0) is None:
+        hyprctl("reload")
+        if wait_height(before, 2.0) is None:
+            print("The kernel switched, but Hyprland kept its mode.", file=sys.stderr)
+            return False
+    return True
+
+
+def status():
+    path = attribute()
+    monitor = panel_monitor()
+    mode = (f"{monitor['width']}x{monitor['height']} at scale {monitor.get('scale')}" if monitor
+            else "no Hyprland session found")
+    if path is None:
+        print(f"Notch: no control in this kernel; built-in panel {mode}")
+        return 1
+    print(f"Notch: {read(path, 'unreadable')}; built-in panel {mode}")
+    return 0
+
+
+def fullscreen_on_panel():
+    """True if the built-in panel's active workspace shows a fullscreen window (not maximised)."""
+    monitor = panel_monitor()
+    if not monitor:
+        return None
+    workspace = (monitor.get("activeWorkspace") or {}).get("id")
+    for client in hypr_json("clients") or []:
+        if (client.get("workspace") or {}).get("id") == workspace and int(client.get("fullscreen") or 0) >= 2:
+            return True
+    return False
+
+
+def events():
+    """Hyprland's event socket, or None."""
+    env = hypr_env()
+    path = Path(env["XDG_RUNTIME_DIR"], "hypr", env.get("HYPRLAND_INSTANCE_SIGNATURE", ""), ".socket2.sock")
+    try:
+        sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        sock.connect(str(path))
+        sock.settimeout(1.0)
+        return sock
+    except OSError:
+        return None
+
+
+def stop(_signum, _frame):
+    raise KeyboardInterrupt
+
+
+def follow():
+    path = attribute()
+    if path is None:
+        print("This kernel offers no notch control for the built-in panel.", file=sys.stderr)
+        return 1
+    start = read(path)
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGHUP, stop)
+    sock, buffer, due = events(), b"", time.monotonic()  # match the current state at once
+    print(f"Following fullscreen on the built-in panel (notch {start} now); Ctrl-C to stop.")
+    try:
+        while True:
+            if sock is None:
+                time.sleep(1.0)
+                sock, due = events(), time.monotonic()
+            else:
+                try:
+                    # Wake for the next event, or when a pending check falls due.
+                    sock.settimeout(max(0.01, due - time.monotonic()) if due else 1.0)
+                    chunk = sock.recv(4096)
+                    if not chunk:
+                        sock = None
+                        continue
+                    buffer += chunk
+                    while b"\n" in buffer:
+                        line, buffer = buffer.split(b"\n", 1)
+                        if line.split(b">>", 1)[0] in (b"fullscreen", b"workspace", b"workspacev2", b"focusedmon",
+                                                       b"focusedmonv2", b"openwindow", b"closewindow",
+                                                       b"movewindow", b"movewindowv2", b"monitoradded"):
+                            due = time.monotonic() + 0.15
+                except socket.timeout:
+                    pass
+            if due and time.monotonic() >= due:
+                due = 0.0
+                wanted = fullscreen_on_panel()
+                if wanted is not None and read(path) != ("hidden" if wanted else "shown"):
+                    switch("hidden" if wanted else "shown")
+    except KeyboardInterrupt:
+        pass
+    finally:
+        if start in WORDS:
+            switch(start)
+    return 0
+
+
+def main(argv):
+    if not argv:
+        return status()
+    if argv == ["follow"]:
+        return follow()
+    if len(argv) == 1 and argv[0] in WORDS:
+        ok = switch(argv[0])
+        status()
+        return 0 if ok else 1
+    print(__doc__.strip(), file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

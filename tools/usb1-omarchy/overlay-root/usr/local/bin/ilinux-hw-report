@@ -49,7 +49,9 @@ fi
 
 if systemctl is-active --quiet ilinux-thermald.service && [ -r /run/ilinux-cpu/thermal.json ]; then
     thermal=$(python3 -c 'import json; s=json.load(open("/run/ilinux-cpu/thermal.json"))
-c = "ceiling %d MHz, fans %s RPM" % (s["cap_khz"] // 1000, s["fans_rpm"])
+a = s.get("fan_assist") or {}
+c = "ceiling %d MHz, fans %s RPM, fan assist %s" % (s["cap_khz"] // 1000, s["fans_rpm"], a.get("status", "absent")
+    + (" at %s RPM" % a["targets_rpm"] if a.get("engaged") else ""))
 print(("OK hotspot %.1f C, " % s["die_c"] if s["die_c"] is not None else
        "FAIL no SoC hotspot sensor, so the CPU stays at the safe ceiling; ") + c)' 2>/dev/null)
     [ -n "$thermal" ] || thermal="FAIL running, but its state file is unreadable"
@@ -84,6 +86,23 @@ if [ "${#backlights[@]}" != 0 ]; then
 else
     row "Panel backlight" FAIL "no backlight device, so the brightness keys cannot work"
 fi
+# The kernel's notch switch (kit v9: ilinux-notch) and the cutout Omarchy's bar sizes itself to.
+notch=(/sys/class/drm/card*-eDP-*/notch)
+cutouts=/usr/share/omarchy-platform/display-cutouts.json
+if [ "${#notch[@]}" != 0 ]; then
+    row "Notch" OK "$(cat "${notch[0]}" 2>/dev/null) ($([ -r "$cutouts" ] && echo "bar reaches the camera housing" || echo "no $cutouts"); switch: ilinux-notch hidden|shown|follow)"
+else
+    row "Notch" FAIL "no notch switch: the kernel has no notch rows for the panel"
+fi
+# Kit v9 gives the HDMI port to the first external display engine (a fixed output it lends to
+# USB-C while idle). Its connector exists once that engine has started.
+hdmi=(/sys/class/drm/card*-HDMI-A-*)
+if [ "${#hdmi[@]}" != 0 ]; then
+    connector=${hdmi[0]##*/}
+    row "HDMI" OK "${connector#card*-} $(cat "${hdmi[0]}/status" 2>/dev/null) (plug a display in to test it)"
+else
+    row "HDMI" FAIL "no HDMI connector: the display engine for the HDMI port has not started"
+fi
 # The compositor's own word on what draws the desktop; only answers inside the desktop session.
 renderer=$(hyprctl systeminfo 2>/dev/null | tr -d '\000' | grep -a -i -m1 -E 'renderer|GL ver' | sed 's/^[[:space:]]*//' | cut -c1-90)
 [ -z "$renderer" ] || echo "                         $renderer"
@@ -113,6 +132,14 @@ temps=0
 for t in /sys/class/hwmon/hwmon*/temp*_input; do temps=$((temps + 1)); done
 hottest=$(cat /sys/class/hwmon/hwmon*/temp*_input 2>/dev/null | sort -n | tail -1)
 [ "$temps" -gt 0 ] && row "Sensors" OK "$temps temperature inputs, hottest $(( ${hottest:-0} / 1000 )) C" || row "Sensors" FAIL "no temperature sensors"
+# Kit v9 describes 79 SMC power keys (all that macOS reads); the driver skips any it cannot read.
+power=0
+for hw in /sys/class/hwmon/hwmon*; do
+    [ "$(cat "$hw/name" 2>/dev/null)" = macsmc_hwmon ] || continue
+    for input in "$hw"/power*_input; do power=$((power + 1)); done
+done
+[ "$power" -ge 70 ] && row "Power readings" OK "$power SMC power channels (ilinux-power-check compares them with macOS)" ||
+    row "Power readings" FAIL "$power SMC power channels; kit v9 describes 79"
 
 battery=""
 for supply in /sys/class/power_supply/*; do
@@ -130,6 +157,21 @@ for v in /sys/class/video4linux/video*; do
 done
 [ "${#cameras[@]}" != 0 ] && row "Camera" OK "${#cameras[@]} video device(s): $(printf '%s\n' "${cameras[@]}" | sort -u | paste -sd, -)" ||
     row "Camera" FAIL "no video device"
+# The camera driver names the sensor and its tuning file once; it loads the file when a stream starts.
+kernel_log=$(sudo -n dmesg 2>/dev/null)
+sensor=$(grep -a -o -E 'ch [0-9]+: sensor 0x[0-9a-f]+, [0-9]+ configs, platform 0x[0-9a-f]+, setfile [^ ]+' <<< "$kernel_log" | tail -1)
+tuning_error=$(grep -a -o -E "setfile '[^']+' (missing|too small|has magic|load failed).*|failed to read setfile.*" <<< "$kernel_log" | tail -1)
+tuning_note=$(grep -a -o -E "noise filter gains not computed.*" <<< "$kernel_log" | tail -1)
+setfile=${sensor##* setfile }
+if [ -z "$sensor" ]; then
+    row "Camera tuning" FAIL "the camera driver has not named its sensor yet (open the camera once, then run this again)"
+elif [ -n "$tuning_error" ]; then
+    row "Camera tuning" FAIL "${sensor#*: }; $tuning_error"
+elif [ -r "/usr/lib/firmware/$setfile" ]; then
+    row "Camera tuning" OK "${sensor#*: } (file present, loaded when a stream starts${tuning_note:+; $tuning_note})"
+else
+    row "Camera tuning" FAIL "${sensor#*: }; /usr/lib/firmware/$setfile is missing"
+fi
 
 blocks=(/sys/class/block/nvme*)
 [ "${#blocks[@]}" = 0 ] && row "Internal SSD" OK "not visible to Linux, as intended" || row "Internal SSD" FAIL "visible to Linux"

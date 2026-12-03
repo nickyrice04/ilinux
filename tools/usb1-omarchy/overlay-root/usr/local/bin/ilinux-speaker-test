@@ -1,0 +1,1045 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: MIT
+"""Staged speaker test for the J716c RAM session (kit v9). Speakers stay locked until you run it.
+
+  ilinux-speaker-test status            what is locked, loaded and granted; reads only
+  ilinux-speaker-test watch [SECONDS]   print the engine's telemetry once a second; reads only
+
+Run the stages in this order. Each one checks the one before it, says what it will do, and stops
+at the first thing that is not as expected. Results: ~/ilinux-speaker-<date>/.
+
+  ilinux-speaker-test prepare [--speaker-id N]
+        No sound. Fetches this model's tuning from Apple's restore image (about 26 MB, from
+        updates.cdn-apple.com) and this Mac's own calibration from its device tree, compiles
+        them, and runs the engine's quick checks.
+  ilinux-speaker-test switchtest
+        No sound. The engine's wiring test: the amplifiers are unlocked for a few seconds while
+        only zero samples play. Your audio restarts once, on the speaker graph.
+  ilinux-speaker-test arm
+        No sound. Starts the engine's supervisor with the speakers muted.
+  ilinux-speaker-test quiet
+        First signal: 20 s of pink noise at -40 dB with the volume at 30 %. You will hardly hear
+        it: the point is that the kernel grants the lease and the readings make sense. This
+        level cannot harm a speaker even at full volume with no protection at all (a few
+        milliwatts).
+  ilinux-speaker-test kill
+        The same signal; the supervisor is killed half way. The kernel must mute at once.
+  ilinux-speaker-test ladder [--full]
+        Audible steps with the volume at 100 %, each watched: -40, -30, -20 and -12 dB below
+        full scale. --full adds a minute at -6 dB, the level the engine's own J716c run used.
+  ilinux-speaker-test on
+        Speakers on at 30 % for normal use while this command stays open and watches. Ctrl-C
+        locks them again.
+  ilinux-speaker-test off
+        Stop the engine, remove its graph, mask every unit again and check that the kernel
+        refuses playback.
+
+On this Mac the kernel keeps the six speaker amplifiers muted and refuses speaker playback until
+a protection engine owns its "Speaker Protection" lease. The engine is the community's
+speakerguardd 2, which runs macOS's own protection on this Mac's own tuning. Kit v9 installs it
+with every one of its units masked, so nothing takes the lease at boot. This tool lifts the
+masks one stage at a time and watches the result with its own guard, which does not trust the
+engine: it reads the kernel's amplifier fault status, the amplifiers' own temperatures and the
+engine's telemetry, and stops the engine (the kernel then mutes at once) on any limit below.
+
+The guard's limits sit inside Apple's own for this model (voice-coil limit 140 C, safe limit
+100 C, coil resistance accepted between 3.1 and 5.5 ohm), read from macOS's tuning on this Mac.
+"""
+import array
+import json
+import math
+import mmap
+import os
+from pathlib import Path
+import random
+import re
+import struct
+import subprocess
+import sys
+import time
+import wave
+
+# ---- the engine's telemetry page (speakerguardd 5144ca72: crates/sgv2-lv2/src/page.rs,
+# crates/sgv2-core/src/{ring,telemetry}.rs). Any other layout is refused, which the guard treats
+# as "no telemetry" and stops on. ----
+PAGE_MAGIC = b"SGV2ENG1"
+PAGE_LAYOUT = 3
+HEADER_BYTES = 4096
+RING_RECORDS = 256
+SLOT_BYTES = 928           # u64 sequence + a 920-byte record
+RING_SLOTS = HEADER_BYTES + 64   # the ring's head word and padding come first
+PAGE_BYTES = RING_SLOTS + RING_RECORDS * SLOT_BYTES
+CHANNEL = struct.Struct("<8fBBxx4f5f5f4f")   # 108 bytes, as the source asserts
+CHANNELS_IN_SLOT = 8 + 8 + 4                 # sequence, frame, health
+MAX_CHANNELS = 8
+HEALTH_BITS = {1: "fail-safe attenuation", 2: "no parameters", 4: "channel count mismatch",
+               8: "open loop (sense unusable)", 16: "model fault", 32: "model out of range",
+               64: "sense implausible"}
+HEALTH_OPEN_LOOP = 8
+assert CHANNEL.size == 108 and PAGE_BYTES == 241728
+
+# ---- this Mac (the engine's J716c notes and the kernel's J716 entry) ----
+CARD = "AppleJ716"
+# The engine's channels in telemetry order, which is this Mac's amplifier order.
+SPEAKERS = ("left woofer 1", "right woofer 1", "left woofer 2", "right woofer 2", "left tweeter", "right tweeter")
+SINK = "sgv2.voicing.j716"
+SUPERVISOR = "speakerguardd-v2.service"
+SYSTEM_UNITS = ("aurora-speaker-upgrade.service", "speakerguardd-v2-provision.service",
+                "speakerguardd-v2-seat.path", "speakerguardd-v2-seat.service",
+                "speakerguardd-v2-selfcheck.service", "speakerguardd-v2-sleep.service",
+                "speakerguardd-v2-switchtest.service", SUPERVISOR)
+USER_UNITS = ("speakerguardd-v2-graph.service", "speakerguardd-v2-session.service")
+# Apple's accepted coil resistance range for this model (RebRangeMin/Max of its spp3 strip).
+R_MIN_OHM, R_MAX_OHM = 3.1, 5.5
+# Stage limits. "rise" is above the model's reading when the stage starts (its idle reading is
+# Apple's 50 C ambient, not room temperature). The engine itself regulates near 100-104 C at
+# full volume and Apple's limit is 140 C, so every stage stops well short of either.
+LIMITS = {
+    "quiet": {"coil_abs_c": 75.0, "coil_rise_c": 5.0, "amp_c": 70.0, "open_loop_ok": True},
+    "low": {"coil_abs_c": 90.0, "coil_rise_c": 25.0, "amp_c": 80.0, "open_loop_ok": False},
+    "full": {"coil_abs_c": 115.0, "coil_rise_c": 70.0, "amp_c": 90.0, "open_loop_ok": False},
+}
+STALE_NS = 500_000_000   # telemetry older than this while a stage plays is a stop
+# The engine keeps the speakers up for 5 s after the last stream, then takes up to 2 s to close
+# the devices before it gives the lease back (speakerguardd-session: IDLE_HOLD_S, TEARDOWN_S).
+LEASE_END_S = 15.0
+LIBEXEC = "/usr/lib/speakerguardd-v2"
+BUNDLE = "/var/lib/aurora-speaker-upgrade/bundle"
+PARAMS = "/var/lib/speakerguardd/params.bin"
+PIN = "/usr/share/aurora-speaker-upgrade/restore-images.json"
+LAB_BUILD = "26B131"   # the firmware this Lab boots; its restore image is one of the pinned ones
+STATE = "/var/lib/speakerguardd"
+# The kit hides the card's raw "Speakers" output from the desktop with the marker the audio
+# profile checks (etc/tmpfiles.d/ilinux-speakers-locked.conf). The engine sets and removes the
+# same marker itself; `off` puts the kit's back.
+LOCK_TMPFILES = "/etc/tmpfiles.d/ilinux-speakers-locked.conf"
+LOCK_MARKER = "/run/speakerguardd-graph/speakerguardd-owns-speakers"
+# The engine names this Mac by a hash of its serial number. Result files carry neither.
+UNIT_FIELD = re.compile(r'("?unit(?:_id)?"?\s*[:=]\s*"?)([0-9a-f]{64})\b')
+STAGES = ("prepare", "switchtest", "arm", "quiet", "kill", "ladder")
+# What a stage needs unmasked. A stage that stops masks everything again, so each one asks for
+# all it depends on. The collector's boot unit, the seat watcher and the sleep hook stay masked.
+PREPARE_UNITS = ("speakerguardd-v2-provision.service", "speakerguardd-v2-selfcheck.service")
+SWITCHTEST_UNITS = PREPARE_UNITS + ("speakerguardd-v2-switchtest.service",)
+ENGINE_UNITS = SWITCHTEST_UNITS + (SUPERVISOR,)
+# Levels are the test signal's RMS below digital full scale. On this model Apple's volume range is
+# -63.5 to 0 dB, so 30 % on the slider is about -29 dB more and 100 % adds nothing.
+QUIET = (-40.0, 0.3, 20, "quiet")
+# (level in dBFS RMS, slider 0..1, seconds, limits) for each ladder step
+LADDER = ((-40.0, 1.0, 20, "quiet"), (-30.0, 1.0, 20, "quiet"), (-20.0, 1.0, 30, "low"), (-12.0, 1.0, 30, "full"))
+LADDER_FULL = ((-6.0, 1.0, 60, "full"),)
+
+
+class PageError(Exception):
+    """The page is absent or not the layout this tool knows."""
+
+
+def parse_page(buf):
+    """The header and the newest complete record of an engine page.
+
+    Returns {"mono_ns", "frames", "health", "channels", "sense", "pid", "min_gain", "record"} where
+    record is None while the producer is writing it, else {"frame", "health", "speakers": [...]}.
+    """
+    if len(buf) != PAGE_BYTES:
+        raise PageError(f"page is {len(buf)} bytes, not {PAGE_BYTES}")
+    if bytes(buf[0:8]) != PAGE_MAGIC:
+        raise PageError("not an engine page")
+    layout, _crc, _latency, channels, sense, pid = struct.unpack_from("<6I", buf, 8)
+    if layout != PAGE_LAYOUT:
+        raise PageError(f"page layout {layout}, this tool reads {PAGE_LAYOUT}")
+    if not 0 < channels <= MAX_CHANNELS:
+        raise PageError(f"{channels} channels")
+    _seq, frames, mono_ns, health, sense_delay, gain_bits = struct.unpack_from("<3QIiI", buf, 32)
+    page = {"mono_ns": mono_ns, "frames": frames, "health": health, "channels": channels, "sense": sense,
+            "pid": pid, "sense_delay": sense_delay,
+            "min_gain": struct.unpack("<f", struct.pack("<I", gain_bits))[0], "record": None}
+    (head,) = struct.unpack_from("<Q", buf, HEADER_BYTES)
+    if head == 0:
+        return page
+    index = head - 1
+    start = RING_SLOTS + (index % RING_RECORDS) * SLOT_BYTES
+    (before,) = struct.unpack_from("<Q", buf, start)
+    slot = bytes(buf[start:start + SLOT_BYTES])
+    (after,) = struct.unpack_from("<Q", buf, start)
+    if before != after or before & 1 or before != 2 * (index + 1):
+        return page   # being written or already overwritten: the caller reads again
+    frame, record_health = struct.unpack_from("<QI", slot, 8)
+    speakers = []
+    for channel in range(channels):
+        f = CHANNEL.unpack_from(slot, CHANNELS_IN_SLOT + channel * CHANNEL.size)
+        speakers.append({"power_w": f[0], "coil_c": f[2], "magnet_c": f[3], "model_c": f[4],
+                         "sensed_c": f[5], "closed_loop": bool(f[8]), "sensed_fresh": bool(f[9]),
+                         "gain": f[24], "r_ohm": f[27]})
+    page["record"] = {"frame": frame, "health": record_health, "speakers": speakers}
+    return page
+
+
+def read_page(path):
+    try:
+        with open(path, "rb") as stream:
+            with mmap.mmap(stream.fileno(), 0, access=mmap.ACCESS_READ) as view:
+                return parse_page(view)
+    except (OSError, ValueError) as error:
+        raise PageError(str(error)) from None
+
+
+def health_words(bits):
+    return [name for bit, name in HEALTH_BITS.items() if bits & bit]
+
+
+def judge(page, now_ns, limits, baseline=None):
+    """Why the guard must stop now, as a list of reasons (empty: carry on).
+
+    page is parse_page's result, baseline the model temperatures when the stage began.
+    """
+    reasons = []
+    if now_ns - page["mono_ns"] > STALE_NS:
+        reasons.append(f"telemetry is {(now_ns - page['mono_ns']) / 1e9:.1f} s old")
+    record = page["record"]
+    health = page["health"] | (record["health"] if record else 0)
+    bad = health & ~(HEALTH_OPEN_LOOP if limits["open_loop_ok"] else 0)
+    if bad:
+        reasons.append("engine health: " + ", ".join(health_words(bad)))
+    if not math.isfinite(page["min_gain"]) or page["min_gain"] < 0:
+        reasons.append("engine gain is not a number")
+    if record is None:
+        return reasons
+    for index, speaker in enumerate(record["speakers"]):
+        name = SPEAKERS[index] if index < len(SPEAKERS) else f"channel {index}"
+        model = speaker["model_c"]
+        if not math.isfinite(model) or not math.isfinite(speaker["gain"]):
+            reasons.append(f"{name}: model reading is not a number")
+            continue
+        model = max(model, speaker["coil_c"]) if math.isfinite(speaker["coil_c"]) else model
+        if model > limits["coil_abs_c"]:
+            reasons.append(f"{name}: model coil {model:.1f} C above {limits['coil_abs_c']:.0f} C")
+        if baseline and index < len(baseline) and model - baseline[index] > limits["coil_rise_c"]:
+            reasons.append(f"{name}: model coil rose {model - baseline[index]:.1f} C, limit "
+                           f"{limits['coil_rise_c']:.0f} C")
+        if speaker["sensed_fresh"]:
+            if speaker["sensed_c"] > limits["coil_abs_c"]:
+                reasons.append(f"{name}: sensed coil {speaker['sensed_c']:.1f} C above "
+                               f"{limits['coil_abs_c']:.0f} C")
+            if not R_MIN_OHM <= speaker["r_ohm"] <= R_MAX_OHM:
+                reasons.append(f"{name}: coil resistance {speaker['r_ohm']:.2f} ohm outside "
+                               f"{R_MIN_OHM}-{R_MAX_OHM}")
+    return reasons
+
+
+# ---- the kernel's own word: amplifier faults, the lease, amplifier temperatures ----
+
+CONTROL = re.compile(r"^numid=\d+,iface=\w+,name='([^']*)'.*\n(?:\s+;.*\n)*\s+: values=([^\n]*)$", re.M)
+
+
+def parse_controls(text):
+    """{control name: [values]} from `amixer contents`, numbers where they are numbers."""
+    found = {}
+    for name, values in CONTROL.findall(text):
+        items = []
+        for value in values.split(","):
+            value = value.strip()
+            items.append(int(value) if re.fullmatch(r"-?\d+", value) else value)
+        found[name] = items
+    return found
+
+
+# "<amp> Amp Fault Status" holds three numbers: the reports since the driver loaded (one bit each),
+# how many there were, and whether the amplifier's group was switched off.
+FAULT_WORDS = ("over temperature", "over current", "bad TDM clock", "limiter active",
+               "supply below the limiter's knee", "limiter at maximum attenuation", "brown-out hold",
+               "brown-out mute")
+HARD_FAULTS = 0b11   # over temperature, over current: the engine never grants again after one
+
+
+def fault_words(bits):
+    return ", ".join(word for bit, word in enumerate(FAULT_WORDS) if bits & (1 << bit))
+
+
+def amp_faults(controls):
+    """{amplifier: (bits, reports, group off), or None if unreadable} from the card's controls."""
+    found = {}
+    for name, values in controls.items():
+        if name.endswith(" Amp Fault Status"):
+            readable = len(values) == 3 and all(isinstance(v, int) for v in values)
+            found[name[:-len(" Amp Fault Status")]] = tuple(values) if readable else None
+    return found
+
+
+def kernel_reasons(controls, earlier=None):
+    """Stop reasons from the card's amplifier fault controls.
+
+    Always: an over-temperature or over-current report, or an amplifier group switched off. With
+    `earlier` (the controls when a sound stage began), also any report made since then, whatever
+    its kind. An older report of another kind, such as a clock report from the boot, does not
+    stop a stage: the engine treats it the same way.
+    """
+    reasons = []
+    faults = amp_faults(controls)
+    if not faults:
+        reasons.append("the card has no amplifier fault controls")
+    before = amp_faults(earlier or {})
+    for amp, values in sorted(faults.items()):
+        if values is None:
+            reasons.append(f"{amp}: fault status unreadable")
+            continue
+        bits, reports, group_off = values
+        hard = ([fault_words(bits & HARD_FAULTS)] if bits & HARD_FAULTS else []) \
+            + (["its group is switched off"] if group_off else [])
+        if hard:
+            reasons.append(f"{amp}: amplifier fault ({', '.join(hard)})")
+        old = before.get(amp)
+        if old and bits & ~old[0]:
+            reasons.append(f"{amp}: new amplifier report ({fault_words(bits & ~old[0])})")
+        elif old and reports > old[1]:
+            reasons.append(f"{amp}: {reports - old[1]} new amplifier report(s) ({fault_words(bits)})")
+    return reasons
+
+
+def kernel_notes(controls):
+    """Older amplifier reports that stop nothing, for the log."""
+    return [f"{amp}: {fault_words(values[0])} reported earlier in this boot ({values[1]} time(s)); not a stop"
+            for amp, values in sorted(amp_faults(controls).items())
+            if values and values[0] and not (values[0] & HARD_FAULTS or values[2])]
+
+
+def granted(controls):
+    """Whether the kernel reports the speaker lease granted (None: no such control)."""
+    values = controls.get("Speaker Protection")
+    return None if not values else bool(values[0])
+
+
+def read_controls(card=CARD):
+    result = subprocess.run(["amixer", "-c", card, "contents"], capture_output=True, text=True)
+    return parse_controls(result.stdout) if result.returncode == 0 else None
+
+
+def amp_temperatures(root="/sys/class/hwmon"):
+    """Die temperatures of the speaker amplifiers in C, from their own sensors."""
+    found = []
+    for device in sorted(Path(root).glob("hwmon*")):
+        try:
+            name = (device / "name").read_text().strip().lower()
+        except OSError:
+            continue
+        if not re.search(r"tas27|sn0127", name):
+            continue
+        for sensor in sorted(device.glob("temp*_input")):
+            try:
+                found.append(int(sensor.read_text()) / 1000)
+            except (OSError, ValueError):
+                pass
+    return found
+
+
+# ---- masks: what keeps the speakers locked ----
+
+def mask_state(etc="/etc/systemd"):
+    """{unit: True if masked} for every speaker unit, system and user."""
+    state = {}
+    for scope, units in (("system", SYSTEM_UNITS), ("user", USER_UNITS)):
+        for unit in units:
+            link = Path(etc, scope, unit)
+            state[unit] = link.is_symlink() and os.readlink(link) == "/dev/null"
+    return state
+
+
+# ---- the test signal: pink noise at a stated level, so a stage's loudness is known in advance ----
+
+def pink_noise(seconds, rms_dbfs, rate=48000, seed=1):
+    """Mono pink noise as 16-bit samples with the given RMS level (dB below full scale), peaks
+    held to 12 dB above that, and 50 ms fades. Deterministic for a seed."""
+    if not -60.0 <= rms_dbfs <= -6.0:
+        raise ValueError("level outside -60..-6 dBFS")
+    count = int(seconds * rate)
+    source = random.Random(seed)
+    b0 = b1 = b2 = b3 = b4 = b5 = b6 = 0.0
+    values = []
+    for _ in range(count):   # Paul Kellet's filter: -3 dB per octave from white noise
+        white = source.uniform(-1.0, 1.0)
+        b0 = 0.99886 * b0 + white * 0.0555179
+        b1 = 0.99332 * b1 + white * 0.0750759
+        b2 = 0.96900 * b2 + white * 0.1538520
+        b3 = 0.86650 * b3 + white * 0.3104856
+        b4 = 0.55000 * b4 + white * 0.5329522
+        b5 = -0.7616 * b5 - white * 0.0168980
+        values.append(b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362)
+        b6 = white * 0.115926
+    rms = math.sqrt(sum(v * v for v in values) / max(1, count))
+    target = 10 ** (rms_dbfs / 20)
+    scale = target / rms if rms else 0.0
+    ceiling = min(1.0, target * 4)
+    fade = min(count // 2, int(0.05 * rate))
+    samples = array.array("h")
+    for index, value in enumerate(values):
+        value = max(-ceiling, min(ceiling, value * scale))
+        if index < fade:
+            value *= index / fade
+        elif count - index <= fade:
+            value *= (count - index - 1) / fade
+        samples.append(int(round(value * 32767)))
+    return samples
+
+
+def write_wav(path, samples, rate=48000):
+    """Write mono samples as a stereo file with the same signal on both channels."""
+    stereo = array.array("h")
+    for sample in samples:
+        stereo.append(sample)
+        stereo.append(sample)
+    if sys.byteorder != "little":
+        stereo.byteswap()
+    with wave.open(str(path), "wb") as out:
+        out.setnchannels(2)
+        out.setsampwidth(2)
+        out.setframerate(rate)
+        out.writeframes(stereo.tobytes())
+
+
+# ---- commands ----
+
+def engine_page_path(uid=None):
+    return Path(f"/run/speakerguardd/{os.getuid() if uid is None else uid}/engine")
+
+
+def describe(page):
+    lines = []
+    record = page["record"]
+    if record is None:
+        return ["engine page present, no complete record yet"]
+    for index, speaker in enumerate(record["speakers"]):
+        name = SPEAKERS[index] if index < len(SPEAKERS) else f"channel {index}"
+        sensed = (f"sensed {speaker['sensed_c']:.1f} C, {speaker['r_ohm']:.2f} ohm" if speaker["sensed_fresh"]
+                  else "no fresh sense reading")
+        lines.append(f"  {name:15} model {speaker['model_c']:6.1f} C, magnet {speaker['magnet_c']:6.1f} C, "
+                     f"{speaker['power_w']:5.2f} W, gain {speaker['gain']:.3f}, {sensed}")
+    return lines
+
+
+def status():
+    masks = mask_state()
+    locked = [unit for unit, masked in masks.items() if masked]
+    print(f"Masks: {len(locked)} of {len(masks)} speaker units masked"
+          + ("" if len(locked) == len(masks) else "; unmasked: " + ", ".join(u for u, m in masks.items() if not m)))
+    controls = read_controls()
+    if controls is None:
+        print(f"Kernel: sound card {CARD} not found")
+    else:
+        lease = granted(controls)
+        print("Kernel: " + ("no Speaker Protection control (this kernel cannot unlock the speakers)" if lease is None
+                            else f"speaker lease {'GRANTED' if lease else 'not granted (amplifiers muted)'}"))
+        reasons = kernel_reasons(controls)
+        print("Amplifiers: " + ("no fault" if not reasons else "; ".join(reasons)))
+        for note in kernel_notes(controls):
+            print("  " + note)
+    listed = raw_speaker_outputs()
+    print("Desktop: " + ("no output on the amplifiers' raw device" if not listed
+                         else "a raw speaker output is listed (" + ", ".join(listed) + "); the kernel will not start it")
+          + ("" if Path(LOCK_MARKER).exists() else "; the marker that hides it is missing"))
+    temps = amp_temperatures()
+    print("Amplifier temperatures: " + (", ".join(f"{t:.0f} C" for t in temps) if temps else "no sensors found"))
+    active = subprocess.run(["systemctl", "is-active", SUPERVISOR], capture_output=True, text=True).stdout.strip()
+    print(f"Engine supervisor: {active or 'unknown'}")
+    try:
+        page = read_page(engine_page_path())
+    except PageError as error:
+        print(f"Engine telemetry: none ({error})")
+        return 0
+    age = (time.clock_gettime_ns(time.CLOCK_MONOTONIC) - page["mono_ns"]) / 1e9
+    words = health_words(page["health"])
+    print(f"Engine telemetry: {page['channels']} channels, last run {age:.1f} s ago, health "
+          + (", ".join(words) if words else "ok"))
+    for line in describe(page):
+        print(line)
+    return 0
+
+
+def watch(seconds):
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        try:
+            page = read_page(engine_page_path())
+            print(time.strftime("%H:%M:%S"), "health", ", ".join(health_words(page["health"])) or "ok")
+            for line in describe(page):
+                print(line)
+        except PageError as error:
+            print(time.strftime("%H:%M:%S"), f"no telemetry ({error})")
+        time.sleep(1.0)
+    return 0
+
+
+# ---- running the stages ----
+
+class Refused(Exception):
+    """A stage cannot go on; the message says why."""
+
+
+def sudo(*command, check=True, text_in=None):
+    result = subprocess.run(["sudo", "-n", *command], capture_output=True, text=True, input=text_in)
+    if check and result.returncode != 0:
+        raise Refused(f"{' '.join(command[:4])} failed: {(result.stderr or result.stdout).strip()[-300:]}")
+    return result
+
+
+class Run:
+    """One invocation: its result folder, its log and the stage record."""
+
+    def __init__(self, stage):
+        self.stage = stage
+        self.folder = Path.home() / time.strftime("ilinux-speaker-%Y%m%d")
+        self.folder.mkdir(exist_ok=True)
+        self.state_path = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}") / "ilinux-speaker.json"
+        self.user = os.environ.get("USER") or str(os.getuid())
+        self.unit = None
+
+    def save(self, name, text):
+        """Write one result file, without the hash the engine names this Mac by."""
+        for found in UNIT_FIELD.finditer(text):
+            self.unit = found.group(2)
+        text = UNIT_FIELD.sub(lambda found: found.group(1) + "<unit>", text)
+        if self.unit:
+            text = text.replace(self.unit, "<unit>")
+        (self.folder / name).write_text(text)
+
+    def say(self, text):
+        print(text, flush=True)
+        with (self.folder / "log.txt").open("a") as stream:
+            stream.write(f"{time.strftime('%H:%M:%S')} [{self.stage}] {text}\n")
+
+    def passed(self):
+        try:
+            return json.loads(self.state_path.read_text())
+        except (OSError, ValueError):
+            return {}
+
+    def record(self, result):
+        state = self.passed()
+        state[self.stage] = result
+        self.state_path.write_text(json.dumps(state) + "\n")
+
+    def forget(self, *stages):
+        state = self.passed()
+        if any(stage in state for stage in stages):
+            self.state_path.write_text(json.dumps({k: v for k, v in state.items() if k not in stages}) + "\n")
+
+    def need(self, stage):
+        if self.passed().get(stage) != "pass":
+            raise Refused(f"run `ilinux-speaker-test {stage}` first; it has not passed in this session")
+
+    def journal(self):
+        result = sudo("journalctl", "-b", "--no-pager", "-o", "short-monotonic", "-n", "400",
+                      "-u", "speakerguardd-v2*", "-u", "aurora-speaker-upgrade*", check=False)
+        self.save(f"journal-{self.stage}.txt", result.stdout)
+
+
+def unmask(run, system=(), user=()):
+    for unit in system:
+        sudo("systemctl", "unmask", unit)
+    for unit in user:
+        sudo("systemctl", "--global", "unmask", unit)
+    sudo("systemctl", "daemon-reload")
+    subprocess.run(["systemctl", "--user", "daemon-reload"], capture_output=True)
+    run.say("unmasked: " + ", ".join(list(system) + list(user)))
+
+
+def lock(run, why):
+    """Stop the engine and mask every speaker unit again. Safe to call at any time."""
+    sudo("systemctl", "stop", SUPERVISOR, check=False)
+    for unit in SYSTEM_UNITS:
+        sudo("systemctl", "mask", unit, check=False)
+    for unit in USER_UNITS:
+        sudo("systemctl", "--global", "mask", unit, check=False)
+    sudo("systemctl", "daemon-reload", check=False)
+    subprocess.run(["systemctl", "--user", "daemon-reload"], capture_output=True)
+    run.forget("arm", "quiet", "kill", "ladder")   # the supervisor is down: `arm` starts it again
+    run.say(f"engine stopped and all speaker units masked ({why})")
+
+
+def pipewire_nodes():
+    result = subprocess.run(["pw-dump"], capture_output=True, text=True)
+    try:
+        objects = json.loads(result.stdout) if result.returncode == 0 else []
+    except ValueError:
+        objects = []
+    return [o for o in objects if str(o.get("type", "")).endswith(":Node")]
+
+
+def raw_speaker_outputs():
+    """Desktop outputs that sit on the amplifiers' raw device. The kit and the engine leave none;
+    the engine's own node there is not one the desktop offers."""
+    names = []
+    for node in pipewire_nodes():
+        props = (node.get("info") or {}).get("props") or {}
+        path = str(props.get("api.alsa.path", "")).replace("CARD=", "").replace("DEV=", "")
+        name = str(props.get("node.name", ""))
+        if path == f"hw:{CARD},1" and not name.startswith("sgv2."):
+            names.append(name)
+    return names
+
+
+def sink_id():
+    for node in pipewire_nodes():
+        if ((node.get("info") or {}).get("props") or {}).get("node.name") == SINK:
+            return node.get("id")
+    return None
+
+
+def other_streams(own_pid=None):
+    """Names of playback streams that are running and are not this tool's."""
+    names = []
+    for node in pipewire_nodes():
+        info = node.get("info") or {}
+        props = info.get("props") or {}
+        if props.get("media.class") == "Stream/Output/Audio" and info.get("state") == "running" \
+                and props.get("application.process.id") != own_pid:
+            names.append(str(props.get("application.name") or props.get("node.name") or node.get("id")))
+    return names
+
+
+def set_sink(run, slider=None, mute=None):
+    node = sink_id()
+    if node is None:
+        raise Refused(f"the speaker sink {SINK} is not in PipeWire")
+    if mute is not None:
+        subprocess.run(["wpctl", "set-mute", str(node), "1" if mute else "0"], check=True, capture_output=True)
+    if slider is not None:
+        subprocess.run(["wpctl", "set-volume", str(node), f"{slider:.2f}"], check=True, capture_output=True)
+    run.say(f"speaker sink: {'muted' if mute else 'unmuted' if mute is not None else 'mute unchanged'}"
+            + ("" if slider is None else f", volume {slider:.0%}"))
+
+
+def require_card(run):
+    controls = read_controls()
+    if controls is None:
+        raise Refused(f"sound card {CARD} not found")
+    if granted(controls) is None:
+        raise Refused("this kernel has no Speaker Protection control, so the speakers cannot be unlocked")
+    reasons = kernel_reasons(controls)
+    if reasons:
+        raise Refused("amplifier fault before the stage: " + "; ".join(reasons))
+    for note in kernel_notes(controls):
+        run.say("note: " + note)
+    return controls
+
+
+def record_reasons(name):
+    """The reasons in one of the engine's own records (root only), or []."""
+    try:
+        record = json.loads(sudo("cat", f"{STATE}/{name}", check=False).stdout)
+    except ValueError:
+        return []
+    record = record.get("record", record) if isinstance(record, dict) else {}
+    return [str(reason) for reason in record.get("reasons") or []]
+
+
+def gate_says(question):
+    """The engine's own gate on `prepare` or `v2`, in its words."""
+    result = sudo(f"{LIBEXEC}/speakerguardd-gate", question, check=False)
+    lines = [line.split("speakerguardd-gate:", 1)[-1].strip() for line in result.stderr.splitlines() if line.strip()]
+    return "; ".join(lines) or "the gate gave no reason"
+
+
+def start_unit(unit, record, question):
+    """Start one of the engine's units. Its condition can skip it without an error, so the caller
+    checks the result; a failure is reported with the engine's own reasons."""
+    result = sudo("systemctl", "start", unit, check=False)
+    if result.returncode != 0:
+        reasons = record_reasons(record) or [gate_says(question)]
+        raise Refused(f"{unit} failed: " + "; ".join(reasons))
+
+
+def restore_image():
+    """The pinned restore image for the Lab's own firmware build, or None for the collector's own choice."""
+    try:
+        images = json.loads(Path(PIN).read_text()).get("restore_images", [])
+    except (OSError, ValueError):
+        return None
+    for image in images:
+        if image.get("build") == LAB_BUILD and str(image.get("url", "")).startswith("https://updates.cdn-apple.com/"):
+            return image["url"]
+    return None
+
+
+def adt_partition(proc="/proc/mtd"):
+    """Whether the boot chain's copy of this Mac's own device tree is there for the collector,
+    which reads the speaker calibration from it."""
+    try:
+        return any(line.split()[3:4] == ['"adt"'] for line in Path(proc).read_text().splitlines())
+    except OSError:
+        return False
+
+
+def stage_prepare(run, argv):
+    speaker_id = None
+    if argv[:1] == ["--speaker-id"] and len(argv) == 2 and argv[1].isdigit():
+        speaker_id = int(argv[1])
+    elif argv:
+        raise Refused("usage: ilinux-speaker-test prepare [--speaker-id N]")
+    require_card(run)
+    if not all(mask_state().values()) and not run.passed().get("prepare"):
+        raise Refused("some speaker units are already unmasked; run `ilinux-speaker-test off` first")
+    if sudo("test", "-e", BUNDLE, check=False).returncode != 0:
+        command = ["aurora-speaker-upgrade", "collect", "--out", BUNDLE]
+        url = restore_image()
+        if url:
+            command += ["--ipsw", url]
+        if speaker_id is not None:
+            # The boot chain did not say which speaker assembly this Mac has: the owner did.
+            chosen = Path(run.state_path.parent, "ilinux-speaker-id")
+            chosen.write_bytes(struct.pack(">I", speaker_id))
+            command += ["--chosen", str(chosen)]
+        if not adt_partition():
+            sudo("modprobe", "phram", check=False)   # the driver that shows the boot chain's copy
+            time.sleep(1.0)
+        if not adt_partition():
+            raise Refused('the boot chain\'s copy of this Mac\'s device tree is not there (no "adt" line in /proc/mtd), '
+                          "so the collector cannot read the speaker calibration")
+        run.say("fetching this model's tuning from Apple's restore image (about 26 MB) and this Mac's "
+                "calibration from its device tree...")
+        sudo("install", "-d", "-m", "0700", str(Path(BUNDLE).parent))
+        result = sudo(*command, check=False)
+        run.save("collect.txt", result.stdout + result.stderr)
+        if result.returncode != 0:
+            raise Refused("the collector refused (see collect.txt): " + (result.stderr or result.stdout).strip()[-400:]
+                          + "\nIf it could not tell the speaker ID, read it on macOS (ioreg -l | grep speakerID) and "
+                            "run: ilinux-speaker-test prepare --speaker-id N")
+    else:
+        run.say("tuning bundle already collected in this session")
+    sudo("install", "-d", "-m", "0755", "/etc/speakerguardd")
+    sudo("tee", "/etc/speakerguardd/provision.conf",
+         text_in=f"SGV2_BUNDLE={BUNDLE}\nSGV2_SEAT_USER={run.user}\n")
+    unmask(run, system=PREPARE_UNITS)
+    try:
+        start_unit("speakerguardd-v2-provision.service", "provision.json", "prepare")
+        if sudo("test", "-s", PARAMS, check=False).returncode != 0:
+            raise Refused("provisioning wrote no parameter blob: "
+                          + "; ".join(record_reasons("provision.json") or [gate_says("prepare")]))
+        start_unit("speakerguardd-v2-selfcheck.service", "selfcheck.json", "prepare")
+    finally:
+        run.save("provision.txt", sudo(f"{LIBEXEC}/speakerguardd-provision", "status", check=False).stdout)
+    if granted(read_controls() or {}):
+        raise Refused("the speaker lease is granted after a silent stage")
+    run.say("tuning compiled and the engine's quick checks passed; the speakers are still locked")
+
+
+def stage_switchtest(run, argv):
+    run.need("prepare")
+    require_card(run)
+    playing = other_streams()
+    if playing:
+        raise Refused("stop these first, the test needs the audio devices closed: " + ", ".join(playing))
+    unmask(run, system=SWITCHTEST_UNITS, user=USER_UNITS)
+    run.say("running the engine's silent wiring test (zero samples only); audio restarts once...")
+    start_unit("speakerguardd-v2-switchtest.service", "selfcheck.json", "prepare")
+    if sudo(f"{LIBEXEC}/speakerguardd-selfcheck", "check", "--params", PARAMS, check=False).returncode != 0:
+        raise Refused("the wiring test left no passing record: "
+                      + "; ".join(record_reasons("selfcheck.json") or ["see journal-switchtest.txt"]))
+    deadline = time.monotonic() + 30
+    while sink_id() is None:
+        if time.monotonic() > deadline:
+            raise Refused(f"the speaker sink {SINK} did not appear within 30 s")
+        time.sleep(0.5)
+    set_sink(run, slider=0.3, mute=True)
+    reasons = kernel_reasons(read_controls() or {})
+    if reasons:
+        raise Refused("; ".join(reasons))
+    run.say("wiring test passed; the speaker graph is loaded and muted, and nothing can play yet")
+
+
+def stage_arm(run, argv):
+    run.need("switchtest")
+    require_card(run)
+    playing = other_streams()
+    if playing:
+        raise Refused("stop these first, so that nothing plays when the engine starts: " + ", ".join(playing))
+    set_sink(run, slider=0.3, mute=True)
+    unmask(run, system=ENGINE_UNITS, user=USER_UNITS)
+    start_unit(SUPERVISOR, "selfcheck.json", "v2")
+    time.sleep(2.0)
+    if subprocess.run(["systemctl", "is-active", "--quiet", SUPERVISOR]).returncode != 0:
+        raise Refused("the supervisor is not running: " + gate_says("v2"))
+    if granted(read_controls() or {}):
+        raise Refused("the speaker lease is granted although nothing plays")
+    run.say("supervisor running, speakers muted, lease not granted: ready for the first sound")
+
+
+class Guard:
+    """Watches one sound stage. Any reason it finds stops the engine."""
+
+    def __init__(self, run, limits, name):
+        self.run, self.limits, self.name = run, limits, name
+        self.baseline, self.first_controls, self.reasons = None, read_controls(), []
+        self.saw_grant, self.peak, self.stale_since = False, {}, None
+        self.rows = (run.folder / f"telemetry-{name}.csv").open("a")
+        self.rows.write("t,lease,health," + ",".join(f"model{i},sensed{i},ohm{i},watt{i},gain{i}" for i in range(6)) + "\n")
+        self.last_controls = 0.0
+
+    def check(self, playing_for, patience=0.0):
+        """Reasons to stop now. playing_for: seconds the amplifiers have been wanted (the engine
+        wakes with the first stream, so it gets 2 s). patience: how long telemetry may be missing
+        or old before that is a reason; a continuous test signal allows none, and normal use
+        allows the engine's own wind-down between two sounds."""
+        now_ns = time.clock_gettime_ns(time.CLOCK_MONOTONIC)
+        reasons = []
+        page = None
+        problem = None
+        try:
+            page = read_page(engine_page_path())
+        except PageError as error:
+            problem = f"no engine telemetry ({error})"
+        if page is not None and now_ns - page["mono_ns"] > STALE_NS:
+            problem = f"engine telemetry is {(now_ns - page['mono_ns']) / 1e9:.1f} s old"
+            page = None
+        if problem is None or playing_for <= 2.0:
+            self.stale_since = None
+        else:
+            self.stale_since = self.stale_since or time.monotonic()
+            if time.monotonic() - self.stale_since >= patience:
+                reasons.append(problem)
+        if page is not None:
+            record = page["record"]
+            if record and self.baseline is None:
+                self.baseline = [s["model_c"] for s in record["speakers"]]
+            reasons += judge(page, now_ns, self.limits, self.baseline)
+            if record:
+                cells = []
+                for index, speaker in enumerate(record["speakers"][:6]):
+                    self.peak[index] = max(self.peak.get(index, -1e9), speaker["model_c"])
+                    cells += [f"{speaker['model_c']:.2f}", f"{speaker['sensed_c']:.2f}" if speaker["sensed_fresh"] else "",
+                              f"{speaker['r_ohm']:.3f}" if speaker["sensed_fresh"] else "", f"{speaker['power_w']:.3f}",
+                              f"{speaker['gain']:.4f}"]
+                self.rows.write(f"{time.time():.2f},{int(self.saw_grant)},{page['health']}," + ",".join(cells) + "\n")
+        if time.monotonic() - self.last_controls >= 1.0:
+            self.last_controls = time.monotonic()
+            controls = read_controls()
+            if controls is None:
+                reasons.append("the sound card's controls cannot be read")
+            else:
+                reasons += kernel_reasons(controls, self.first_controls)
+                self.saw_grant = self.saw_grant or bool(granted(controls))
+            hot = [t for t in amp_temperatures() if t > self.limits["amp_c"]]
+            if hot:
+                reasons.append(f"amplifier at {max(hot):.0f} C, limit {self.limits['amp_c']:.0f} C")
+        self.reasons = reasons
+        return reasons
+
+    def summary(self):
+        self.rows.close()
+        peaks = ", ".join(f"{SPEAKERS[i]} {self.peak[i]:.1f} C" for i in sorted(self.peak))
+        return f"lease granted while playing: {'yes' if self.saw_grant else 'NO'}; model peaks: {peaks or 'no telemetry'}"
+
+
+def play(run, level_db, slider, seconds, limits_name, name, half_way=None):
+    """Play pink noise under the guard. Returns the guard; raises Refused after stopping the engine."""
+    playing = other_streams()
+    if playing:
+        raise Refused("stop these first, so that only the test signal plays: " + ", ".join(playing))
+    path = Path(run.state_path.parent, f"ilinux-speaker-{name}.wav")
+    write_wav(path, pink_noise(seconds, level_db))
+    guard = Guard(run, LIMITS[limits_name], name)
+    set_sink(run, slider=slider, mute=False)
+    run.say(f"playing pink noise at {level_db:.0f} dBFS, volume {slider:.0%}, for {seconds} s...")
+    player = subprocess.Popen(["pw-cat", "--playback", "--target", SINK, str(path)],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    started = time.monotonic()
+    try:
+        while player.poll() is None:
+            elapsed = time.monotonic() - started
+            reasons = guard.check(elapsed)
+            if reasons:
+                player.kill()
+                lock(run, "guard: " + "; ".join(reasons))
+                run.record("stopped by the guard")
+                raise Refused("the guard stopped the engine: " + "; ".join(reasons))
+            if half_way and elapsed >= seconds / 2:
+                half_way()
+                half_way = None
+            if elapsed > seconds + 10:
+                player.kill()
+            time.sleep(0.2)
+    finally:
+        if player.poll() is None:
+            player.kill()
+        try:
+            set_sink(run, mute=True)
+        except (Refused, subprocess.CalledProcessError):
+            pass
+        path.unlink(missing_ok=True)
+    run.say(guard.summary())
+    if not guard.saw_grant:
+        raise Refused("the kernel never granted the lease, so nothing was played through the speakers")
+    return guard
+
+
+def lease_end():
+    """Seconds until the kernel reports the lease gone after a stream ended, or None."""
+    start = time.monotonic()
+    while time.monotonic() - start < LEASE_END_S:
+        if not granted(read_controls() or {}):
+            return time.monotonic() - start
+        time.sleep(0.5)
+    return None
+
+
+def stage_quiet(run, argv):
+    run.need("arm")
+    require_card(run)
+    level, slider, seconds, limits = QUIET
+    play(run, level, slider, seconds, limits, "quiet")
+    waited = lease_end()
+    if waited is None:
+        raise Refused(f"the lease is still granted {LEASE_END_S:.0f} s after the sound ended")
+    run.say(f"first signal passed: the lease came with the stream and went {waited:.0f} s after it "
+            "(the engine keeps the speakers up for about 5 s after the last sound)")
+
+
+def stage_kill(run, argv):
+    run.need("quiet")
+    require_card(run)
+    timing = {}
+
+    def kill():
+        pid = subprocess.run(["systemctl", "show", "-p", "MainPID", "--value", SUPERVISOR],
+                             capture_output=True, text=True).stdout.strip()
+        sudo("kill", "-9", pid)
+        start = time.monotonic()
+        while time.monotonic() - start < 2.0:
+            if granted(read_controls() or {}) is False:
+                timing["withdrawn_s"] = time.monotonic() - start
+                break
+        run.say("supervisor killed; lease withdrawn " + (f"within {timing['withdrawn_s'] * 1000:.0f} ms"
+                                                        if "withdrawn_s" in timing else "NOT within 2 s"))
+
+    play(run, QUIET[0], QUIET[1], 30, QUIET[3], "kill", half_way=kill)
+    if "withdrawn_s" not in timing:
+        lock(run, "the kernel did not withdraw the lease after the supervisor died")
+        raise Refused("the kernel did not withdraw the lease within 2 s of the supervisor's death")
+    run.say("kill test passed: without its owner the kernel took the speakers back")
+
+
+def stage_ladder(run, argv):
+    if argv not in ([], ["--full"]):
+        raise Refused("usage: ilinux-speaker-test ladder [--full]")
+    run.need("kill")
+    require_card(run)
+    for level, slider, seconds, limits in LADDER + (LADDER_FULL if argv else ()):
+        play(run, level, slider, seconds, limits, f"ladder{int(-level)}")
+        time.sleep(10.0)
+    run.say("ladder passed" + (" at full volume" if argv else "; `ladder --full` adds the full-volume minute"))
+
+
+def stage_on(run, argv):
+    run.need("ladder")
+    require_card(run)
+    guard = Guard(run, LIMITS["full"], "on")
+    set_sink(run, slider=0.3, mute=False)
+    run.say("speakers on at 30 %. This command watches them; Ctrl-C mutes and locks them again.")
+    try:
+        while True:
+            # Idle is normal here: the engine sleeps with no stream. It is judged while the kernel
+            # reports the lease granted, which is when the amplifiers are live.
+            reasons = guard.check(playing_for=10.0 if granted(read_controls() or {}) else 0.0, patience=LEASE_END_S)
+            if reasons:
+                lock(run, "guard: " + "; ".join(reasons))
+                raise Refused("the guard stopped the engine: " + "; ".join(reasons))
+            time.sleep(0.5)
+    except KeyboardInterrupt:
+        run.say(guard.summary())
+        stage_off(run, [])
+
+
+def refused_starts():
+    """How many speaker starts the kernel has refused since it loaded the sound driver, or None."""
+    result = sudo("find", "/sys/kernel/debug/asoc", "-maxdepth", "2", "-name", "speaker_starts_refused",
+                  "-exec", "cat", "{}", "+", check=False)
+    counts = [int(word) for word in result.stdout.split() if word.isdigit()]
+    return sum(counts) if counts else None
+
+
+def raw_start_verdict(returncode, message, before, after):
+    """("refused" | "accepted" | "unclear", a sentence) for one attempt to play on the raw speaker device."""
+    if returncode == 0:
+        return "accepted", "ACCEPTED"
+    if before is not None and after is not None and after > before:
+        return "refused", f"refused by the kernel (its count of refused speaker starts went from {before} to {after})"
+    if "not permitted" in message.lower():
+        return "refused", "refused by the kernel (operation not permitted)"
+    return "unclear", f"did not start, but not through the kernel's refusal ({message.strip()[-160:] or 'no message'})"
+
+
+def check_raw_playback(run):
+    """With the speakers locked, a second of silence sent straight to the amplifiers' device must
+    be refused by the kernel."""
+    for attempt in range(4):
+        before = refused_starts()
+        tried = subprocess.run(["aplay", "-q", "-D", f"hw:{CARD},1", "-f", "S24_LE", "-c", "6", "-r", "48000",
+                                "-d", "1", "/dev/zero"], capture_output=True, text=True)
+        verdict, sentence = raw_start_verdict(tried.returncode, tried.stderr or tried.stdout, before, refused_starts())
+        if verdict != "unclear" or "busy" not in (tried.stderr or "").lower() or attempt == 3:
+            break
+        time.sleep(2.0)   # the desktop's sound service is still looking at the card
+    run.say("raw playback of silence to the speaker device: " + sentence)
+    if verdict == "accepted":
+        raise Refused("the kernel accepted speaker playback with no engine running")
+    return verdict
+
+
+def stage_off(run, argv):
+    sudo("systemctl", "stop", SUPERVISOR, check=False)
+    sudo(f"{LIBEXEC}/speakerguardd-provision", "deactivate", "--graph-unit", USER_UNITS[0], check=False)
+    lock(run, "off")
+    # The engine took its marker with it. Put the kit's back and let the desktop's sound service
+    # read the card again, so that it shows no Speakers output, as after a boot.
+    sudo("systemd-tmpfiles", "--create", LOCK_TMPFILES, check=False)
+    subprocess.run(["systemctl", "--user", "restart", "wireplumber.service"], capture_output=True)
+    time.sleep(3.0)
+    controls = read_controls() or {}
+    if granted(controls):
+        raise Refused("the lease is still granted after the engine stopped")
+    check_raw_playback(run)
+    state = run.passed()
+    for stage in STAGES:
+        state.pop(stage, None)
+    run.state_path.write_text(json.dumps(state) + "\n")
+    run.say("speakers locked again" + ("" if Path(LOCK_MARKER).exists() else
+                                       "; the desktop may still list a Speakers output until the next boot"))
+
+
+def main(argv):
+    if argv == ["status"]:
+        return status()
+    if argv[:1] == ["watch"] and len(argv) <= 2:
+        try:
+            return watch(float(argv[1]) if len(argv) == 2 else 30.0)
+        except ValueError:
+            pass
+    stages = {"prepare": stage_prepare, "switchtest": stage_switchtest, "arm": stage_arm, "quiet": stage_quiet,
+              "kill": stage_kill, "ladder": stage_ladder, "on": stage_on, "off": stage_off}
+    if not argv or argv[0] not in stages:
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
+    if os.geteuid() == 0:
+        print("Run this as the desktop user, not as root; it uses sudo where it must.", file=sys.stderr)
+        return 2
+    run = Run(argv[0])
+    try:
+        stages[argv[0]](run, argv[1:])
+    except Refused as stop:
+        run.say(f"STOPPED: {stop}")
+        if argv[0] != "off":
+            lock(run, "the stage stopped")   # whatever went wrong, the engine does not stay up
+        if argv[0] in STAGES:
+            run.record("stopped")
+        run.journal()
+        return 1
+    except KeyboardInterrupt:
+        lock(run, "interrupted")
+        run.journal()
+        return 130
+    if argv[0] in STAGES:
+        run.record("pass")
+    run.journal()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -9,10 +9,17 @@ PS4='+VMSTEP ${LINENO}: '
 set -x
 
 test "$(cat /proc/1/comm)" = systemd
-# Kits v4-v7 run the exact-board kernel; kit v8 the Aurora testing-20261202.3 kernel.
+# Kits v4-v7 run the exact-board kernel; kits v8 and v9 the Aurora testing-20261202.3 kernel.
 case "$(uname -r)" in
     7.3.0-j716c-bringup-unified) stack=v7 ;;
     7.3.0-1-51-ARCH) stack=v8 ;;
+    *) exit 1 ;;
+esac
+# Kit v9 shares v8's kernel; the builder records which stack it built.
+recorded=$(cat /usr/share/ilinux/kit-stack)
+case "$stack:$recorded" in
+    v7:v7|v8:v8) ;;
+    v8:v9) stack=v9 ;;
     *) exit 1 ;;
 esac
 say "kernel $(uname -r), stack $stack"
@@ -101,7 +108,7 @@ test "$(systemctl is-active ilinux-pacman-keyring.service)" = active
 test -s /etc/pacman.d/gnupg/trustdb.gpg
 grep -q -E '^SigLevel *= *Required' /etc/pacman.conf
 say "pacman keyring initialized at boot"
-if [ "$stack" = v8 ]; then
+if [ "$stack" != v7 ]; then
     # Omarchy's Bluetooth menu opens bluetui, which the v8 root carries.
     test -x /usr/bin/bluetui
     say "bluetui present for Omarchy's Bluetooth menu"
@@ -115,7 +122,9 @@ for _ in $(seq 20); do [ -s /run/ilinux-cpu/thermal.json ] && break; sleep 0.5; 
 python3 -I -c 'import json; s = json.load(open("/run/ilinux-cpu/thermal.json"))
 assert s["cap_khz"] == 2100000 and s["requested_khz"] <= 2100000, s
 assert s["sensor"] is None and s["die_c"] is None and s["config"]["die_hard_c"] == 110.0, s
-print("VMCHECK thermal manager holds", s["cap_khz"] // 1000, "MHz without a sensor")'
+assert s["config"]["die_low_c"] == 102.0 and s["config"]["fan_assist"] is True, s
+assert s["fan_assist"]["status"] == "no settable fans" and not s["fan_assist"]["engaged"], s
+print("VMCHECK thermal manager holds", s["cap_khz"] // 1000, "MHz without a sensor; fan assist:", s["fan_assist"]["status"])'
 status=$(runuser -u omarchy -- /usr/local/bin/ilinux-cpu status)
 case "$status" in *"Thermal manager: hotspot unreadable, ceiling 2100 MHz"*) ;; *) exit 1 ;; esac
 systemctl stop ilinux-thermald.service
@@ -131,6 +140,72 @@ python3 -I -c 'import sys; sys.path.insert(0, "/usr/local/lib/ilinux/bench"); im
 ref = json.load(open("/usr/local/lib/ilinux/bench/macos-thermal-reference.json"))
 assert ref["fma-18t-300s"]["hotspot_max_c"] > 100 and ref["fma-1t-180s"]["gflops"] > 100, ref'
 say "thermal qualification refused without a sensor; macOS reference installed"
+# The power check needs the SMC's power channels, which this guest does not have: it says so and
+# writes nothing. Its macOS reference is installed.
+install -d -m 0700 -o omarchy -g "$(id -gn omarchy)" /run/ilinux-usb1-smoke-power
+if runuser -u omarchy -- env HOME=/run/ilinux-usb1-smoke-power /usr/local/bin/ilinux-power-check > /run/power.out 2>&1; then exit 1; fi
+grep -q 'No SMC power channels' /run/power.out
+test -z "$(ls -A /run/ilinux-usb1-smoke-power)"
+python3 -I -c 'import json; r = json.load(open("/usr/local/lib/ilinux/bench/macos-smc-power-reference.json"))
+assert len(r["keys"]) == 79 and 8 < r["keys"]["PSTR"]["mean"] < 12, r["keys"].get("PSTR")'
+say "power check refused without SMC power channels; macOS reference installed"
+# The notch switch needs the built-in panel; here it reports that it has none and changes nothing.
+if runuser -u omarchy -- /usr/local/bin/ilinux-notch > /run/notch.out 2>&1; then exit 1; fi
+grep -q 'Notch: no control in this kernel' /run/notch.out
+if runuser -u omarchy -- /usr/local/bin/ilinux-notch hidden > /run/notch.out 2>&1; then exit 1; fi
+grep -q 'no notch control' /run/notch.out
+# Omarchy's bar reads the camera housing's height from here.
+python3 -I -c 'import json; c = json.load(open("/usr/share/omarchy-platform/display-cutouts.json"))
+assert c == {"panels": [{"connector": "eDP", "width": 3456, "height": 2234, "top": 64}]}, c'
+test "$(stat -c '%U:%a' /usr/share/omarchy-platform /usr/share/omarchy-platform/display-cutouts.json | paste -sd' ')" = "root:755 root:644"
+say "notch switch reports no panel; cutout file for the bar installed"
+if [ "$stack" = v9 ]; then
+    # The camera's sensor tuning (in the firmware checksum list above) starts with the word the
+    # kernel's camera driver checks.
+    test "$(od -An -tx1 -N4 /usr/lib/firmware/apple/isp_2224_01XX.dat | tr -d ' \n')" = 22240106
+    test "$(stat -c %s /usr/lib/firmware/apple/isp_2224_01XX.dat)" = 28660
+    # The audio profiles for this Mac's two sound cards, root-owned, beside the stock ones.
+    ucm=/usr/share/alsa/ucm2/conf.d
+    test -s "$ucm/macaudio/MacBook Pro J716.conf"
+    test -s "$ucm/aop_audio/MacBook Pro J716 High-Power Audio Interface.conf"
+    grep -q 'cs42l84' "$ucm/macaudio/MacBook Pro J716.conf"
+    test "$(find "$ucm/macaudio" "$ucm/aop_audio" "$ucm/apple_dcp" "$ucm/t8140-aop-audio" -printf '%U:%m\n' | sort -u | paste -sd' ')" = "0:644 0:755"
+    test "$(find "$ucm/macaudio" "$ucm/aop_audio" "$ucm/apple_dcp" "$ucm/t8140-aop-audio" -type f | wc -l)" = 74
+    test -s /usr/share/licenses/alsa-ucm-conf-aurora/LICENSE
+    test -s "$ucm/HDA-Intel/HDA-Intel.conf"
+    say "v9: camera tuning and the audio profiles for both sound cards installed"
+    # Speakers stay locked: the base root (job 104) masks every speaker unit, system and user; the
+    # staged test reports that and refuses to start without the sound card; the engine has no
+    # state and no process; the add-on's marker and sound-service rules keep the raw speaker
+    # output out of the desktop.
+    for unit in aurora-speaker-upgrade.service speakerguardd-v2-provision.service speakerguardd-v2-seat.path \
+                speakerguardd-v2-seat.service speakerguardd-v2-selfcheck.service speakerguardd-v2-sleep.service \
+                speakerguardd-v2-switchtest.service speakerguardd-v2.service; do
+        test "$(systemctl is-enabled "$unit" || true)" = masked
+        test "$(readlink "/etc/systemd/system/$unit")" = /dev/null
+    done
+    for unit in speakerguardd-v2-graph.service speakerguardd-v2-session.service; do
+        test "$(systemctl --global is-enabled "$unit" || true)" = masked
+        test "$(readlink "/etc/systemd/user/$unit")" = /dev/null
+    done
+    test -z "$(pgrep -a speakerguard || true)"
+    test ! -e /var/lib/aurora-speaker-upgrade && test ! -e /var/lib/speakerguardd && test ! -e /etc/speakerguardd
+    test "$(stat -c '%U:%a' /run/speakerguardd-graph/speakerguardd-owns-speakers)" = root:644
+    test "$(stat -c '%U:%a' /etc/wireplumber/wireplumber.conf.d/59-ilinux-speakers-locked.conf)" = root:644
+    runuser -u omarchy -- /usr/local/bin/ilinux-speaker-test status > /run/speaker.out 2>&1
+    grep -q 'Masks: 10 of 10 speaker units masked' /run/speaker.out
+    if runuser -u omarchy -- /usr/local/bin/ilinux-speaker-test prepare > /run/speaker.out 2>&1; then exit 1; fi
+    grep -q 'sound card AppleJ716 not found' /run/speaker.out
+    test ! -e /var/lib/aurora-speaker-upgrade && test ! -e /var/lib/speakerguardd
+    test "$(readlink /etc/systemd/system/speakerguardd-v2.service /etc/systemd/system/speakerguardd-v2-provision.service | sort -u)" = /dev/null
+    # The packages job 104 installed, and what the engine and its collector load.
+    pipewire --version | grep -q '1\.6\.11'
+    test "$(pacman -Q speakerguardd-v2 aurora-speaker-upgrade spandsp | awk '{print $2}' | paste -sd' ')" = "1.0.0alpha.2-20 0.1-0.36 3.1.1-1"
+    python3 -c "from cryptography.hazmat.primitives.ciphers.aead import AESGCM; import ctypes; ctypes.CDLL('liblzfse.so')"
+    grep -q -F '<https://aurora-silicon.org/lv2/sgv2#6ch-vi>' /usr/lib/lv2/sgv2.lv2/manifest.ttl
+    python3 -c "import ctypes; ctypes.CDLL('/usr/lib/lv2/sgv2.lv2/libsgv2_lv2.so').lv2_descriptor"
+    say "v9: speakers locked: 10 of 10 speaker units masked, and the staged test refuses without the sound card"
+fi
 # The kernel parses the idle switch of the WFI kit. This guest is not a J716c, so it refuses it.
 if grep -q -w 'j716c.wfi=probe' /proc/cmdline; then
     kernel_log=$(journalctl -k -b -o cat --no-pager)
@@ -230,5 +305,9 @@ grep -q 'Internal SSD *OK' /run/ilinux-usb1-smoke/report
 grep -q 'Thermal manager *FAIL *no SoC hotspot sensor, so the CPU stays at the safe ceiling; ceiling 2100 MHz' /run/ilinux-usb1-smoke/report
 grep -q -E '^CPU idle +OK +WFI \(no idle=nop' /run/ilinux-usb1-smoke/report
 grep -q -E '[0-9]+ OK, [0-9]+ not OK' /run/ilinux-usb1-smoke/report
+grep -q -E '^Notch +FAIL +no notch switch' /run/ilinux-usb1-smoke/report
+grep -q -E '^HDMI +FAIL +no HDMI connector' /run/ilinux-usb1-smoke/report
+grep -q -E '^Power readings +FAIL +0 SMC power channels' /run/ilinux-usb1-smoke/report
+grep -q -E '^Camera tuning +FAIL +the camera driver has not named its sensor' /run/ilinux-usb1-smoke/report
 if grep -q -i -E 'serial|([0-9a-f]{2}:){5}[0-9a-f]{2}' /run/ilinux-usb1-smoke/ilinux-hw-report.txt; then exit 1; fi
 echo ILINUX_USB1_OMARCHY_VM_PASS

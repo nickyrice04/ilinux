@@ -1,5 +1,33 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M5 — Kit v9: power, fans, notch, audio, speakers, camera, keyboard light and HDMI, for M1 review, December 3
+
+Offline only. Kit v9 keeps v8's kernel and Stage 2 on a new base root: job 104, 2,870,527,497 B,
+`a4aeeb4c…2a1f`. It is v8's root plus the speaker protection engine with every unit masked,
+Aurora's PipeWire 1.6.11 and the audio profiles. M1 needs this base and the two kits.
+
+- **Why:** the v8 session drew about 22 W more than macOS in every phase. Its fans reached 3,454
+  RPM against macOS's 5,657 (18-thread FMA 88.6%). Wired headphones stayed silent, there was no
+  keyboard light or HDMI, and fullscreen video ran under the camera housing.
+- **Power:** the tree adds the other 76 SMC power keys macOS reads (79 channels).
+  `ilinux-power-check` compares them with a new macOS reference (9.6 W in desktop use).
+- **Fans:** `ilinux-thermald` drives the fans from 92 °C toward 100 °C, modelled on macOS's
+  measured curve. In a model of the macOS run the hotspot peaks at 105.8 °C. **Not verified:**
+  whether this SMC accepts manual fan mode.
+- **Notch:** a 64-row cutout file levels Omarchy's bar with the housing. `ilinux-notch follow`
+  (opt-in) keeps fullscreen windows below it.
+- **Keyboard light and HDMI:** the PWM controller and a `pwm-leds` node. The first external
+  display engine also takes the HDMI port (ATC3 as its DP PHY, AOP pin 14 hotplug, the two SMC
+  power commands macOS writes) and keeps its USB-C routes, as in every M1–M4 MacBook Pro tree.
+- **Speakers (speaker session):** the community's speakerguardd 2 runs macOS's own protection
+  on this Mac's tuning and calibration. Everything is locked by default. Only
+  `ilinux-speaker-test`, stage by stage with its own guard, unlocks it. Its first stage fetches
+  about 26 MB of tuning from Apple during the session.
+- **Camera:** the IMX958 tuning, copied privately from macOS's camera daemon.
+
+VM: both kits pass on the v9 base, with no failed unit; all ten speaker units masked, the staged test refuses without the sound card, the new packages and the engine's plugin load. Tests: 89 image-tool, 22 sender, 37 speaker-test. Sender code unchanged; profile table gains a v9 base. No boot, Recovery, policy or Lab change.
+Evidence: native/boot/26b131-usb1-omarchy-kit-v9.md.
+
 ### M1 — v8 Macintosh HD handoff, December 2
 
 The owner reports return to macOS after v8. The M5 agent owns the follow-up

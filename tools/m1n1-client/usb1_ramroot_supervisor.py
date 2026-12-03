@@ -53,6 +53,10 @@ BASE = Payload("build/usb1-omarchy-m1/omarchy-base.cpio.zst", 2819350337,
 # testing-20261202.3 kernel's modules and Mesa. Kits v4-v7 keep BASE.
 BASE_V8 = Payload("build/usb1-omarchy-m1/omarchy-base-v8.cpio.zst", 2857166061,
                   "74bc8d69b5172b59423edaf9fdf302445645b249a6e5dc9117e4a708cf1253dd")
+# Kit v9 runs on job 104's root (virtualization/jobs/104-j716c-v9-speaker-root): v8's root with
+# the speaker protection engine (every unit masked), Aurora's PipeWire and the audio profiles.
+BASE_V9 = Payload("build/usb1-omarchy-m1/omarchy-base-v9.cpio.zst", 2870527497,
+                  "a4aeeb4c7a732c1c5b1d36d2d867e7f4558fc01ef8619886aa03d4f90b952a1f")
 PROFILES = {
     # The GPU and the internal panel are handed to Linux. Kit v7: the CPU thermal manager, the
     # thermal qualification and the GPU report, with v6's command line (idle cores spin).
@@ -77,6 +81,15 @@ PROFILES = {
     "framebuffer-v8": Profile(Payload("build/usb1-omarchy-m1/omarchy-kit-v8-framebuffer.bin", 50863039,
                                       "4ac48d4dfd6c853cc2f358881da5fa91eca7281322d511e9fa699cc730e029c7"),
                               BASE_V8, 17729390),
+    # Kit v9: v8's kernel and Stage 2 on the v9 base root, with SMC power channels, the keyboard
+    # light and HDMI in the device tree, the fan assist, the notch switch, camera tuning and the
+    # staged speaker test.
+    "desktop-v9": Profile(Payload("build/usb1-omarchy-m1/omarchy-kit-v9.bin", 50993389,
+                                  "d5f570973de1edc344d244e65c46883817d7556eeb6894b5f40e4ca85dc9c599"),
+                          BASE_V9, 17734532),
+    "framebuffer-v9": Profile(Payload("build/usb1-omarchy-m1/omarchy-kit-v9-framebuffer.bin", 50993389,
+                                      "45fdf0b0709fae8ed17355cade7b496b81e0001098bff51edbfa5c991d1b04b3"),
+                              BASE_V9, 17734532),
 }
 OMARCHY = PROFILES["desktop"]
 

@@ -43,6 +43,8 @@ wifi_report = load_script("ilinux_wifi_report", HERE / "overlay-root/usr/local/b
 thermald = load_script("ilinux_thermald", HERE / "overlay-root/usr/local/lib/ilinux/thermald")
 thermal_qual = load_script("ilinux_thermal_qual", HERE / "overlay-root/usr/local/bin/ilinux-thermal-qual")
 desktop_defaults = load_script("ilinux_desktop_defaults", HERE / "overlay-root/usr/local/lib/ilinux/desktop-defaults")
+power_check = load_script("ilinux_power_check", HERE / "overlay-root/usr/local/bin/ilinux-power-check")
+notch_tool = load_script("ilinux_notch", HERE / "overlay-root/usr/local/bin/ilinux-notch")
 _spec = importlib.util.spec_from_file_location("thermal_summary", ROOT / "benchmarks/thermal_summary.py")
 thermal_summary = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(thermal_summary)
@@ -731,7 +733,9 @@ class ThermalManager(unittest.TestCase):
         self.assertEqual(self.ladder[-1], 4608000)
 
     def test_limits_follow_the_macos_measurement(self):
-        self.assertEqual((self.cfg["die_high_c"], self.cfg["die_low_c"], self.cfg["die_hard_c"]), (106.0, 100.0, 110.0))
+        self.assertEqual((self.cfg["die_high_c"], self.cfg["die_low_c"], self.cfg["die_hard_c"]), (106.0, 102.0, 110.0))
+        # The fan assist holds the hotspot below the point where the ceiling may rise again.
+        self.assertLess(self.cfg["fan_setpoint_c"], self.cfg["die_low_c"])
         self.assertEqual(json.loads((HERE / "overlay-root/etc/ilinux/thermal.json").read_text()), thermald.DEFAULTS)
         reference = json.loads((ROOT / "benchmarks/results/macos-2026-12-02-thermal/reference.json").read_text())
         peak = reference["fma-18t-300s"]["hotspot_max_c"]
@@ -958,6 +962,450 @@ class IdleReport(unittest.TestCase):
             self.assertIn(message, report)
         self.assertIn('early_param("j716c.wfi", setup_j716c_wfi_probe);', idle)
         self.assertIn("j716c.wfi=probe", build_kit.EXTRA_BOOTARGS)
+
+
+# ---- kit v9 ----
+
+class FanAssist(unittest.TestCase):
+    """The fan assist in ilinux-thermald, against this Mac's fan ranges (SMC F0Mn/F0Mx, F1Mn/F1Mx)."""
+    cfg = dict(thermald.DEFAULTS)
+    MINS, MAXES = [1350, 1350], [5349, 5777]
+
+    def decide(self, t, engaged=False, level=0.0, calm=0, floor=0.0, actual=(0, 0)):
+        return thermald.fan_decide(t, engaged, level, calm, floor, self.cfg, self.MINS, self.MAXES, list(actual))
+
+    def test_engages_where_macos_does_from_each_fans_minimum(self):
+        self.assertEqual(self.decide(91.9), (False, 0.0, 0, 0.0, None))
+        engaged, level, _, floor, event = self.decide(92.0)
+        self.assertEqual((engaged, event, level), (True, "engage", floor))
+        # macOS's first targets in the reference run: 1350 and 1458 RPM.
+        self.assertEqual(thermald.fan_targets(level, self.MINS, self.MAXES), [1350, 1458])
+
+    def test_taking_over_never_slows_the_fans(self):
+        _, level, _, floor, _ = self.decide(95.0, actual=(3000, 3300))
+        targets = thermald.fan_targets(level, self.MINS, self.MAXES)
+        self.assertGreaterEqual(targets[0], 3000)
+        self.assertGreaterEqual(targets[1], 3300)
+        self.assertEqual(self.decide(40.0, True, level, 0, floor)[1], floor)  # not below that while engaged
+
+    def test_the_target_follows_the_hotspot_within_its_limits(self):
+        def change(t, level=0.5):
+            return (self.decide(t, True, level, 0, 0.25)[1] - level) * self.MAXES[0]
+        self.assertAlmostEqual(change(101.0), self.cfg["fan_gain_rpm_per_c"])
+        self.assertAlmostEqual(change(109.0), self.cfg["fan_rise_rpm_s"])
+        self.assertAlmostEqual(change(95.0), -self.cfg["fan_fall_rpm_s"])
+        self.assertEqual(change(self.cfg["fan_setpoint_c"]), 0.0)
+        self.assertEqual(self.decide(108.0, True, 0.99, 0, 0.25)[1], 1.0)  # never above the maximum
+
+    def test_the_hard_limit_means_full_speed(self):
+        self.assertEqual(self.decide(110.0, True, 0.3, 0, 0.25)[1], 1.0)
+        self.assertEqual(self.decide(111.0)[1], 1.0)
+        self.assertEqual(thermald.fan_targets(1.0, self.MINS, self.MAXES), self.MAXES)
+
+    def test_hands_back_after_a_calm_spell_at_the_minimum(self):
+        floor = 1350 / 5349
+        state = (True, floor, 0, floor)
+        for _ in range(self.cfg["fan_release_s"] - 1):
+            *state, event = self.decide(50.0, *state)
+            self.assertTrue(state[0])
+            self.assertIsNone(event)
+        self.assertEqual(self.decide(50.0, *state), (False, 0.0, 0, 0.0, "release"))
+        self.assertTrue(self.decide(50.0, True, 0.6, 40, floor)[0])  # not while still above the minimum
+        self.assertEqual(self.decide(86.0, True, floor, 29, floor)[2], 0)  # a warm second starts over
+
+    def test_a_lost_sensor_hands_the_fans_back(self):
+        self.assertEqual(self.decide(None, True, 0.7, 3, 0.25), (False, 0.0, 0, 0.0, "release-sensor"))
+        self.assertEqual(self.decide(None), (False, 0.0, 0, 0.0, None))
+
+    def test_in_a_model_of_the_macos_run_the_hotspot_stays_below_the_throttle(self):
+        """Two-node model fitted to the macOS reference: die 0.6 K/W above a 80 J/K sink, fans
+        0.3 + rpm/4000 * 2.48 W/K. With macOS's pace the model peaks at about 110 C, like macOS."""
+        def run(cfg):
+            sink, die, state, rpm, peak, above = 40.0, 40.0, (False, 0.0, 0, 0.0), [0, 0], 0.0, 0
+            for second in range(520):
+                power = 75.0 if second < 400 else 8.0
+                die += (sink + 0.6 * power - die) * 0.45
+                *state, _ = thermald.fan_decide(die, *state, cfg, self.MINS, self.MAXES, rpm)
+                targets = thermald.fan_targets(state[1], self.MINS, self.MAXES) if state[0] else [0, 0]
+                rpm = [r + max(-300, min(300, t - r)) if state[0] else max(0, r - 50) for r, t in zip(rpm, targets)]
+                sink += (power - (0.3 + rpm[0] / 4000 * 2.48) * (sink - 30)) / 80.0
+                if second < 400:
+                    peak, above = max(peak, die), above + (die > cfg["die_high_c"])
+            return peak, above, die, state[0]
+        peak, above, end, engaged = run(self.cfg)
+        self.assertLess(peak, self.cfg["die_high_c"])
+        self.assertEqual(above, 0)
+        self.assertFalse(engaged)  # handed back after the load
+        macos_pace = dict(self.cfg, fan_setpoint_c=102.0, fan_rise_rpm_s=47.0, fan_fall_rpm_s=42.0)
+        self.assertGreater(run(macos_pace)[0], 108.0)
+
+    def fake_fans(self, base):
+        hw = Path(base) / "hwmon3"
+        hw.mkdir()
+        for index, (low, top) in enumerate(zip(self.MINS, self.MAXES), start=1):
+            for part, value in (("min", low), ("max", top), ("input", 0), ("target", 0)):
+                (hw / f"fan{index}_{part}").write_text(f"{value}\n")
+        return hw
+
+    def test_the_assist_sets_targets_and_hands_them_back(self):
+        with tempfile.TemporaryDirectory() as base:
+            hw = self.fake_fans(base)
+            assist = thermald.FanAssist()
+            assist.channels = [hw / "fan1", hw / "fan2"]
+            targets = lambda: [(hw / f"fan{i}_target").read_text() for i in (1, 2)]
+            self.assertIsNone(assist.step(80.0, self.cfg))
+            self.assertEqual(assist.state()["status"], "idle")
+            self.assertEqual(assist.step(93.0, self.cfg), "engage")
+            self.assertEqual(targets(), ["1350", "1458"])
+            assist.step(104.0, self.cfg)
+            self.assertEqual(targets(), [str(1350 + 160), str(round((1350 + 160) / 5349 * 5777))])
+            self.assertEqual(assist.state()["engagements"], 1)
+            self.assertEqual(assist.step(104.0, dict(self.cfg, fan_assist=False)), "release-config")
+            self.assertEqual(targets(), ["0", "0"])
+            self.assertEqual(assist.state()["status"], "off")
+
+    def test_a_refused_target_leaves_the_fans_with_the_firmware_for_the_run(self):
+        with tempfile.TemporaryDirectory() as base:
+            hw = self.fake_fans(base)
+            (hw / "fan2_target").unlink()
+            (hw / "fan2_target").mkdir()  # writing it fails
+            assist = thermald.FanAssist()
+            assist.channels = [hw / "fan1", hw / "fan2"]
+            self.assertEqual(assist.step(95.0, self.cfg), "unavailable")
+            self.assertTrue(assist.state()["status"].startswith("unavailable"))
+            self.assertEqual((hw / "fan1_target").read_text(), "0")
+            self.assertIsNone(assist.step(108.0, self.cfg))
+            self.assertFalse(assist.state()["engaged"])
+
+    def test_settings_of_the_wrong_kind_are_ignored(self):
+        with tempfile.TemporaryDirectory() as base:
+            path = Path(base) / "thermal.json"
+            path.write_text(json.dumps({"fan_assist": "yes", "fan_setpoint_c": True, "die_high_c": 105,
+                                        "fan_rise_rpm_s": 200.0, "unknown": 1}))
+            with patch.object(thermald, "CONFIG", path):
+                cfg = thermald.config()
+        self.assertIs(cfg["fan_assist"], True)
+        self.assertEqual((cfg["fan_setpoint_c"], cfg["die_high_c"], cfg["fan_rise_rpm_s"]), (100.0, 105, 200.0))
+        self.assertNotIn("unknown", cfg)
+
+    def test_every_stop_hands_the_fans_back(self):
+        with patch.object(thermald, "policies", return_value=[]), \
+                patch.object(thermald, "release_fans") as release:
+            thermald.restore_safe()
+        release.assert_called_once_with()
+        source = (HERE / "overlay-root/usr/local/lib/ilinux/thermald").read_text()
+        self.assertIn('"fan_assist": assist.state()', source)
+
+
+class DeviceTreeV9(unittest.TestCase):
+    """Kit v9: v8's tree with every SMC power key macOS reads, and the keyboard light."""
+
+    def setUp(self):
+        if not desktop_dt.V8_REFERENCE.is_file():
+            self.skipTest("private v8 reference tree not on this machine")
+        self.source = desktop_dt.V8_REFERENCE.read_bytes()
+        if hashlib.sha256(self.source).hexdigest() != desktop_dt.V8_REFERENCE_SHA256:
+            self.skipTest("v8 reference tree differs from its pin")
+
+    def nodes(self, data):
+        root, _, _ = desktop_dt.fdt.parse(data)
+        return dict(desktop_dt.fdt.walk(root))
+
+    def test_power_channels_are_the_keys_macos_reads(self):
+        tree, report = desktop_dt.transform_v9(self.source)
+        after = self.nodes(tree)
+        prefix = desktop_dt.V9_HWMON + "/power-"
+        keys = [desktop_dt.fdt.text(after[p].props["apple,key-id"])[0] for p in after if p.startswith(prefix)]
+        reference = json.loads((ROOT / "benchmarks/results/macos-2026-12-02-smc-power/reference.json").read_text())
+        self.assertEqual(len(keys), 79)
+        self.assertEqual(set(keys), set(reference["keys"]))
+        self.assertTrue({"PHPB", "PZT0"}.isdisjoint(keys))
+        self.assertEqual(after[prefix + "PDBR"].props["label"], b"SMC PDBR\0")
+        self.assertEqual(after[prefix + "PMVR"].props["label"], b"3.8 V Rail Power\0")
+        self.assertEqual(after[prefix + "PSTR"].props["label"], b"Total System Power\0")
+        self.assertEqual((report["power_channels"], report["power_channels_added"]), (79, 76))
+
+    def test_the_keyboard_light_matches_the_sibling_trees(self):
+        tree, report = desktop_dt.transform_v9(self.source)
+        after = self.nodes(tree)
+        pwm = after[desktop_dt.V9_PWM]
+        handle = struct.unpack(">I", pwm.props["phandle"])[0]
+        self.assertEqual(pwm.props["status"], b"okay\0")
+        handles = [struct.unpack(">I", n.props["phandle"])[0] for n in after.values() if "phandle" in n.props]
+        self.assertEqual(len(handles), len(set(handles)))
+        led = after["/led-controller/led-0"].props
+        self.assertEqual(led["pwms"], struct.pack(">3I", handle, 0, 40000))
+        self.assertEqual(report["keyboard_light"]["period_ns"], 40000)
+        dtbs = desktop_dt.V8_REFERENCE.parent
+        for sibling in ("t6050-j714c.dtb", "t6050-j716s.dtb"):
+            if not (dtbs / sibling).is_file():
+                continue
+            theirs = self.nodes((dtbs / sibling).read_bytes())
+            self.assertEqual(theirs["/led-controller"].props, after["/led-controller"].props)
+            mine, other = dict(led), dict(theirs["/led-controller/led-0"].props)
+            self.assertEqual(mine.pop("pwms")[4:], other.pop("pwms")[4:])
+            self.assertEqual(mine, other)
+
+    def test_nothing_else_changes_from_v8(self):
+        tree, _ = desktop_dt.transform_v9(self.source)
+        v8_tree, _ = desktop_dt.transform_v8(self.source)
+        before, after = self.nodes(v8_tree), self.nodes(tree)
+        changed = sorted(p for p in before if before[p].props != after[p].props)
+        self.assertEqual(changed, sorted([desktop_dt.V9_PWM, desktop_dt.V9_HDMI_PHY, desktop_dt.V9_HDMI_XBAR,
+                                          desktop_dt.V9_HDMI_DCP]))
+        added = [p for p in after if p not in before]
+        self.assertEqual(len(added), 78)
+        for path in desktop_dt.V8_DISABLED:
+            self.assertEqual(after[path].props["status"], desktop_dt.DISABLED)
+
+    def test_hdmi_follows_the_macbook_pro_pattern_with_this_macs_wiring(self):
+        tree, report = desktop_dt.transform_v9(self.source)
+        before, after = self.nodes(self.source), self.nodes(tree)
+        handles = {struct.unpack(">I", n.props["phandle"])[0]: p for p, n in after.items() if "phandle" in n.props}
+        dcp = after[desktop_dt.V9_HDMI_DCP].props
+        text = desktop_dt.fdt.text
+        # The M1-M4 MacBook Pro layout: the fixed HDMI output first, the Type-C routes after it.
+        self.assertEqual(text(dcp["phy-names"]), ["dp-phy", "typec0", "typec1", "typec2"])
+        self.assertEqual(text(dcp["mux-control-names"])[0], "dp-xbar")
+        self.assertEqual(text(dcp["mux-control-names"])[1:], text(before[desktop_dt.V9_HDMI_DCP].props["mux-control-names"]))
+        self.assertEqual(text(dcp["apple,connector-type"]), ["HDMI-A"])
+        self.assertEqual((dcp["apple,dptx-phy"], dcp["mux-index"]), (desktop_dt.u32(3), desktop_dt.u32(0)))
+        phys = desktop_dt.cells(dcp["phys"])
+        self.assertEqual(handles[phys[0]], desktop_dt.V9_HDMI_PHY)
+        self.assertEqual(handles[desktop_dt.cells(dcp["mux-controls"])[0]], desktop_dt.V9_HDMI_XBAR)
+        # This Mac's wiring, from macOS's dp2hdmi-gpio0: hotplug on AOP pin 14, power from the SMC
+        # output commands macOS writes, which are entries 1 and 0 of the tree's own table.
+        hpd = desktop_dt.cells(dcp["hdmi-hpd-gpios"])
+        self.assertEqual((handles[hpd[0]], hpd[1:]), (desktop_dt.V9_HDMI_HPD_PINCTRL, [14, 0]))
+        commands = desktop_dt.cells(after[desktop_dt.V9_SMC_GPIO].props["apple,output-commands"])
+        for name, entry, words in (("hdmi-pwren-gpios", 1, (0x000F0000, 0x00800000)),
+                                   ("dp2hdmi-pwren-gpios", 0, (0x001A0000, 0))):
+            gpio = desktop_dt.cells(dcp[name])
+            self.assertEqual((handles[gpio[0]], gpio[1:]), (desktop_dt.V9_SMC_GPIO, [entry, 0]))
+            self.assertEqual(tuple(commands[2 * entry:2 * entry + 2]), words)
+        # ATC3 as a DisplayPort-only PHY, as the T6050 K-series trees describe it.
+        phy = after[desktop_dt.V9_HDMI_PHY].props
+        self.assertEqual(text(phy["compatible"]), ["apple,t6050-dp-phy"])
+        self.assertEqual(text(phy["reg-names"]), list(desktop_dt.V9_HDMI_PHY_BANKS))
+        self.assertEqual(text(phy["power-domain-names"]), list(desktop_dt.V9_HDMI_PHY_DOMAINS))
+        self.assertEqual((phy["#phy-cells"], phy["apple,port-index"], phy["status"]),
+                         (desktop_dt.u32(0), desktop_dt.u32(3), b"okay\0"))
+        self.assertEqual([after[handles[h]].props.get("label") for h in desktop_dt.cells(phy["power-domains"])],
+                         [b"atc3_usb_aon\0", b"atc3_common\0", b"atc3_phymxwrap\0"])
+        old_regs = before[desktop_dt.V9_HDMI_PHY].props
+        banks = text(old_regs["reg-names"])
+        expected = b"".join(old_regs["reg"][16 * banks.index(b):16 * banks.index(b) + 16] for b in desktop_dt.V9_HDMI_PHY_BANKS)
+        self.assertEqual(phy["reg"], expected)
+        self.assertEqual(after[desktop_dt.V9_HDMI_XBAR].props["status"], b"okay\0")
+        self.assertEqual(report["hdmi"]["dptx_phy"], 3)
+        # The other engine keeps its Type-C routes, so USB-C displays still have one of their own.
+        other = after["/soc@200000000/dcp@302e00000"].props
+        self.assertEqual(other, before["/soc@200000000/dcp@302e00000"].props)
+
+    def test_a_tree_with_a_light_or_new_power_keys_is_refused(self):
+        root, reservations, boot = desktop_dt.fdt.parse(self.source)
+        dict(desktop_dt.fdt.walk(root))[desktop_dt.V9_PWM].props["status"] = b"okay\0"
+        with self.assertRaisesRegex(ValueError, "keyboard light controller"):
+            desktop_dt.transform_v9(desktop_dt.fdt.encode(root, reservations, boot))
+        root, reservations, boot = desktop_dt.fdt.parse(self.source)
+        hwmon = dict(desktop_dt.fdt.walk(root))[desktop_dt.V9_HWMON]
+        hwmon.children.append(desktop_dt.fdt.Node("power-PDBR", {"apple,key-id": b"PDBR\0", "label": b"x\0"}))
+        with self.assertRaisesRegex(ValueError, "power channels changed"):
+            desktop_dt.transform_v9(desktop_dt.fdt.encode(root, reservations, boot))
+        # HDMI is wired only into the expected engine, and only with macOS's SMC commands.
+        root, reservations, boot = desktop_dt.fdt.parse(self.source)
+        nodes = dict(desktop_dt.fdt.walk(root))
+        nodes[desktop_dt.V9_HDMI_DCP].props["apple,connector-type"] = b"HDMI-A\0"
+        with self.assertRaisesRegex(ValueError, "first external display engine"):
+            desktop_dt.transform_v9(desktop_dt.fdt.encode(root, reservations, boot))
+        root, reservations, boot = desktop_dt.fdt.parse(self.source)
+        smc = dict(desktop_dt.fdt.walk(root))[desktop_dt.V9_SMC_GPIO]
+        table = desktop_dt.cells(smc.props["apple,output-commands"])
+        smc.props["apple,output-commands"] = struct.pack(">%dI" % len(table), *(table[2:4] + table[0:2] + table[4:]))
+        with self.assertRaisesRegex(ValueError, "SMC output command differs"):
+            desktop_dt.transform_v9(desktop_dt.fdt.encode(root, reservations, boot))
+
+    def test_built_v9_kits_carry_this_tree(self):
+        tree, _ = desktop_dt.transform_v9(self.source)
+        for graphics, directory in (("accelerated", "usb1-omarchy-kit-v9"),
+                                    ("framebuffer", "usb1-omarchy-kit-v9-framebuffer")):
+            manifest = ROOT / "build" / directory / "manifest.json"
+            if not manifest.is_file():
+                self.skipTest("private v9 kits not on this machine")
+            record = json.loads(manifest.read_text())
+            self.assertEqual((record["stack"], record["graphics"]), ("v9", graphics))
+            self.assertEqual(record["device_tree"]["sha256"], hashlib.sha256(tree).hexdigest())
+            path, size, digest = build_kit.V8_STAGE2[graphics]
+            kit = (manifest.parent / "omarchy-kit.bin").read_bytes()
+            self.assertEqual(hashlib.sha256(kit[:size]).hexdigest(), digest)
+            self.assertEqual(kit[size:size + len(tree)], tree)
+            self.assertEqual(record["bootargs"], build_kit.command_line((), "v9"))
+            self.assertEqual(record["kernel_release"], build_kit.V8_RELEASE)
+
+
+class StackV9(unittest.TestCase):
+    def addon(self, stack):
+        with tempfile.TemporaryDirectory() as base:
+            firmware = Path(base)
+            for source in build_kit.firmware_files(stack).values():
+                (firmware / source).parent.mkdir(parents=True, exist_ok=True)
+                (firmware / source).write_bytes(b"x")
+            return build_kit.addon_entries(firmware, stack)
+
+    def test_camera_tuning_speaker_lock_and_the_stack_record(self):
+        entries = {name: (mode, data) for name, mode, data in self.addon("v9")}
+        self.assertEqual(entries["usr/share/ilinux/kit-stack"][1], b"v9\n")
+        self.assertIn("usr/lib/firmware/apple/isp_2224_01XX.dat", entries)
+        # The audio profiles are a package in job 104's base root, so the add-on carries none.
+        self.assertFalse([n for n in entries if n.startswith("usr/share/alsa/") or "alsa-ucm-conf-aurora" in n])
+        tmpfiles = "etc/tmpfiles.d/ilinux-speakers-locked.conf"
+        rules = "etc/wireplumber/wireplumber.conf.d/59-ilinux-speakers-locked.conf"
+        for name in (tmpfiles, rules):
+            self.assertEqual(entries[name][0], stat.S_IFREG | 0o644)
+        self.assertIn(b"/run/speakerguardd-graph/speakerguardd-owns-speakers", entries[tmpfiles][1])
+        self.assertIn(b"hw:AppleJ716,1", entries[rules][1])
+        self.assertIn(b"api.acp.disable-pro-audio = true", entries[rules][1])
+        for name in ("etc/wireplumber", "etc/wireplumber/wireplumber.conf.d"):
+            self.assertEqual(entries[name][0], stat.S_IFDIR | 0o755)
+        v8 = {name: data for name, _, data in self.addon("v8")}
+        self.assertEqual(v8["usr/share/ilinux/kit-stack"], b"v8\n")
+        self.assertFalse([n for n in v8 if n.endswith(".dat")])
+
+    def test_v9_boots_like_v8_on_its_own_base(self):
+        self.assertEqual(build_kit.command_line((), "v9"), build_kit.command_line((), "v8"))
+        with self.assertRaisesRegex(ValueError, "stack v9"):
+            build_kit.command_line(["j716c.wfi=probe"], "v9")
+        self.assertEqual(build_kit.replaced("v9"), build_kit.replaced("v8"))
+        self.assertEqual(build_kit.base_directories("v9"), build_kit.base_directories("v8"))
+        self.assertNotEqual(build_kit.V9_BASE_SHA256, build_kit.V8_BASE_SHA256)
+        self.assertTrue((ROOT / "virtualization/jobs/104-j716c-v9-speaker-root").is_dir())
+        self.assertIn("build/j716c-v9-speaker-root-v4/", build_kit.V9_BASE.as_posix())
+
+    def test_v9_addon_fits_the_v9_base_listing(self):
+        listing = ROOT / "build/usb1-omarchy-v9-base-listing.txt"
+        firmware = ROOT / "build/usb1-omarchy-firmware-v2"
+        if not listing.is_file() or not firmware.is_dir():
+            self.skipTest("private v9 base listing or firmware v2 not on this machine")
+        found = build_kit.base_listing(listing.read_text())
+        build_kit.check_against_base(build_kit.addon_entries(firmware, "v9"), found, "v9")
+        # The base itself carries this Mac's audio profiles and masks every speaker unit.
+        self.assertEqual(found.get("usr/share/alsa/ucm2/conf.d/macaudio/MacBook Pro J716.conf"), "-")
+        masks = [name for name, kind in found.items() if kind == "l" and (
+            name.startswith("etc/systemd/system/speakerguardd-v2") or name.startswith("etc/systemd/user/speakerguardd-v2")
+            or name == "etc/systemd/system/aurora-speaker-upgrade.service")]
+        self.assertEqual(len(masks), 10)
+
+
+class CameraTuning(unittest.TestCase):
+    MAGIC, SIZE = firmware.CAMERA_MAGIC, firmware.CAMERA_BYTES
+
+    def daemon(self, copies=2, size=None, at=0x1000, tamper=False):
+        length = size or self.SIZE
+        block = struct.pack(">I", self.MAGIC) + (bytes(range(1, 256)) * (length // 255 + 1))[:length - 4]
+        data = bytearray(b"\xaa" * at)
+        for index in range(copies):
+            data += block if not (tamper and index) else block[:-1] + b"\x01"
+            data += bytes(-len(data) % 0x1000) + struct.pack(">I", 0x19220201) + bytes(0xffc)
+        return bytes(data)
+
+    def test_one_block_per_slice_agreeing(self):
+        block, info = firmware.camera_setfile(self.daemon())
+        self.assertEqual((len(block), info["copies"], block[:4]), (self.SIZE, 2, struct.pack(">I", self.MAGIC)))
+
+    def test_refusals(self):
+        with self.assertRaisesRegex(firmware.Refused, "no tuning block"):
+            firmware.camera_setfile(b"\0" * 0x4000)
+        with self.assertRaisesRegex(firmware.Refused, "unaligned"):
+            firmware.camera_setfile(self.daemon(at=0x1004))
+        with self.assertRaisesRegex(firmware.Refused, "disagree"):
+            firmware.camera_setfile(self.daemon(tamper=True))
+        with self.assertRaisesRegex(firmware.Refused, "longer than expected"):
+            firmware.camera_setfile(self.daemon(size=self.SIZE + 8))
+
+    def test_the_private_file_matches_the_kernels_table(self):
+        receipt = ROOT / "build/usb1-omarchy-firmware-v2/receipt.json"
+        if not receipt.is_file():
+            self.skipTest("private firmware v2 not on this machine")
+        record = json.loads(receipt.read_text())["files"]["apple/isp_2224_01XX.dat"]
+        self.assertEqual((record["bytes"], record["magic"]), (self.SIZE, f"0x{self.MAGIC:08x}"))
+        self.assertEqual(build_kit.V9_FIRMWARE_FILES["usr/lib/firmware/apple/isp_2224_01XX.dat"],
+                         firmware.OUTPUTS["camera"])
+
+
+class PowerCheck(unittest.TestCase):
+    def test_phase_means_skip_the_settling_seconds(self):
+        rows = [{"label": "baseline", "power_w": {"PSTR": v, "PDBR": 1.0}} for v in (40.0, 30.0, 20.0, 22.0)]
+        means = power_check.means(rows, "baseline")
+        self.assertEqual(means, {"PSTR": 21.0, "PDBR": 1.0})
+
+    def test_summary_ranks_the_excess_over_macos(self):
+        macos = {"PSTR": {"mean": 9.6}, "PDBR": {"mean": 2.2}, "PPSM": {"mean": 2.7}}
+        results = {"baseline": {"PSTR": 31.0, "PDBR": 2.4, "PPSM": 12.0, "PX00": 3.0},
+                   "backlight": {"10%": {"PSTR": 29.5, "PDBR": 0.6, "PPSM": 12.0}}}
+        text = power_check.summary_text(results, macos)
+        lines = text.splitlines()
+        self.assertIn("Total system power (PSTR): 31.00 W; macOS 9.60 W", lines[0])
+        ranked = [line.split()[0] for line in lines if line.startswith("  P")][:3]
+        self.assertEqual(ranked, ["PPSM", "PX00", "PDBR"])
+        self.assertIn("(-1.50 vs baseline)", text)
+        self.assertIn("PDBR -1.80", text)
+
+    def test_refuses_without_power_channels_or_with_unknown_options(self):
+        with patch.object(power_check, "power_channels", return_value={}):
+            self.assertEqual(power_check.main([]), 1)
+        self.assertEqual(power_check.main(["--everything"]), 2)
+
+    def test_registered_with_its_macos_reference(self):
+        self.assertEqual(build_kit.PUBLIC_FILES["usr/local/bin/ilinux-power-check"], 0o755)
+        source, mode, pin = build_kit.BENCH_FILES[build_kit.BENCH_DIR + "/macos-smc-power-reference.json"]
+        self.assertEqual((mode, pin), (0o644, None))
+        self.assertEqual(len(json.loads(source.read_text())["keys"]), 79)
+
+
+class SpeakerLock(unittest.TestCase):
+    def test_the_staged_test_is_a_command_and_nothing_starts_the_speakers(self):
+        self.assertEqual(build_kit.PUBLIC_FILES["usr/local/bin/ilinux-speaker-test"], 0o755)
+        self.assertEqual(build_kit.PUBLIC_FILES["etc/tmpfiles.d/ilinux-speakers-locked.conf"], 0o644)
+        self.assertEqual(build_kit.PUBLIC_FILES["etc/wireplumber/wireplumber.conf.d/59-ilinux-speakers-locked.conf"], 0o644)
+        # No unit or link of the add-on starts a speaker unit; the base root masks them all.
+        self.assertFalse([name for name in build_kit.LINKS if "speaker" in name])
+        self.assertFalse([name for name in build_kit.PUBLIC_FILES if "speaker" in name and name.startswith("etc/systemd")])
+
+
+class Notch(unittest.TestCase):
+    MONITORS = [{"name": "eDP-1", "width": 3456, "height": 2234, "scale": 2.0, "activeWorkspace": {"id": 3}}]
+
+    def hypr(self, clients):
+        return lambda what: {"monitors": self.MONITORS, "clients": clients}[what]
+
+    def test_only_true_fullscreen_on_the_panels_workspace_hides_the_notch(self):
+        cases = (([{"workspace": {"id": 3}, "fullscreen": 2}], True),
+                 ([{"workspace": {"id": 3}, "fullscreen": 1}], False),  # maximised: the bar stays
+                 ([{"workspace": {"id": 4}, "fullscreen": 2}], False),
+                 ([], False))
+        for clients, expected in cases:
+            with patch.object(notch_tool, "hypr_json", self.hypr(clients)):
+                self.assertIs(notch_tool.fullscreen_on_panel(), expected)
+
+    def test_without_the_kernel_switch_nothing_is_written(self):
+        with patch.object(notch_tool, "attribute", return_value=None), \
+                patch.object(notch_tool, "panel_monitor", return_value=None), \
+                patch.object(notch_tool.subprocess, "run") as run:
+            self.assertEqual(notch_tool.main([]), 1)
+            self.assertEqual(notch_tool.main(["hidden"]), 1)
+            self.assertEqual(notch_tool.main(["sideways"]), 2)
+        run.assert_not_called()
+
+    def test_the_bar_floor_is_macos_safe_area(self):
+        cutouts = json.loads((HERE / "overlay-root/usr/share/omarchy-platform/display-cutouts.json").read_text())
+        panel = cutouts["panels"][0]
+        self.assertEqual((panel["connector"], panel["width"], panel["height"]), ("eDP", 3456, 2234))
+        # macOS on this Mac: safe area top inset 32 pt at 2x; the bar's floor at scale 2 is the same 32.
+        self.assertEqual(panel["top"], 32 * 2)
+        self.assertEqual(-(-panel["top"] * 1728 // panel["width"]), 32)
+        self.assertIn("usr/share/omarchy-platform", build_kit.NEW_DIRECTORIES)
+        self.assertEqual(build_kit.PUBLIC_FILES["usr/share/omarchy-platform/display-cutouts.json"], 0o644)
+        self.assertEqual(build_kit.PUBLIC_FILES["usr/local/bin/ilinux-notch"], 0o755)
 
 
 if __name__ == "__main__":

@@ -8,9 +8,11 @@ Two minutes idle, then the CPU ceiling goes up in steps under 40 s of 18-thread 
 (3.0, 3.5, 4.0 GHz, then full). After that come the macOS reference phases at full speed
 (benchmarks/macos/run_thermal_reference.sh): one thread for 180 s, a two-minute cool, 18
 threads for 300 s, then three minutes to cool. Once a second it logs the SoC hotspot (TCMb),
-both fans, total system power, each cluster's clock and the thermal manager's ceiling, with
-the macOS keys. Each load also reports its total FMA rate every second, so a slowdown shows
-when it starts. ilinux-thermald does the throttling. This stops all load if the hotspot passes
+both fans, total system power, each cluster's clock, the thermal manager's ceiling and its fan
+assist's targets, with the macOS keys. Each load also reports its total FMA rate every second,
+so a slowdown shows when it starts. ilinux-thermald does the throttling and the fan assist (kit
+v9; set "fan_assist": false in /etc/ilinux/thermal.json to compare with the firmware's own fan
+curve). This stops all load if the hotspot passes
 the manager's hard limit by 2 C. The safe ceiling is restored at the end, whatever happens.
 
 Results are written as they arrive, and the summary after every phase. A stop signal (TERM,
@@ -93,6 +95,9 @@ class Logger(threading.Thread):
             try:
                 state = json.loads(read(STATE, "{}"))
                 row["cap_mhz"] = state.get("cap_khz", 0) // 1000
+                assist = state.get("fan_assist") or {}
+                row["fan_assist"] = assist.get("status")
+                row["fan_targets_rpm"] = assist.get("targets_rpm") or None
             except ValueError:
                 pass
             with self.out.open("a") as stream:

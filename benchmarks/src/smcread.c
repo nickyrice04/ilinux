@@ -4,6 +4,7 @@
 //
 //   clang -O2 smcread.c -o smcread -framework IOKit
 //   smcread [-i ms] [-n samples] [-l label] KEY [KEY ...]      e.g. smcread -n 1 TCMb F0Ac F1Ac PSTR
+//   smcread -L PREFIX      list every key that starts with PREFIX, with its type and value
 //
 // Keys of type flt (float), sp78/sp87 (signed fixed point), fpe2 (unsigned 14.2), ui8/ui16/ui32
 // and si8/si16 are decoded; others print null. Writes nothing to the SMC.
@@ -15,7 +16,7 @@
 #include <time.h>
 #include <unistd.h>
 
-enum { SELECTOR = 2, CMD_READ = 5, CMD_INFO = 9 };
+enum { SELECTOR = 2, CMD_READ = 5, CMD_INDEX = 8, CMD_INFO = 9 };
 
 typedef struct {
     uint32_t key;
@@ -64,22 +65,62 @@ static int read_key(io_connect_t c, const char *name, double *value) {
     return 0;
 }
 
+// The four-character name of the key at `index` (0 on success).
+static int key_at(io_connect_t c, uint32_t index, char name[5]) {
+    smc_message in = {0}, out;
+    in.command = CMD_INDEX;
+    in.data32 = index;
+    if (call(c, &in, &out)) return -1;
+    for (int i = 0; i < 4; i++) name[i] = (char)(out.key >> (24 - 8 * i));
+    name[4] = 0;
+    return 0;
+}
+
+// Every key that starts with `prefix`: name, type and decoded value (null if not decoded).
+static int list_keys(io_connect_t c, const char *prefix) {
+    double count;
+    if (read_key(c, "#KEY", &count) || count <= 0 || count > 100000) return -1;
+    size_t n = strlen(prefix);
+    for (uint32_t i = 0; i < (uint32_t)count; i++) {
+        char name[5];
+        if (key_at(c, i, name) || strncmp(name, prefix, n)) continue;
+        smc_message in = {0}, out;
+        in.key = fourcc(name);
+        in.command = CMD_INFO;
+        char type[5] = "????";
+        if (!call(c, &in, &out))
+            for (int b = 0; b < 4; b++) type[b] = (char)(out.info.type >> (24 - 8 * b));
+        double v;
+        if (read_key(c, name, &v) == 0) printf("{\"key\":\"%s\",\"type\":\"%s\",\"value\":%.3f}\n", name, type, v);
+        else printf("{\"key\":\"%s\",\"type\":\"%s\",\"value\":null}\n", name, type);
+    }
+    return 0;
+}
+
 int main(int argc, char **argv) {
     int interval = 1000, samples = 1, first = 1;
     const char *label = "";
+    const char *list = NULL;
     while (first < argc && argv[first][0] == '-') {
-        if (!strcmp(argv[first], "-i") && first + 1 < argc) interval = atoi(argv[++first]);
+        if (!strcmp(argv[first], "-L") && first + 1 < argc) list = argv[++first];
+        else if (!strcmp(argv[first], "-i") && first + 1 < argc) interval = atoi(argv[++first]);
         else if (!strcmp(argv[first], "-n") && first + 1 < argc) samples = atoi(argv[++first]);
         else if (!strcmp(argv[first], "-l") && first + 1 < argc) label = argv[++first];
-        else { fprintf(stderr, "usage: smcread [-i ms] [-n samples] [-l label] KEY...\n"); return 2; }
+        else { fprintf(stderr, "usage: smcread [-i ms] [-n samples] [-l label] KEY... | smcread -L PREFIX\n"); return 2; }
         first++;
     }
-    if (first >= argc) { fprintf(stderr, "smcread: no keys\n"); return 2; }
+    if (first >= argc && !list) { fprintf(stderr, "smcread: no keys\n"); return 2; }
     io_service_t service = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("AppleSMC"));
     io_connect_t c;
     if (!service || IOServiceOpen(service, mach_task_self(), 0, &c) != KERN_SUCCESS) {
         fprintf(stderr, "smcread: cannot open AppleSMC\n");
         return 1;
+    }
+    if (list) {
+        int rc = list_keys(c, list);
+        IOServiceClose(c);
+        IOObjectRelease(service);
+        return rc ? 1 : 0;
     }
     for (int n = 0; samples <= 0 || n < samples; n++) {
         struct timespec ts; clock_gettime(CLOCK_REALTIME, &ts);

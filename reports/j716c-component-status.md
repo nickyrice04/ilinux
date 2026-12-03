@@ -7,9 +7,12 @@ the macOS thermal reference behind [kit v7](../native/boot/26b131-usb1-omarchy-k
 Wi-Fi row includes the v6 [connection](../native/boot/26b131-usb1-omarchy-v6-native-m1-2026-12-02-result.md)
 and [network measurements](../native/boot/26b131-usb1-omarchy-v6-network-m1-2026-12-02.md).
 The CPU, idle, GPU, fan, brightness and Bluetooth rows include the
-[v7 session](../native/boot/26b131-usb1-omarchy-v7-wfi-native-m1-2026-12-02-result.md). Rows marked
+[v7 session](../native/boot/26b131-usb1-omarchy-v7-wfi-native-m1-2026-12-02-result.md). The CPU, GPU,
+panel, brightness, HDMI, audio, camera, power, fan and measurement rows include the
+[v8 session](../native/boot/26b131-usb1-omarchy-v8-m1-2026-12-02-result.md). Rows marked
 "In kit v8, not booted" describe hardware that [kit v8](../native/boot/26b131-usb1-omarchy-kit-v8.md)
-enables for the first time.
+enables for the first time; rows naming kit v9 describe what
+[kit v9](../native/boot/26b131-usb1-omarchy-kit-v9.md) adds.
 
 The spreadsheet is [`j716c-component-status.csv`](j716c-component-status.csv). GitHub shows it
 as a searchable table, and Numbers or Excel open it directly. It has one row for each major

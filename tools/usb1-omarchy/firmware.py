@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Build the two firmware files the J716c kernel requests, from this Mac's own restore bundle.
+"""Build the firmware files the J716c kernel requests, from this Mac's own macOS files.
 
     apple/centauri/j716c-ftab.bin   N1 Wi-Fi and Bluetooth: Apple's FTAB with the board's
                                     global Image4 manifest stored as its ticket
     apple/tpmtfw-j716c.bin          trackpad: the multi-touch image as an "HIDF" file
+    apple/isp_2224_01XX.dat         camera: the IMX958 sensor tuning ("setfile") the kernel's
+                                    camera driver loads, copied out of macOS's camera daemon
 
-Inputs are plain files of the macOS 27.2.1 (26B131) restore bundle that macOS keeps on the
-Preboot volume. Nothing is downloaded and nothing on the Mac is changed. The outputs are
-Apple firmware: they are written only under the ignored build directory and must never be
-committed or published. Only sizes, counts and tag names are printed.
+The first two come from plain files of the macOS 27.2.1 (26B131) restore bundle that macOS
+keeps on the Preboot volume; the third from /usr/sbin/appleh16camerad of the running macOS.
+Nothing is downloaded and nothing on the Mac is changed. The outputs are Apple firmware and
+data: they are written only under the ignored build directory and must never be committed or
+published. Only sizes, counts and tag names are printed.
 
 The FTAB ticket method was published by rolotrealanis98 (m5pro-linux) and is also carried by
 betizzel/omarchy-m5. The HIDF container and its serialization are the ones asahi-installer's
@@ -31,7 +34,12 @@ DEVICE_CLASS = "j716cap"
 FTAB_MEMBER = "Firmware/t2026macG1/Release/ftab.bin"
 MANIFEST_MEMBER = "centauri/centauri.j716cap.im4m"
 MULTITOUCH_MEMBER = "Firmware/J716c_Multitouch.im4p"
-OUTPUTS = {"n1": "apple/centauri/j716c-ftab.bin", "trackpad": "apple/tpmtfw-j716c.bin"}
+OUTPUTS = {"n1": "apple/centauri/j716c-ftab.bin", "trackpad": "apple/tpmtfw-j716c.bin",
+           "camera": "apple/isp_2224_01XX.dat"}
+CAMERA_DAEMON = Path("/usr/sbin/appleh16camerad")
+# The kernel's camera driver (isp_setfiles in drivers/media/platform/apple/isp/isp-cam.c of Linux
+# 9177b2d474f8) loads this file for the IMX958 and checks its first word and its length.
+CAMERA_MAGIC, CAMERA_BYTES = 0x22240106, 0x6ff4
 
 
 class Refused(Exception):
@@ -306,6 +314,26 @@ def build_trackpad(im4p):
                   "patch_offset": struct.unpack_from("<I", data, 16)[0]}
 
 
+# ---- camera: a sensor tuning block inside macOS's camera daemon ----
+
+def camera_setfile(data, magic=CAMERA_MAGIC, size=CAMERA_BYTES):
+    """The tuning block that starts with @magic. The daemon carries one copy per architecture
+    slice; every copy must start on a 4 KiB boundary, agree byte for byte, and be followed only
+    by zero padding up to the next 4 KiB boundary, where the next sensor's block starts."""
+    pattern, offsets, start = struct.pack(">I", magic), [], 0
+    while (found := data.find(pattern, start)) >= 0:
+        offsets.append(found)
+        start = found + 1
+    require(offsets, "camera daemon: no tuning block for this sensor")
+    require(all(offset % 0x1000 == 0 for offset in offsets), "camera daemon: unaligned tuning block")
+    blocks = {data[offset:offset + size] for offset in offsets}
+    require(len(blocks) == 1 and len(next(iter(blocks))) == size, "camera daemon: copies disagree or are cut short")
+    for offset in offsets:
+        end = offset + size
+        require(not any(data[end:(end + 0xfff) & ~0xfff]), "camera daemon: tuning block longer than expected")
+    return next(iter(blocks)), {"copies": len(offsets), "magic": f"0x{magic:08x}"}
+
+
 # ---- this Mac's restore bundle ----
 
 def restore_bundle(preboot=PREBOOT):
@@ -328,7 +356,7 @@ def read_member(bundle, member, limit):
     return path.read_bytes()
 
 
-def collect(output, preboot=PREBOOT):
+def collect(output, preboot=PREBOOT, camera_daemon=CAMERA_DAEMON):
     output = output.resolve()
     require(output.parent == ROOT / "build" and not output.exists(), "choose a new directory directly under build/")
     bundle = restore_bundle(preboot)
@@ -338,9 +366,14 @@ def collect(output, preboot=PREBOOT):
     n1, n1_info = build_n1(read_member(bundle, FTAB_MEMBER, 64 << 20),
                            read_member(bundle, MANIFEST_MEMBER, 1 << 20), manifest)
     trackpad, trackpad_info = build_trackpad(read_member(bundle, MULTITOUCH_MEMBER, 16 << 20))
-    receipt = {"schema": "ilinux-j716c-firmware-v1", "build": BUILD, "private": True, "files": {}}
+    require(camera_daemon.is_file() and 0 < camera_daemon.stat().st_size <= 64 << 20, "camera daemon missing")
+    camera, camera_info = camera_setfile(camera_daemon.read_bytes())
+    with (Path("/System/Library/CoreServices/SystemVersion.plist")).open("rb") as stream:
+        camera_info["macos_build"] = plistlib.load(stream).get("ProductBuildVersion")
+    receipt = {"schema": "ilinux-j716c-firmware-v2", "build": BUILD, "private": True, "files": {}}
     output.mkdir(mode=0o700)
-    for key, data, info in (("n1", n1, n1_info), ("trackpad", trackpad, trackpad_info)):
+    for key, data, info in (("n1", n1, n1_info), ("trackpad", trackpad, trackpad_info),
+                            ("camera", camera, camera_info)):
         path = output / OUTPUTS[key]
         path.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
         with path.open("xb") as stream:
