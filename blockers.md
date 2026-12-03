@@ -1,5 +1,12 @@
 # Blockers
 
+### M1 — first v9 desktop report, December 3
+
+The v9 boot used simple-framebuffer. Panel backlight, notch switch and
+HDMI connector were absent. Ethernet failed by owner report, with link
+state and adapter detection pending. SSD dry-run output is pending.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 SSD kit handed off to M5, December 3
 
 USB1 v9 transfer is complete. Native desktop and SSD visibility remain

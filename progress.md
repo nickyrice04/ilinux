@@ -1,5 +1,12 @@
 # Progress Log
 
+### M1 — first v9 desktop report, December 3
+
+The first v9 SSD-project desktop boots. The report confirms 18 cores,
+keyboard backlight registration, 79 SMC power channels, network time and
+SSD visibility. Wi-Fi connects. Ethernet behavior and DRM handoff are open.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 SSD kit handed off to M5, December 3
 
 The v9 SSD-install RAM transfer verified 2,940,159,590 bytes and received

@@ -92,8 +92,44 @@
     "child_exit": 0,
     "retry_allowed": false
   },
-  "desktop_observation": "PENDING",
+  "desktop_observation": "OWNER_CONFIRMED_OMARCHY_DESKTOP",
   "ssd_dry_run": "PENDING",
   "ssd_install": "NOT_RUN",
-  "stage1_enrollment": "NOT_RUN"
+  "stage1_enrollment": "NOT_RUN",
+  "hardware_report": {
+    "evidence": "owner photo before and after Wi-Fi connection",
+    "kernel": "7.3.0-1-51-ARCH",
+    "cpu_online": 18,
+    "cluster_ceiling_mhz": [
+      1992,
+      1980,
+      1992
+    ],
+    "hotspot_c_after_wifi_connect": 45.6,
+    "fans_rpm": [
+      0,
+      0
+    ],
+    "fan_assist": "idle",
+    "display": "simple-framebuffer",
+    "display_loader_status": "no status reported",
+    "gpu_driver": "aurora render node present",
+    "panel_backlight_device": false,
+    "notch_control_present": false,
+    "hdmi_connector_present": false,
+    "keyboard_backlight_device": true,
+    "wifi_connected": true,
+    "clock_network_synchronized": true,
+    "ethernet": "owner reports it did not work as on v8; interface and link state unverified",
+    "smc_power_channels": 79,
+    "sound_cards": 2,
+    "camera_sensor_tuning": "pending stream test",
+    "internal_ssd_visible": true,
+    "firewall_active": true,
+    "failed_units": 0,
+    "summary_counts_after_wifi_connect": [
+      19,
+      5
+    ]
+  }
 }

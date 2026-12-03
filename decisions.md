@@ -1,5 +1,12 @@
 # Decisions Log
 
+### M1 — first v9 desktop report, December 3
+
+Keep the current v9 session for the read-only SSD dry run and an Ethernet
+state check over the working Wi-Fi session. Treat the display fallback and
+Ethernet behavior as open findings until their causes are measured.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 SSD kit handed off to M5, December 3
 
 Use the confirmed v9 USB1 handoff to advance to desktop observation and

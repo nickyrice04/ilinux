@@ -1,5 +1,12 @@
 # Coordination: agents working in this workspace
 
+### M1 — first v9 desktop report, December 3
+
+M5 is at the v9 Omarchy desktop. M1 recorded the hardware report. The owner
+can check Ethernet type and state and run the SSD installer without flags.
+SSD write approval remains separate.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 SSD kit handed off to M5, December 3
 
 The owner cued one v9 send at USB controller ready. M1 received the

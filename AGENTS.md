@@ -1,5 +1,12 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — first v9 desktop report, December 3
+
+M5 reached Omarchy with 18 cores, Wi-Fi up and the SSD visible. The
+display stayed on the boot framebuffer and the owner reported Ethernet
+trouble. The installer dry-run result is pending.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 SSD kit handed off to M5, December 3
 
 M1 sent the verified v9 SSD-install RAM kit once. The head, base and tail
