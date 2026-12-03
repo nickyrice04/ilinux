@@ -1,5 +1,16 @@
 # Coordination: agents working in this workspace
 
+### M1 — Omarchy v8 transfer verified and Omarchy desktop confirmed, December 2
+
+The owner requested another test and reported USB ready. Both v8 kits and their
+base matched the handoff pins. Both sender preflights passed. The delivered
+device tree disables the internal SSD controller and SMC RTC. Sender tests
+passed 22 checks. Image tests passed 46 checks with 12 private-input skips.
+M1 started one desktop-v8 transfer. Head, base and tail readback passed. The M5
+acknowledged the handoff at 384.061 seconds. The owner confirmed the Omarchy
+desktop. Hardware checks and Macintosh HD return remain pending.
+Evidence: native/boot/26b131-usb1-omarchy-v8-m1-2026-12-02-result.md.
+
 ### M5 — Kit v8 on the community's current M5 Max stack, for M1 review, December 2
 
 Offline only. Kit v8 moves from the November 15 exact-board fork to the community's signed

@@ -1,0 +1,139 @@
+{
+  "source": "fa6d3f9",
+  "kit_source": "27b4d03",
+  "owner_cue": "ok were ready for another test. usb is ready.",
+  "profile": "desktop-v8",
+  "scope": "one RAM desktop boot and initial hardware report",
+  "kit_inspection": {
+    "accelerated": {
+      "header_flags": 7,
+      "stage2_sha256": "17a03caf6d8f59b25f3fa7fd36e36e8a83abe63f4fac7e6a4d3717904995903e",
+      "kernel_sha256": "16dfbbf589e88680522a10e12f945442851e93869fdf2848af632c632811df53",
+      "dt_sha256": "5b65832807e4caf68816f1583586353fe303868e5a7a941e1ea29760cf0cfb93",
+      "addon_entries": 48,
+      "internal_ssd_disabled": true,
+      "smc_rtc_disabled": true,
+      "drom_absent": true,
+      "safe_boot_args": true
+    },
+    "framebuffer": {
+      "header_flags": 7,
+      "stage2_sha256": "b04a247910b264e85533958040702e6db5c4c94f8c4c4a240a9092141d3003aa",
+      "kernel_sha256": "16dfbbf589e88680522a10e12f945442851e93869fdf2848af632c632811df53",
+      "dt_sha256": "5b65832807e4caf68816f1583586353fe303868e5a7a941e1ea29760cf0cfb93",
+      "addon_entries": 48,
+      "internal_ssd_disabled": true,
+      "smc_rtc_disabled": true,
+      "drom_absent": true,
+      "safe_boot_args": true
+    }
+  },
+  "offline_preflight": {
+    "desktop-v8": "PASS",
+    "framebuffer-v8": "PASS"
+  },
+  "sender_tests": {
+    "passed": 22
+  },
+  "image_tests": {
+    "passed": 46,
+    "private_input_skips": 12
+  },
+  "m5_vm_results": "reviewed from handoff",
+  "native_fallback_authorized": false,
+  "extended_load_authorized": false,
+  "status": "TRANSFER_VERIFIED_OMARCHY_DESKTOP_HUMAN_CONFIRMED",
+  "engine": "usb1_ramroot_supervisor",
+  "stream_bytes": 2908029104,
+  "events": [
+    {
+      "event": "WAITING_FOR_PRIMARY",
+      "elapsed_s": 1.634
+    },
+    {
+      "event": "PRIMARY_METADATA_SELECTED",
+      "elapsed_s": 1.657
+    },
+    {
+      "event": "SENDER_ENTERED_ONCE",
+      "elapsed_s": 1.657
+    },
+    {
+      "event": "PROXY_SETUP_REACHED",
+      "elapsed_s": 1.918
+    },
+    {
+      "event": "BOARD_AND_STAGING_GUARDS_PASSED",
+      "elapsed_s": 2.673
+    },
+    {
+      "event": "HEAD_READBACK_VERIFIED",
+      "elapsed_s": 5.839
+    },
+    {
+      "event": "BASE_10_PERCENT",
+      "elapsed_s": 42.676
+    },
+    {
+      "event": "BASE_20_PERCENT",
+      "elapsed_s": 79.524
+    },
+    {
+      "event": "BASE_30_PERCENT",
+      "elapsed_s": 116.624
+    },
+    {
+      "event": "BASE_40_PERCENT",
+      "elapsed_s": 156.609
+    },
+    {
+      "event": "BASE_50_PERCENT",
+      "elapsed_s": 193.763
+    },
+    {
+      "event": "BASE_60_PERCENT",
+      "elapsed_s": 230.721
+    },
+    {
+      "event": "BASE_70_PERCENT",
+      "elapsed_s": 267.796
+    },
+    {
+      "event": "BASE_80_PERCENT",
+      "elapsed_s": 304.739
+    },
+    {
+      "event": "BASE_90_PERCENT",
+      "elapsed_s": 341.83
+    },
+    {
+      "event": "BASE_100_PERCENT",
+      "elapsed_s": 378.761
+    },
+    {
+      "event": "BASE_READBACK_VERIFIED",
+      "elapsed_s": 378.761
+    },
+    {
+      "event": "TAIL_READBACK_VERIFIED",
+      "elapsed_s": 383.895
+    },
+    {
+      "event": "VECTOR_CALL_ENTERED",
+      "elapsed_s": 384.061
+    },
+    {
+      "event": "VECTOR_ACK_RETURNED",
+      "elapsed_s": 384.061
+    }
+  ],
+  "sender_result": {
+    "status": "CHILD_EXITED",
+    "child_exit": 0,
+    "retry_allowed": false
+  },
+  "desktop_observation": "HUMAN_CONFIRMED_OMARCHY_DESKTOP",
+  "macintosh_hd_return": "PENDING",
+  "macintosh_hd_default": "PENDING",
+  "hardware_report": "PENDING_OWNER_OBSERVATION"
+}
