@@ -42,7 +42,7 @@
   "m5_vm_results": "reviewed from handoff",
   "native_fallback_authorized": false,
   "extended_load_authorized": false,
-  "status": "TRANSFER_VERIFIED_OMARCHY_DESKTOP_HUMAN_CONFIRMED",
+  "status": "DESKTOP_AND_INITIAL_HARDWARE_CHECKS_COMPLETE",
   "engine": "usb1_ramroot_supervisor",
   "stream_bytes": 2908029104,
   "events": [
@@ -135,5 +135,1240 @@
   "desktop_observation": "HUMAN_CONFIRMED_OMARCHY_DESKTOP",
   "macintosh_hd_return": "PENDING",
   "macintosh_hd_default": "PENDING",
-  "hardware_report": "PENDING_OWNER_OBSERVATION"
+  "hardware_report": {
+    "evidence": "OWNER_PHOTO",
+    "kernel": "7.3.0-1-51-ARCH",
+    "cpu_online": 18,
+    "cluster_ceiling_mhz": [
+      1992,
+      1980,
+      1992
+    ],
+    "cluster_max_mhz": [
+      4380,
+      4608,
+      4380
+    ],
+    "cpu_idle": "report indicates WFI after boot",
+    "hotspot_c": 45.0,
+    "fans_rpm": [
+      0,
+      0
+    ],
+    "panel_pixels": [
+      3456,
+      2234
+    ],
+    "render_node_driver": "aurora",
+    "gl_version_line": "3.2",
+    "panel_backlight": {
+      "level": 420,
+      "max": 600
+    },
+    "keyboard_backlight_device": false,
+    "wifi_at_capture": "interface present, disconnected",
+    "bluetooth_controller_count": 1,
+    "hwmon_temperature_inputs": 352,
+    "hottest_reported_c": 47,
+    "sound_cards": [
+      "AppleJ716HPAI",
+      "AppleJ716"
+    ],
+    "video_node_count": 6,
+    "apple_isp_node_present": true,
+    "internal_ssd_visible": false,
+    "firewall_active": true,
+    "failed_units": 0,
+    "summary_counts": [
+      18,
+      2
+    ]
+  },
+  "owner_functional_checks": {
+    "display_brightness": "worked",
+    "keyboard_light": "no response",
+    "internal_speaker_youtube": "silent",
+    "microphone_mute_key": "mute/unmute UI responded",
+    "microphone_capture": "local level meter reacted to speech by owner report",
+    "camera": "moving browser preview with visible static by owner report",
+    "usb_c_ethernet": "worked with adapter attached before boot",
+    "network_rate_ui": "owner reported about 45 MB/s; interface, units and sustained rate unverified"
+  },
+  "ssh_diagnostics": {
+    "kernel": "7.3.0-1-51-ARCH",
+    "cpu_online": 18,
+    "thermal": {
+      "die_c": 42.696,
+      "cap_khz": 1992000,
+      "requested_khz": 2100000,
+      "fans_rpm": [
+        0,
+        0
+      ]
+    },
+    "thermal_age_s": 0.34,
+    "thermald_active": true,
+    "actual_ceiling_khz": [
+      1992000,
+      1980000,
+      1992000
+    ],
+    "internal_nvme_visible": false,
+    "keyboard_backlight_present": false,
+    "tools": {
+      "chromium": true,
+      "pavucontrol": false,
+      "wpctl": true,
+      "pactl": true,
+      "v4l2-ctl": true,
+      "qcam": false,
+      "ffplay": true,
+      "pw-record": true,
+      "cc": true
+    },
+    "network": [
+      "ethernet:connected",
+      "wifi:disconnected"
+    ],
+    "render_nodes": [
+      {
+        "node": "renderD128",
+        "driver": "aurora",
+        "agx_stats": true
+      }
+    ],
+    "video_nodes": [
+      {
+        "node": "video0",
+        "driver_name": "apple-isp",
+        "format_probe_exit": 0,
+        "formats": [
+          "NV12"
+        ]
+      },
+      {
+        "node": "video10",
+        "driver_name": "apple-jpeg"
+      },
+      {
+        "node": "video11",
+        "driver_name": "apple-jpeg"
+      },
+      {
+        "node": "video12",
+        "driver_name": "apple-ave"
+      },
+      {
+        "node": "video13",
+        "driver_name": "apple-prores"
+      },
+      {
+        "node": "video14",
+        "driver_name": "apple-prores-decode"
+      }
+    ],
+    "audio": {
+      "sink": {
+        "default_present": true,
+        "volume": 1.0,
+        "muted": false,
+        "nodes": 1
+      },
+      "source": {
+        "default_present": true,
+        "volume": 1.0,
+        "muted": false,
+        "nodes": 2
+      }
+    },
+    "gpu_firmware_report_readable": true
+  },
+  "gpu_safe_probe": {
+    "settings": "SAFE_CPU_CEILING",
+    "renderer": {
+      "renderer": "Apple M5 Max (G17C B1)",
+      "version": "4.6 (Core Profile) Mesa 26.3.0-devel (git-d1c183b2c3)"
+    },
+    "state_start": {
+      "hotspot_c": 47.525,
+      "ceiling_khz": [
+        1992000,
+        1980000,
+        1992000
+      ],
+      "fans_rpm": [
+        0,
+        0
+      ]
+    },
+    "state_finish": {
+      "hotspot_c": 54.784,
+      "ceiling_khz": [
+        1992000,
+        1980000,
+        1992000
+      ],
+      "fans_rpm": [
+        0,
+        0
+      ]
+    },
+    "peak_hotspot_c": 63.734,
+    "tests": [
+      {
+        "selector": "alu",
+        "result": {
+          "bench": "glbench",
+          "test": "alu",
+          "value": 14960.0,
+          "unit": "GFLOPS",
+          "iterations": 968,
+          "seconds": 2.003,
+          "size": "2592x1458"
+        },
+        "v7_safe": 2061,
+        "macos_reference": 12650.0,
+        "v8_over_v7_safe": 7.259,
+        "v8_over_macos": 1.183,
+        "pstate_range": [
+          0,
+          13
+        ],
+        "samples": [
+          {
+            "thermal": {
+              "hotspot_c": 47.525,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "0",
+              "pstate": "0",
+              "busy_ns": "4075176537",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 47.525,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "100",
+              "pstate": "13",
+              "busy_ns": "4269897138",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 47.525,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "99",
+              "pstate": "13",
+              "busy_ns": "4504188353",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 47.525,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "99",
+              "pstate": "13",
+              "busy_ns": "4747543200",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 47.525,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "99",
+              "pstate": "13",
+              "busy_ns": "4998476485",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 47.525,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "99",
+              "pstate": "13",
+              "busy_ns": "5241145362",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 47.525,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "99",
+              "pstate": "13",
+              "busy_ns": "5493632173",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 47.556,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "98",
+              "pstate": "13",
+              "busy_ns": "5735009389",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 47.556,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "98",
+              "pstate": "13",
+              "busy_ns": "5990141809",
+              "power_mw": "unsupported"
+            }
+          }
+        ]
+      },
+      {
+        "selector": "fill",
+        "result": {
+          "bench": "glbench",
+          "test": "fill_blend",
+          "value": 214,
+          "unit": "Gpix/s",
+          "iterations": 113264,
+          "seconds": 2.0,
+          "size": "2592x1458"
+        },
+        "v7_safe": 45.11,
+        "macos_reference": 206.1,
+        "v8_over_v7_safe": 4.744,
+        "v8_over_macos": 1.038,
+        "pstate_range": [
+          13,
+          13
+        ],
+        "samples": [
+          {
+            "thermal": {
+              "hotspot_c": 47.556,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "unsupported",
+              "pstate": "13",
+              "busy_ns": "6041272090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 47.556,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "unsupported",
+              "pstate": "13",
+              "busy_ns": "6041272090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 56.625,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "unsupported",
+              "pstate": "13",
+              "busy_ns": "6041272090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 56.625,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "unsupported",
+              "pstate": "13",
+              "busy_ns": "6041272090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 56.625,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "unsupported",
+              "pstate": "13",
+              "busy_ns": "6041272090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 56.625,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "unsupported",
+              "pstate": "13",
+              "busy_ns": "6041272090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 63.734,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "unsupported",
+              "pstate": "13",
+              "busy_ns": "6041272090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 63.734,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "unsupported",
+              "pstate": "13",
+              "busy_ns": "6041272090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 63.734,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "unsupported",
+              "pstate": "13",
+              "busy_ns": "6041272090",
+              "power_mw": "unsupported"
+            }
+          }
+        ]
+      },
+      {
+        "selector": "draws",
+        "result": {
+          "bench": "glbench",
+          "test": "draw_calls",
+          "value": 1.047,
+          "unit": "Mdraws/s",
+          "iterations": 2100000,
+          "seconds": 2.006,
+          "size": "2592x1458"
+        },
+        "v7_safe": 0.08735,
+        "macos_reference": 2.546,
+        "v8_over_v7_safe": 11.986,
+        "v8_over_macos": 0.411,
+        "pstate_range": [
+          0,
+          0
+        ],
+        "samples": [
+          {
+            "thermal": {
+              "hotspot_c": 63.734,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "0",
+              "pstate": "0",
+              "busy_ns": "6041272090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 60.187,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "unsupported",
+              "busy_ns": "6047592090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 60.187,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "0",
+              "pstate": "0",
+              "busy_ns": "6054632090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 60.187,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "0",
+              "pstate": "0",
+              "busy_ns": "6059752090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 60.187,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "0",
+              "pstate": "0",
+              "busy_ns": "6064872090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 59.39,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "0",
+              "pstate": "0",
+              "busy_ns": "6071832090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 59.39,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "0",
+              "pstate": "0",
+              "busy_ns": "6077192090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 59.39,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "unsupported",
+              "busy_ns": "6082232090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 59.39,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "0",
+              "pstate": "0",
+              "busy_ns": "6089192090",
+              "power_mw": "unsupported"
+            }
+          }
+        ]
+      },
+      {
+        "selector": "upload",
+        "result": {
+          "bench": "glbench",
+          "test": "tex_upload",
+          "value": 22.98,
+          "unit": "GB/s",
+          "iterations": 2740,
+          "seconds": 2.001,
+          "size": "2592x1458"
+        },
+        "v7_safe": 8.473,
+        "macos_reference": 49.81,
+        "v8_over_v7_safe": 2.712,
+        "v8_over_macos": 0.461,
+        "pstate_range": [
+          0,
+          13
+        ],
+        "samples": [
+          {
+            "thermal": {
+              "hotspot_c": 55.596,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "0",
+              "pstate": "0",
+              "busy_ns": "6089192090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 55.596,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "unsupported",
+              "pstate": "13",
+              "busy_ns": "6089192090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 55.596,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "unsupported",
+              "pstate": "13",
+              "busy_ns": "6089192090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 55.596,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "unsupported",
+              "pstate": "13",
+              "busy_ns": "6089192090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 53.44,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "unsupported",
+              "pstate": "13",
+              "busy_ns": "6089192090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 53.44,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "unsupported",
+              "pstate": "13",
+              "busy_ns": "6089192090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 53.44,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "unsupported",
+              "pstate": "13",
+              "busy_ns": "6089192090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 53.44,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "unsupported",
+              "pstate": "13",
+              "busy_ns": "6089192090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 52.69,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "unsupported",
+              "pstate": "13",
+              "busy_ns": "6089192090",
+              "power_mw": "unsupported"
+            }
+          }
+        ]
+      },
+      {
+        "selector": "readback",
+        "result": {
+          "bench": "glbench",
+          "test": "readback",
+          "value": 18.21,
+          "unit": "GB/s",
+          "iterations": 3050,
+          "seconds": 2.001,
+          "size": "2592x1458"
+        },
+        "v7_safe": 21.12,
+        "macos_reference": 11.51,
+        "v8_over_v7_safe": 0.862,
+        "v8_over_macos": 1.582,
+        "pstate_range": [
+          0,
+          1
+        ],
+        "samples": [
+          {
+            "thermal": {
+              "hotspot_c": 52.69,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "unsupported",
+              "pstate": "1",
+              "busy_ns": "6089192090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 52.69,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "0",
+              "pstate": "0",
+              "busy_ns": "6089192090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 52.69,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "0",
+              "pstate": "0",
+              "busy_ns": "6089192090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 54.19,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "0",
+              "pstate": "0",
+              "busy_ns": "6089192090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 54.19,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "0",
+              "pstate": "0",
+              "busy_ns": "6089192090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 54.19,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "0",
+              "pstate": "0",
+              "busy_ns": "6089192090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 54.19,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "0",
+              "pstate": "0",
+              "busy_ns": "6089192090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 54.784,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "0",
+              "pstate": "0",
+              "busy_ns": "6089192090",
+              "power_mw": "unsupported"
+            }
+          },
+          {
+            "thermal": {
+              "hotspot_c": 54.784,
+              "ceiling_khz": [
+                1992000,
+                1980000,
+                1992000
+              ],
+              "fans_rpm": [
+                0,
+                0
+              ]
+            },
+            "gpu": {
+              "util_device_percent": "0",
+              "pstate": "0",
+              "busy_ns": "6089192090",
+              "power_mw": "unsupported"
+            }
+          }
+        ]
+      }
+    ],
+    "limitations": [
+      "Single brief run per selected test",
+      "Desktop activity was uncontrolled",
+      "No sustained GPU or full CPU load",
+      "P-state index was observed, clock frequency was not measured"
+    ],
+    "collector_retry": "Corrected output label mapping for fill, draws and upload after an assertion stopped the initial collection"
+  },
+  "local_av_preview": {
+    "status": "OWNER_CONFIRMED_CAMERA_AND_MIC_LEVEL",
+    "media_transfer": "none",
+    "media_retained": false,
+    "camera": "moving image, visible static",
+    "microphone": "level meter reacted to speech",
+    "microphone_quality": "unmeasured",
+    "device_routing": {
+      "output": "ALSA",
+      "input": "ALSA"
+    },
+    "clip_review": {
+      "evidence": "owner-supplied five-second recording of the Chromium preview",
+      "visually_reviewed_frame_times_s": [
+        0.233,
+        2.4,
+        4.533
+      ],
+      "observed": [
+        "scene updates across sampled frames",
+        "dense colored speckle and a strong warm cast inside the preview",
+        "adjacent browser text and controls stay comparatively clean"
+      ],
+      "hypotheses": [
+        "high sensor gain under low light",
+        "ISP denoising or color processing"
+      ],
+      "limits": "Phone recording of the display. Actual sensor gain, white balance and cause remain unmeasured."
+    }
+  },
+  "temporary_access_cleanup": {
+    "preview_listener_remaining": false,
+    "firewall_cleanup_exit": 0,
+    "ssh_reconnect_exit": 255,
+    "access_blocked_after_rule_removal": true,
+    "sshd_shutdown": "15-minute runtime limit set at startup; service stop not independently verified",
+    "local_key_material_absent": true,
+    "setup_page_closed": true
+  }
 }

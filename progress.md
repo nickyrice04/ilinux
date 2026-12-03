@@ -1,5 +1,28 @@
 # Progress Log
 
+### M1 — v8 SSH diagnostics and GPU comparison, December 2
+
+A temporary address-scoped firewall rule admitted the key-only session.
+Ethernet connected. Apple ISP video0 exposes NV12, and PipeWire reports
+an unmuted default input. The owner confirmed a moving camera preview and
+mic meter response. The clip shows heavy colored noise inside the preview.
+At the safe CPU ceilings, v8 shader ALU was 7.26× v7 and fill 4.74×.
+The driver reported performance state 13 under those loads. Sampled hotspot
+peaked at 63.734 °C. The temporary firewall rule, client key and preview were
+removed. The remote SSH service has a 15-minute limit. Macintosh HD return
+remains pending.
+Evidence: native/boot/26b131-usb1-omarchy-v8-m1-2026-12-02-result.md.
+
+### M1 — v8 native desktop hardware observations, December 2
+
+The owner verified panel brightness and USB-C Ethernet. Keyboard backlight
+device absent. Two audio cards and Apple ISP detected. Internal speakers stayed
+silent, consistent with v8's protected speaker floor. F5 mute feedback works.
+Mic capture, headphone jack and stable camera preview remain open. Photo shows
+18 CPUs, safe ceilings, Aurora render node, firewall active and no failed units.
+Temporary SSH setup is ready for the requested checks.
+Evidence: native/boot/26b131-usb1-omarchy-v8-m1-2026-12-02-result.md.
+
 ### M1 — Omarchy v8 transfer verified and Omarchy desktop confirmed, December 2
 
 The owner requested another test and reported USB ready. Both v8 kits and their
