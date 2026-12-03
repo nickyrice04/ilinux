@@ -3,6 +3,7 @@
 """Build a private diagnostic fileset in the retained offline ARM64 Linux VM."""
 import argparse
 from contextlib import ExitStack
+import hashlib
 import importlib.util
 import json
 import os
@@ -10,6 +11,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import tarfile
 
 
 HERE = Path(__file__).resolve().parent
@@ -33,7 +35,35 @@ def copy(relative, destination):
     shutil.copyfile(ROOT / relative, destination)
 
 
-def stage(out, collector, ram2=False, usb1_quiet=False, usb1_trace=False):
+def stage_usb1_v8(job, inputs):
+    """Aura 1.0.0b19 for kit v8: its pinned source and crate closure, the community's published
+    binary for comparison, and the variant script with this board's display row."""
+    copy(GUEST / "cargo-inputs-v8.json", job / "cargo-inputs.json")
+    source = json.loads((ROOT / GUEST / "aura-b19-source.json").read_text())["sources"][0]
+    if source["name"] != "aura" or source["revision"] != "b226aae125ac8ada2a227a786d1c57aeb9ac99f4":
+        raise ValueError("Unexpected v8 source record")
+    (job / "aura-source.json").write_text(json.dumps({"sources": [source]}) + "\n")
+    v8, retained = BUILD / "j716c-v8-inputs", BUILD / "community31ay-inputs"
+    cargo = json.loads((job / "cargo-inputs.json").read_text())
+    shutil.copyfile(v8 / "aura-src" / source["filename"], inputs / source["filename"])
+    shutil.copyfile(retained / cargo["cargo_component"]["filename"], inputs / cargo["cargo_component"]["filename"])
+    shutil.copytree(retained / "crates", inputs / "crates")
+    shutil.copyfile(v8 / "crates/ed25519-compact-2.6.1.crate", inputs / "crates/ed25519-compact-2.6.1.crate")
+    shutil.copyfile(v8 / "trio-kit/aura-1.0.0b19-b226aae1-clang.bin", inputs / "aura-1.0.0b19-b226aae1-clang.bin")
+    # The fork's display handoff source, from its pinned archive, supplies this board's image id.
+    fork = json.loads((ROOT / JOBS / "097-j716c-community-graphics/sources.json").read_text())["sources"][0]
+    archive = retained / fork["filename"]
+    if fork["name"] != "aura" or hashlib.sha256(archive.read_bytes()).hexdigest() != fork["sha256"]:
+        raise ValueError("Fork archive differs from its pin")
+    with tarfile.open(archive) as source:
+        member = source.getmember(fork["prefix"] + "/src/kboot_display_handoff.c")
+        (inputs / "fork-kboot_display_handoff.c").write_bytes(source.extractfile(member).read())
+    for name in ("usb1-v8.sh", "add_j716c_dcp_row.py"):
+        copy(GUEST / name, job / name)
+    return job, inputs
+
+
+def stage(out, collector, ram2=False, usb1_quiet=False, usb1_trace=False, usb1_v8=False):
     job = out / "job"
     job.mkdir(mode=0o700)
     inputs = out / "inputs"
@@ -61,6 +91,8 @@ def stage(out, collector, ram2=False, usb1_quiet=False, usb1_trace=False):
     copy(compiler / "inputs.json", job / "inputs.json")
     copy(GUEST / "run.sh", job / "run.sh")
     (job / "run.sh").chmod(0o700)
+    if usb1_v8:
+        return stage_usb1_v8(job, inputs)
     source = json.loads((ROOT / graphics / "sources.json").read_text())["sources"][0]
     if source["name"] != "aura":
         raise ValueError("Unexpected source manifest record")
@@ -102,7 +134,7 @@ def stage(out, collector, ram2=False, usb1_quiet=False, usb1_trace=False):
     return job, inputs
 
 
-def run(name, collector, ram2=False, usb1_quiet=False, usb1_trace=False):
+def run(name, collector, ram2=False, usb1_quiet=False, usb1_trace=False, usb1_v8=False):
     out = BUILD / name
     runner = load(JOBS / "098-j716c-omarchy-root/run-host.py")
     owner = f"codex-j716c-ram1-{os.getpid()}"
@@ -115,7 +147,7 @@ def run(name, collector, ram2=False, usb1_quiet=False, usb1_trace=False):
         if subprocess.run(["/usr/bin/pgrep", "-x", "vzrun"], stdout=subprocess.DEVNULL).returncode != 1:
             raise RuntimeError("Retained VM must be idle")
         out.mkdir(mode=0o700)
-        job, inputs = stage(out, collector, ram2, usb1_quiet, usb1_trace)
+        job, inputs = stage(out, collector, ram2, usb1_quiet, usb1_trace, usb1_v8)
         vm = runner.VM
         command = [
             "/usr/bin/caffeinate", "-i", str(vm / "bin/vzrun"), "--cpus", "6", "--mem", "16", "--no-net",
@@ -133,7 +165,7 @@ def run(name, collector, ram2=False, usb1_quiet=False, usb1_trace=False):
             if path.is_symlink() or not path.is_dir():
                 raise ValueError(f"Required build share absent: {tag}")
             command.extend(("--share", f"{path}:{tag}" + ("" if tag == "job" else ":ro")))
-        vm_status = runner.launch(command, out / "console.log", 900)
+        vm_status = runner.launch(command, out / "console.log", 2400 if usb1_v8 else 900)
         result = job / "out/guest-exit.txt"
         receipt = job / "out/candidate.json"
         success = vm_status == 0 and result.is_file() and result.read_text() == "0\n" and receipt.is_file()
@@ -150,16 +182,17 @@ def main():
     modes.add_argument("--ram2", action="store_true", help="Build the read-only input diagnostic")
     modes.add_argument("--usb1-quiet", action="store_true", help="Build the USB1 Stage 2 console comparison")
     modes.add_argument("--usb1-trace", action="store_true", help="Observe per-core startup in the quiet USB1 stage")
+    modes.add_argument("--usb1-v8", action="store_true", help="Build the Aura 1.0.0b19 Stage 2 of kit v8")
     args = parser.parse_args()
     if re.fullmatch(r"j716c-inline-candidate-[A-Za-z0-9-]{1,48}", args.run_name) is None:
         parser.error("Choose a fresh j716c-inline-candidate-* directory")
-    usb1 = args.usb1_quiet or args.usb1_trace
+    usb1 = args.usb1_quiet or args.usb1_trace or args.usb1_v8
     if usb1 and args.collector is not None:
         parser.error("The USB1 comparison reuses the pinned Linux payload")
     if not usb1 and (args.collector is None or args.collector.is_symlink() or
                                 not args.collector.resolve().is_relative_to(BUILD.resolve())):
         parser.error("Use a locally built collector in build/")
-    run(args.run_name, args.collector, args.ram2, args.usb1_quiet, args.usb1_trace)
+    run(args.run_name, args.collector, args.ram2, args.usb1_quiet, args.usb1_trace, args.usb1_v8)
 
 
 if __name__ == "__main__":

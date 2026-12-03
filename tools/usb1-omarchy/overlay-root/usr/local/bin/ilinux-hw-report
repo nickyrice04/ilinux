@@ -30,13 +30,16 @@ else
     row "CPU frequency" FAIL "no frequency driver"
 fi
 
-# How idle cores wait. The loader appends idle=nop (they spin); with j716c.wfi=probe this kernel
-# saves the registers WFI loses on these cores and sleeps in WFI instead, and says so at boot.
+# How idle cores wait. The loader appends idle=nop (they spin). The kit v4-v7 kernel saves the
+# registers WFI loses on these cores and sleeps in WFI only with j716c.wfi=probe; the kit v8 kernel
+# does so by default once its built-in drivers have probed. Both say so at boot.
 idle_log=$( { sudo -n journalctl -k -b -o cat --no-pager 2>/dev/null || sudo -n dmesg 2>/dev/null; } |
-    grep -a -o -E 'Apple: (idling in WFI, ignoring idle=nop|J716c shallow-WFI probe refused|preserving registers across WFI)' | sort -u | tr '\n' ';')
+    grep -a -o -E 'Apple: (idling in WFI, ignoring idle=nop( \(after built-in probes\))?|J716c shallow-WFI probe refused|preserving registers across WFI)' | sort -u | tr '\n' ';')
 refused=""
 case "$idle_log" in *refused*) refused="; the kernel refused j716c.wfi=probe" ;; esac
-if [[ "$idle_log" == *"idling in WFI"* ]]; then
+if [[ "$idle_log" == *"after built-in probes"* ]]; then
+    row "CPU idle" OK "idle cores sleep in WFI once boot finishes (the kernel overrides idle=nop)"
+elif [[ "$idle_log" == *"idling in WFI"* ]]; then
     row "CPU idle" OK "idle cores sleep in WFI (j716c.wfi=probe)"
 elif grep -qw 'idle=nop' /proc/cmdline; then
     row "CPU idle" FAIL "idle cores spin (idle=nop): extra heat and power$refused"
@@ -73,6 +76,14 @@ case "$display" in
        row "Display" OK "$display ${mode:+panel $mode}; loader said: ${status:-nothing}" ;;
 esac
 if [ -n "$gpu" ]; then row "GPU driver" OK "render node driven by $gpu (acceleration: see renderer)"; else row "GPU driver" FAIL "no render node (software rendering)"; fi
+# The brightness keys run brightnessctl on the panel's backlight device; without one they do nothing.
+backlights=(/sys/class/backlight/*)
+if [ "${#backlights[@]}" != 0 ]; then
+    b=${backlights[0]}
+    row "Panel backlight" OK "${b##*/} at $(cat "$b/brightness" 2>/dev/null)/$(cat "$b/max_brightness" 2>/dev/null) (brightness keys use it)"
+else
+    row "Panel backlight" FAIL "no backlight device, so the brightness keys cannot work"
+fi
 # The compositor's own word on what draws the desktop; only answers inside the desktop session.
 renderer=$(hyprctl systeminfo 2>/dev/null | tr -d '\000' | grep -a -i -m1 -E 'renderer|GL ver' | sed 's/^[[:space:]]*//' | cut -c1-90)
 [ -z "$renderer" ] || echo "                         $renderer"
@@ -81,6 +92,9 @@ keyboard=$(grep -c -i -E 'N: Name=".*(keyboard|Keyboard)' /proc/bus/input/device
 touch=$(grep -c -i -E 'N: Name=".*(trackpad|touchpad|multi-touch|Touch)' /proc/bus/input/devices)
 [ "$keyboard" -gt 0 ] && row "Keyboard" OK "$keyboard input device(s)" || row "Keyboard" FAIL "no keyboard input device"
 [ "$touch" -gt 0 ] && row "Trackpad" OK "$touch input device(s)" || row "Trackpad" FAIL "no trackpad input device"
+kbd_lights=(/sys/class/leds/*kbd_backlight*)
+[ "${#kbd_lights[@]}" != 0 ] && row "Keyboard light" OK "${kbd_lights[0]##*/}" ||
+    row "Keyboard light" FAIL "no keyboard backlight device"
 
 wifi=""
 for dev in /sys/class/net/*; do [ -d "$dev/wireless" ] || [ -d "$dev/phy80211" ] && wifi="${dev##*/}"; done
@@ -108,7 +122,14 @@ loader=$(cat /run/ilinux-battery 2>/dev/null || echo "not loaded yet; it loads a
 [ -n "$battery" ] && row "Battery" OK "$battery" || row "Battery" FAIL "no battery device (driver: $loader)"
 
 cards=$(grep -c '^ *[0-9]' /proc/asound/cards 2>/dev/null)
-[ "${cards:-0}" -gt 0 ] && row "Sound" OK "$cards card(s)" || row "Sound" FAIL "no sound card (not in this kernel's tree)"
+names=$(sed -n 's/^ *[0-9]* \[\([^]]*\)\].*/\1/p' /proc/asound/cards 2>/dev/null | sed 's/ *$//' | paste -sd, -)
+[ "${cards:-0}" -gt 0 ] && row "Sound" OK "$cards card(s): $names" || row "Sound" FAIL "no sound card"
+cameras=()
+for v in /sys/class/video4linux/video*; do
+    [ -r "$v/name" ] && cameras+=("$(cat "$v/name")")
+done
+[ "${#cameras[@]}" != 0 ] && row "Camera" OK "${#cameras[@]} video device(s): $(printf '%s\n' "${cameras[@]}" | sort -u | paste -sd, -)" ||
+    row "Camera" FAIL "no video device"
 
 blocks=(/sys/class/block/nvme*)
 [ "${#blocks[@]}" = 0 ] && row "Internal SSD" OK "not visible to Linux, as intended" || row "Internal SSD" FAIL "visible to Linux"

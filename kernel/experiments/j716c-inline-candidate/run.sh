@@ -8,6 +8,8 @@ O=$J/out
 W=/var/tmp/ilinux-j716c-ram1
 if [[ -f "$J/usb1-quiet.sh" ]]; then
     W=/var/tmp/ilinux-j716c097
+elif [[ -f "$J/usb1-v8.sh" ]]; then
+    W=/var/tmp/ilinux-j716c-v8
 fi
 P=$J/tree/kernel/experiments/j716c-inline-candidate
 mkdir -p "$O"
@@ -70,6 +72,10 @@ export PATH="$T/bin:$T/usr/lib/llvm22/bin:$T/rust/bin:/usr/bin:/bin"
 export LIBCLANG_PATH=$T/usr/lib/llvm22/lib
 export LD_LIBRARY_PATH=$T/usr/lib/llvm22/lib:$T/usr/lib
 test "$(cargo --version | cut -d' ' -f2)" = 1.96.1
+if [[ -f "$J/usb1-v8.sh" ]]; then
+    bash "$J/usb1-v8.sh" "$W/source/aura-b226aae125ac8ada2a227a786d1c57aeb9ac99f4" "$W" "$O" "$J"
+    exit 0
+fi
 L=$W/source/aura-9da61857f9d9262bd64c023fbc1b18315b12d0af
 if [[ -f "$J/usb1-quiet.sh" ]]; then
     bash "$J/usb1-quiet.sh" "$L" "$W" "$O" "$J"

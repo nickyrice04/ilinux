@@ -162,6 +162,76 @@ def transform(source, graphics="accelerated"):
     return data, report
 
 
+# ---- kit v8: the J716c tree of the Aurora testing-20261202.3 kernel (Linux 9177b2d474f8) ----
+#
+# Aura 1.0.0b19 decides the GPU and display handoffs itself, from the ADT, and ignores the j716c,*
+# requests above, so v8 adds none: the graphics variant is the choice of Stage 2 instead (see
+# build_kit.py). The community tree now also starts the power-management processor, the audio
+# graph, all three USB-C port groups and the external display engines; v8 keeps all of that.
+# It removes or disables only:
+#   * the onboard SSD controller, so Linux cannot reach macOS storage (its driver is also a module
+#     the kit blocks);
+#   * the SMC clock node, so Linux cannot rewrite the clock offset macOS shares;
+#   * every apple,thunderbolt-drom: the three populated ones carry another unit's identity, and
+#     Aura 1.0.0b19 refills a DROM only through usb4-N-nhi aliases this tree does not have.
+V8_REFERENCE = ROOT / "build/j716c-v8-kernel-extract/usr/lib/modules/7.3.0-1-51-ARCH/dtbs/t6050-j716c.dtb"
+V8_REFERENCE_SHA256 = "43161a78d3e60e4b990400635f28607363db6fec716e69b31f695d1bf535b410"
+V8_DISABLED = {SOC + "/nvme@45dcc0000": "apple,t6050-nvme-ans2", SOC + "/smc@28c600000/rtc": "apple,smc-rtc"}
+V8_LOADER_ENABLED = ("/soc@2300000000/gpu@2302600000", SOC + "/dcp@48ae00000", "/display-subsystem")
+V8_DROMS = [1, 108, 108, 108]  # property lengths in the reference tree
+
+
+def transform_v8(source):
+    root, reservations, boot = fdt.parse(source)
+    require(compatible(root)[:1] == ["apple,j716c"], "not the J716c tree")
+    before = {path: dict(node.props) for path, node in fdt.walk(root)}
+    nodes = dict(fdt.walk(root))
+    removed = sorted(len(node.props.pop("apple,thunderbolt-drom"))
+                     for node in nodes.values() if "apple,thunderbolt-drom" in node.props)
+    require(removed == V8_DROMS, "expected three populated DROMs and one placeholder")
+    for path, name in V8_DISABLED.items():
+        require(path in nodes and compatible(nodes[path])[:1] == [name], "unexpected node at " + path)
+        require(enabled(nodes, path), "already disabled: " + path)
+        nodes[path].props["status"] = DISABLED
+    for path in V8_LOADER_ENABLED:
+        require(path in nodes and nodes[path].props.get("status") == DISABLED,
+                "Stage 2 expects this node disabled: " + path)
+    require(not any(name in nodes["/chosen"].props for name in set().union(*GRAPHICS.values())),
+            "tree already carries a j716c handoff request")
+    data = fdt.encode(root, reservations, boot)
+
+    result, result_reservations, result_boot = fdt.parse(data)
+    after = {path: dict(node.props) for path, node in fdt.walk(result)}
+    result_nodes = dict(fdt.walk(result))
+    require(list(after) == list(before) and (result_reservations, result_boot) == (reservations, boot),
+            "node set or header changed")
+    changed = sorted(path for path in before if before[path] != after[path])
+    for path in changed:
+        old, new = dict(before[path]), dict(after[path])
+        old.pop("apple,thunderbolt-drom", None)
+        if path in V8_DISABLED:
+            old.pop("status", None)
+            require(new.pop("status") == DISABLED, "not disabled: " + path)
+        require(old == new, "unexpected change at " + path)
+    require(set(changed) <= set(V8_DISABLED) | {p for p, props in before.items() if "apple,thunderbolt-drom" in props},
+            "a node outside the plan changed")
+    require(all(before[p] == after[p] for p in before if p == "/cpus" or p.startswith("/cpus/")), "CPU tree changed")
+    require(not any(enabled(result_nodes, path) for path, node in result_nodes.items()
+                    if any(name.startswith("apple,t6050-nvme") for name in compatible(node))),
+            "an SSD controller is still enabled")
+    require(not any("apple,thunderbolt-drom" in props for props in after.values()), "DROM left in the tree")
+    report = {
+        "schema": "ilinux-j716c-desktop-dt-v8",
+        "reference_sha256": hashlib.sha256(source).hexdigest(),
+        "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),
+        "changed_nodes": len(changed), "drom_properties_removed": len(removed),
+        "disabled": sorted(V8_DISABLED), "handoff_requests": {},
+        "cpu_nodes": sum(1 for p in after if p.startswith("/cpus/cpu@")),
+        "native_tested": False,
+    }
+    return data, report
+
+
 def prepare(output, graphics="accelerated"):
     output = output.resolve()
     require(output.parent == ROOT / "build" and not output.exists(), "choose a new directory directly under build/")

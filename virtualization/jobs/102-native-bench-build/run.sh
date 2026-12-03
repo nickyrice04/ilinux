@@ -26,6 +26,9 @@ for p in cpubench membench; do
 done
 # A short run in the VM shows each program starts and prints its JSON line.
 ./cpubench freq -t 1 -r 1 > "$O/smoke.jsonl"
+# The per-second rate (-p) prints cpu-rate rows before the result.
+./cpubench fma -t 2 -r 1 -s 2 -p 0.5 >> "$O/smoke.jsonl"
+grep -q '"bench":"cpu-rate"' "$O/smoke.jsonl"
 ./membench stream -t 1 -m 64 -r 2 >> "$O/smoke.jsonl"
 sha256sum cpubench membench > "$O/SHA256SUMS"
 printf '%s\n' 'NATIVE_BENCH_BUILD_PASS'

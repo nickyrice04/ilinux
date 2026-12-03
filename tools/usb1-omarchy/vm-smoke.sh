@@ -9,7 +9,13 @@ PS4='+VMSTEP ${LINENO}: '
 set -x
 
 test "$(cat /proc/1/comm)" = systemd
-test "$(uname -r)" = 7.3.0-j716c-bringup-unified
+# Kits v4-v7 run the exact-board kernel; kit v8 the Aurora testing-20261202.3 kernel.
+case "$(uname -r)" in
+    7.3.0-j716c-bringup-unified) stack=v7 ;;
+    7.3.0-1-51-ARCH) stack=v8 ;;
+    *) exit 1 ;;
+esac
+say "kernel $(uname -r), stack $stack"
 test "$(getconf PAGESIZE)" = 16384
 test "$(ls /sys/class/net)" = lo
 for disk in /sys/block/*; do
@@ -19,6 +25,7 @@ grep -q ' rw ' /proc/cmdline
 grep -q -w 'arm64.nomte' /proc/cmdline
 test "$(systemctl get-default)" = graphical.target
 say "default target $(systemctl get-default), reached multi-user: $(systemctl is-active multi-user.target)"
+say "consoles: $(awk '{print $1}' /proc/consoles | paste -sd, -)"
 
 # Firmware: exact bytes, root-owned, readable by the kernel loader.
 sha256sum -c /usr/local/lib/ilinux-usb1-smoke/firmware.sha256
@@ -39,6 +46,14 @@ test "$(passwd -S omarchy | awk '{print $2}')" = P
 password=$(cut -d: -f2 /usr/share/ilinux/session-account)
 printf '%s\0' "$password" | runuser -u omarchy -- /usr/bin/unix_chkpwd omarchy nullok
 if printf '%s\0' "not-$password" | runuser -u omarchy -- /usr/bin/unix_chkpwd omarchy nullok; then exit 1; fi
+# The same unit applied this Mac's desktop defaults to the untouched image files, keeping owners.
+python3 -I -c 'import json
+l = json.load(open("/home/omarchy/.config/omarchy/shell.json"))["bar"]["layout"]
+assert l["centerBegin"] == l["center"] == l["centerEnd"] == [], l
+assert [w["id"] for w in l["right"]][-2:] == ["omarchy.clock", "omarchy.power"], l'
+grep -q -x 'hl.config({ input = { sensitivity = -0.15 } })' /home/omarchy/.config/hypr/input.lua
+test "$(stat -c '%u:%g' /home/omarchy/.config/omarchy/shell.json /home/omarchy/.config/hypr/input.lua | sort -u)" = 1000:1000
+say "desktop defaults applied: bar middle clear of the camera housing, pointer sensitivity -0.15"
 
 # No leftover proxy, for login sessions and for this shell alike.
 if grep -q -i -E '^[^#]*proxy' /etc/environment; then exit 1; fi
@@ -76,6 +91,21 @@ runuser -u omarchy -- /usr/local/bin/ilinux-cpu status
 if runuser -u omarchy -- /usr/local/bin/ilinux-cpu full; then exit 1; fi
 if /usr/local/bin/ilinux-cpu full; then exit 1; fi
 grep -q 'RAM session' /usr/share/ilinux/build-info.txt
+# pacman's keyring is set up in the background at boot, with signature checks left on.
+test "$(systemctl is-enabled ilinux-pacman-keyring.service)" = enabled
+for _ in $(seq 90); do
+    case "$(systemctl is-active ilinux-pacman-keyring.service || true)" in active|failed) break ;; esac
+    sleep 2
+done
+test "$(systemctl is-active ilinux-pacman-keyring.service)" = active
+test -s /etc/pacman.d/gnupg/trustdb.gpg
+grep -q -E '^SigLevel *= *Required' /etc/pacman.conf
+say "pacman keyring initialized at boot"
+if [ "$stack" = v8 ]; then
+    # Omarchy's Bluetooth menu opens bluetui, which the v8 root carries.
+    test -x /usr/bin/bluetui
+    say "bluetui present for Omarchy's Bluetooth menu"
+fi
 
 # The thermal manager runs. With no frequency driver or SMC here it holds the safe ceiling,
 # says the hotspot is unreadable, and stops cleanly (restoring the safe ceiling) and restarts.
@@ -108,7 +138,8 @@ if grep -q -w 'j716c.wfi=probe' /proc/cmdline; then
     say "j716c.wfi=probe parsed and refused on this virtual machine, as expected"
 fi
 
-# The fixed Wi-Fi module is the file on disk, and the pinned kernel accepts it.
+# The Wi-Fi module the kit pins is the file on disk (v7: the rebuilt one, v8: the kernel's own),
+# and the running kernel accepts it.
 sha256sum -c /usr/share/ilinux/wifi-module.sha256
 test "$(modinfo -F vermagic apple_centauri_t6050 | cut -d' ' -f1)" = "$(uname -r)"
 modprobe apple_centauri_t6050
@@ -116,12 +147,12 @@ test -d /sys/module/apple_centauri_t6050
 test "$(cat /sys/module/apple_centauri_t6050/initstate)" = live
 modprobe -r apple_centauri_t6050
 test ! -d /sys/module/apple_centauri_t6050
-say "fixed Wi-Fi module loaded and unloaded"
+say "pinned Wi-Fi module loaded and unloaded"
 # The Wi-Fi report runs to the end without a Wi-Fi device and says so.
 install -d -m 0700 -o omarchy -g "$(id -gn omarchy)" /run/ilinux-usb1-smoke-wifi
 runuser -u omarchy -- env HOME=/run/ilinux-usb1-smoke-wifi /usr/local/bin/ilinux-wifi-report | tee /run/wifi-report.out
 grep -q 'no Wi-Fi interface' /run/wifi-report.out
-grep -q 'fixed module from this kit: yes' /run/ilinux-usb1-smoke-wifi/ilinux-wifi-report.txt
+grep -q 'module pinned by this kit: yes' /run/ilinux-usb1-smoke-wifi/ilinux-wifi-report.txt
 test "$(stat -c '%a' /run/ilinux-usb1-smoke-wifi/ilinux-wifi-report.txt)" = 600
 # The baseline tool runs end to end. The VM has no frequency driver or SMC, so only the capped
 # phase runs, the full phase is refused, and the safe ceiling is restored at the end.
@@ -158,6 +189,10 @@ for module in aurora appledrm apple_centauri_t6050 btcentauri_t6050 apple-soc-cp
 done
 # The battery driver is held back from automatic loading, then loaded by its own service.
 modprobe --showconfig | grep -q '^blacklist macsmc_power$'
+# The internal SSD's driver is refused outright, whatever asks for it.
+modprobe --showconfig | grep -q '^install nvme_apple /bin/false$'
+if modprobe nvme_apple 2>/dev/null; then exit 1; fi
+test ! -d /sys/module/nvme_apple
 for _ in $(seq 120); do
     [ "$(cat /run/ilinux-battery 2>/dev/null)" != loaded ] || break
     sleep 0.5
@@ -169,9 +204,19 @@ runuser -u omarchy -- /usr/local/bin/ilinux-battery status
 # What the rest of the default boot did, for the record. A virtual machine has no display
 # hardware, so the login manager's own state is reported, not required.
 say "display-manager $(systemctl is-active display-manager.service || true)"
-# The firewall cannot run on this kernel (no nftables). It is masked, and nothing else failed.
-test "$(systemctl is-enabled ufw.service || true)" = masked
+if [ "$stack" = v7 ]; then
+    # The firewall cannot run on this kernel (no nftables). It is masked, and nothing else failed.
+    test "$(systemctl is-enabled ufw.service || true)" = masked
+else
+    # This kernel has nftables as modules: the firewall unit stays as the image has it.
+    test "$(systemctl is-enabled ufw.service || true)" != masked
+    say "firewall $(systemctl is-enabled ufw.service || true), $(systemctl is-active ufw.service || true)"
+fi
 say "nft: $( (nft list ruleset 2>&1 || true) | head -1)"
+# Any failed unit is shown with the end of its journal before the check below stops the run.
+for unit in $(systemctl --failed --no-legend --plain | awk '{print $1}'); do
+    journalctl -b -u "$unit" -o cat --no-pager | tail -12 | sed "s/^/VMCHECK $unit: /" || true
+done
 test -z "$(systemctl --failed --no-legend)"
 say "bluetooth $(systemctl is-active bluetooth.service || true), timesyncd $(systemctl is-active systemd-timesyncd.service || true)"
 say "system state $(systemctl is-system-running || true)"

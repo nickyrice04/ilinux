@@ -9,13 +9,19 @@ Two minutes idle, then the CPU ceiling goes up in steps under 40 s of 18-thread 
 (benchmarks/macos/run_thermal_reference.sh): one thread for 180 s, a two-minute cool, 18
 threads for 300 s, then three minutes to cool. Once a second it logs the SoC hotspot (TCMb),
 both fans, total system power, each cluster's clock and the thermal manager's ceiling, with
-the macOS keys. ilinux-thermald does the throttling. This stops all load if the hotspot passes
+the macOS keys. Each load also reports its total FMA rate every second, so a slowdown shows
+when it starts. ilinux-thermald does the throttling. This stops all load if the hotspot passes
 the manager's hard limit by 2 C. The safe ceiling is restored at the end, whatever happens.
+
+Results are written as they arrive, and the summary after every phase. A stop signal (TERM,
+HUP, INT) ends the run in order: the load stops, the safe ceiling comes back, and the summary
+of the finished phases is marked "interrupted".
 Results: ~/ilinux-thermal-<time>/ (summary.txt first).
 """
 import json
 import os
 from pathlib import Path
+import signal
 import subprocess
 import sys
 import threading
@@ -116,24 +122,46 @@ def settled_cap(timeout=60, quiet=5):
     return last // 1000 if last else None
 
 
-def load(logger, label, threads, seconds, out, limit_c):
-    logger.label = label
-    child = subprocess.Popen([str(BENCH / "cpubench"), "fma", "-t", str(threads), "-s", str(seconds), "-r", "1"],
-                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
-    stopped = False
-    while child.poll() is None:
-        if logger.hottest >= limit_c:
-            child.kill()
-            stopped = True
-            break
-        time.sleep(0.2)
-    output = child.communicate()[0]
+class Interrupted(Exception):
+    """A stop signal arrived; the run ends in order."""
+
+
+def on_signal(signum, _frame):
+    for name in ("SIGTERM", "SIGHUP", "SIGINT"):
+        signal.signal(getattr(signal, name), signal.SIG_IGN)  # let the clean-up finish
+    raise Interrupted(signal.Signals(signum).name)
+
+
+def record(child, label, out):
+    """Copy each result line of the benchmark to out as it arrives, with the phase label."""
     with out.open("a") as stream:
-        for line in output.splitlines():
+        for line in child.stdout:
             try:
                 stream.write(json.dumps({"label": label, **json.loads(line)}) + "\n")
+                stream.flush()
             except (ValueError, TypeError):
                 pass
+
+
+def load(logger, label, threads, seconds, out, limit_c):
+    logger.label = label
+    child = subprocess.Popen([str(BENCH / "cpubench"), "fma", "-t", str(threads), "-s", str(seconds), "-r", "1",
+                              "-p", "1"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    copier = threading.Thread(target=record, args=(child, label, out), daemon=True)
+    copier.start()
+    stopped = False
+    try:
+        while child.poll() is None:
+            if logger.hottest >= limit_c:
+                child.kill()
+                stopped = True
+                break
+            time.sleep(0.2)
+    finally:
+        if child.poll() is None:
+            child.kill()
+        child.wait()
+        copier.join(timeout=5)
     if stopped:
         return "STOPPED: hotspot passed the hard limit"
     return "ok" if child.returncode == 0 else f"failed ({child.returncode})"
@@ -149,6 +177,26 @@ def plan():
     The last three loads and their rests use the macOS reference's labels and arguments."""
     steps = [(f"fma-18t-{step}", step, 18, STEP_S, f"rest-after-{step}", REST_S) for step in STEPS_MHZ]
     return steps + [("fma-1t-180s", None, 1, 180, "cool-120s", 120), ("fma-18t-300s", None, 18, 300, None, 0)]
+
+
+def write_summary(out, results, notes, hottest, state):
+    """summary.txt and status.json from what is on disk so far. state: running, done, interrupted."""
+    sys.path.insert(0, str(BENCH))
+    import thermal_summary  # installed next to the benchmarks
+    found = thermal_summary.phases(out)
+    reference = json.loads(REFERENCE.read_text()) if REFERENCE.is_file() else {}
+    head = {"running": "RUNNING: summary of the phases finished so far\n\n",
+            "interrupted": "INTERRUPTED: summary of the phases finished before the stop\n\n"}.get(state, "")
+    text = (head + thermal_summary.compare(found, reference) + "\n\n" +
+            "\n".join(f"{label}: {result}" for label, result in results.items()) + "\n" +
+            "\n".join(notes) + f"\nHottest reading: {hottest:.1f} C\n")
+    for name, body in (("summary.txt", text), ("status.json", json.dumps(
+            {"state": state, "results": results, "notes": notes, "phases": found, "hottest_c": hottest},
+            indent=1) + "\n")):
+        part = out / (name + ".part")
+        part.write_text(body)
+        os.replace(part, out / name)
+    return text
 
 
 def cpu_ceilings():
@@ -182,7 +230,9 @@ def main():
         "thermald": json.loads(read(STATE, "{}") or "{}"), "ceilings_mhz": cpu_ceilings()}, indent=1) + "\n")
     logger = Logger(log, keys)
     logger.start()
-    results, notes = {}, []
+    results, notes, state = {}, [], "done"
+    for name in ("SIGTERM", "SIGHUP", "SIGINT"):
+        signal.signal(getattr(signal, name), on_signal)
     print(f"Thermal qualification, about 23 minutes. Results: {out}")
     try:
         ceiling("safe")
@@ -199,28 +249,23 @@ def main():
             if results[label].startswith("STOPPED"):
                 notes.append(f"{label}: all load stopped at {logger.hottest:.1f} C (limit {limit:.0f} C)")
                 break
+            write_summary(out, results, notes, logger.hottest, "running")
             if rest:
                 pause(logger, rest, rest_s)
         ceiling("safe")
         pause(logger, "cool-180s", 180)
+    except Interrupted as stop:
+        state = "interrupted"
+        notes.append(f"interrupted by {stop} during {logger.label}")
     finally:
         ceiling("safe")
         logger.stop.set()
         logger.join(timeout=3)
         notes.append(f"end: ceilings {cpu_ceilings()} MHz")
-    sys.path.insert(0, str(BENCH))
-    import thermal_summary  # installed next to the benchmarks
-    found = thermal_summary.phases(out)
-    reference = json.loads(REFERENCE.read_text()) if REFERENCE.is_file() else {}
-    text = (thermal_summary.compare(found, reference) + "\n\n" +
-            "\n".join(f"{label}: {result}" for label, result in results.items()) + "\n" +
-            "\n".join(notes) + f"\nHottest reading: {logger.hottest:.1f} C\n")
-    (out / "summary.txt").write_text(text)
-    (out / "status.json").write_text(json.dumps({"results": results, "notes": notes, "phases": found,
-                                                 "hottest_c": logger.hottest}, indent=1) + "\n")
+    text = write_summary(out, results, notes, logger.hottest, state)
     print(text)
     print(f"Everything is in {out}  (summary.txt first)")
-    return 0
+    return 0 if state == "done" else 3
 
 
 if __name__ == "__main__":

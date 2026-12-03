@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: MIT
 # Give the RAM session's desktop account a password before the desktop starts, so the lock
-# screen can be opened again. See /usr/local/lib/ilinux/session-setup.
+# screen can be opened again, then apply this Mac's desktop defaults (a bar that keeps clear
+# of the camera housing, a slightly slower pointer). See /usr/local/lib/ilinux/session-setup
+# and /usr/local/lib/ilinux/desktop-defaults.
 [Unit]
 Description=Prepare the desktop account of the J716c RAM session
 ConditionPathExists=/usr/share/ilinux/session-account
@@ -9,6 +11,7 @@ Before=display-manager.service
 [Service]
 Type=oneshot
 ExecStart=/usr/local/lib/ilinux/session-setup
+ExecStart=/usr/local/lib/ilinux/desktop-defaults
 RemainAfterExit=yes
 
 [Install]

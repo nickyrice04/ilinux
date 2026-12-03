@@ -33,8 +33,9 @@ def ramroot_layout(kit, base_bytes):
     if not 0x4000 <= len(kit) <= 256 << 20 or not 0 < base_bytes < 1 << 32:
         raise ValueError("Unqualified RAM root sizes")
     magic, version, flags, footprint, run_base = struct.unpack_from("<8sIIQQ", kit, 0x808)
-    if ((magic, version, flags, run_base) != (b"AURALOAD", 1, 1, 0) or footprint % 0x4000
-            or not 0x4000 <= footprint <= len(kit) - 48):
+    # RUN_BASE (1) must be set; Aura 1.0.0b19 also sets LIVE_DCP (2) and LIVE_RTKIT (4).
+    if ((magic, version, run_base) != (b"AURALOAD", 1, 0) or not flags & 1 or flags & ~7
+            or footprint % 0x4000 or not 0x4000 <= footprint <= len(kit) - 48):
         raise ValueError("Boot kit does not start with an unpatched raw Stage 2")
     tree_magic, tree_bytes = struct.unpack_from(">II", kit, footprint)
     kernel = footprint + tree_bytes
@@ -116,6 +117,12 @@ def ramroot_send(write, read, start, source, total, report):
 COPIED = (ramroot_layout, ramroot_span, ramroot_compare, ramroot_send)
 
 EDITS = (
+    # Stage 2 headers from Aura 1.0.0b19 on also carry LIVE_DCP (2) and LIVE_RTKIT (4), which say the
+    # stage can take over a live display session that a newer Stage 1 leaves in the ADT. The
+    # installed Stage 1 checks only RUN_BASE (1), so accept any header with RUN_BASE and no other
+    # bits; the 9da61857 Stage 2 (flags 1) still passes.
+    ("    if ((magic, version, flags, run_base) != (b'AURALOAD', 1, 1, 0) or\n",
+     "    if ((magic, version, run_base) != (b'AURALOAD', 1, 0) or not flags & 1 or flags & ~7 or\n"),
     # The helpers go before the first use, which is at argument parsing time.
     ("parser = argparse.ArgumentParser(description='Mach-O loader for aura')\n",
      "import hashlib\nimport zlib\n\n\n{helpers}\n\n"

@@ -1,5 +1,39 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M5 — Kit v8 on the community's current M5 Max stack, for M1 review, December 2
+
+Offline only. Kit v8 moves from the November 15 exact-board fork to the community's signed
+trio from Aurora ALARM testing-20261202.3: Linux `9177b2d4` (release `7.3.0-1-51-ARCH`),
+Aura 1.0.0b19 (`b226aae1`) and Mesa `d1c183b2`. It runs on a new base root (job 103,
+2,857,166,061 B, `74bc8d69…53dd`).
+
+- **Why:** v7's GPU likely sat at its base clock (fill 22.5% of macOS, which is 338/1578 MHz).
+  The pinned driver signalled work only while a program waited, and applied this board's power
+  defaults only for one reference unit. The new kernel removes both, and idles in WFI by
+  default.
+- **Local addition:** upstream b19 refuses this Mac's 26B131 display image. v8's Stage 2 adds
+  that one row, as qualified by the fork. `framebuffer-v8` is the same kit without the row.
+- **Sender change:** the b19 header sets flags 7, so the header rule now accepts the run-base
+  bit with no unknown bits. The rendered sender digest is now `852f08bc…37aa`; review it.
+- **Device tree:** the SSD controller and the SMC clock are disabled, and foreign Thunderbolt
+  DROMs are removed. Everything else is as the community has it.
+- **New on this path:**
+  - Stage 2's 178-second boot watchdog;
+  - the power-management processor, which the GPU now waits for;
+  - USB-C ports and external display engines;
+  - the audio graph, with speakers at a silent floor.
+- **Desktop fixes:**
+  - the bar keeps clear of the notch;
+  - the pointer is slightly slower;
+  - `bluetui`;
+  - a pacman keyring at boot;
+  - the firewall is unmasked.
+- **New measurements:** hardware-report rows for the backlight, keyboard light, sound and camera;
+  per-second CPU rates and orderly stops in the qualification.
+
+VM: both kits pass, with no failed unit, the firewall on nftables and the SSD driver refused. Tests: 58 image-tool, 22 sender. No boot, Recovery, policy or Lab change.
+Evidence: native/boot/26b131-usb1-omarchy-kit-v8.md.
+
 ### M1 — v7 session closed; Macintosh HD desktop/default confirmed, December 2
 
 Owner confirms usual Macintosh HD desktop and Macintosh HD selected as default.

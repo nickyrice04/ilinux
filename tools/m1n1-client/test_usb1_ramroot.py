@@ -239,6 +239,21 @@ class Rendering(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unqualified sender revision"):
             ramroot.render(source + b"\n")
 
+    def test_header_rule_accepts_run_base_stages_only(self):
+        """The rendered sender's AURALOAD check: RUN_BASE must be set, and only the three bits
+        Aura defines may be (9da61857 Stage 2: 1; 1.0.0b19: 7)."""
+        source = upstream_sender()
+        if source is None:
+            self.skipTest("pinned upstream sender not on this machine")
+        text = ramroot.render(source).decode()
+        line = next(l for l in text.splitlines() if "(b'AURALOAD', 1, 0)" in l).strip()
+        self.assertTrue(line.startswith("if ((") and line.endswith(" or"))
+        rule = line[len("if ("):-len(" or")]  # the header clauses; the footprint test follows
+        refused = lambda flags: eval(rule, {"magic": b"AURALOAD", "version": 1, "run_base": 0, "flags": flags})
+        self.assertEqual({flags: bool(refused(flags)) for flags in (0, 1, 2, 3, 5, 7, 8, 9, 15)},
+                         {0: True, 1: False, 2: True, 3: False, 5: False, 7: False, 8: True, 9: True,
+                          15: True})
+
     def test_edit_sites_must_be_unique(self):
         source = upstream_sender()
         if source is None:
@@ -353,17 +368,22 @@ class OneShot(unittest.TestCase):
 
 class Profiles(unittest.TestCase):
     def test_profiles_share_the_base_root_and_differ_in_the_kit(self):
-        self.assertEqual(sorted(supervisor.PROFILES), ["desktop", "desktop-wfi", "framebuffer"])
+        self.assertEqual(sorted(supervisor.PROFILES),
+                         ["desktop", "desktop-v8", "desktop-wfi", "framebuffer", "framebuffer-v8"])
         self.assertIs(supervisor.OMARCHY, supervisor.PROFILES["desktop"])
         kits = [profile.kit for profile in supervisor.PROFILES.values()]
-        self.assertEqual(len({kit.path for kit in kits}), 3)
-        self.assertEqual(len({kit.sha256 for kit in kits}), 3)
+        self.assertEqual(len({kit.path for kit in kits}), 5)
+        self.assertEqual(len({kit.sha256 for kit in kits}), 5)
         # The WFI kit is the desktop kit with one more boot argument: same head, 16 bytes longer.
         desktop, wfi = supervisor.PROFILES["desktop"], supervisor.PROFILES["desktop-wfi"]
         self.assertEqual(wfi.head_bytes, desktop.head_bytes)
         self.assertEqual(wfi.kit.size - desktop.kit.size, len(" j716c.wfi=probe"))
-        for profile in supervisor.PROFILES.values():
-            self.assertIs(profile.base, supervisor.BASE)
+        # The two v8 kits differ only in Stage 2's display row: same length, same head.
+        v8, fb8 = supervisor.PROFILES["desktop-v8"], supervisor.PROFILES["framebuffer-v8"]
+        self.assertEqual((v8.kit.size, v8.head_bytes), (fb8.kit.size, fb8.head_bytes))
+        self.assertNotEqual(supervisor.BASE_V8, supervisor.BASE)
+        for name, profile in supervisor.PROFILES.items():
+            self.assertIs(profile.base, supervisor.BASE_V8 if name.endswith("-v8") else supervisor.BASE)
             self.assertRegex(profile.kit.sha256, "^[0-9a-f]{64}$")
             self.assertNotEqual(profile.kit.sha256, "0" * 64)
             self.assertTrue(0 < profile.head_bytes < profile.kit.size < 1 << 28)
@@ -375,8 +395,12 @@ class Profiles(unittest.TestCase):
                   "desktop-wfi": ("build/usb1-omarchy-m1/omarchy-kit-v7-wfi.bin",
                                   "build/usb1-omarchy-kit-v7-wfi/omarchy-kit.bin"),
                   "framebuffer": ("build/usb1-omarchy-m1/omarchy-kit-v7-framebuffer.bin",
-                                  "build/usb1-omarchy-kit-v7-framebuffer/omarchy-kit.bin")}
-        last_word = {"desktop": b"arm64.nomte", "desktop-wfi": b"j716c.wfi=probe", "framebuffer": b"arm64.nomte"}
+                                  "build/usb1-omarchy-kit-v7-framebuffer/omarchy-kit.bin"),
+                  "desktop-v8": ("build/usb1-omarchy-m1/omarchy-kit-v8.bin", "build/usb1-omarchy-kit-v8/omarchy-kit.bin"),
+                  "framebuffer-v8": ("build/usb1-omarchy-m1/omarchy-kit-v8-framebuffer.bin",
+                                     "build/usb1-omarchy-kit-v8-framebuffer/omarchy-kit.bin")}
+        last_word = {"desktop": b"arm64.nomte", "desktop-wfi": b"j716c.wfi=probe", "framebuffer": b"arm64.nomte",
+                     "desktop-v8": b"arm64.nomte", "framebuffer-v8": b"arm64.nomte"}
         checked = 0
         for name, profile in supervisor.PROFILES.items():
             for place in places[name]:

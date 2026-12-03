@@ -5,7 +5,9 @@
 Reads the run directory that benchmarks/macos/run_thermal_reference.sh (macOS) or
 ilinux-thermal-qual (the J716c session, which installs this file next to its benchmarks) writes:
 smc.jsonl, one JSON line a second with label, t, TCMb (C), F0Ac/F1Ac (RPM) and PSTR (W), and
-runs.jsonl with the cpubench results.
+runs.jsonl with the cpubench results. When cpubench ran with -p, runs.jsonl also holds its
+per-second "cpu-rate" rows; the summary then gives each load's rate over its first 10 s, its last
+minute and its lowest second, counting only seconds in which every thread was still working.
 
   thermal_summary.py RUN_DIR                       print the summary
   thermal_summary.py --reference RUN_DIR           print it as JSON (the session's macOS reference)
@@ -50,13 +52,39 @@ def phases(run):
         }
     # FMA throughput per load: labelled rows (the J716c tool), else the macOS runner's rows in
     # the order its loads ran.
-    results = [r for r in rows(Path(run) / "runs.jsonl") if r.get("bench") == "cpu"]
+    runs = rows(Path(run) / "runs.jsonl")
+    results = [r for r in runs if r.get("bench") == "cpu"]
     loads = [label for label in found if label.startswith("fma-")]
     for index, result in enumerate(results):
         label = result.get("label") or (loads[index] if index < len(loads) else None)
         if label in found and isinstance(result.get("aggregate_median"), (int, float)):
             found[label]["gflops"] = result["aggregate_median"]
+    for label, rates in rate_profiles(runs).items():
+        if label in found:
+            found[label].update(rates)
     return found
+
+
+def rate_profiles(runs):
+    """Per label: mean rate over the first 10 s and the last 60 s, and the lowest second, from
+    cpubench -p rows taken while every thread still worked (threads_done 0)."""
+    by_label = {}
+    for r in runs:
+        if (r.get("bench") == "cpu-rate" and r.get("label") and not r.get("threads_done")
+                and isinstance(r.get("rate"), (int, float)) and isinstance(r.get("t"), (int, float))):
+            by_label.setdefault(r["label"], []).append(r)
+    profiles = {}
+    for label, samples in by_label.items():
+        samples.sort(key=lambda r: r["t"])
+        first = [r["rate"] for r in samples if r["t"] <= 10.5]
+        last = [r["rate"] for r in samples[-60:]]
+        profiles[label] = {
+            "rate_first10_gflops": round(sum(first) / len(first), 1) if first else None,
+            "rate_last60_gflops": round(sum(last) / len(last), 1),
+            "rate_min_gflops": round(min(r["rate"] for r in samples), 1),
+            "rate_seconds": len(samples),
+        }
+    return profiles
 
 
 def line(label, s):
@@ -66,6 +94,9 @@ def line(label, s):
             + f"; power {s['power_last25_w']} W")
     if s.get("gflops") is not None:
         text += f"; {s['gflops']:.1f} GFLOP/s"
+    if s.get("rate_last60_gflops") is not None:
+        text += (f" (each second: first 10 s {s['rate_first10_gflops']}, last minute "
+                 f"{s['rate_last60_gflops']}, lowest {s['rate_min_gflops']})")
     return text
 
 

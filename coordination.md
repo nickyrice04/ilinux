@@ -1,5 +1,39 @@
 # Coordination: agents working in this workspace
 
+### M5 — Kit v8 on the community's current M5 Max stack, for M1 review, December 2
+
+Offline only. Kit v8 moves from the November 15 exact-board fork to the community's signed
+trio from Aurora ALARM testing-20261202.3: Linux `9177b2d4` (release `7.3.0-1-51-ARCH`),
+Aura 1.0.0b19 (`b226aae1`) and Mesa `d1c183b2`. It runs on a new base root (job 103,
+2,857,166,061 B, `74bc8d69…53dd`).
+
+- **Why:** v7's GPU likely sat at its base clock (fill 22.5% of macOS, which is 338/1578 MHz).
+  The pinned driver signalled work only while a program waited, and applied this board's power
+  defaults only for one reference unit. The new kernel removes both, and idles in WFI by
+  default.
+- **Local addition:** upstream b19 refuses this Mac's 26B131 display image. v8's Stage 2 adds
+  that one row, as qualified by the fork. `framebuffer-v8` is the same kit without the row.
+- **Sender change:** the b19 header sets flags 7, so the header rule now accepts the run-base
+  bit with no unknown bits. The rendered sender digest is now `852f08bc…37aa`; review it.
+- **Device tree:** the SSD controller and the SMC clock are disabled, and foreign Thunderbolt
+  DROMs are removed. Everything else is as the community has it.
+- **New on this path:**
+  - Stage 2's 178-second boot watchdog;
+  - the power-management processor, which the GPU now waits for;
+  - USB-C ports and external display engines;
+  - the audio graph, with speakers at a silent floor.
+- **Desktop fixes:**
+  - the bar keeps clear of the notch;
+  - the pointer is slightly slower;
+  - `bluetui`;
+  - a pacman keyring at boot;
+  - the firewall is unmasked.
+- **New measurements:** hardware-report rows for the backlight, keyboard light, sound and camera;
+  per-second CPU rates and orderly stops in the qualification.
+
+VM: both kits pass, with no failed unit, the firewall on nftables and the SSD driver refused. Tests: 58 image-tool, 22 sender. No boot, Recovery, policy or Lab change.
+Evidence: native/boot/26b131-usb1-omarchy-kit-v8.md.
+
 ### M1 — v7 session closed; Macintosh HD desktop/default confirmed, December 2
 
 Owner confirms usual Macintosh HD desktop and Macintosh HD selected as default.
@@ -319,6 +353,8 @@ Kit v6 supersedes v5 before any boot. It keeps v5's Wi-Fi driver fix and adds `i
 ### M5 — Internal SSD needs about 1 TB freed before a Linux partition, December 2
 
 Open prerequisite for persistence. The owner wants about 1.5 TB of the 2 TB SSD for Linux, but macOS user data holds 1,376 GB, so about 1 TB must be deleted or moved off the disk before the container can shrink (about 580 GB for a 1 TB split). Most of it is the owner's own data, and that is the owner's call. This workspace's superseded build and job outputs add about 85 GB, to be deleted only with the owner's go-ahead (not yet as of today). Before any resize: a full backup, the staged macOS update held until checked against the Lab, and local Time Machine snapshots removed. Nothing was deleted or resized. [Space plan](native/storage/internal-ssd-space-2026-12-02.md)
+
+December 2 follow-up. Removed 57.6 GB of generated iLinux outputs and verified the three current v7 kit checksums. After the owner confirmed an external backup and approved removal of the November 30 local Time Machine snapshot, APFS reported 491.0 GB used, including the installed Macintosh HD system. The 512 GB used-space target is met. See the updated [space plan](native/storage/internal-ssd-space-2026-12-02.md).
 
 ### M1 next · Review Omarchy kit v5: Wi-Fi driver fix, December 2
 

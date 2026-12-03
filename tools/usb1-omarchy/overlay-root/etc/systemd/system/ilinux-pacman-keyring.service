@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+# The image carries pacman's keyring packages but no initialized keyring, so pacman refuses
+# every signed package. Initialize it for the RAM session in the background after start-up,
+# the standard way (https://archlinuxarm.org/about/package-signing). Nothing is imported
+# beyond the Arch Linux ARM keys the image already ships, and signature checks stay on.
+[Unit]
+Description=Initialize pacman's signing keyring for the J716c RAM session
+ConditionPathExists=!/etc/pacman.d/gnupg/trustdb.gpg
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/pacman-key --init
+ExecStart=/usr/bin/pacman-key --populate archlinuxarm
+RemainAfterExit=yes
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

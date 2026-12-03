@@ -9,9 +9,12 @@
 // Usage: cpubench <kernel> [-t threads] [-r reps] [-s seconds] [-n pingpong_rounds]
 //                 [-q ui|ui2|default|utility|bg]   (macOS QoS placement)
 //                 [-c cpu,cpu,...]                 (Linux affinity)
+//                 [-p seconds]                     (also print the total rate this often)
 // kernels: freq fma fma_asm intmix sort sgemm sme_f32 sme_bf16 sme_i8 pingpong syscall all
 //
-// Output: one JSON object per measurement on stdout.
+// Output: one JSON object per measurement on stdout. With -p, each thread works in chunks of
+// about 50 ms and one "cpu-rate" object per interval reports the work all threads finished in
+// it, so a throttle shows when it starts. Without -p the loops run exactly as before.
 
 #define _GNU_SOURCE
 #include <arm_neon.h>
@@ -281,6 +284,9 @@ struct targ {
     int pin_cpu;
     atomic_int *ready;
     atomic_int *go;
+    uint64_t chunk;               // 0: one call for all iters; else iterations per call (-p)
+    _Atomic uint64_t *progress;   // iterations finished by all threads (-p)
+    atomic_int *finished;         // threads done (-p)
     double t0, t1;
     int cpu_before, cpu_after;
 };
@@ -313,9 +319,19 @@ static void *worker(void *p) {
     while (!atomic_load(a->go)) { }
     a->cpu_before = cur_cpu();
     a->t0 = now();
-    g_sink += a->k->fn(a->iters);
+    if (!a->chunk) {
+        g_sink += a->k->fn(a->iters);
+    } else {
+        for (uint64_t done = 0; done < a->iters;) {
+            uint64_t n = a->iters - done < a->chunk ? a->iters - done : a->chunk;
+            g_sink += a->k->fn(n);
+            done += n;
+            atomic_fetch_add_explicit(a->progress, n, memory_order_relaxed);
+        }
+    }
     a->t1 = now();
     a->cpu_after = cur_cpu();
+    if (a->finished) atomic_fetch_add(a->finished, 1);
     return NULL;
 }
 
@@ -336,23 +352,53 @@ static int cmpd(const void *a, const void *b) {
     return x < y ? -1 : x > y;
 }
 
+static void sleep_until(double t) {
+    double d = t - now();
+    if (d <= 0) return;
+    struct timespec ts = {(time_t)d, (long)((d - (time_t)d) * 1e9)};
+    while (nanosleep(&ts, &ts) && errno == EINTR) { }
+}
+
 static void run_kernel(const struct kernel *k, int threads, int reps, double secs,
-                       const char *qos, int *pins, int npins) {
+                       const char *qos, int *pins, int npins, double every) {
     uint64_t iters = calibrate(k, secs, qos, npins ? pins[0] : -1);
+    // About 50 ms of work per call on the calibration core, when rates are reported.
+    uint64_t chunk = every > 0 ? (uint64_t)(iters * 0.05 / secs) + 1 : 0;
+    double scale = (!strcmp(k->unit, "Melem/s")) ? 1e-6 : 1e-9;
     double *agg = calloc(reps, sizeof *agg), *per = calloc(reps, sizeof *per);
     char cpus[1024] = "";
     for (int r = 0; r < reps; r++) {
         pthread_t *th = calloc(threads, sizeof *th);
         struct targ *ta = calloc(threads, sizeof *ta);
-        atomic_int ready = 0, go = 0;
+        atomic_int ready = 0, go = 0, finished = 0;
+        _Atomic uint64_t progress = 0;
         for (int i = 0; i < threads; i++) {
             ta[i] = (struct targ){.k = k, .iters = iters, .qos = qos,
                                   .pin_cpu = npins ? pins[i % npins] : -1,
-                                  .ready = &ready, .go = &go};
+                                  .ready = &ready, .go = &go, .chunk = chunk,
+                                  .progress = &progress, .finished = chunk ? &finished : NULL};
             pthread_create(&th[i], NULL, worker, &ta[i]);
         }
         while (atomic_load(&ready) < threads) { }
         atomic_store(&go, 1);
+        if (chunk) {
+            double start = now(), last_t = start, next = start + every;
+            uint64_t last = 0;
+            while (atomic_load(&finished) < threads) {
+                sleep_until(next);
+                next += every;
+                uint64_t done = atomic_load_explicit(&progress, memory_order_relaxed);
+                double t = now();
+                printf("{\"bench\":\"cpu-rate\",\"kernel\":\"%s\",\"threads\":%d,\"rep\":%d,"
+                       "\"t\":%.2f,\"rate\":%.3f,\"unit\":\"%s\",\"threads_done\":%d}\n",
+                       k->name, threads, r, t - start,
+                       (double)(done - last) * k->work_per_iter / (t - last_t) * scale, k->unit,
+                       atomic_load(&finished));
+                fflush(stdout);
+                last = done;
+                last_t = t;
+            }
+        }
         double tmin = 1e300, tmax = 0, sum_rate = 0;
         for (int i = 0; i < threads; i++) {
             pthread_join(th[i], NULL);
@@ -370,7 +416,6 @@ static void run_kernel(const struct kernel *k, int threads, int reps, double sec
         }
         free(th); free(ta);
     }
-    double scale = (!strcmp(k->unit, "Melem/s")) ? 1e-6 : 1e-9;
     qsort(agg, reps, sizeof *agg, cmpd);
     qsort(per, reps, sizeof *per, cmpd);
     printf("{\"bench\":\"cpu\",\"kernel\":\"%s\",\"threads\":%d,\"qos\":\"%s\",\"reps\":%d,"
@@ -449,19 +494,20 @@ static void run_syscall(int reps) {
 int main(int argc, char **argv) {
     if (argc < 2) {
         fprintf(stderr, "usage: %s fma|intmix|sort|sgemm|pingpong|syscall [-t N] [-r reps] "
-                        "[-s secs] [-q qos] [-c cpu,cpu]\n", argv[0]);
+                        "[-s secs] [-q qos] [-c cpu,cpu] [-p secs]\n", argv[0]);
         return 2;
     }
     const char *which = argv[1], *qos = NULL;
     int threads = 1, reps = 5, pins[512], npins = 0;
     long rounds = 200000;
-    double secs = 1.0;
+    double secs = 1.0, every = 0;
     for (int i = 2; i < argc; i++) {
         if (!strcmp(argv[i], "-t") && i + 1 < argc) threads = atoi(argv[++i]);
         else if (!strcmp(argv[i], "-r") && i + 1 < argc) reps = atoi(argv[++i]);
         else if (!strcmp(argv[i], "-s") && i + 1 < argc) secs = atof(argv[++i]);
         else if (!strcmp(argv[i], "-q") && i + 1 < argc) qos = argv[++i];
         else if (!strcmp(argv[i], "-n") && i + 1 < argc) rounds = atol(argv[++i]);
+        else if (!strcmp(argv[i], "-p") && i + 1 < argc) every = atof(argv[++i]);
         else if (!strcmp(argv[i], "-c") && i + 1 < argc) {
             char *s = argv[++i], *tok;
             while ((tok = strsep(&s, ",")) && npins < 512) pins[npins++] = atoi(tok);
@@ -488,7 +534,7 @@ int main(int argc, char **argv) {
                 ran = 1;
                 continue;
             }
-            run_kernel(&KERNELS[i], threads, reps, secs, qos, pins, npins);
+            run_kernel(&KERNELS[i], threads, reps, secs, qos, pins, npins, every);
             ran = 1;
         }
     if (!ran) { fprintf(stderr, "unknown kernel %s\n", which); return 2; }

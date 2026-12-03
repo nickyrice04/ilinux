@@ -1,0 +1,62 @@
+{
+ "sources": [
+  {
+   "name": "aura",
+   "revision": "b226aae125ac8ada2a227a786d1c57aeb9ac99f4",
+   "filename": "aura-b226aae125ac8ada2a227a786d1c57aeb9ac99f4.tar.gz",
+   "url": "https://codeload.github.com/aurora-silicon/aura/tar.gz/b226aae125ac8ada2a227a786d1c57aeb9ac99f4",
+   "prefix": "aura-b226aae125ac8ada2a227a786d1c57aeb9ac99f4",
+   "bytes": 3208224,
+   "sha256": "8d72ae02d2a131743d454d4c060b10c831cd7ed1281d6f75f18825f3dae05a0b",
+   "member_count": 1212,
+   "unpacked_bytes": 12480545,
+   "selected": {
+    "Makefile": {
+     "bytes": 17637,
+     "sha256": "955a243ac49b465a2ca25b0e01ca37142de47beb121ad654a87ddbe63237795d",
+     "git_blob_sha1": "daf02421a95cbdf8d4ec416b9b47f240b9ffbf70"
+    },
+    "rust/Cargo.toml": {
+     "bytes": 1670,
+     "sha256": "4614cb802436ff45d1d574d27791c2883963a9c4a39d45e99e5e6780d9f6ea86",
+     "git_blob_sha1": "68f607213b839518e4fb216496712c30f20f5370"
+    },
+    "rust/Cargo.lock": {
+     "bytes": 3691,
+     "sha256": "61a96c4e0b89f0ba3f132db5aef0a245bb211454d110a8fcbdd0d2b66c83a078",
+     "git_blob_sha1": "a34d8cbea2b90918f60a32123f816541d2a4d326"
+    },
+    "src/kboot_display_handoff.c": {
+     "bytes": 294473,
+     "sha256": "43d0d826a9ec28367b1797a62fb1146126b038446231e7c6061a11d9ee5b171f",
+     "git_blob_sha1": "1c91cdb83c249f9c3916c8a9a1dc72f17fc91a76"
+    },
+    "src/chainload.h": {
+     "bytes": 1437,
+     "sha256": "63c9fe9fd85b58e35b24650e1f4024bbb593cc0d1f6800a9479db1d0420579a6",
+     "git_blob_sha1": "980d797cb8cd0aadba72199831dda8a79d331333"
+    },
+    "src/payload.c": {
+     "bytes": 24926,
+     "sha256": "ec7ed5d94234ad1e1194f217d9ea4bd281a47b591e074ca6c8e6b5165842d6d2",
+     "git_blob_sha1": "1334513de5db43ad5ce8d55e719c13a132e44692"
+    },
+    "src/kboot.c": {
+     "bytes": 649766,
+     "sha256": "c20a879ec86ef0a1fa432d7718c1c046bdf2c11d43ad9806d268be3164179fce",
+     "git_blob_sha1": "8ade5e52c4cf892b51fd9b49b44f84dcf5e1b423"
+    },
+    "src/kboot_gpu.c": {
+     "bytes": 237837,
+     "sha256": "75adc747085688a1b98b979b45ff07897ada453bfc20ff1417934f5fe98ab628",
+     "git_blob_sha1": "f1a6dbd36188d0fd330af1efdcfa55274d133e4c"
+    },
+    "VERSION": {
+     "bytes": 9,
+     "sha256": "dace4aebcab1b03d6d0c86b6dc865f07898d72bb5e59e7565e8b7aaada783508",
+     "git_blob_sha1": "68dc68f3e8e718f755d12d39ef52d047e54cac71"
+    }
+   }
+  }
+ ]
+}

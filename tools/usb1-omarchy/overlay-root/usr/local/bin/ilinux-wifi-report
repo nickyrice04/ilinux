@@ -135,9 +135,9 @@ def report(redact, mode_note):
     fixed = bool(digest) and digest == expected
     out += ["== driver", f"module loaded: {'yes' if loaded else 'no'}",
             f"module file sha256: {digest[:16] or 'unknown'}",
-            f"fixed module from this kit: {'yes' if fixed else 'NO' if expected else 'unknown'}", ""]
+            f"module pinned by this kit: {'yes' if fixed else 'NO' if expected else 'unknown'}", ""]
     if not fixed and expected:
-        summary.append("the Wi-Fi module on disk is not the fixed one from this kit")
+        summary.append("the Wi-Fi module on disk is not the one this kit pins")
 
     interfaces = wifi_interfaces()
     if not interfaces:

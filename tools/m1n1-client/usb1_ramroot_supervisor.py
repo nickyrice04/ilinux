@@ -28,7 +28,7 @@ PREP = "build/m1-usb1-sender-preparation-2026-12-01"
 BINDING_SHA = "b645b8f022383204a03c8b6a92a8ed244eab593743c13ad4892675f0963b3133"
 VERIFIED_SENDER = "proxyclient/tools/chainload_usb1_verified.py"
 UPSTREAM_SENDER = "proxyclient/tools/chainload.py"
-RENDERED_SHA = "13efc7dd46e6c256ba534804c056e36385aa898285a4e5d1b2867507372d19e8"
+RENDERED_SHA = "852f08bc64452b0666604e9d7106e201fe9c4ef6819528547bde003deb0b37aa"
 FLAGS = ["--raw", "--relocate", "--vector-only", "--t6050-run-base"]
 DEADLINE = 1800
 DEADLINE_RANGE = (300, 3600)
@@ -49,6 +49,10 @@ class Profile(NamedTuple):
 # Private files M5 hands to M1. A kit changes with each build; the base root does not.
 BASE = Payload("build/usb1-omarchy-m1/omarchy-base.cpio.zst", 2819350337,
                "7ae349d3597f19bae17638dcc0d6ddf32da843850f08c6e6b57d39fa95564ba0")
+# Kit v8 runs on its own base root (virtualization/jobs/103-j716c-v8-root): the Aurora
+# testing-20261202.3 kernel's modules and Mesa. Kits v4-v7 keep BASE.
+BASE_V8 = Payload("build/usb1-omarchy-m1/omarchy-base-v8.cpio.zst", 2857166061,
+                  "74bc8d69b5172b59423edaf9fdf302445645b249a6e5dc9117e4a708cf1253dd")
 PROFILES = {
     # The GPU and the internal panel are handed to Linux. Kit v7: the CPU thermal manager, the
     # thermal qualification and the GPU report, with v6's command line (idle cores spin).
@@ -64,6 +68,15 @@ PROFILES = {
     "framebuffer": Profile(Payload("build/usb1-omarchy-m1/omarchy-kit-v7-framebuffer.bin", 54136431,
                                    "9cf97a94bcb619c5a54f9c235740e141df08cc456bd78b667da6ff45d7fce71e"),
                            BASE, 20937534),
+    # Kit v8: Linux 9177b2d474f8 with Aura 1.0.0b19, plus this board's display row in Aura's table,
+    # on the v8 base root. Idle cores sleep in WFI by default in this kernel.
+    "desktop-v8": Profile(Payload("build/usb1-omarchy-m1/omarchy-kit-v8.bin", 50863039,
+                                  "245f52640220063c1f9f0394b731023244eeaebc9b574afe3446b1ffae351391"),
+                          BASE_V8, 17729390),
+    # The same kit and root with the row left out: Aura leaves the panel to iBoot.
+    "framebuffer-v8": Profile(Payload("build/usb1-omarchy-m1/omarchy-kit-v8-framebuffer.bin", 50863039,
+                                      "4ac48d4dfd6c853cc2f358881da5fa91eca7281322d511e9fa699cc730e029c7"),
+                              BASE_V8, 17729390),
 }
 OMARCHY = PROFILES["desktop"]
 

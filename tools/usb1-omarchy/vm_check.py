@@ -62,8 +62,16 @@ def main():
     kit = (kit_dir / "omarchy-kit.bin").read_bytes()
     if hashlib.sha256(kit).hexdigest() != manifest["kit"]["sha256"]:
         raise ValueError("Kit differs from its manifest")
-    head_bytes, initramfs_bytes = ramroot.ramroot_layout(kit, kit_tools.BASE_BYTES)
-    tail = kit[head_bytes:head_bytes + initramfs_bytes - kit_tools.BASE_BYTES]
+    if manifest.get("stack", "v7") == "v8":
+        base, base_bytes, image = kit_tools.V8_BASE, kit_tools.V8_BASE_BYTES, kit_tools.V8_IMAGE
+    else:
+        base, base_bytes, image = kit_tools.BASE, kit_tools.BASE_BYTES, kit_tools.IMAGE
+    if manifest["base_root"]["bytes"] != base_bytes or base.stat().st_size != base_bytes:
+        raise ValueError("Base root differs from the kit's record")
+    if hashlib.sha256(image.read_bytes()).hexdigest() != manifest["kernel_sha256"]:
+        raise ValueError("Kernel differs from the kit's record")
+    head_bytes, initramfs_bytes = ramroot.ramroot_layout(kit, base_bytes)
+    tail = kit[head_bytes:head_bytes + initramfs_bytes - base_bytes]
     bootargs = kit[head_bytes + len(tail):].split(b"\n")[0].decode().split("=", 1)[1]
     sums = b"".join(
         hashlib.sha256((args.firmware / source).read_bytes()).hexdigest().encode() + b"  /" + name.encode() + b"\n"
@@ -84,8 +92,8 @@ def main():
         out = Path(tempfile.mkdtemp(prefix="vm-check-", dir=kit_dir))
         initrd = out / "initramfs.PRIVATE"
         # An APFS clone keeps the base archive untouched and avoids a second physical copy.
-        if subprocess.run(["/bin/cp", "-c", str(kit_tools.BASE), str(initrd)]).returncode:
-            shutil.copyfile(kit_tools.BASE, initrd)
+        if subprocess.run(["/bin/cp", "-c", str(base), str(initrd)]).returncode:
+            shutil.copyfile(base, initrd)
         with initrd.open("ab") as stream:
             stream.write(tail)
             if stream.tell() != initramfs_bytes:
@@ -93,8 +101,10 @@ def main():
             stream.write(probe)
         try:
             command = ["/usr/bin/caffeinate", "-i", str(host.VM / "bin/vzrun"), "--cpus", "8", "--mem", "32",
-                       "--no-net", "--kernel", str(kit_tools.IMAGE), "--initrd", str(initrd), "--cmdline",
-                       bootargs.replace("console=tty0 earlycon keep_bootcon", "console=hvc0")
+                       "--no-net", "--kernel", str(image), "--initrd", str(initrd), "--cmdline",
+                       # The Mac's panel console stays (tty0, there from early boot, as on the
+                       # Mac); the VM's serial console comes last, so it is /dev/console.
+                       bootargs.replace("console=tty0 earlycon keep_bootcon", "console=tty0 console=hvc0")
                        + " ilinux.vm_smoke=1 systemd.show_status=1 panic=20"]
             code = host.launch(command, out / "console.log", 660)
         finally:

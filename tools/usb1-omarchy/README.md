@@ -6,10 +6,23 @@ touches USB, the Lab or any macOS setting. Outputs are private and stay under `b
 
 A boot is one large fixed file and one small file that changes:
 
-- the **base root**, the 2.8 GB Omarchy file system from
-  [job 098](../../virtualization/jobs/098-j716c-omarchy-root/README.md);
-- a **boot kit** of about 52 MB: Aura Stage 2, the device tree, the kernel, an add-on
+- the **base root**, the 2.8 GB Omarchy file system: from
+  [job 098](../../virtualization/jobs/098-j716c-omarchy-root/README.md) for kits v4–v7, from
+  [job 103](../../virtualization/jobs/103-j716c-v8-root/README.md) for kit v8;
+- a **boot kit** of about 50 MB: Aura Stage 2, the device tree, the kernel, an add-on
   archive and the kernel command line.
+
+## Stacks
+
+| | v7 (`--stack v7`, kits v4–v7) | v8 (`--stack v8`, the default) |
+| --- | --- | --- |
+| Kernel | `cameroncooper/linux` `a59e709c`, built by job 096 | `aurora-silicon/linux` `9177b2d474f8`, the signed `linux-aurora 7.3.0.aurora1-51` package |
+| Stage 2 | the exact-board fork `cameroncooper/aura` `9da61857`, quiet build | Aura 1.0.0b19 (`b226aae1`) with this board's 26B131 display image added to its T6050 table (`--graphics framebuffer`: without it), built by [`usb1-v8.sh`](../../kernel/experiments/j716c-inline-candidate/usb1-v8.sh) |
+| Mesa | `26.3.0_devel.202611101320` | `26.3.0_devel.202612020256` (`d1c183b2`) |
+| Device tree | `desktop_dt.transform` | `desktop_dt.transform_v8`: the SSD controller and the SMC clock disabled, foreign Thunderbolt DROMs removed, nothing else changed |
+| Idle | WFI only with `j716c.wfi=probe` | WFI by default |
+| Wi-Fi module | replaced by job 101's rebuild | the kernel's own (it carries those fixes) |
+| Firewall | masked (no nftables) | left as the image has it |
 
 The kernel unpacks the add-on archive after the base root, so firmware and fixes go in
 without rebuilding the root. The archive can add files and replace plain files. It
@@ -22,7 +35,8 @@ Run from the repository root on the M5. Each output directory must be new.
 ```sh
 python3 -I -B tools/usb1-omarchy/firmware.py build/<firmware>
 python3 -I -B tools/usb1-omarchy/build_kit.py build/<kit> --firmware build/<firmware> \
-    --base-listing build/usb1-omarchy-base-listing.txt
+    --base-listing build/usb1-omarchy-v8-base-listing.txt
+# kits v4-v7: add --stack v7 and use build/usb1-omarchy-base-listing.txt
 python3 -I -B tools/usb1-omarchy/vm_check.py build/<kit> --firmware build/<firmware>
 python3 -I -B tools/usb1-omarchy/test_usb1_omarchy.py
 ```
@@ -49,7 +63,7 @@ into the matching profile in
 | --- | --- |
 | `--graphics accelerated` (default) | Asks Stage 2 to hand the GPU and the internal panel to Linux. |
 | `--graphics framebuffer` | Asks for neither. Stage 2 only validates the display state and records the verdict in `/chosen/j716c,dcp-handoff-status`. Linux draws in software on the firmware's picture. |
-| `--extra-bootargs j716c.wfi=probe` | The exact-board owner's opt-in for shallow idle: the kernel saves the registers WFI clears on these cores and idles in WFI. Without it idle cores spin. Kit v7 ships one kit with it (`desktop-wfi`). |
+| `--extra-bootargs j716c.wfi=probe` | v7 only. The exact-board owner's opt-in for shallow idle: the kernel saves the registers WFI clears on these cores and idles in WFI. Without it idle cores spin. Kit v7 ships one kit with it (`desktop-wfi`). The v8 kernel does this by default and has no such switch. |
 | `--extra-bootargs ilinux.cpu=full` | Skip the 2 GHz start-up ceiling. |
 | `--extra-bootargs ilinux.battery=off` | Do not load the battery driver. |
 | `--extra-bootargs nomodeset` | Keep the kernel's display drivers from binding. |
@@ -72,12 +86,15 @@ Only the listed words are accepted. None of them names a storage device.
 | `sleep.conf.d/omarchy-sleep-disabled.conf`, `logind.conf.d/90-ilinux-no-suspend.conf` | Suspend is not qualified on this board. Closing the lid only locks the screen. |
 | `ilinux-cpu-ceiling.service`, `ilinux-cpu` | Starts each session capped near 2 GHz. Raising the cap needs a temperature sensor that answers. While the thermal manager runs, `ilinux-cpu` asks it for the new ceiling. |
 | `ilinux-thermald.service`, `usr/local/lib/ilinux/thermald`, `etc/ilinux/thermal.json` | CPU thermal manager. Nothing else slows the CPU when it is hot: the hotspot zone has no trip points and no power-management-processor driver runs. Once a second it reads the SoC hotspot (`TCMb`): one step down from 106 °C, two from 108 °C, the safe ceiling at 110 °C, back up below 100 °C, never above the requested ceiling. It restores the safe ceiling when it stops. The limits come from the [macOS thermal reference](../../benchmarks/results/macos-2026-12-02-thermal/README.md). |
-| `ilinux-thermal-qual` | Full-speed thermal qualification (about 23 minutes): stepped 18-thread loads, then the macOS reference phases with the same binary and labels. Logs hotspot, fans, power, clocks and ceiling, and compares each phase with macOS. |
+| `ilinux-thermal-qual` | Full-speed thermal qualification (about 23 minutes): stepped 18-thread loads, then the macOS reference phases with the same binary and labels. Logs hotspot, fans, power, clocks and ceiling, and each load's FMA rate every second (`cpubench -p 1`), so a slowdown shows when it starts. Compares each phase with macOS. Results are written as they arrive and summarised after every phase; a stop signal ends the run in order, restores the safe ceiling and marks the summary "interrupted". |
 | `ilinux-gpu-report` | The matched OpenGL tests at the safe and the full CPU ceiling, with the GPU driver's utilisation and performance state sampled during each, to tell CPU-side limits from GPU-side ones. |
 | `modprobe.d/ilinux-j716c.conf`, `ilinux-battery.service`, `ilinux-battery` | The battery driver loads 30 s after start-up instead of during early boot, and reports a stall instead of hanging silently. |
 | `etc/systemd/system/ufw.service` → `/dev/null` | The firewall needs nftables, which this kernel lacks. The unit could only fail. |
 | `usr/lib/clock-epoch` | The clock chip is off, so systemd starts the clock at the kit's build date until the network time arrives. |
 | `bluetooth.target.wants/bluetooth.service` | Starts Bluetooth when the controller appears. |
-| `ilinux-hw-report` | One screen of what works, including how idle cores wait (WFI or spinning) and the thermal manager's state. Prints no serial numbers or addresses. |
+| `usr/local/lib/ilinux/desktop-defaults` (run by `ilinux-session.service`) | This Mac's desktop defaults, applied only to Omarchy's untouched files: the bar stays at the top with its middle empty, clear of the camera housing, and the pointer runs slightly slower (sensitivity −0.15). |
+| `ilinux-pacman-keyring.service` | Initializes pacman's keyring in the background at boot, so signed packages can be installed in the session. Signature checks stay on. |
+| `install nvme_apple /bin/false` in `modprobe.d/ilinux-j716c.conf` | The internal SSD's driver is refused outright, on top of the device tree's disabled controller. |
+| `ilinux-hw-report` | One screen of what works, including how idle cores wait (WFI or spinning), the thermal manager's state, the panel backlight the brightness keys need, the keyboard light, the sound cards and the camera. Prints no serial numbers or addresses. |
 
 The session lives in RAM. Everything written in it is gone at power-off.

@@ -42,6 +42,7 @@ def load_script(name, path):
 wifi_report = load_script("ilinux_wifi_report", HERE / "overlay-root/usr/local/bin/ilinux-wifi-report")
 thermald = load_script("ilinux_thermald", HERE / "overlay-root/usr/local/lib/ilinux/thermald")
 thermal_qual = load_script("ilinux_thermal_qual", HERE / "overlay-root/usr/local/bin/ilinux-thermal-qual")
+desktop_defaults = load_script("ilinux_desktop_defaults", HERE / "overlay-root/usr/local/lib/ilinux/desktop-defaults")
 _spec = importlib.util.spec_from_file_location("thermal_summary", ROOT / "benchmarks/thermal_summary.py")
 thermal_summary = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(thermal_summary)
@@ -600,6 +601,97 @@ class DeviceTree(unittest.TestCase):
             self.assertEqual(record["bootargs"], build_kit.command_line(extra))
 
 
+class DeviceTreeV8(unittest.TestCase):
+    """Kit v8's projection of the Aurora testing-20261202.3 J716c tree."""
+
+    def setUp(self):
+        if not desktop_dt.V8_REFERENCE.is_file():
+            self.skipTest("private v8 reference tree not on this machine")
+        self.source = desktop_dt.V8_REFERENCE.read_bytes()
+        if hashlib.sha256(self.source).hexdigest() != desktop_dt.V8_REFERENCE_SHA256:
+            self.skipTest("v8 reference tree differs from its pin")
+
+    def nodes(self, data):
+        root, _, _ = desktop_dt.fdt.parse(data)
+        return dict(desktop_dt.fdt.walk(root))
+
+    def test_only_the_ssd_the_clock_and_foreign_droms_change(self):
+        tree, report = desktop_dt.transform_v8(self.source)
+        before, after = self.nodes(self.source), self.nodes(tree)
+        self.assertEqual(report["changed_nodes"], 6)
+        self.assertEqual(report["drom_properties_removed"], 4)
+        self.assertEqual(report["cpu_nodes"], 18)
+        for path in desktop_dt.V8_DISABLED:
+            self.assertEqual(after[path].props["status"], desktop_dt.DISABLED)
+        self.assertFalse(any("apple,thunderbolt-drom" in n.props for n in after.values()))
+        # What the community enables stays enabled: the power-management processor, sound, USB.
+        for path in ("/soc@200000000/pmp@284e00000", "/sound", "/soc@200000000/usb@2aa280000"):
+            self.assertTrue(desktop_dt.enabled(after, path), path)
+        # The loader still decides the GPU and the display, and nothing asks it to.
+        for path in desktop_dt.V8_LOADER_ENABLED:
+            self.assertEqual(after[path].props["status"], desktop_dt.DISABLED)
+        self.assertFalse(any(k.startswith("j716c,") for k in after["/chosen"].props))
+        self.assertEqual(before["/cpus"].props, after["/cpus"].props)
+
+    def test_an_already_disabled_ssd_or_a_new_drom_count_is_refused(self):
+        root, reservations, boot = desktop_dt.fdt.parse(self.source)
+        nodes = dict(desktop_dt.fdt.walk(root))
+        nodes["/soc@200000000/nvme@45dcc0000"].props["status"] = desktop_dt.DISABLED
+        with self.assertRaisesRegex(ValueError, "already disabled"):
+            desktop_dt.transform_v8(desktop_dt.fdt.encode(root, reservations, boot))
+        root, reservations, boot = desktop_dt.fdt.parse(self.source)
+        nodes = dict(desktop_dt.fdt.walk(root))
+        nodes["/soc@200000000/acio@2a1ac0000/nhi@f00000"].props.pop("apple,thunderbolt-drom")
+        with self.assertRaisesRegex(ValueError, "populated DROMs"):
+            desktop_dt.transform_v8(desktop_dt.fdt.encode(root, reservations, boot))
+
+    def test_built_v8_kits_carry_this_tree_and_their_stage2(self):
+        tree, _ = desktop_dt.transform_v8(self.source)
+        for graphics, directory in (("accelerated", "usb1-omarchy-kit-v8"),
+                                    ("framebuffer", "usb1-omarchy-kit-v8-framebuffer")):
+            manifest = ROOT / "build" / directory / "manifest.json"
+            if not manifest.is_file():
+                self.skipTest("private v8 kits not on this machine")
+            record = json.loads(manifest.read_text())
+            self.assertEqual((record["stack"], record["graphics"]), ("v8", graphics))
+            self.assertEqual(record["device_tree"]["sha256"], hashlib.sha256(tree).hexdigest())
+            path, size, digest = build_kit.V8_STAGE2[graphics]
+            kit = (manifest.parent / "omarchy-kit.bin").read_bytes()
+            self.assertEqual(hashlib.sha256(kit[:size]).hexdigest(), digest)
+            self.assertEqual(kit[size:size + len(tree)], tree)
+            self.assertEqual(record["bootargs"], build_kit.command_line((), "v8"))
+            self.assertEqual(record["kernel_release"], build_kit.V8_RELEASE)
+
+
+class StackV8(unittest.TestCase):
+    def test_addon_has_no_module_swap_or_firewall_mask_and_pins_the_kernels_module(self):
+        with tempfile.TemporaryDirectory() as base:
+            firmware = Path(base)
+            for source in build_kit.FIRMWARE_FILES.values():
+                (firmware / source).parent.mkdir(parents=True, exist_ok=True)
+                (firmware / source).write_bytes(b"x")
+            entries = {name: data for name, _, data in build_kit.addon_entries(firmware, "v8")}
+        self.assertNotIn(build_kit.WIFI_MODULE, entries)
+        self.assertNotIn("etc/systemd/system/ufw.service", entries)
+        self.assertEqual(entries[build_kit.GENERATED[0]],
+                         f"{build_kit.V8_WIFI_MODULE_SHA256}  /{build_kit.V8_WIFI_MODULE}\n".encode())
+        self.assertIn("install nvme_apple /bin/false", entries["etc/modprobe.d/ilinux-j716c.conf"].decode())
+        self.assertIn(build_kit.V8_RELEASE, build_kit.V8_WIFI_MODULE)
+
+    def test_v8_refuses_the_retired_idle_switch(self):
+        with self.assertRaisesRegex(ValueError, "not a listed extra boot argument for stack v8"):
+            build_kit.command_line(["j716c.wfi=probe"], "v8")
+        self.assertIn("j716c.wfi=probe", build_kit.command_line(["j716c.wfi=probe"], "v7"))
+
+    def test_v8_addon_fits_the_v8_base_listing(self):
+        listing = ROOT / "build/usb1-omarchy-v8-base-listing.txt"
+        firmware = ROOT / "build/usb1-omarchy-firmware-v1"
+        if not listing.is_file() or not firmware.is_dir():
+            self.skipTest("private v8 base listing or firmware not on this machine")
+        entries = build_kit.addon_entries(firmware, "v8")
+        build_kit.check_against_base(entries, build_kit.base_listing(listing.read_text()), "v8")
+
+
 # The J716c's CPU frequency tables (pinned device tree), MHz: two M clusters and one P cluster.
 M_MHZ = (300, 1344, 1644, 1992, 2304, 2652, 2964, 3240, 3504, 3696, 3876, 4044, 4176, 4284, 4308, 4380)
 P_MHZ = (300, 1308, 1620, 1980, 2292, 2580, 2880, 3180, 3432, 3648, 3828, 3984, 4104, 4188, 4236, 4284,
@@ -722,6 +814,32 @@ class ThermalQualification(unittest.TestCase):
             self.assertIn(f'"{label}"', source)
         self.assertEqual([step for _, step, *_ in plan if step is not None], [3000, 3500, 4000, "full"])
 
+    def test_loads_report_their_rate_every_second(self):
+        source = (HERE / "overlay-root/usr/local/bin/ilinux-thermal-qual").read_text()
+        self.assertIn('"-r", "1",\n                              "-p", "1"]', source)
+        bench = (ROOT / "benchmarks/src/cpubench.c").read_text()
+        self.assertIn('else if (!strcmp(argv[i], "-p") && i + 1 < argc) every = atof(argv[++i]);', bench)
+        self.assertIn('\\"bench\\":\\"cpu-rate\\"', bench)
+
+    def test_a_stop_signal_ends_the_run_in_order(self):
+        import signal
+        source = (HERE / "overlay-root/usr/local/bin/ilinux-thermal-qual").read_text()
+        for name in ("SIGTERM", "SIGHUP", "SIGINT"):
+            self.assertIn(f'"{name}"', source)
+        self.assertIn('state = "interrupted"', source)
+        self.assertIn('write_summary(out, results, notes, logger.hottest, "running")', source)
+        saved = {s: signal.getsignal(s) for s in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT)}
+        try:
+            with self.assertRaises(thermal_qual.Interrupted) as raised:
+                thermal_qual.on_signal(signal.SIGTERM, None)
+            self.assertEqual(str(raised.exception), "SIGTERM")
+            # Further signals are ignored so the safe ceiling and the summary are still written.
+            for s in saved:
+                self.assertEqual(signal.getsignal(s), signal.SIG_IGN)
+        finally:
+            for s, handler in saved.items():
+                signal.signal(s, handler)
+
     def test_emergency_stop_sits_above_the_managers_hard_limit(self):
         source = (HERE / "overlay-root/usr/local/bin/ilinux-thermal-qual").read_text()
         self.assertIn("limit = hard + 2", source)
@@ -754,6 +872,73 @@ class ThermalSummary(unittest.TestCase):
             self.assertEqual(labelled["fma-18t-300s"]["gflops"], 900.0)
             text = thermal_summary.compare(labelled, {"fma-18t-300s": found["fma-18t-300s"]})
             self.assertRegex(text, r"fma-18t-300s .* 900\.0 GFLOP/s\n +macOS: .* 1700\.0 GFLOP/s")
+
+    def test_rate_profile_counts_only_full_seconds(self):
+        samples = [{"label": "fma-18t-full", "t": 1000 + s, "TCMb": 100.0, "F0Ac": 0, "F1Ac": 0, "PSTR": 70.0}
+                   for s in range(80)]
+        rates = [{"label": "fma-18t-full", "bench": "cpu-rate", "t": s + 1.0, "threads_done": 0,
+                  "rate": 1700.0 if s < 10 else 1400.0} for s in range(75)]
+        rates.append({"label": "fma-18t-full", "bench": "cpu-rate", "t": 76.0, "threads_done": 6, "rate": 200.0})
+        with tempfile.TemporaryDirectory() as base:
+            found = thermal_summary.phases(self.write(base, samples, rates + [
+                {"label": "fma-18t-full", "bench": "cpu", "aggregate_median": 1450.0}]))["fma-18t-full"]
+        self.assertEqual((found["rate_first10_gflops"], found["rate_last60_gflops"], found["rate_min_gflops"],
+                          found["rate_seconds"]), (1700.0, 1400.0, 1400.0, 75))
+        self.assertIn("(each second: first 10 s 1700.0, last minute 1400.0, lowest 1400.0)",
+                      thermal_summary.line("fma-18t-full", found))
+
+
+class DesktopDefaults(unittest.TestCase):
+    IMAGE_LAYOUT = {"position": "top", "layout": {
+        "left": [{"id": "omarchy.menu"}, {"id": "omarchy.workspaces"}],
+        "centerBegin": [{"id": "omarchy.indicators"}],
+        "center": [{"id": "omarchy.clock", "format": "dddd HH:mm"}],
+        "centerEnd": [{"id": "omarchy.elsewhen"}, {"id": "omarchy.system-update"}],
+        "right": [{"id": "omarchy.tray"}, {"id": "omarchy.network"}, {"id": "omarchy.power"}]}}
+
+    def test_the_bar_middle_is_emptied_as_on_macos(self):
+        moved = desktop_defaults.notch_layout({"version": 1, "bar": self.IMAGE_LAYOUT})
+        layout = moved["bar"]["layout"]
+        ids = {k: [w["id"] for w in v] for k, v in layout.items()}
+        self.assertEqual(ids["left"], ["omarchy.menu", "omarchy.workspaces", "omarchy.indicators"])
+        self.assertEqual(ids["right"], ["omarchy.elsewhen", "omarchy.system-update", "omarchy.tray",
+                                        "omarchy.network", "omarchy.clock", "omarchy.power"])
+        self.assertEqual([layout[k] for k in ("centerBegin", "center", "centerEnd")], [[], [], []])
+        self.assertEqual(layout["right"][4]["format"], "dddd HH:mm")
+        self.assertEqual(moved["version"], 1)
+
+    def test_a_bar_elsewhere_or_already_clear_is_left_alone(self):
+        self.assertIsNone(desktop_defaults.notch_layout({"bar": dict(self.IMAGE_LAYOUT, position="bottom")}))
+        clear = desktop_defaults.notch_layout({"bar": self.IMAGE_LAYOUT})
+        self.assertIsNone(desktop_defaults.notch_layout(clear))
+
+    def test_only_the_images_default_files_change_once(self):
+        with tempfile.TemporaryDirectory() as base:
+            shell, input_file = Path(base) / "shell.json", Path(base) / "input.lua"
+            shell.write_text(json.dumps({"bar": self.IMAGE_LAYOUT}, indent=2) + "\n")
+            input_file.write_text("-- template\n")
+            shell.chmod(0o640)
+            self.assertEqual(desktop_defaults.apply(shell, input_file), [])  # not the image's bytes
+            with patch.object(desktop_defaults, "SHELL_DEFAULT_SHA256", desktop_defaults.sha256(shell)), \
+                 patch.object(desktop_defaults, "INPUT_DEFAULT_SHA256", desktop_defaults.sha256(input_file)):
+                self.assertEqual(len(desktop_defaults.apply(shell, input_file)), 2)
+                self.assertEqual(desktop_defaults.apply(shell, input_file), [])  # the bytes changed
+            self.assertEqual(stat.S_IMODE(shell.stat().st_mode), 0o640)
+            self.assertTrue(input_file.read_text().endswith("hl.config({ input = { sensitivity = -0.15 } })\n"))
+            self.assertEqual(json.loads(shell.read_text())["bar"]["layout"]["center"], [])
+
+    def test_registered_in_the_kit_and_run_before_the_desktop(self):
+        self.assertEqual(build_kit.PUBLIC_FILES["usr/local/lib/ilinux/desktop-defaults"], 0o755)
+        self.assertEqual(build_kit.PUBLIC_FILES["etc/systemd/system/ilinux-pacman-keyring.service"], 0o644)
+        self.assertEqual(
+            build_kit.LINKS["etc/systemd/system/multi-user.target.wants/ilinux-pacman-keyring.service"],
+            "/etc/systemd/system/ilinux-pacman-keyring.service")
+        unit = (HERE / "overlay-root/etc/systemd/system/ilinux-session.service").read_text()
+        self.assertIn("ExecStart=/usr/local/lib/ilinux/desktop-defaults\n", unit)
+        self.assertIn("Before=display-manager.service", unit)
+        keyring = (HERE / "overlay-root/etc/systemd/system/ilinux-pacman-keyring.service").read_text()
+        self.assertIn("ExecStart=/usr/bin/pacman-key --populate archlinuxarm\n", keyring)
+        self.assertIn("ConditionPathExists=!/etc/pacman.d/gnupg/trustdb.gpg", keyring)
 
 
 class IdleReport(unittest.TestCase):

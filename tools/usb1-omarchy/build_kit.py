@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: MIT
 """Assemble the Omarchy boot kit for the enrolled USB1 Lab. Offline: no USB, no target.
 
-The kit is the small file that changes between builds. It carries the physically proven quiet
-Aura Stage 2, the desktop device tree, the full J716c kernel, an add-on archive and the kernel
-command line. The 2.8 GB base root is not copied: the kit only records its length, and the
+The kit is the small file that changes between builds. It carries Aura Stage 2, the desktop
+device tree, the full J716c kernel, an add-on archive and the kernel command line. Two stacks:
+v7 (--stack v7) is kits v4-v7, the physically proven quiet Stage 2 of the exact-board fork with
+its kernel; v8 (the default) is the Aurora testing-20261202.3 kernel with Aura 1.0.0b19. The 2.8 GB base root is not copied: the kit only records its length, and the
 M1 sender stages the base root between the kit's two halves.
 
 The add-on archive is an uncompressed cpio that the kernel unpacks after the base root. It
@@ -43,6 +44,33 @@ WIFI_MODULE_SOURCE = ROOT / "build/centauri-wifi-module-v1/job/out/apple_centaur
 WIFI_MODULE_BYTES = 75520
 WIFI_MODULE_SHA256 = "ba96f7629ff8cba93c3c71f42fcaac8007aacb947d067bb7ba66ed89a1d8b01f"
 
+# ---- stack v8: Linux 9177b2d474f8 (linux-aurora 7.3.0.aurora1-51), Aura 1.0.0b19, base from job 103 ----
+V8_RELEASE = "7.3.0-1-51-ARCH"
+V8_IMAGE = ROOT / f"build/j716c-v8-kernel-extract/usr/lib/modules/{V8_RELEASE}/vmlinuz"
+V8_IMAGE_SHA256 = "16dfbbf589e88680522a10e12f945442851e93869fdf2848af632c632811df53"
+V8_BASE = ROOT / "build/j716c-v8-root-v1/job/out/omarchy-v8.cpio.zst"
+V8_BASE_BYTES = 2857166061
+V8_BASE_SHA256 = "74bc8d69b5172b59423edaf9fdf302445645b249a6e5dc9117e4a708cf1253dd"
+# Stage 2 per graphics variant, from kernel/experiments/j716c-inline-candidate/usb1-v8.sh:
+# accelerated adds this board's 26B131 display image to Aura's table; framebuffer is the
+# community's release build, which leaves the panel to iBoot. (path, bytes, sha256)
+V8_STAGE2_BUILD = ROOT / "build/j716c-inline-candidate-usb1-v8-v3/job/out"
+V8_STAGE2 = {
+    "accelerated": (V8_STAGE2_BUILD / "usb1-v8-v8-stage2.bin", 3899392,
+                    "17a03caf6d8f59b25f3fa7fd36e36e8a83abe63f4fac7e6a4d3717904995903e"),
+    "framebuffer": (V8_STAGE2_BUILD / "usb1-v8-framebuffer-stage2.bin", 3899392,
+                    "b04a247910b264e85533958040702e6db5c4c94f8c4c4a240a9092141d3003aa"),
+}
+# The kernel's own Wi-Fi module carries the upstream fixes job 101 applied to v7, so v8 replaces
+# nothing; the Wi-Fi report checks the module on disk against this digest.
+V8_WIFI_MODULE = f"usr/lib/modules/{V8_RELEASE}/kernel/drivers/net/wireless/apple/centauri/t6050/apple_centauri_t6050.ko"
+V8_WIFI_MODULE_SHA256 = "afe49b1324a7dd8c9c98ee6669c05d07999f6eb845f99001374b02c2299a320a"
+# This kernel idles in WFI by default and has no j716c.wfi switch.
+V8_EXTRA_BOOTARGS = ("ilinux.cpu=full", "ilinux.battery=off", "nomodeset", "loglevel=7")
+# The v7 kernel had no nftables, so v7 masked the firewall unit; v8's has it as modules.
+V7_ONLY_LINKS = ("etc/systemd/system/ufw.service",)
+STACKS = ("v7", "v8")
+
 # Directories the base root does not have. An existing directory is never listed: the kernel
 # would reset its mode and owner to the values given here.
 NEW_DIRECTORIES = ("usr/lib/firmware/apple", "usr/lib/firmware/apple/centauri",
@@ -62,6 +90,8 @@ PUBLIC_FILES = {
     "etc/ilinux/thermal.json": 0o644,
     "etc/systemd/system/ilinux-thermald.service": 0o644,
     "usr/local/lib/ilinux/session-setup": 0o755,
+    "usr/local/lib/ilinux/desktop-defaults": 0o755,
+    "etc/systemd/system/ilinux-pacman-keyring.service": 0o644,
     "usr/share/ilinux/build-info.txt": 0o644,
     "usr/share/ilinux/session-account": 0o644,
     "usr/lib/clock-epoch": 0o644,
@@ -83,10 +113,10 @@ GENERATED = ("usr/share/ilinux/wifi-module.sha256",)
 # The matched baseline (ilinux-baseline): root path -> (source, mode, pinned SHA-256 or None for a
 # repository file). The two programs come from virtualization/jobs/102-native-bench-build.
 BENCH_DIR = "usr/local/lib/ilinux/bench"
-BENCH_BUILD = ROOT / "build/native-bench-v4/job/out"
+BENCH_BUILD = ROOT / "build/native-bench-v5/job/out"
 BENCH_FILES = {
     BENCH_DIR + "/cpubench": (BENCH_BUILD / "cpubench", 0o755,
-                              "36e2fb7a4d31ebcc8a1d50963267f5b5ffdbd73a840a661d1e5a5d010ab7b87a"),
+                              "ced1898b04a936d909db3585f9a165368c0ffcb7b062da29bb03529d0869293e"),
     BENCH_DIR + "/membench": (BENCH_BUILD / "membench", 0o755,
                               "1dc54d9bda8e32d2d6db661cfece3593bfb9cb013ba2ab86ede8c230daab915e"),
     BENCH_DIR + "/glbench.c": (ROOT / "benchmarks/src/glbench.c", 0o644, None),
@@ -111,6 +141,8 @@ LINKS = {
         "/etc/systemd/system/ilinux-session.service",
     "etc/systemd/system/multi-user.target.wants/ilinux-thermald.service":
         "/etc/systemd/system/ilinux-thermald.service",
+    "etc/systemd/system/multi-user.target.wants/ilinux-pacman-keyring.service":
+        "/etc/systemd/system/ilinux-pacman-keyring.service",
     "etc/systemd/system/graphical.target.wants/ilinux-battery.service":
         "/etc/systemd/system/ilinux-battery.service",
     "etc/systemd/system/bluetooth.target.wants/bluetooth.service":
@@ -186,7 +218,7 @@ def bench_files():
     return found
 
 
-def addon_entries(firmware):
+def addon_entries(firmware, stack="v7"):
     entries = [(name, stat.S_IFDIR | 0o755, b"") for name in NEW_DIRECTORIES]
     overlay = HERE / "overlay-root"
     present = sorted(str(path.relative_to(overlay)) for path in overlay.rglob("*")
@@ -205,29 +237,45 @@ def addon_entries(firmware):
         entries.append((name, stat.S_IFREG | 0o644, path.read_bytes()))
     for name, mode, data in bench_files():
         entries.append((name, stat.S_IFREG | mode, data))
-    module = wifi_module()
-    entries.append((WIFI_MODULE, stat.S_IFREG | 0o644, module))
-    entries.append((GENERATED[0], stat.S_IFREG | 0o644,
-                    f"{hashlib.sha256(module).hexdigest()}  /{WIFI_MODULE}\n".encode()))
+    require(stack in STACKS, "unknown stack " + stack)
+    if stack == "v7":
+        module = wifi_module()
+        entries.append((WIFI_MODULE, stat.S_IFREG | 0o644, module))
+        entries.append((GENERATED[0], stat.S_IFREG | 0o644,
+                        f"{hashlib.sha256(module).hexdigest()}  /{WIFI_MODULE}\n".encode()))
+    else:
+        entries.append((GENERATED[0], stat.S_IFREG | 0o644, f"{V8_WIFI_MODULE_SHA256}  /{V8_WIFI_MODULE}\n".encode()))
     for name, target in LINKS.items():
-        entries.append((name, stat.S_IFLNK | 0o777, target.encode("ascii")))
+        if stack == "v7" or name not in V7_ONLY_LINKS:
+            entries.append((name, stat.S_IFLNK | 0o777, target.encode("ascii")))
     names = [name for name, _, _ in entries]
     require(len(set(names)) == len(names) and all(
         n and not n.startswith("/") and ".." not in n.split("/") for n in names), "unsafe entry name")
-    known = set(NEW_DIRECTORIES) | set(BASE_DIRECTORIES)
+    bases = base_directories(stack)
+    known = set(NEW_DIRECTORIES) | set(bases)
     for index, name in enumerate(names):
         parent = name.rsplit("/", 1)[0]
         require(parent in known, "entry without a known parent directory: " + name)
-        require(parent in BASE_DIRECTORIES or parent in names[:index], "directory listed after its content")
+        require(parent in bases or parent in names[:index], "directory listed after its content")
     return entries
 
 
-def check_against_base(entries, listing):
+def base_directories(stack="v7"):
+    return BASE_DIRECTORIES if stack == "v7" else tuple(d for d in BASE_DIRECTORIES if d != WIFI_MODULE_DIR)
+
+
+def replaced(stack="v7"):
+    return REPLACED if stack == "v7" else tuple(name for name in REPLACED if name != WIFI_MODULE)
+
+
+def check_against_base(entries, listing, stack="v7"):
     """listing: {path: type letter} of the base root, as 'tar -tv' prints it."""
-    for name in BASE_DIRECTORIES:
+    for name in base_directories(stack):
         require(listing.get(name) == "d", "base root lacks directory " + name)
+    if stack == "v8":
+        require(listing.get(V8_WIFI_MODULE) == "-", "base root lacks the kernel's Wi-Fi module")
     for name, mode, _ in entries:
-        if name in REPLACED:
+        if name in replaced(stack):
             require(stat.S_ISREG(mode) and listing.get(name) == "-", "base root has no plain file at " + name)
         else:
             require(name not in listing, "base root already has " + name)
@@ -242,39 +290,54 @@ def base_listing(text):
     return listing
 
 
-def command_line(extra=()):
+def command_line(extra=(), stack="v7"):
     words = BOOTARGS.split()
+    allowed = EXTRA_BOOTARGS if stack == "v7" else V8_EXTRA_BOOTARGS
     for word in extra:
-        require(word in EXTRA_BOOTARGS, "not a listed extra boot argument: " + word)
+        require(word in allowed, "not a listed extra boot argument for stack " + stack + ": " + word)
         require(word not in words, "boot argument given twice: " + word)
         words.append(word)
     return " ".join(words)
 
 
-def build(output, firmware, listing_path=None, extra_bootargs=(), graphics="accelerated"):
+def build(output, firmware, listing_path=None, extra_bootargs=(), graphics="accelerated", stack="v7"):
     output = output.resolve()
     require(output.parent == ROOT / "build" and not output.exists(), "choose a new directory directly under build/")
+    require(stack in STACKS and graphics in ("accelerated", "framebuffer"), "unknown stack or graphics variant")
     ramroot = load("usb1_ramroot_kit", ROOT / "tools/m1n1-client/usb1_ramroot.py")
     desktop_dt = load("usb1_omarchy_desktop_dt", HERE / "desktop_dt.py")
 
-    stage2 = STAGE2_SOURCE.read_bytes()[:STAGE2_BYTES]
-    require(hashlib.sha256(stage2).hexdigest() == STAGE2_SHA256, "quiet Stage 2 differs from the proven bytes")
-    image = IMAGE.read_bytes()
-    require(hashlib.sha256(image).hexdigest() == IMAGE_SHA256, "kernel Image differs from the pinned build")
-    require(BASE.stat().st_size == BASE_BYTES and sha256_file(BASE) == BASE_SHA256, "base root differs from its pin")
-    reference = desktop_dt.REFERENCE.read_bytes()
-    require(hashlib.sha256(reference).hexdigest() == desktop_dt.REFERENCE_SHA256, "pinned reference tree changed")
-    tree, tree_report = desktop_dt.transform(reference, graphics)
+    if stack == "v7":
+        stage2_path, stage2_bytes, stage2_sha256 = STAGE2_SOURCE, STAGE2_BYTES, STAGE2_SHA256
+        image_path, image_sha256 = IMAGE, IMAGE_SHA256
+        base, base_bytes, base_sha256 = BASE, BASE_BYTES, BASE_SHA256
+        reference_path, reference_sha256 = desktop_dt.REFERENCE, desktop_dt.REFERENCE_SHA256
+    else:
+        require(graphics in V8_STAGE2, "the v8 Stage 2 for " + graphics + " is not pinned yet")
+        stage2_path, stage2_bytes, stage2_sha256 = V8_STAGE2[graphics]
+        image_path, image_sha256 = V8_IMAGE, V8_IMAGE_SHA256
+        base, base_bytes, base_sha256 = V8_BASE, V8_BASE_BYTES, V8_BASE_SHA256
+        reference_path, reference_sha256 = desktop_dt.V8_REFERENCE, desktop_dt.V8_REFERENCE_SHA256
+    stage2 = stage2_path.read_bytes()[:stage2_bytes]
+    require(len(stage2) == stage2_bytes and hashlib.sha256(stage2).hexdigest() == stage2_sha256,
+            "Stage 2 differs from its pin")
+    image = image_path.read_bytes()
+    require(hashlib.sha256(image).hexdigest() == image_sha256, "kernel Image differs from the pinned build")
+    require(base.stat().st_size == base_bytes and sha256_file(base) == base_sha256, "base root differs from its pin")
+    reference = reference_path.read_bytes()
+    require(hashlib.sha256(reference).hexdigest() == reference_sha256, "pinned reference tree changed")
+    tree, tree_report = (desktop_dt.transform(reference, graphics) if stack == "v7"
+                         else desktop_dt.transform_v8(reference))
 
-    entries = addon_entries(firmware.resolve())
+    entries = addon_entries(firmware.resolve(), stack)
     checked = False
     if listing_path is not None:
-        check_against_base(entries, base_listing(listing_path.read_text()))
+        check_against_base(entries, base_listing(listing_path.read_text()), stack)
         checked = True
     addon = newc(entries)
-    bootargs = command_line(extra_bootargs)
-    kit = ramroot.compose_kit(stage2, tree, image, BASE_BYTES, addon, bootargs)
-    head_bytes, initramfs_bytes = ramroot.ramroot_layout(kit, BASE_BYTES)
+    bootargs = command_line(extra_bootargs, stack)
+    kit = ramroot.compose_kit(stage2, tree, image, base_bytes, addon, bootargs)
+    head_bytes, initramfs_bytes = ramroot.ramroot_layout(kit, base_bytes)
 
     output.mkdir(mode=0o700)
     with (output / "omarchy-kit.bin").open("xb") as stream:
@@ -282,13 +345,13 @@ def build(output, firmware, listing_path=None, extra_bootargs=(), graphics="acce
     (output / "omarchy-kit.bin").chmod(0o600)
     manifest = {
         "schema": "ilinux-usb1-omarchy-kit-v2", "private": True, "native_tested": False,
-        "graphics": graphics,
+        "stack": stack, "kernel_release": RELEASE if stack == "v7" else V8_RELEASE, "graphics": graphics,
         "kit": {"bytes": len(kit), "sha256": hashlib.sha256(kit).hexdigest(), "head_bytes": head_bytes},
-        "base_root": {"bytes": BASE_BYTES, "sha256": BASE_SHA256},
-        "initramfs_bytes": initramfs_bytes, "ram_image_bytes": len(kit) + BASE_BYTES,
-        "stage2_sha256": STAGE2_SHA256, "kernel_sha256": IMAGE_SHA256, "device_tree": tree_report,
+        "base_root": {"bytes": base_bytes, "sha256": base_sha256},
+        "initramfs_bytes": initramfs_bytes, "ram_image_bytes": len(kit) + base_bytes,
+        "stage2_sha256": stage2_sha256, "kernel_sha256": image_sha256, "device_tree": tree_report,
         "addon": {"bytes": len(addon), "sha256": hashlib.sha256(addon).hexdigest(),
-                  "entries": [name for name, _, _ in entries], "replaces_base_files": list(REPLACED),
+                  "entries": [name for name, _, _ in entries], "replaces_base_files": list(replaced(stack)),
                   "checked_against_base_listing": checked},
         "bootargs": bootargs,
     }
@@ -301,16 +364,21 @@ if __name__ == "__main__":
     cli.add_argument("output", type=Path, help="new directory under build/")
     cli.add_argument("--firmware", type=Path, required=True, help="private directory written by firmware.py")
     cli.add_argument("--base-listing", type=Path, help="'tar -tvf' listing of the base root, to check the add-on against")
-    cli.add_argument("--extra-bootargs", nargs="*", default=[], choices=EXTRA_BOOTARGS, metavar="WORD",
-                     help="append to the kernel command line; one of: " + ", ".join(EXTRA_BOOTARGS))
+    cli.add_argument("--stack", choices=STACKS, default="v8",
+                     help="v8 (default): Aurora testing-20261202.3 kernel and Aura 1.0.0b19; v7: kits v4-v7")
+    cli.add_argument("--extra-bootargs", nargs="*", default=[], metavar="WORD",
+                     help="append to the kernel command line; v7: " + ", ".join(EXTRA_BOOTARGS) +
+                          "; v8: " + ", ".join(V8_EXTRA_BOOTARGS))
     cli.add_argument("--graphics", choices=("accelerated", "framebuffer"), default="accelerated",
-                     help="framebuffer: no GPU or display hand-off; software rendering on the boot picture")
+                     help="v7 framebuffer: no GPU or display hand-off; v8 framebuffer: the community Stage 2, "
+                          "which leaves this panel to iBoot")
     args = cli.parse_args()
     try:
-        result = build(args.output, args.firmware, args.base_listing, args.extra_bootargs, args.graphics)
+        result = build(args.output, args.firmware, args.base_listing, args.extra_bootargs, args.graphics,
+                       args.stack)
     except (ValueError, OSError) as error:
         print(f"REFUSED: {error}", file=sys.stderr)
         raise SystemExit(1)
-    print(json.dumps({k: result[k] for k in ("graphics", "kit", "base_root", "initramfs_bytes", "ram_image_bytes",
-                                             "bootargs")},
+    print(json.dumps({k: result[k] for k in ("stack", "graphics", "kit", "base_root", "initramfs_bytes",
+                                             "ram_image_bytes", "bootargs")},
                      indent=2))
