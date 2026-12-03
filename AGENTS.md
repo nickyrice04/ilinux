@@ -1,5 +1,12 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — v9 SSD kit handed off to M5, December 3
+
+M1 sent the verified v9 SSD-install RAM kit once. The head, base and tail
+readback and USB1 vector acknowledgement passed. The M5 desktop and SSD
+dry run are pending.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 kit verified for first boot, December 3
 
 The final v9 base and three kits matched all four Git pins on M1. All v9

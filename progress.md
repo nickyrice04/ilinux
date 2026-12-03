@@ -1,5 +1,11 @@
 # Progress Log
 
+### M1 — v9 SSD kit handed off to M5, December 3
+
+The v9 SSD-install RAM transfer verified 2,940,159,590 bytes and received
+the handoff acknowledgement at 384.475 seconds. The sender exited zero.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 kit verified for first boot, December 3
 
 Verified the final v9 folder, the three image layouts and the SSD payload.

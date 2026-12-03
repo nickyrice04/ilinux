@@ -1,5 +1,11 @@
 # Blockers
 
+### M1 — v9 SSD kit handed off to M5, December 3
+
+USB1 v9 transfer is complete. Native desktop and SSD visibility remain
+open. SSD writes and Stage 1 enrollment remain pending.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 kit verified for first boot, December 3
 
 The v9 file-transfer and offline preflight blockers are closed. First

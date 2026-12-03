@@ -1,5 +1,11 @@
 # Decisions Log
 
+### M1 — v9 SSD kit handed off to M5, December 3
+
+Use the confirmed v9 USB1 handoff to advance to desktop observation and
+the installer's dry run. The disk write step still needs separate approval.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 kit verified for first boot, December 3
 
 Proceed with one SSD-install-v9 RAM boot after the readiness cue. Inspect

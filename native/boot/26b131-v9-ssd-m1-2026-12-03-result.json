@@ -1,0 +1,99 @@
+{
+  "source": "8cda589",
+  "profile": "ssd-install-v9",
+  "byte_count": 2940159590,
+  "kit_sha256": "c0cfbf9da923749cd6dc4089580bcce459a4a91cc11e2c6424f11ed934f47eb3",
+  "base_sha256": "a4aeeb4c7a732c1c5b1d36d2d867e7f4558fc01ef8619886aa03d4f90b952a1f",
+  "deadline_s": 900,
+  "events": [
+    {
+      "event": "WAITING_FOR_PRIMARY",
+      "elapsed_s": 1.899
+    },
+    {
+      "event": "PRIMARY_METADATA_SELECTED",
+      "elapsed_s": 1.925
+    },
+    {
+      "event": "SENDER_ENTERED_ONCE",
+      "elapsed_s": 1.925
+    },
+    {
+      "event": "PROXY_SETUP_REACHED",
+      "elapsed_s": 2.197
+    },
+    {
+      "event": "BOARD_AND_STAGING_GUARDS_PASSED",
+      "elapsed_s": 2.959
+    },
+    {
+      "event": "HEAD_READBACK_VERIFIED",
+      "elapsed_s": 6.297
+    },
+    {
+      "event": "BASE_10_PERCENT",
+      "elapsed_s": 43.237
+    },
+    {
+      "event": "BASE_20_PERCENT",
+      "elapsed_s": 80.051
+    },
+    {
+      "event": "BASE_30_PERCENT",
+      "elapsed_s": 116.45
+    },
+    {
+      "event": "BASE_40_PERCENT",
+      "elapsed_s": 152.974
+    },
+    {
+      "event": "BASE_50_PERCENT",
+      "elapsed_s": 189.973
+    },
+    {
+      "event": "BASE_60_PERCENT",
+      "elapsed_s": 227.114
+    },
+    {
+      "event": "BASE_70_PERCENT",
+      "elapsed_s": 264.294
+    },
+    {
+      "event": "BASE_80_PERCENT",
+      "elapsed_s": 301.467
+    },
+    {
+      "event": "BASE_90_PERCENT",
+      "elapsed_s": 338.459
+    },
+    {
+      "event": "BASE_100_PERCENT",
+      "elapsed_s": 375.555
+    },
+    {
+      "event": "BASE_READBACK_VERIFIED",
+      "elapsed_s": 375.558
+    },
+    {
+      "event": "TAIL_READBACK_VERIFIED",
+      "elapsed_s": 384.307
+    },
+    {
+      "event": "VECTOR_CALL_ENTERED",
+      "elapsed_s": 384.474
+    },
+    {
+      "event": "VECTOR_ACK_RETURNED",
+      "elapsed_s": 384.475
+    }
+  ],
+  "sender_result": {
+    "status": "CHILD_EXITED",
+    "child_exit": 0,
+    "retry_allowed": false
+  },
+  "desktop_observation": "PENDING",
+  "ssd_dry_run": "PENDING",
+  "ssd_install": "NOT_RUN",
+  "stage1_enrollment": "NOT_RUN"
+}

@@ -1,5 +1,11 @@
 # Coordination: agents working in this workspace
 
+### M1 — v9 SSD kit handed off to M5, December 3
+
+The owner cued one v9 send at USB controller ready. M1 received the
+handoff acknowledgement. Await the M5 desktop indication and dry-run output.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 kit verified for first boot, December 3
 
 M1 staged the verified v9 inputs. The owner reports M5 remains on Macintosh
