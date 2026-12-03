@@ -1,10 +1,10 @@
 # Internal SSD: free space before a Linux partition, December 2, 2026
 
-**Open prerequisite.** A persistent Linux install needs its own partition on the internal
-SSD. The SSD does not have the room yet. Nothing has been deleted, moved or resized.
-The figures below are read-only measurements from macOS.
+**512 GB used-space target met.** The main APFS container now uses 491.0 GB, including
+the Macintosh HD installation. A persistent Linux install still needs its own partition
+on the internal SSD.
 
-## Current layout
+## Layout before cleanup
 
 | Item | Size |
 | --- | ---: |
@@ -42,9 +42,26 @@ container free for updates and swap.
   Linux later belong on external storage or the future Linux partition, since Linux cannot
   read macOS's copy.
 - **This project's leftovers.** About 85 GB of superseded build directories and October job
-  outputs in this workspace, all unused by current tools. Deleting them needs the
-  owner's go-ahead; on December 2 the owner said not yet. The current kits, base root,
-  kernel inputs, firmware outputs and the build VM image stay.
+  outputs were estimated before the itemized review. The owner then approved a cleanup
+  of superseded outputs. The current kits, base root, kernel inputs, firmware outputs
+  and build VM image stay.
+
+## December 2 cleanup
+
+- Removed 57.6 GB of measured project files across 18 paths, including superseded
+  root archives, October VM test copies, and regenerable synthetic benchmark models.
+- Checked the SHA-256 pins for all three current v7 kits. The base root, build VM,
+  kernel inputs, firmware outputs, and verified installer remain available.
+- Verified removal of the downloaded model stores and the separate x86 project.
+  The main APFS container still reported 1,471.7 GB allocated and 523.4 GB free
+  after deletion. These figures include the 16.6 GB Macintosh HD System volume.
+- APFS identifies the November 30 local Time Machine snapshot as limiting
+  container shrink. It may retain the deleted blocks. The external backup drive
+  was absent from the disk inventory during this check.
+- The owner confirmed an external-disk backup and approved removing that local
+  snapshot. After removal, macOS reported 491.0 GB allocated and 1,504.2 GB free
+  in the main APFS container. The Macintosh HD System volume uses 16.6 GB, and
+  Docker Desktop remains in place. The macOS update snapshots remain listed.
 
 ## Order of work before the partition step
 
@@ -52,8 +69,8 @@ container free for updates and swap.
 2. Make a full backup of Macintosh HD.
 3. Hold any staged macOS update until it has been checked against the Lab. The working
    boot depends on exact firmware versions.
-4. Right before resizing, remove local Time Machine snapshots. They hold the space of
-   deleted files and can stop the container from shrinking.
+4. Right before resizing, recheck for local Time Machine snapshots. If a new snapshot
+   prevents shrinking, obtain approval to remove it.
 5. With the owner's explicit approval, shrink the container with macOS's own tool
    (`diskutil apfs resizeContainer`) and create the Linux partition in the freed space.
 6. From Linux, identify the drive read-only before anything writes to it. Today's images
