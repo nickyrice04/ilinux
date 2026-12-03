@@ -3,8 +3,8 @@
 ### M1 — M5 SSD dry run passed, December 3
 
 M5 is still in the v9 RAM session. The exact SSD dry run passed. The owner
-can check USB enumeration while waiting on the decision to format the two
-prepared Linux partitions.
+reported an empty USB sysfs listing. The next check is the kernel USB event
+monitor during one Ethernet adapter reconnect.
 Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
 
 ### M1 — first v9 desktop report, December 3

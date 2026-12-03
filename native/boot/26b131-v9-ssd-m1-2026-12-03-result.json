@@ -157,6 +157,8 @@
       "ethernet_present": false
     },
     "lsusb_available": false,
-    "usb_enumeration": "PENDING"
+    "usb_enumeration": "NO_ENTRIES_REPORTED",
+    "usb_sysfs_observation": "owner reported no output from ls /sys/bus/usb/devices",
+    "usb_hotplug_events": "PENDING"
   }
 }

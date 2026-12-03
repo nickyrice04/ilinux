@@ -4,6 +4,7 @@
 
 The dry run matched all five M5 partitions and built an 8.0 MiB initramfs
 with five modules. Ten speaker units were masked. It reported zero writes.
+The owner reported an empty USB sysfs listing in this session.
 Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
 
 ### M1 — first v9 desktop report, December 3
