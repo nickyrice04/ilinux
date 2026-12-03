@@ -1,5 +1,12 @@
 # Coordination: agents working in this workspace
 
+### M1 — v8 Macintosh HD handoff, December 2
+
+M1 collected the v8 Omarchy results and the owner reports returning to macOS.
+The M5 agent owns the same-machine reference checks in the handoff. Saved Startup Disk
+verification remains open for this return.
+Evidence: native/boot/26b131-usb1-omarchy-v8-m1-2026-12-02-result.md#macintosh-hd-handoff-for-the-m5-agent.
+
 ### M1 — v8 fullscreen camera housing, December 2
 
 M1 documented the M5 browser photo and measured the 16-inch M1 macOS inset.
@@ -10,7 +17,7 @@ Evidence: native/boot/26b131-usb1-omarchy-v8-m1-2026-12-02-result.md.
 
 M1 finished collection for the owner-started v8 run. Temporary SSH stop was
 queued, the port stopped responding, and local keys and the setup page were
-removed. The M5 was left in Omarchy. Macintosh HD return is pending.
+removed. The M5 was left in Omarchy. Macintosh HD return was pending at collection.
 Evidence: native/boot/26b131-usb1-omarchy-v8-m1-2026-12-02-result.md.
 
 ### M1 — v8 headphone jack and HDMI observations, December 2
@@ -208,7 +215,7 @@ Old private setup evidence sealed unchanged. Owner returned and requested the
 server again: fresh key/command and bounded page now served; page and setup HTTP
 bytes verified. Bootstrap pending. Existing one-thermal/one-GPU approval retained;
 no baseline, native resend, new boot or policy change. Safe idle photo remains the
-latest native observation; normal Macintosh HD return remains pending.
+latest native observation; normal Macintosh HD return was pending at collection.
 Result: native/boot/26b131-usb1-omarchy-v7-wfi-native-m1-2026-12-02-result.md.
 
 ### M1 — Owner approves bounded v7 thermal/GPU extension, December 2

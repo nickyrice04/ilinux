@@ -1,5 +1,12 @@
 # Decisions Log
 
+### M1 — v8 Macintosh HD handoff, December 2
+
+Use same-machine macOS observations to compare the v8 issues. Keep the
+speaker-protection dependency separate from the headphone investigation.
+Use the existing CPU thermal comparison before considering another load run.
+Evidence: native/boot/26b131-usb1-omarchy-v8-m1-2026-12-02-result.md#macintosh-hd-handoff-for-the-m5-agent.
+
 ### M1 — v8 fullscreen camera housing, December 2
 
 Use macOS fullscreen safe-area placement as the reference. The candidate
@@ -209,7 +216,7 @@ Old private setup evidence sealed unchanged. Owner returned and requested the
 server again: fresh key/command and bounded page now served; page and setup HTTP
 bytes verified. Bootstrap pending. Existing one-thermal/one-GPU approval retained;
 no baseline, native resend, new boot or policy change. Safe idle photo remains the
-latest native observation; normal Macintosh HD return remains pending.
+latest native observation; normal Macintosh HD return was pending at collection.
 Result: native/boot/26b131-usb1-omarchy-v7-wfi-native-m1-2026-12-02-result.md.
 
 ### M1 — Owner approves bounded v7 thermal/GPU extension, December 2

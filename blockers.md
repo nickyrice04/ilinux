@@ -1,5 +1,13 @@
 # Blockers
 
+### M1 — v8 Macintosh HD handoff, December 2
+
+V8 fullscreen clipping, noisy camera capture, silent wired headphones,
+external display detection and keyboard illumination remain open. Speaker
+playback depends on adding speaker protection to Linux. The handoff also
+records the Wi-Fi and thermal questions.
+Evidence: native/boot/26b131-usb1-omarchy-v8-m1-2026-12-02-result.md#macintosh-hd-handoff-for-the-m5-agent.
+
 ### M1 — v8 fullscreen camera housing, December 2
 
 V8 clears the top bar center. Fullscreen browser content still reaches behind
@@ -12,7 +20,7 @@ Evidence: native/boot/26b131-usb1-omarchy-v8-m1-2026-12-02-result.md.
 Thermal qualification collection is complete. The 18-thread FMA result reached
 88.6% of the macOS reference, and the single-thread run reached a 24.5 °C
 higher peak at similar throughput. These runs leave thermal tuning open.
-Macintosh HD return remains pending.
+Macintosh HD return was pending at collection.
 Evidence: native/boot/26b131-usb1-omarchy-v8-m1-2026-12-02-result.md.
 
 ### M1 — v8 headphone jack and HDMI observations, December 2

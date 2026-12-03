@@ -133,8 +133,8 @@
     "retry_allowed": false
   },
   "desktop_observation": "HUMAN_CONFIRMED_OMARCHY_DESKTOP",
-  "macintosh_hd_return": "PENDING",
-  "macintosh_hd_default": "PENDING",
+  "macintosh_hd_return": "OWNER_REPORTED_MACOS_DESKTOP",
+  "macintosh_hd_default": "NOT_RECONFIRMED_AFTER_V8",
   "hardware_report": {
     "evidence": "OWNER_PHOTO",
     "kernel": "7.3.0-1-51-ARCH",
@@ -1648,6 +1648,20 @@
       "local_key_material_removed": true,
       "setup_page_closed": true
     },
-    "macintosh_hd_return": "pending"
+    "macintosh_hd_return": "OWNER_REPORTED_MACOS_DESKTOP"
+  },
+  "macintosh_hd_handoff": {
+    "date": "2026-12-02",
+    "investigation_owner": "M5 agent",
+    "reference_checks": [
+      "fullscreen safe area and browser fullscreen modes",
+      "matched-light camera preview and microphone recording",
+      "internal speakers and wired headphone output",
+      "built-in HDMI and separate USB-C display path",
+      "keyboard illumination",
+      "Wi-Fi-only connection and throughput",
+      "CPU thermal and fan response"
+    ],
+    "source_section": "macintosh-hd-handoff-for-the-m5-agent"
   }
 }

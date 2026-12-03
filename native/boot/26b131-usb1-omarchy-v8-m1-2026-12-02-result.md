@@ -27,6 +27,26 @@ include media codec devices. The owner saw the camera briefly before a
 password prompt. The later browser test established a moving preview.
 The original prompt was not identified.
 
+## Macintosh HD handoff for the M5 agent
+
+The owner reported being back on M5 in macOS after the v8 run. Verification of
+the saved Startup Disk remains open for this return.
+
+| Area | v8 observation | Check on the M5 |
+| --- | --- | --- |
+| Fullscreen notch | The housing covered part of YouTube's search field in browser fullscreen. | Read the built-in AppKit safe area and repeat browser-window and in-page video fullscreen separately at the same display scale. |
+| Camera and mic | Browser preview moved with heavy colored speckle and a warm cast. A mic meter responded to speech. The earlier screen-recording password prompt was unidentified. | Compare a local camera preview in the same light and a short local spoken recording. Capture the name of the requesting app if the prompt recurs. |
+| Internal speakers | Playback was silent. V8 intentionally holds the speaker path at a silent floor because the speaker-protection daemon is absent. | Confirm normal playback in macOS. For Linux, investigate speaker-protection support as the prerequisite for enabling output. |
+| Wired headphones | The active port changed to headphones in one snapshot, but the earbuds were silent. Application routing and plug state during playback were unspecified. | Try the same earbuds and a known-good pair on macOS with confirmed output routing. Use that result to narrow the Linux jack and codec investigation. |
+| HDMI | External screen stayed blank. The Linux snapshot showed only internal eDP connected, with six DP connectors disconnected and no named HDMI connector. | Identify the exact port, cable and display input. Check the same setup first through the built-in HDMI port and separately through USB-C display output if available. |
+| Keyboard illumination | Panel brightness keys worked. Keyboard illumination did not respond, and the Linux report found no keyboard backlight device. | Verify keyboard illumination in macOS at comparable ambient light and use that as the reference for Linux backlight support. |
+| Wi-Fi | Disconnected during hardware and SSH checks. Ethernet worked with the USB-C adapter attached before boot. The later UI rate left Wi-Fi throughput unverified. | Establish a Wi-Fi-only reference with Ethernet disconnected and verify the active interface for each comparison. |
+| CPU thermals | Linux matched single-thread FMA throughput but peaked 24.5 °C hotter. The 18-thread stage reached 88.6% of macOS throughput, with peak fan readings of 3,454 vs 5,657 RPM. | Use the existing same-M5 reference to review fan response and frequency limits. Match starting temperature, power state and background load in any follow-up. |
+
+V8 reached the desktop with all 18 cores online. Display brightness, Ethernet,
+camera frame capture and microphone signal were confirmed in this run. JBL
+Bluetooth audio worked in v7. V8 Bluetooth pairing and audio remain untested.
+
 ## SSH diagnostics and short GPU comparison
 
 The v8 firewall needed a temporary rule for M1's address on port 2222.
@@ -146,8 +166,6 @@ The temporary SSH stop was queued and a fresh TCP probe timed out. M1 closed the
 setup page and deleted its temporary keys. The service stop hook handles the
 source-scoped firewall rule. Rule removal was not independently verified after
 the connection closed. The companion JSON contains the aggregate phase data.
-
-Macintosh HD return remains pending.
 
 See the [offline review](26b131-usb1-omarchy-v8-m1-2026-12-02-review.md) for the
 kit checks and test scope.
