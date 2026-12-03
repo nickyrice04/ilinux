@@ -1,5 +1,13 @@
 # Blockers
 
+### M1 — v8 thermal qualification complete, December 2
+
+Thermal qualification collection is complete. The 18-thread FMA result reached
+88.6% of the macOS reference, and the single-thread run reached a 24.5 °C
+higher peak at similar throughput. These runs leave thermal tuning open.
+Macintosh HD return remains pending.
+Evidence: native/boot/26b131-usb1-omarchy-v8-m1-2026-12-02-result.md.
+
 ### M1 — v8 headphone jack and HDMI observations, December 2
 
 The owner reports silent wired headphones and a blank HDMI display. A photo

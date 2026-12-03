@@ -87,6 +87,38 @@ unspecified. The earlier Hyprland command filtered for lowercase `monitor`,
 so the empty filtered output is inconclusive. The DRM snapshot establishes
 the kernel's observed connector state.
 
+## Sustained thermal qualification
+
+The M5 ran all six FMA stages and the final cooldown in Omarchy on
+`7.3.0-1-51-ARCH`. The recorded span was 24 minutes 47 seconds. M1 collected
+1,485 sensor samples and 870 benchmark rows and independently reproduced the
+on-target phase summary. The benchmark process had exited at collection.
+
+| Sustained load | Linux GFLOP/s | macOS GFLOP/s | Linux share | Peak hotspot, Linux / macOS | Peak fan, Linux / macOS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 thread | 126.255 | 125.914 | 100.3% | 80.7 / 56.2 °C | 1,472 / 0 RPM |
+| 18 threads | 1,510.878 | 1,704.579 | 88.6% | 110.0 / 108.1 °C | 3,454 / 5,657 RPM |
+
+The 18-thread stage used a nominal 300-second work target. The measured sensor
+spans were 456 seconds on Linux and 401 seconds on macOS. On Linux, the first
+10 seconds averaged 1,679.3 GFLOP/s and the final minute with all workers active
+averaged 1,527.7 GFLOP/s. The final-minute hotspot averaged 101.8 °C on Linux
+and 102.0 °C on macOS. The single-thread run showed similar throughput with a
+24.5 °C higher peak on Linux. These figures cover one run per OS on the same
+M5, with charging and background activity uncontrolled.
+
+The short ramp near 4 GHz delivered 1,514.513 GFLOP/s at a 103.7 °C peak. The
+following full-speed ramp averaged 1,370.889 GFLOP/s and reached the run's peak
+of 111.2 °C. The ramps started at different temperatures and ran for different
+durations. The manager recorded four hard-limit events during the full run.
+After cooldown, the hotspot was 48.7 °C, both fans had stopped, and actual
+cluster ceilings read 1,992 / 1,980 / 1,992 MHz.
+
+The temporary SSH stop was queued and a fresh TCP probe timed out. M1 closed the
+setup page and deleted its temporary keys. The service stop hook handles the
+source-scoped firewall rule. Rule removal was not independently verified after
+the connection closed. The companion JSON contains the aggregate phase data.
+
 Macintosh HD return remains pending.
 
 See the [offline review](26b131-usb1-omarchy-v8-m1-2026-12-02-review.md) for the

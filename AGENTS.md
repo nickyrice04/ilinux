@@ -1,5 +1,12 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — v8 thermal qualification complete, December 2
+
+The M5 finished all six FMA stages and cooldown in 24m47s. M1 collected
+and verified the phase totals and final CPU ceilings of 1992/1980/1992 MHz.
+The temporary SSH port stopped responding after cleanup was requested. Macintosh HD return is pending.
+Evidence: native/boot/26b131-usb1-omarchy-v8-m1-2026-12-02-result.md.
+
 ### M1 — v8 headphone jack and HDMI observations, December 2
 
 The owner reports silent wired headphones and a blank HDMI display. A photo

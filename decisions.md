@@ -1,5 +1,12 @@
 # Decisions Log
 
+### M1 — v8 thermal qualification complete, December 2
+
+Use the completed v8 run as the measured FMA and thermal reference for this
+Linux build. The short 4 GHz and full-speed ramps differ in starting
+temperature and duration. A sustained ceiling choice remains unvalidated.
+Evidence: native/boot/26b131-usb1-omarchy-v8-m1-2026-12-02-result.md.
+
 ### M1 — v8 headphone jack and HDMI observations, December 2
 
 The owner reports silent wired headphones and a blank HDMI display. A photo

@@ -1,5 +1,13 @@
 # Progress Log
 
+### M1 — v8 thermal qualification complete, December 2
+
+The v8 qualification finished all six FMA stages in 24m47s including cooldown.
+Single-thread and 18-thread throughput were 100.3% and 88.6% of the same-M5
+macOS reference. Peak hotspot was 111.2 °C. Final hotspot was 48.7 °C with
+fans stopped and safe CPU ceilings restored.
+Evidence: native/boot/26b131-usb1-omarchy-v8-m1-2026-12-02-result.md.
+
 ### M1 — v8 headphone jack and HDMI observations, December 2
 
 The owner reports silent wired headphones and a blank HDMI display. A photo

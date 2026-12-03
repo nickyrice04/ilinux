@@ -1,5 +1,12 @@
 # Coordination: agents working in this workspace
 
+### M1 — v8 thermal qualification complete, December 2
+
+M1 finished collection for the owner-started v8 run. Temporary SSH stop was
+queued, the port stopped responding, and local keys and the setup page were
+removed. The M5 was left in Omarchy. Macintosh HD return is pending.
+Evidence: native/boot/26b131-usb1-omarchy-v8-m1-2026-12-02-result.md.
+
 ### M1 — v8 headphone jack and HDMI observations, December 2
 
 The owner reports silent wired headphones and a blank HDMI display. A photo

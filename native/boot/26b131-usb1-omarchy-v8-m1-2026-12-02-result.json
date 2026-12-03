@@ -1416,5 +1416,238 @@
     "sshd_shutdown": "15-minute runtime limit set at startup; service stop not independently verified",
     "local_key_material_absent": true,
     "setup_page_closed": true
+  },
+  "sustained_thermal_qualification": {
+    "status": "COMPLETED_ALL_SIX_LOADS",
+    "profile": "desktop-v8",
+    "execution": "owner launched ilinux-thermal-qual locally",
+    "collection": "temporary source-bound SSH key limited to fixed collection actions",
+    "kernel": "7.3.0-1-51-ARCH",
+    "sampled_elapsed_s": 1487.2,
+    "smc_samples": 1485,
+    "benchmark_rows": 870,
+    "phase_results": {
+      "fma-18t-3000": "ok",
+      "fma-18t-3500": "ok",
+      "fma-18t-4000": "ok",
+      "fma-18t-full": "ok",
+      "fma-1t-180s": "ok",
+      "fma-18t-300s": "ok"
+    },
+    "phase_summary": {
+      "start": {
+        "seconds": 2,
+        "hotspot_max_c": 46.0,
+        "hotspot_last60_c": 45.9,
+        "fans_max_rpm": 0,
+        "fans_start_s": null,
+        "power_last25_w": 31.29
+      },
+      "idle-120s": {
+        "seconds": 118,
+        "hotspot_max_c": 46.0,
+        "hotspot_last60_c": 43.9,
+        "fans_max_rpm": 0,
+        "fans_start_s": null,
+        "power_last25_w": 30.23
+      },
+      "raise-to-3000": {
+        "seconds": 7,
+        "hotspot_max_c": 43.5,
+        "hotspot_last60_c": 43.4,
+        "fans_max_rpm": 0,
+        "fans_start_s": null,
+        "power_last25_w": 30.25
+      },
+      "fma-18t-3000": {
+        "seconds": 49,
+        "hotspot_max_c": 70.0,
+        "hotspot_last60_c": 63.1,
+        "fans_max_rpm": 0,
+        "fans_start_s": null,
+        "power_last25_w": 56.92,
+        "gflops": 1143.621,
+        "rate_first10_gflops": 1160.6,
+        "rate_last60_gflops": 1153.9,
+        "rate_min_gflops": 1066.7,
+        "rate_seconds": 49
+      },
+      "rest-after-3000": {
+        "seconds": 9,
+        "hotspot_max_c": 70.2,
+        "hotspot_last60_c": 59.5,
+        "fans_max_rpm": 0,
+        "fans_start_s": null,
+        "power_last25_w": 37.17
+      },
+      "raise-to-3500": {
+        "seconds": 7,
+        "hotspot_max_c": 55.2,
+        "hotspot_last60_c": 54.8,
+        "fans_max_rpm": 0,
+        "fans_start_s": null,
+        "power_last25_w": 32.43
+      },
+      "fma-18t-3500": {
+        "seconds": 59,
+        "hotspot_max_c": 88.7,
+        "hotspot_last60_c": 81.2,
+        "fans_max_rpm": 0,
+        "fans_start_s": null,
+        "power_last25_w": 65.02,
+        "gflops": 1316.306,
+        "rate_first10_gflops": 1299.8,
+        "rate_last60_gflops": 1321.9,
+        "rate_min_gflops": 1273.2,
+        "rate_seconds": 58
+      },
+      "rest-after-3500": {
+        "seconds": 9,
+        "hotspot_max_c": 88.9,
+        "hotspot_last60_c": 70.3,
+        "fans_max_rpm": 0,
+        "fans_start_s": null,
+        "power_last25_w": 35.62
+      },
+      "raise-to-4000": {
+        "seconds": 7,
+        "hotspot_max_c": 64.7,
+        "hotspot_last60_c": 63.6,
+        "fans_max_rpm": 0,
+        "fans_start_s": null,
+        "power_last25_w": 30.06
+      },
+      "fma-18t-4000": {
+        "seconds": 53,
+        "hotspot_max_c": 103.7,
+        "hotspot_last60_c": 99.2,
+        "fans_max_rpm": 2838,
+        "fans_start_s": 10,
+        "power_last25_w": 83.31,
+        "gflops": 1514.513,
+        "rate_first10_gflops": 1549.7,
+        "rate_last60_gflops": 1526.0,
+        "rate_min_gflops": 1479.0,
+        "rate_seconds": 51
+      },
+      "rest-after-4000": {
+        "seconds": 9,
+        "hotspot_max_c": 91.3,
+        "hotspot_last60_c": 69.2,
+        "fans_max_rpm": 2598,
+        "fans_start_s": 0,
+        "power_last25_w": 35.7
+      },
+      "raise-to-full": {
+        "seconds": 9,
+        "hotspot_max_c": 62.6,
+        "hotspot_last60_c": 60.9,
+        "fans_max_rpm": 1975,
+        "fans_start_s": 0,
+        "power_last25_w": 30.88
+      },
+      "fma-18t-full": {
+        "seconds": 64,
+        "hotspot_max_c": 111.2,
+        "hotspot_last60_c": 95.8,
+        "fans_max_rpm": 2609,
+        "fans_start_s": 0,
+        "power_last25_w": 82.45,
+        "gflops": 1370.889,
+        "rate_first10_gflops": 1664.6,
+        "rate_last60_gflops": 1368.0,
+        "rate_min_gflops": 757.7,
+        "rate_seconds": 62
+      },
+      "rest-after-full": {
+        "seconds": 9,
+        "hotspot_max_c": 98.1,
+        "hotspot_last60_c": 72.8,
+        "fans_max_rpm": 2533,
+        "fans_start_s": 0,
+        "power_last25_w": 32.58
+      },
+      "settle-120s": {
+        "seconds": 119,
+        "hotspot_max_c": 65.1,
+        "hotspot_last60_c": 52.8,
+        "fans_max_rpm": 1927,
+        "fans_start_s": 0,
+        "power_last25_w": 31.22
+      },
+      "fma-1t-180s": {
+        "seconds": 182,
+        "hotspot_max_c": 80.7,
+        "hotspot_last60_c": 80.0,
+        "fans_max_rpm": 1472,
+        "fans_start_s": 0,
+        "power_last25_w": 41.87,
+        "gflops": 126.255,
+        "rate_first10_gflops": 127.1,
+        "rate_last60_gflops": 125.9,
+        "rate_min_gflops": 120.8,
+        "rate_seconds": 181
+      },
+      "cool-120s": {
+        "seconds": 118,
+        "hotspot_max_c": 73.7,
+        "hotspot_last60_c": 48.9,
+        "fans_max_rpm": 1473,
+        "fans_start_s": 0,
+        "power_last25_w": 30.1
+      },
+      "fma-18t-300s": {
+        "seconds": 456,
+        "hotspot_max_c": 110.0,
+        "hotspot_last60_c": 101.8,
+        "fans_max_rpm": 3454,
+        "fans_start_s": 12,
+        "power_last25_w": 79.78,
+        "gflops": 1510.878,
+        "rate_first10_gflops": 1679.3,
+        "rate_last60_gflops": 1527.7,
+        "rate_min_gflops": 680.6,
+        "rate_seconds": 451
+      },
+      "cool-180s": {
+        "seconds": 182,
+        "hotspot_max_c": 73.6,
+        "hotspot_last60_c": 49.5,
+        "fans_max_rpm": 3063,
+        "fans_start_s": 0,
+        "power_last25_w": 30.41
+      }
+    },
+    "peak_hotspot_c": 111.178,
+    "final_manager_hotspot_c": 48.728,
+    "final_fans_rpm": [
+      0,
+      0
+    ],
+    "final_ceiling_khz": [
+      1992000,
+      1980000,
+      1992000
+    ],
+    "manager_event_counts": {
+      "up": 40,
+      "down": 17,
+      "hard": 4
+    },
+    "benchmark_process_active_at_collection": false,
+    "macos_reference": "benchmarks/results/macos-2026-12-02-thermal/reference.json",
+    "throughput_percent_of_reference": {
+      "fma-1t-180s": 100.3,
+      "fma-18t-300s": 88.6
+    },
+    "cleanup": {
+      "ssh_service_stop_queued": true,
+      "fresh_tcp_probe": "timeout",
+      "firewall_removal_tied_to_service_stop": true,
+      "firewall_removal_independently_verified": false,
+      "local_key_material_removed": true,
+      "setup_page_closed": true
+    },
+    "macintosh_hd_return": "pending"
   }
 }
