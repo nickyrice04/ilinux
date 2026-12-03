@@ -94,7 +94,7 @@
   },
   "desktop_observation": "OWNER_CONFIRMED_OMARCHY_DESKTOP",
   "ssd_dry_run": "PASS_OWNER_PHOTO",
-  "ssd_install": "OWNER_REPORTED_INSTALLED",
+  "ssd_install": "OWNER_PHOTO_CONFIRMED_INSTALLED",
   "stage1_enrollment": "NOT_RUN",
   "hardware_report": {
     "evidence": "owner photo before and after Wi-Fi connection",
@@ -170,7 +170,28 @@
     "partition_table_unchanged_reported": true,
     "apple_partition_checks_passed_reported": true,
     "current_session": "Omarchy RAM",
-    "private_boot_copy_presence": "PENDING",
-    "installed_system_boot": "NOT_RUN"
+    "private_boot_copy_presence": "OWNER_PHOTO_CONFIRMED",
+    "installed_system_boot": "NOT_RUN",
+    "initramfs_modules": 5,
+    "private_boot_copy_bytes": 3899697
+  },
+  "power_check": {
+    "evidence": "owner terminal photo and keyboard illumination observation",
+    "smc_channels": 79,
+    "total_baseline_w": 11.09,
+    "macos_reference_w": 9.59,
+    "macos_display_brightness_percent": 50,
+    "linux_display_brightness_matched": false,
+    "largest_positive_channel": {
+      "key": "PDBR",
+      "linux_w": 5.13,
+      "macos_w": 2.24,
+      "difference_w_reported": 2.88
+    },
+    "keyboard_light_off_total_w": 11.07,
+    "keyboard_light_full_total_w": 12.54,
+    "keyboard_light_owner_saw_illumination": true,
+    "panel_brightness_control_available": false,
+    "lowest_cpu_step_total_w": 12.49
   }
 }

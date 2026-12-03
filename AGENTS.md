@@ -1,5 +1,12 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — v9 boot copy and power check confirmed, December 3
+
+Photo confirms the installed v9 SSD and the 3,899,697-byte private boot
+copy. V9 baseline was 11.09 W vs 9.59 W in macOS at 50% brightness. Keyboard
+illumination worked. Screen brightness remains unavailable this boot.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 SSD install reported successful, December 3
 
 The owner reported that v9 installed and that the installer reported the

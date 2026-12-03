@@ -1,5 +1,12 @@
 # Coordination: agents working in this workspace
 
+### M1 — v9 boot copy and power check confirmed, December 3
+
+M5 is still in the RAM session and the owner asks for the first SSD boot.
+The boot copy exists. Keep partition identifiers out of the workspace
+when preparing the USB handoff.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 SSD install reported successful, December 3
 
 M5 reports a completed install and remains in the RAM session. Confirm the

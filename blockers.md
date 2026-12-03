@@ -1,5 +1,12 @@
 # Blockers
 
+### M1 — v9 boot copy and power check confirmed, December 3
+
+The first installed-system boot still needs the private Stage 2 handoff.
+The RAM session remains available. Panel brightness, notch, HDMI and
+Ethernet stay open in this run.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 SSD install reported successful, December 3
 
 The SSD install result is owner-confirmed. The private boot copy and a

@@ -1,5 +1,12 @@
 # Progress Log
 
+### M1 — v9 boot copy and power check confirmed, December 3
+
+M5 photo verifies native v9 install completion and the boot-copy size.
+Power check completed over 79 SMC channels. The owner observed working
+keyboard illumination and inoperative panel brightness controls.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 SSD install reported successful, December 3
 
 The owner reported Installed with the partition table and Apple partitions

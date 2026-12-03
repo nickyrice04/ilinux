@@ -1,5 +1,12 @@
 # Decisions Log
 
+### M1 — v9 boot copy and power check confirmed, December 3
+
+Use the existing USB1 Stage 1 for the first installed-system boot. Keep
+local partition identifiers outside workspace storage. Treat the power
+reference as unmatched in brightness.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 SSD install reported successful, December 3
 
 Keep the v9 RAM session for the remaining hardware checks, starting with
