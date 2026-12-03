@@ -1,5 +1,11 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — v9 wired headphone playback passed, December 3
+
+The owner confirmed audible wired headphone playback in v9. The camera
+preview and tuning check are next.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — private SSD image verified, RAM tests continue, December 3
 
 M1 verified the private Stage 2 file and holds it in memory. Keep M5 in

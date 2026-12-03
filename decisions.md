@@ -1,5 +1,11 @@
 # Decisions Log
 
+### M1 — v9 wired headphone playback passed, December 3
+
+Use the local camera-only preview to compare the v9 image and exercise
+its sensor tuning. Keep the wired playback result separate from speakers.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — private SSD image verified, RAM tests continue, December 3
 
 Use the existing RAM session for v9 validation before the first SSD boot.

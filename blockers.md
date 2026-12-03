@@ -1,5 +1,11 @@
 # Blockers
 
+### M1 — v9 wired headphone playback passed, December 3
+
+Wired headphone playback passed. Camera image quality and tuning, speaker
+validation and other remaining v9 checks are open.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — private SSD image verified, RAM tests continue, December 3
 
 The Stage 2 transfer-to-M1 check is closed. The first SSD boot awaits the

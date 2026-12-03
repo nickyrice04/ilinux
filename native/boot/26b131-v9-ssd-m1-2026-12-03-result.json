@@ -201,5 +201,6 @@
     "transport": "local TLS with public-key pin",
     "m1_storage": "process memory only",
     "usb_sender_armed": false
-  }
+  },
+  "wired_headphone_playback": "OWNER_CONFIRMED_AUDIBLE"
 }

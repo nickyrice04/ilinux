@@ -1,5 +1,11 @@
 # Progress Log
 
+### M1 — v9 wired headphone playback passed, December 3
+
+V9 wired headphone playback is audible by owner report, following silent
+wired playback in v8.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — private SSD image verified, RAM tests continue, December 3
 
 Verified the 3,899,697-byte private Stage 2 file in memory. No boot transfer
