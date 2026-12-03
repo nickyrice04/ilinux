@@ -1,5 +1,12 @@
 # Coordination: agents working in this workspace
 
+### M1 — v9 kit verified for first boot, December 3
+
+M1 staged the verified v9 inputs. The owner reports M5 remains on Macintosh
+HD. Select the Lab once and cue the M1 sender at USB controller ready.
+The first desktop checks are the hardware report and SSD installer dry run.
+Evidence: native/boot/26b131-v9-m1-offline-2026-12-03.md.
+
 ### M1 — v9 source intake, December 3
 
 The owner reports M5 is at Macintosh HD. M1 completed the available source

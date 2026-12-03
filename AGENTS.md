@@ -1,5 +1,12 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — v9 kit verified for first boot, December 3
+
+The final v9 base and three kits matched all four Git pins on M1. All v9
+RAM-profile offline sender checks passed. The SSD kit differs from desktop
+v9 as expected. Ready for the owner's first Lab selection and dry run.
+Evidence: native/boot/26b131-v9-m1-offline-2026-12-03.md.
+
 ### M1 — v9 source intake, December 3
 
 M1 pulled the M5 v9 and SSD handoff. Source checks passed 190 methods, with

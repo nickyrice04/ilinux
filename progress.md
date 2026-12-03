@@ -1,5 +1,12 @@
 # Progress Log
 
+### M1 — v9 kit verified for first boot, December 3
+
+Verified the final v9 folder, the three image layouts and the SSD payload.
+The extracted benchmark matched its pin. Reruns closed the single missing-file
+error for a total of 191 passes and 24 private-input skips.
+Evidence: native/boot/26b131-v9-m1-offline-2026-12-03.md.
+
 ### M1 — v9 source intake, December 3
 
 M1 reviewed the M5 v9 handoff at 4875c63. The pinned sender rendered correctly

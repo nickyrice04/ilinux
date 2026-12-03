@@ -1,5 +1,12 @@
 # Decisions Log
 
+### M1 — v9 kit verified for first boot, December 3
+
+Proceed with one SSD-install-v9 RAM boot after the readiness cue. Inspect
+the hardware report and installer dry run before considering SSD writes.
+The later SSD boot and Recovery phases still depend on native results.
+Evidence: native/boot/26b131-v9-m1-offline-2026-12-03.md.
+
 ### M1 — v9 source intake, December 3
 
 Complete v9 byte review and sender preflight before requesting the first

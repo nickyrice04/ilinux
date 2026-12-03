@@ -1,5 +1,12 @@
 # Blockers
 
+### M1 — v9 kit verified for first boot, December 3
+
+The v9 file-transfer and offline preflight blockers are closed. First
+native v9 boot and the SSD installer's dry run are pending. The SSD-boot
+private image is expected only after the install succeeds.
+Evidence: native/boot/26b131-v9-m1-offline-2026-12-03.md.
+
 ### M1 — v9 source intake, December 3
 
 M1 lacks the final v9 base and kits. The SSD-install preflight refused. The
