@@ -78,7 +78,7 @@ into the matching profile in
 | `--extra-bootargs ilinux.battery=off` | Do not load the battery driver. |
 | `--extra-bootargs nomodeset` | Keep the kernel's display drivers from binding. |
 | `--extra-bootargs loglevel=7` | More kernel messages on the panel. |
-| `--ssd` | v9 only. The SSD install kit: the SSD controller on, its driver allowed, macOS's partitions hidden from the desktop, plus `ilinux-ssd-install` and the files it writes to the EFI partition (this kit's Stage 2, kernel and tree). See [the install plan](../../native/storage/j716c-ssd-install-plan.md). |
+| `--ssd` | v9 only. The SSD install kit: the SSD controller on, its driver allowed, macOS's partitions hidden from the desktop, plus `ilinux-ssd-install` with the files it writes to the EFI partition (this kit's Stage 2, kernel and tree) and `ilinux-ssd-bench` (storbench from job 105 and the macOS storage reference). See [the install plan](../../native/storage/j716c-ssd-install-plan.md); the Stage 1 for the Recovery visit is in `tools/ssd-stage1`. |
 
 Only the listed words are accepted. None of them names a storage device.
 

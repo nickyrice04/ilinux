@@ -1,8 +1,10 @@
 # Omarchy on the internal SSD: install plan, December 3, 2026
 
 **Status, December 3.** Steps 1–3 are done: the backup was confirmed and the partitions exist
-(see "Space made"). Step 4 is in progress offline: the install kit is built and passes its VM
-test; the Stage 1 image is next. Nothing in the boot policy or Recovery has changed. Every step
+(see "Space made"). Step 4's offline pieces are built: the install kit (it passes its VM test),
+the sender mode for a first SSD boot over USB1 (step 5b), the Stage 1 boot object with its
+Recovery script, and an SSD benchmark against macOS. Nothing in the boot policy or Recovery has
+changed. Every step
 marked **Owner approval** waits for the owner's explicit yes at that step. macOS stays the
 default startup disk throughout.
 
@@ -180,8 +182,10 @@ version kits v8 and v9 use.
     No presets run, and every unit stays as it was in the tested RAM session. The base root's
     presets would otherwise enable systemd's own network and DNS services beside
     NetworkManager. The speaker units stay masked in the base root either way.
-  - The RAM session's password-free sudo is replaced by a rule that asks for the account's
-    password, as macOS does. The throwaway password and its seed file go.
+  - The account gets a real password, for login and the lock screen. The throwaway password and
+    its seed file go. sudo stays password-free, as in the RAM session: the session tools call
+    `sudo -n`, which cannot ask. Among them is the speaker test's lock-up path, which has to work
+    whenever it runs. Narrower per-tool rules can replace this later.
   - The package guard keeps the kernel, loader, Mesa and Hyprland pinned.
   - Snapshots: the root carries snapper with a `root` configuration, and `/.snapshots` is its
     own subvolume (`@snapshots`). Nothing takes them automatically yet, because the root has no
@@ -207,10 +211,13 @@ version kits v8 and v9 use.
   own lines and then the terminator.
 
 - **The install kit** (`build_kit.py --ssd`; private build `build/usb1-omarchy-kit-v9-ssd`,
-  68,756,925 B, `6b73df99…cbda`; sender profile `ssd-install-v9`) is kit v9 with:
+  69,632,093 B, `c0cfbf9d…7eb3`; sender profile `ssd-install-v9`) is kit v9 with:
   - v9's device tree with the SSD controller turned on (its only change);
   - a modprobe file that no longer refuses `nvme_apple`;
   - a udev rule that hides the three Apple partitions from the desktop's disk tools;
+  - the hardware report's SSD row turned around (the RAM kits expect no SSD; this kit and the
+    system it installs expect it);
+  - `ilinux-ssd-bench` (see SSD benchmark below);
   - the install tool and the files the EFI partition will hold: the hardware-tested v9 Stage 2
     (an `ESP_STAGE2=1` build), the kernel as `Image.gz`, the SSD device tree and their manifest.
   Regular kits carry none of this.
@@ -230,20 +237,64 @@ version kits v8 and v9 use.
     zstd compression);
   - copy the running root onto `@`, without its runtime state, its pacman keyring and SSH host
     keys (the installed system makes its own), or the kit's own files;
-  - write `fstab` by partition ID, a new machine ID and the owner's password; replace the RAM
-    session's password-free sudo with a rule that asks for the password, and drop the throwaway
-    password's seed file;
+  - write `fstab` by partition ID, a new machine ID and the owner's password, and drop the
+    throwaway password's seed file (sudo stays password-free; see "Linux side");
   - build the initramfs from the installed root: bash, kmod, mount, blkid and switch_root with
     their libraries, the SSD and btrfs modules with their dependencies, and an `/init` that
     finds the root by partition ID, mounts `@` and starts systemd (a failure stays on screen);
   - write the EFI partition: `aurora/stage2.bin` with its `boot=` and `chosen.bootargs=` lines
     naming the two partitions by the IDs it reads from the disk, and `aurora/v9/` with the
-    kernel, tree and initramfs.
+    kernel, tree and initramfs;
+  - keep a private copy of that Stage 2 file in `~/ilinux-ssd-<time>/` for the M1's USB route
+    (step 5b). It names this Mac's partitions, so it is never committed.
   It never writes the partition table. It reads the first and last MiB of each Apple partition
   before and after, and the partition table too; any difference is reported as a failure.
-- **Stage 1** for step 6: Aura 1.0.0b19 with `RELEASE=1 CHAINLOADING=1 LAB_PROXY=1
-  DEBUGUSB_PROXY=1`, built in the offline VM. Its EFI partition ID and the path `aurora/stage2.bin`
-  are filled in privately at step 6 with Aura's `fill_stage1_config.py`.
+- **The USB route for step 5b** (sender profile `ssd-boot-v9`): the sender sends that private
+  Stage 2 file as one plain image. Before arming, it checks that the file is kit v9's pinned
+  Stage 2 followed by exactly its two lines. It uses the same pinned upstream sender with only
+  two edits: the header rule the RAM kits already use, and a full readback of the staged image
+  before the vector. The rendered digest is `dcb30832…e4fe`, for M1 review.
+- **Stage 1** (step 6): built December 3 in the offline VM by
+  `kernel/experiments/j716c-inline-candidate/run.py --ssd-stage1`.
+  - It is Aura 1.0.0b19's lab Stage 1 (`RELEASE=1 CHAINLOADING=1 BUILTIN_LOGO=aurora LAB_PROXY=1
+    DEBUGUSB_PROXY=1`). It has no display row, so the panel stays iBoot's until Stage 2 takes it,
+    as in the USB1 kits.
+  - Aura's `macho_boot_object.py --execute-window` wraps it with the padding aurora-installer
+    applies: a 16 MiB slot, 2 MiB of alignment and the 128 MiB window.
+  - The boot object is 153,190,400 B (`33ae6470…b4d1`), exactly the size of the Lab's current
+    USB1 object. 151,552,000 B of it are a hole.
+  - `tools/ssd-stage1/prepare.py fill` runs on macOS. It reads the EFI partition's ID with
+    diskutil: the one EFI partition at the planned offset and size. It fills that ID and
+    `aurora/stage2.bin` into the empty configuration block, using Aura's format in our own code,
+    and writes the private object.
+  - `sudo … prepare.py stage` puts the object on the Lab's data volume as
+    `iLinux-SSD/ssd-stage1.macho`, owned by root (folder 0700, file 0600).
+  - `tools/ssd-stage1/enroll_recovery.sh` runs in the Lab's Recovery:
+    - It reuses the USB1 re-enrollment's checks byte for byte: volumes and groups, Macintosh HD
+      Full, the Lab Permissive and paired, and the Kernel CTRR read.
+    - It requires Kernel CTRR Disabled and never changes the policy.
+    - It proves the staged object is the pinned build with only its 240 configuration bytes
+      changed: zeroed again, it hashes to the pin. Those bytes must name this disk's EFI
+      partition and the ESP Stage 2 path.
+    - It then runs the same `kmutil configure-boot --custom-boot-object … --compress` as the
+      USB1 enrollment and reads the policy back.
+    - Its one-paste line pins the commit that holds it, rendered after the push with
+      `prepare.py command`.
+  - Rollback: the USB1 re-enrollment (`tools/usb1-ctrr`) puts the USB1 Stage 1 back, as long as
+    its staged object (`iLinux-USB1/usb1.macho`) is still on the Lab's data volume.
+    `prepare.py` doesn't touch it.
+- **SSD benchmark** (`ilinux-ssd-bench`, in the install kit and the installed system):
+  - It runs `benchmarks/storage_parity.py`'s matched set with storbench (built static by
+    `virtualization/jobs/105-ssd-bench-build`), on a NOCOW file under `/var/tmp`, at the full CPU
+    ceiling.
+  - It compares the result with macOS on this Mac (`benchmarks/results/macos-2026-12-03-storage`):
+
+    | Test | macOS |
+    | --- | --- |
+    | Sequential write | 8.44 GB/s |
+    | Sequential read, 4 threads | 13.3 GB/s |
+    | 4 KiB random read | 14.2K IOPS (1 thread), 247K (32 threads) |
+    | 4 KiB write with flush, 1 thread | 7.5K IOPS |
 - **VM test** (`tools/usb1-omarchy/ssd/vm_install_check.py`; result in this note's VM section
   below):
   - a sparse 2.0 TB image with this disk's partition table (512-byte sectors, the same byte
@@ -260,8 +311,8 @@ version kits v8 and v9 use.
     Stage 2 would on the Mac (the VM's own NVMe drive stands in for Apple's), and checks the
     mounts, the account, sudo, the speaker lock, and that the first boot enabled no unit.
 
-**VM result, December 3: PASS** (runs `j716c-ssd-install-vm-5` and `-6`, the second on the final
-kit `6b73df99…cbda`; private logs under `build/`; the kit is in the M1 hand-over folder
+**VM result, December 3: PASS** (runs `j716c-ssd-install-vm-5`, `-6` and `-7`, the last on the
+final kit `c0cfbf9d…7eb3`; private logs under `build/`; the kit is in the M1 hand-over folder
 `build/usb1-omarchy-m1-v9`).
 - The install took 26 s. The root holds 8.1 GB, which takes 4.9 GiB on disk with compression.
 - The EFI partition holds Stage 2 with its two lines (3,899,697 B), the kernel (13.6 MB), the
@@ -270,6 +321,10 @@ kit `6b73df99…cbda`; private logs under `build/`; the kit is in the M1 hand-ov
   were unchanged after the install and again after the boot.
 - The installed system booted from the image through its own initramfs, with no failed unit.
   Its first boot enabled no unit (29 at install, the same 29 after).
+- Run 7 also showed the boot copy for step 5b, which matches the EFI partition's Stage 2 file.
+  The account's `sudo -n` works for the session tools. `ilinux-ssd-bench` ran end to end in the
+  installed system: 17 rows compared with macOS, and no test file left behind. The VM's own disk
+  numbers mean nothing: each of its flushes takes about 5 ms.
 - The VM cannot show the Apple-specific parts: the SSD driver's adoption of the controller,
   Stage 2 reading the EFI partition, and this Mac's devices. Steps 5b and 7 cover those.
 ## Steps
@@ -282,9 +337,9 @@ kit `6b73df99…cbda`; private logs under `build/`; the kit is in the M1 hand-ov
    - create the EFI partition in the gap, and leave the rest unformatted for Linux.
    Reversible: see Undo. Afterwards, `diskutil list` is recorded and both new partitions'
    identifiers are noted privately.
-4. **Offline, no change** (in progress: the install kit and the ESP Stage 2 are built and pass
-   the VM test; the Stage 1 image is next): build three pieces and test them in the project VM
-   against a virtual disk laid out like this one:
+4. **Offline, no change** (built December 3, with the step 5b sender mode and the SSD benchmark):
+   build three pieces and test them in the project VM against a virtual disk laid out like this
+   one:
    - an install kit: a USB1 RAM session with SSD access and an install tool;
    - the ESP Stage 2;
    - the Stage 1 image, Aura 1.0.0b19 with `RELEASE=1 CHAINLOADING=1 LAB_PROXY=1
@@ -295,20 +350,46 @@ kit `6b73df99…cbda`; private logs under `build/`; the kit is in the M1 hand-ov
    and refuses anything it did not expect. It then:
    - formats the EFI partition (FAT32) and the Linux root (btrfs);
    - unpacks the root;
-   - writes Stage 2, the kernel, the device tree and the initramfs to the EFI partition.
-5b. **Proposed: first SSD boot over USB1, before the Recovery visit.** The Lab's current Stage 1
-   accepts any Stage 2 the M1 sends. The M1 sends the ESP Stage 2 with its `boot=` and
-   `chosen.bootargs=` lines (and a terminator) instead of a RAM kit. Stage 2 starts the SSD itself
-   and boots the installed system from the EFI partition. That proves the installed system on
-   this Mac before anything about the Lab changes, and leaves step 7 only Stage 1's own reading of
-   the EFI partition to show. It needs a sender mode for one plain image without a base root,
-   for M1 review.
-6. **Owner approval: Recovery visit.** Install the new Stage 1 on the Lab volume (option A
-   below), keeping its reduced-security policy and CTRR setting. The current Stage 1 image is
-   kept for a rollback. Optional, if the owner approves at the visit: delete the Lab's unused
+   - writes Stage 2, the kernel, the device tree and the initramfs to the EFI partition;
+   - leaves a private copy of that Stage 2 file in `~/ilinux-ssd-<time>/`. The M1 copies the
+     folder off with the other results.
+5b. **Owner approval: first SSD boot over USB1, before the Recovery visit.**
+   - The Lab's current Stage 1 accepts any Stage 2 the M1 sends. The M1 puts the private copy at
+     `build/usb1-omarchy-m1/ssd-boot-v9.PRIVATE.bin` and sends it with the `ssd-boot-v9` profile.
+   - Stage 2 starts the SSD itself and boots the installed system from the EFI partition.
+   - That proves the installed system on this Mac before anything about the Lab changes. Step 7
+     then has only Stage 1's own reading of the EFI partition left to show.
+6. **Owner approval: Recovery visit.**
+   - Install the new Stage 1 on the Lab volume (option A below), keeping its reduced-security
+     policy and CTRR setting.
+   - Before the visit, from macOS: `prepare.py fill`, then `sudo … prepare.py stage`.
+   - In the Lab's Recovery: the one-paste line for `enroll_recovery.sh`.
+   - The current Stage 1 image is kept for a rollback. Optional, if the owner approves at the visit: delete the Lab's unused
    models and sleep image (see "Space the Lab doesn't use"), about 13 GB back to macOS.
 7. **Owner approval: first SSD boot.** Choose the Lab at startup. Then check the hardware
    report, persistence across a reboot, and the `aura-proxy` USB fallback with the M1.
+
+## Test sitting (proposed order)
+
+One sitting, with each risky piece shown working before the next one depends on it:
+
+1. **Boot `ssd-install-v9` over USB1** (about 90 minutes).
+   - In the fresh session, first run `sudo ilinux-ssd-install` (the dry run), then
+     `sudo ilinux-ssd-install --write`. The install has to come before any speaker test.
+   - Then run kit v9's session list (`native/boot/26b131-usb1-omarchy-kit-v9.md`, "What to do in
+     the session"). Stop the speaker test after `ladder` and `off`.
+   - Copy the result folders off, `~/ilinux-ssd-<time>/` included.
+2. **Boot the installed system from the SSD over USB1 (step 5b)** (about 30 minutes).
+   - The M1 sends `ssd-boot-v9`. Log in with the new password.
+   - Check `findmnt /` (btrfs `@` on the SSD), `ilinux-hw-report` and `ilinux-ssd-bench`.
+   - Make a file and reboot the same way; the file should still be there.
+3. **Only if step 2 passed: the Recovery visit and the first boot without the M1** (steps 6 and
+   7, about 40 minutes).
+   - Back in macOS: `prepare.py fill` and `stage`.
+   - In the Lab's Recovery: the one-paste line.
+   - Choose the Lab at startup and check the hardware report.
+   - Check that the M1 can still reach the USB proxy: an `aura-proxy` file on the EFI partition,
+     or its debug reboot.
 
 ## Undo
 
@@ -330,6 +411,7 @@ kit `6b73df99…cbda`; private logs under `build/`; the kit is in the M1 hand-ov
 | Linux tooling offers to mount or format an Apple partition | the udev rule hides them; the image has no APFS driver and no such fstab entry |
 | The new Stage 1 behaves differently from the Lab's current one, including the M1's USB sender | the M1 re-qualifies its sender against the new Stage 1 before step 6; `LAB_PROXY=1` keeps the USB fallback; the old Stage 1 image stays for a Recovery rollback |
 | A bad kernel or Stage 2 on the EFI partition | the last good files stay beside new ones; the `LAB_PROXY` fallback (a Stage 2 that does not start) or the M1's debug reboot (a hung kernel) brings in a USB kit; the RAM path still works |
+| The installed system keeps password-free sudo | the account's password guards login and the lock screen; the session tools, the speaker test's lock-up path among them, use `sudo -n`; narrower per-tool rules can replace it |
 | Mistakes now persist, unlike RAM sessions | a snapper snapshot before each package change (by hand until a pacman hook is added); the package guard blocks kernel, loader, Mesa, Vulkan and Hyprland changes; the USB1 RAM path still boots |
 | The macOS update staged on Macintosh HD changes firmware the Lab depends on | checked December 3, and it doesn't. The update is macOS 26.7.3 (25G342), and automatic installation is on. Its iBoot (18000.161.10.702.4) is older than the system firmware (20457.41.3, the Lab's 26B131), so it changes neither the system firmware nor the Lab's own. It touches no partition. macOS 27.2.1, also offered, is the Lab's own build. Compare any later update's iBoot with 20457.41.3 the same way |
 

@@ -19,8 +19,9 @@ changed.
 What it writes:
   * the Linux partition: btrfs with subvolumes @ (the root), @home and @snapshots, compressed; a
     copy of this running system without its runtime state; fstab; a new machine ID; the account's
-    new password. What suits only a RAM session goes: the throwaway password and its seed file,
-    and sudo without a password (administration asks for the account's password, as on macOS).
+    new password, which guards login and the lock screen. The RAM session's throwaway password
+    and its seed file go. sudo stays password-free: the session tools call `sudo -n`, the speaker
+    test's lock-up path among them.
   * the EFI system partition: FAT32 with aurora/stage2.bin (Aura's Stage 2 with its boot= and
     chosen.bootargs= lines naming the two partitions by the IDs it reads from the disk) and
     aurora/v9/ (the kernel, the device tree and an initramfs that mounts the root).
@@ -35,6 +36,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import pwd
 import shutil
 import stat
 import subprocess
@@ -74,6 +76,12 @@ EXCLUDES = ("/mnt/*", "/var/log/journal/*", "/var/cache/pacman/pkg/*", "/var/lib
             "/usr/share/ilinux/ssd-install-kit", "/usr/share/ilinux/session-account",
             "/etc/sudoers.d/90-ilinux-ram-session")
 INSTALLED_SUDOERS = "etc/sudoers.d/90-ilinux-installed"
+INSTALLED_SUDO_NOTE = """\
+# Written by ilinux-ssd-install. sudo stays password-free, as in the RAM session: the session
+# tools call `sudo -n`, which cannot ask (the speaker test's lock-up path, the CPU ceiling, the
+# notch switch, the GPU and Wi-Fi reports). The account's password guards login and the lock
+# screen. Narrower rules for those tools can replace this line later.
+"""
 SESSION_UNIT = "etc/systemd/system/ilinux-session.service"
 INSTALLED_SESSION_UNIT = """\
 # SPDX-License-Identifier: MIT
@@ -459,13 +467,36 @@ def adapt(target, account=ACCOUNT, check_sudoers=True):
     machine_id.write_text(uuid.uuid4().hex + "\n")
     machine_id.chmod(0o444)
     rule = target / INSTALLED_SUDOERS
-    rule.write_text("# Written by ilinux-ssd-install: administration asks for the account's password.\n"
-                    f"{account} ALL=(ALL:ALL) ALL\n")
+    rule.write_text(INSTALLED_SUDO_NOTE + f"{account} ALL=(ALL:ALL) NOPASSWD: ALL\n")
     rule.chmod(0o440)
     if check_sudoers and shutil.which("visudo"):
         run("visudo", "-c", "-q", "-f", str(rule))
     (target / SESSION_UNIT).write_text(INSTALLED_SESSION_UNIT)
     (target / SESSION_UNIT).chmod(0o644)
+
+
+BOOT_COPY_NOTE = """{name} is the Stage 2 this install wrote to the EFI partition (aurora/stage2.bin):
+Aura's Stage 2 with the two lines that name this Mac's EFI and Linux partitions.
+
+It is for the M1's USB route to the first SSD boot (step 5b of the SSD install plan): copy it to
+build/usb1-omarchy-m1/{name} on the M1 and send it with the sender's {profile} profile, which
+checks that it is the pinned Stage 2 plus exactly those two lines. It names this Mac's partitions,
+so keep it private: never commit it or post it.
+"""
+
+
+def save_boot_copy(data, label, home, uid, gid, stamp=None):
+    """Keep a copy of the EFI partition's Stage 2 in the account's home, for the M1 to fetch."""
+    folder = Path(home) / ("ilinux-ssd-" + (stamp or time.strftime("%Y%m%d-%H%M%S")))
+    folder.mkdir(mode=0o700)
+    name = f"ssd-boot-{label}.PRIVATE.bin"
+    files = {name: (data, 0o600), "README.txt": (BOOT_COPY_NOTE.format(name=name, profile=f"ssd-boot-{label}").encode(), 0o644)}
+    for file, (content, mode) in files.items():
+        (folder / file).write_bytes(content)
+        os.chmod(folder / file, mode)
+        os.chown(folder / file, uid, gid)
+    os.chown(folder, uid, gid)
+    return folder / name
 
 
 def ask_password(path):
@@ -572,8 +603,13 @@ def install(args):
         if sys.exc_info()[0] is not None:
             say("The install stopped; the partition table and the Apple partitions are unchanged. "
                 "Fix the cause and run again with --reinstall.")
+    account = pwd.getpwnam(ACCOUNT)
+    copy = save_boot_copy(written[efi / "aurora/stage2.bin"], manifest["label"], account.pw_dir,
+                          account.pw_uid, account.pw_gid)
     say(f"Installed. {len(modules)} modules in the initramfs; the partition table and the Apple "
-        "partitions are unchanged. Next: the Recovery visit that installs Stage 1 (plan step 6).")
+        "partitions are unchanged.")
+    say(f"For the M1's USB route to the first SSD boot (plan step 5b), copy {copy.parent}/ off with the "
+        "other result folders. Then the Recovery visit installs Stage 1 (plan step 6).")
     return 0
 
 

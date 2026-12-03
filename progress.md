@@ -1,31 +1,32 @@
 # Progress Log
 
-### M5 — SSD partitioned; install kit built and passing in the VM, December 3
+### M5 — SSD: install kit, USB route, Stage 1 and benchmark built, December 3
 
-Step 3 of the SSD plan is done, with the owner's approval: macOS's own tool shrank the container
-to 493.02 GB and added a 2 GiB EFI partition and a 1.5 TB Linux partition. Step 4 is in progress
-offline. Nothing in the boot policy or Recovery has changed, and nothing is written to the new
-partitions yet.
+Offline, for M1 review. The SSD's Linux partitions exist (step 3, done with the owner's
+approval). Nothing is written to them yet, and the boot policy and Recovery are unchanged.
 
-- **Install kit:** `build_kit.py --ssd` builds kit v9 with the SSD controller on, its driver
-  allowed, macOS's partitions hidden from the desktop, and `ilinux-ssd-install`. Private build
-  68,756,925 B, `6b73df99…cbda`; sender profile `ssd-install-v9`.
-- **Installer:** it writes nothing until it has found the exact partition table, targets as macOS
-  left them and the speakers locked. It formats only the EFI and Linux partitions, copies the
-  session to btrfs and builds its own initramfs. The installed system gets a new machine ID, a
-  real password and sudo that asks for it. It compares the partition table and the Apple
-  partitions before and after, also when it fails.
-- **VM:** on a 2 TB replica of this disk the install passes, the host finds data only in the two
-  Linux partitions, and the installed system boots from the replica through its own initramfs
-  with no failed unit.
-- **Found on the way:** macOS left an empty FAT32 on the EFI partition (now accepted). The new
-  partitions are 128 KiB aligned, not 1 MiB (harmless here). The staged macOS 26.7.3 carries
-  older firmware than the Lab's 26B131, so it can install.
-- **Next:** the Stage 1 image. Proposed: a first SSD boot over USB1 before the Recovery visit,
-  which needs an M1 sender mode for one plain image.
+- **Install kit** (`ssd-install-v9`, 69,632,093 B, `c0cfbf9d…7eb3`, replacing `6b73df99…` in the
+  hand-over folder): kit v9 with the SSD on and `ilinux-ssd-install`.
+  - It writes only the EFI and Linux partitions, after matching the exact partition table.
+  - It copies the session to btrfs with a new machine ID and the owner's password, builds its own
+    initramfs, and writes Stage 2 with `boot=` lines.
+  - It checks the partition table and macOS's partitions before and after.
+  - sudo stays password-free, because the session tools' `sudo -n` cannot ask. That includes the
+    speaker test's lock-up path.
+- **First SSD boot over USB1** (`ssd-boot-v9`, step 5b): the installer keeps a private copy of its
+  Stage 2 file. The sender sends it after checking it is kit v9's Stage 2 plus exactly its two
+  lines. The rendered sender digest is new: `dcb30832…e4fe`.
+- **Stage 1** (step 6): Aura 1.0.0b19's lab Stage 1 with the execute-window padding. It is
+  153,190,400 B, the size of the Lab's current object (`33ae6470…b4d1`). `tools/ssd-stage1` fills
+  the EFI partition's ID on macOS and stages the object. `enroll_recovery.sh` reuses the USB1
+  re-enrollment's checks, changes no policy and proves the staged object against the pin.
+- **SSD benchmark:** `ilinux-ssd-bench` against a new macOS reference (sequential read 13.3 GB/s,
+  4 KiB random read 247K IOPS at 32 threads).
+- **VM:** on a 2 TB replica of the disk, the install and the boot from it pass, and data lies only
+  in the Linux partitions. The benchmark runs end to end in the installed system.
 
-Tests: 94 image-tool, 18 installer, 22 sender. No boot, Recovery, policy or Lab change.
-Evidence: native/storage/j716c-ssd-install-plan.md.
+Tests: 94 image-tool, 19 installer, 28 sender, 15 Stage 1, 4 storage, 37 speaker. The Recovery
+line is rendered after the push. Evidence: native/storage/j716c-ssd-install-plan.md (Test sitting).
 
 ### M5 — Kit v9: power, fans, notch, audio, speakers, camera, keyboard light and HDMI, for M1 review, December 3
 

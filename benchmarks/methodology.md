@@ -105,6 +105,12 @@ the same CPU numbering from the device tree.
   I/O): IOPS plus p50/p99/p99.9 latency.
 * Random 4 KiB write with 1 and 8 threads for 5 s.
 
+`storage_parity.py` runs this set three times and reports medians, with a 5-second random
+syncwrite at 1 and 4 threads added. On btrfs the test file is made NOCOW first, so direct I/O
+reaches the disk as on APFS. The macOS reference on this Mac is
+`results/macos-2026-12-03-storage`; the installed Linux system runs the same set with
+`ilinux-ssd-bench`.
+
 Limitations: macOS has no `io_uring`/libaio equivalent in this harness, so
 queue depth equals thread count. FileVault/inline encryption is always active
 on macOS. A Linux comparison must state its filesystem (ext4/btrfs) and

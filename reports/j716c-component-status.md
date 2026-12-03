@@ -88,9 +88,11 @@ The Critical rows, in rough dependency order:
 1. **Wi-Fi.** Fix ready in kit v5.
 2. **Boot without the second Mac, and a persistent root with updates.** Today every boot is
    a 6-minute RAM transfer and nothing survives power-off.
-3. **Internal SSD** as the Linux root. Partitioned December 3 (1.5 TB for Linux, 2 GiB EFI);
-   the install kit passes its VM test. Next: the install and Stage 1, per the
-   [install plan](../native/storage/j716c-ssd-install-plan.md). Its speed is unmeasured.
+3. **Internal SSD** as the Linux root. Partitioned December 3 (1.5 TB for Linux, 2 GiB EFI).
+   The install kit passes its VM test, and the USB route, Stage 1 and the SSD benchmark are
+   built. Next: the install, a first SSD boot over USB1, then Stage 1, per the
+   [install plan](../native/storage/j716c-ssd-install-plan.md). macOS's SSD speed is recorded;
+   Linux's is unmeasured.
 4. **CPU idle states.** Cores currently spin when idle.
 5. **Full CPU frequency range** under thermal control. Sessions start capped near 2 GHz.
 6. **Confirmed GPU acceleration**, then GPU speed and power compared with Metal.

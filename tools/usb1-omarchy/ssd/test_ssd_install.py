@@ -237,12 +237,26 @@ class Files(unittest.TestCase):
             self.assertEqual(stat.S_IMODE((target / "etc/machine-id").stat().st_mode), 0o444)
             rule = target / tool.INSTALLED_SUDOERS
             self.assertEqual(stat.S_IMODE(rule.stat().st_mode), 0o440)
-            self.assertIn("omarchy ALL=(ALL:ALL) ALL\n", rule.read_text())
-            self.assertNotIn("NOPASSWD", rule.read_text())
+            self.assertTrue(rule.read_text().endswith("omarchy ALL=(ALL:ALL) NOPASSWD: ALL\n"))
+            self.assertIn("sudo -n", rule.read_text())  # why: the tools' lock-up paths cannot ask
             unit = (target / tool.SESSION_UNIT).read_text()
             self.assertIn("ExecStart=/usr/local/lib/ilinux/desktop-defaults", unit)
             self.assertNotIn("session-setup", unit)
             self.assertNotIn("ConditionPathExists", unit)
+
+    def test_the_boot_copy_for_the_m1_is_private_and_explained(self):
+        with tempfile.TemporaryDirectory() as home:
+            data = b"STAGE2" + f"boot={ESP_ID};x\n".encode()
+            path = tool.save_boot_copy(data, "v9", home, os.getuid(), os.getgid(), stamp="20261203-120000")
+            self.assertEqual(path, Path(home) / "ilinux-ssd-20261203-120000" / "ssd-boot-v9.PRIVATE.bin")
+            self.assertEqual(path.read_bytes(), data)
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+            self.assertEqual(stat.S_IMODE(path.parent.stat().st_mode), 0o700)
+            note = (path.parent / "README.txt").read_text()
+            self.assertIn("ssd-boot-v9 profile", note)
+            self.assertIn("build/usb1-omarchy-m1/ssd-boot-v9.PRIVATE.bin", note)
+            self.assertIn("never commit", note)
+            self.assertNotIn(ESP_ID, note)
 
     def test_the_copy_leaves_out_ram_session_state_but_not_the_owners_files(self):
         for item in ("/usr/share/ilinux/session-account", "/etc/sudoers.d/90-ilinux-ram-session",

@@ -176,18 +176,40 @@ EDITS = (
 )
 
 
-def render(source):
-    """Apply the fixed edits to the one pinned upstream sender revision."""
+# The first SSD boot over USB1 (native/storage/j716c-ssd-install-plan.md, step 5b) sends one plain
+# image: the EFI partition's own Stage 2 file, which carries its boot= and chosen.bootargs= lines.
+# The upstream sender already stages a plain raw image at the T6050 run base and appends the zero
+# word that ends Stage 2's payload list. These edits add only the header rule above and a full
+# readback of the staged image before the vector.
+SSD_BOOT_EDITS = EDITS[:2] + (
+    ("    u.compressed_writemem(staged, image, True)\n",
+     "    u.compressed_writemem(staged, image, True)\n"
+     "    ssd_boot_sha256 = ramroot_compare(iface.readmem, staged, image)\n"
+     "    print(f\"USB1 SSD boot image verified: {len(image)} bytes {ssd_boot_sha256}\", flush=True)\n"),
+)
+
+
+def apply_edits(source, edits, name):
     if hashlib.sha256(source).hexdigest() != UPSTREAM_SENDER_SHA256:
         raise ValueError("Unqualified sender revision")
     text = source.decode("utf-8")
     helpers = "\n\n".join(inspect.getsource(function) for function in COPIED)
-    for old, new in EDITS:
+    for old, new in edits:
         if text.count(old) != 1:
             raise ValueError("Unqualified sender edit site")
         text = text.replace(old, new.replace("{helpers}", helpers) if "{helpers}" in new else new)
-    compile(text, "chainload_usb1_ramroot.py", "exec")
+    compile(text, name, "exec")
     return text.encode("utf-8")
+
+
+def render(source):
+    """Apply the fixed edits to the one pinned upstream sender revision."""
+    return apply_edits(source, EDITS, "chainload_usb1_ramroot.py")
+
+
+def render_ssd_boot(source):
+    """The same pinned sender for one plain image, read back before the vector (step 5b)."""
+    return apply_edits(source, SSD_BOOT_EDITS, "chainload_usb1_ssd_boot.py")
 
 
 def compose_kit(stage2, tree, image, base_bytes, addon, bootargs):

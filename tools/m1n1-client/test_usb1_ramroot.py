@@ -454,5 +454,131 @@ class Profiles(unittest.TestCase):
             supervisor.main()
 
 
+class SsdBoot(unittest.TestCase):
+    """Step 5b: one plain image, the EFI partition's Stage 2 file, bound by structure."""
+    ESP = "0b1c2d3e-4f50-4a6b-8c9d-aeb0c1d2e3f4"   # made up for the tests
+    ROOTP = "1a2b3c4d-5e6f-4071-8293-a4b5c6d7e8f9"
+
+    def boot(self, stage2):
+        real = supervisor.SSD_BOOT["ssd-boot-v9"]
+        return real._replace(path="image", stage2_bytes=len(stage2), stage2_sha256=hashlib.sha256(stage2).hexdigest())
+
+    def lines(self, esp=None, root=None, bootargs=None):
+        boot = supervisor.SSD_BOOT["ssd-boot-v9"]
+        return (f"boot={esp or self.ESP};aurora/v9/Image.gz;aurora/v9/t6050-j716c.dtb;aurora/v9/initramfs.cpio.gz\n"
+                f"chosen.bootargs={bootargs or boot.bootargs} root=PARTUUID={root or self.ROOTP} "
+                "rootflags=subvol=@,noatime,compress=zstd\n").encode()
+
+    def check(self, data, stage2=b"\x00STAGE2" * 100):
+        with tempfile.TemporaryDirectory() as base:
+            (Path(base) / "image").write_bytes(data)
+            return supervisor.verify_ssd_image(Path(base), self.boot(stage2))
+
+    def test_the_stage2_file_with_its_two_lines_passes(self):
+        stage2 = b"\x00STAGE2" * 100
+        self.assertEqual(self.check(stage2 + self.lines()).name, "image")
+
+    def test_anything_else_is_refused(self):
+        stage2 = b"\x00STAGE2" * 100
+        good = stage2 + self.lines()
+        bad = {
+            "another Stage 2": b"\x01" + good[1:],
+            "a terminator": good + bytes(4),
+            "an extra line": good + b"chosen.extra=1\n",
+            "no final newline": good[:-1],
+            "an uppercase ID": stage2 + self.lines(esp=self.ESP.upper()),
+            "the same ID twice": stage2 + self.lines(root=self.ESP),
+            "other boot arguments": stage2 + self.lines(bootargs="console=tty0 rw"),
+            "another folder": good.replace(b"aurora/v9/Image.gz", b"aurora/v8/Image.gz"),
+            "a file too long": good + b"x" * 2000,
+            "nothing after Stage 2": stage2,
+        }
+        for name, data in bad.items():
+            with self.subTest(name), self.assertRaisesRegex(ValueError, "SSD boot image"):
+                self.check(data, stage2)
+        with tempfile.TemporaryDirectory() as base:
+            (Path(base) / "real").write_bytes(good)
+            (Path(base) / "image").symlink_to(Path(base) / "real")
+            with self.assertRaisesRegex(ValueError, "missing"):
+                supervisor.verify_ssd_image(Path(base), self.boot(stage2))
+
+    def test_pins_match_kit_v9_and_the_installer_writes_what_the_sender_accepts(self):
+        kit = load_tool("usb1_omarchy_build_kit_5b", ROOT / "tools/usb1-omarchy/build_kit.py")
+        boot = supervisor.SSD_BOOT["ssd-boot-v9"]
+        _, size, digest = kit.V8_STAGE2["accelerated"]
+        self.assertEqual((boot.stage2_bytes, boot.stage2_sha256), (size, digest))
+        self.assertEqual(boot.bootargs, kit.command_line((), "v9"))
+        self.assertEqual(boot.label, kit.SSD_LABEL)
+        self.assertTrue(boot.path.startswith("build/usb1-omarchy-m1/") and boot.path.endswith(".PRIVATE.bin"))
+        installer = load_tool("ilinux_ssd_install_5b", ROOT / "tools/usb1-omarchy/ssd/ilinux-ssd-install")
+        stage2 = b"\x00STAGE2" * 100
+        manifest = {"label": kit.SSD_LABEL, "stage2": "stage2.bin", "kernel": kit.SSD_KERNEL, "tree": kit.SSD_TREE,
+                    "bootargs": kit.command_line((), "v9")}
+        with tempfile.TemporaryDirectory() as base:
+            (Path(base) / "stage2.bin").write_bytes(stage2)
+            with patch.object(installer, "PAYLOAD", Path(base)):
+                written = installer.stage2(manifest, self.ESP, self.ROOTP)
+        self.assertEqual(self.check(written, stage2).name, "image")
+
+    def test_the_rendered_sender_reads_the_image_back_before_the_vector(self):
+        source = upstream_sender()
+        if source is None:
+            self.skipTest("pinned upstream sender not on this machine")
+        rendered = ramroot.render_ssd_boot(source)
+        self.assertEqual(hashlib.sha256(rendered).hexdigest(), supervisor.RENDERED_SSD_BOOT_SHA)
+        self.assertEqual(hashlib.sha256(ramroot.render(source)).hexdigest(), supervisor.RENDERED_SHA)
+        text = rendered.decode()
+        order = [text.index(marker) for marker in (
+            "u.compressed_writemem(staged, image, True)", "ramroot_compare(iface.readmem, staged, image)",
+            "USB1 SSD boot image verified", "vector(staged + RAW_ENTRY")]
+        self.assertEqual(order, sorted(order))
+        self.assertIn('image.extend(b"\\0" * 4)', text)  # the zero word that ends the payload list
+        self.assertNotIn("--ramroot-base", text)
+        self.assertIn("(b'AURALOAD', 1, 0) or not flags & 1 or flags & ~7", text)
+
+    def test_filter_needs_the_readback_then_the_vector(self):
+        good = ["aura base: 0x10004000000",
+                "T6050 staging: raw [0x10050000000, 0x10050400000), BootArgs 0x10050404000, run_base 0x10004010000",
+                "USB1 SSD boot image verified: 3899701 bytes " + "a" * 64,
+                "Vectoring to 0x10050000800; no next-stage proxy request will be sent"]
+
+        def run(lines):
+            events = []
+            capture = supervisor.SsdBootFilter(events.append, 3899697)
+            for line in lines:
+                capture.write(line + "\n")
+            return events, capture.step
+        self.assertEqual(run(good), (["PROXY_SETUP_REACHED", "BOARD_AND_STAGING_GUARDS_PASSED",
+                                      "IMAGE_READBACK_VERIFIED", "VECTOR_CALL_ENTERED"], 2))
+        self.assertEqual(run(good[:2] + good[3:])[1], 0)
+        wrong = list(good)
+        wrong[2] = "USB1 SSD boot image verified: 3899697 bytes " + "a" * 64
+        self.assertEqual(run(wrong)[1], 0)
+
+    def test_the_profile_is_offered_and_its_check_prints_no_identifiers(self):
+        with tempfile.TemporaryDirectory() as base:
+            image = Path(base) / "image"
+            image.write_bytes(b"x" * 3899697)
+            with patch.object(sys, "argv", ["supervisor", "--host-tools-root", ".", "--profile", "ssd-boot-v9"]), \
+                    patch.object(supervisor, "check_ssd_boot", return_value=(None, None, image, None)) as checked, \
+                    patch.object(supervisor, "check") as kit_check, patch("builtins.print") as printed:
+                self.assertEqual(supervisor.main(), 0)
+            self.assertIs(checked.call_args.args[2], supervisor.SSD_BOOT["ssd-boot-v9"])
+            kit_check.assert_not_called()
+            receipt = json.loads(printed.call_args.args[0])
+            self.assertEqual((receipt["profile"], receipt["image_bytes"], receipt["port_opened"]),
+                             ("ssd-boot-v9", 3899697, False))
+            self.assertNotIn("PARTUUID", printed.call_args.args[0])
+
+
+def load_tool(name, path):
+    import importlib.machinery
+    loader = importlib.machinery.SourceFileLoader(name, str(path))
+    spec = importlib.util.spec_from_loader(name, loader)
+    module = importlib.util.module_from_spec(spec)
+    loader.exec_module(module)
+    return module
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

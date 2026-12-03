@@ -1340,11 +1340,18 @@ class SsdInstallKit(unittest.TestCase):
         self.assertIn("install nvme_apple /bin/false", regular[build_kit.MODPROBE].decode())
         self.assertFalse([n for n in regular if "ssd" in n])
         self.assertEqual(set(entries) - set(regular), {build_kit.SSD_DIR, build_kit.SSD_TOOL, build_kit.SSD_MARKER,
-                                                        build_kit.SSD_UDEV_RULE} | {
+                                                        build_kit.SSD_UDEV_RULE} | set(build_kit.SSD_BENCH) | {
             f"{build_kit.SSD_DIR}/{n}" for n in ("stage2.bin", "Image.gz", "t6050-j716c.dtb", "manifest.json")})
         self.assertEqual(entries[build_kit.SSD_TOOL], (stat.S_IFREG | 0o755, (HERE / "ssd/ilinux-ssd-install").read_bytes()))
         self.assertEqual(entries[build_kit.SSD_DIR][0], stat.S_IFDIR | 0o755)
         self.assertEqual(entries[f"{build_kit.SSD_DIR}/stage2.bin"], (stat.S_IFREG | 0o644, b"STAGE2"))
+        self.assertEqual(entries["usr/local/lib/ilinux/bench/storbench"][0], stat.S_IFREG | 0o755)
+        reference = json.loads(entries["usr/local/lib/ilinux/bench/macos-storage-reference.json"][1])
+        self.assertEqual(reference["storage seqread 8192 KiB 4t"][1], "GB/s")
+        report = entries[build_kit.HW_REPORT][1].decode()
+        self.assertNotIn(build_kit.SSD_REPORT_ROW, report)
+        self.assertIn(build_kit.SSD_REPORT_ROW_SSD, report)
+        self.assertIn(build_kit.SSD_REPORT_ROW, regular[build_kit.HW_REPORT].decode())
         mode, rule = entries[build_kit.SSD_UDEV_RULE]
         self.assertEqual(mode, stat.S_IFREG | 0o644)
         hidden = __import__("re").findall(rb'ID_PART_ENTRY_TYPE}=="([0-9a-f-]{36})", ENV{UDISKS_IGNORE}="1"', rule)

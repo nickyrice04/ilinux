@@ -1,0 +1,30 @@
+#!/bin/bash
+# SPDX-License-Identifier: MIT
+# The internal SSD, measured from the installed system and compared with macOS on this Mac.
+#   ilinux-ssd-bench          about 2 minutes; no options
+# The matched set of benchmarks/storage_parity.py in the iLinux repository: an 8 GiB file written
+# and read back, then random 4 KiB reads, writes and flushed writes, three runs each, against
+# macOS 26.6.2 on this Mac (benchmarks/results/macos-2026-12-03-storage). The CPU ceiling goes
+# to full for the run and back to the boot default afterwards. One file under /var/tmp is written
+# and deleted. Results: ~/ilinux-ssd-bench-<time>/ (summary.txt first).
+set -euo pipefail
+bench=/usr/local/lib/ilinux/bench
+if [[ "$(findmnt -no SOURCE /)" != /dev/nvme* || "$(findmnt -no FSTYPE /)" != btrfs ]]; then
+    echo "Run this on the system installed on the internal SSD; this root is not on it." >&2
+    exit 1
+fi
+[ "$(df --output=avail -BG /var/tmp | tail -n 1 | tr -dc 0-9)" -ge 20 ] ||
+    { echo "Needs 20 GB free on the root." >&2; exit 1; }
+out=~/ilinux-ssd-bench-$(date +%Y%m%d-%H%M%S)
+mkdir -p "$out"
+restore() { sudo -n /usr/local/bin/ilinux-cpu safe >/dev/null 2>&1 || true; }
+trap restore EXIT
+sudo -n /usr/local/bin/ilinux-cpu full >/dev/null 2>&1 ||
+    echo "Could not raise the CPU ceiling; measuring at the current one." >&2
+{ uname -r; findmnt -no SOURCE,FSTYPE,OPTIONS /; cat /sys/block/nvme0n1/queue/scheduler 2>/dev/null || true
+  ilinux-cpu 2>/dev/null || true; } > "$out/env.txt"
+python3 "$bench/storage_parity.py" run "$bench/storbench" /var/tmp/ilinux-ssd-bench "$out/runs.jsonl" --runs 3
+python3 "$bench/storage_parity.py" compare "$out/runs.jsonl" "$bench/macos-storage-reference.json" |
+    tee "$out/summary.txt"
+rmdir /var/tmp/ilinux-ssd-bench 2>/dev/null || true
+echo "Results: $out/ (summary.txt first)"

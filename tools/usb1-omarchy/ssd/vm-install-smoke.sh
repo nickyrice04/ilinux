@@ -68,6 +68,8 @@ fi
 sed 's/^/VMINSTALL install: /' /run/install.txt
 log "install took $(($(date +%s) - start)) s"
 check "a second install needs --reinstall" refused "holds files \(aurora\)"
+boot_copy=$(ls -d /home/omarchy/ilinux-ssd-*/ssd-boot-v9.PRIVATE.bin 2>/dev/null | tail -n 1)
+check "a private boot copy for the M1" bash -c "[ -n '$boot_copy' ] && [ \"\$(stat -c '%a %U' '$boot_copy')\" = '600 omarchy' ]"
 
 # The result, read-only.
 esp_id=$(blkid -p -o value -s PART_ENTRY_UUID "$esp")
@@ -84,8 +86,8 @@ check "fstab: EFI partition, nofail" grep -q "^PARTUUID=$esp_id /boot/efi vfat .
 check "a new machine ID" bash -c '[[ $(cat /mnt/t/etc/machine-id) =~ ^[0-9a-f]{32}$ ]] && ! cmp -s /mnt/t/etc/machine-id /etc/machine-id'
 check "the account has the new password" bash -c 'grep -qE "^omarchy:\\\$[^:]{20,}:" /mnt/t/etc/shadow && ! cmp -s /mnt/t/etc/shadow /etc/shadow'
 check "the throwaway password's seed is gone" test ! -e /mnt/t/usr/share/ilinux/session-account
-check "password-free sudo is gone" test ! -e /mnt/t/etc/sudoers.d/90-ilinux-ram-session
-check "sudo asks for the password" grep -qx "omarchy ALL=(ALL:ALL) ALL" /mnt/t/etc/sudoers.d/90-ilinux-installed
+check "the RAM session's sudo note is replaced" test ! -e /mnt/t/etc/sudoers.d/90-ilinux-ram-session
+check "sudo stays password-free for the tools" grep -qx "omarchy ALL=(ALL:ALL) NOPASSWD: ALL" /mnt/t/etc/sudoers.d/90-ilinux-installed
 check "the session unit only applies desktop defaults" bash -c '! grep -q session-setup /mnt/t/etc/systemd/system/ilinux-session.service'
 check "the installer is not copied" test ! -e /mnt/t/usr/local/bin/ilinux-ssd-install -a ! -e /mnt/t/usr/local/lib/ilinux/ssd
 check "the speakers stay locked in the copy" masked_copy /mnt/t
@@ -96,6 +98,7 @@ check "the install is recorded" grep -q '"kit": "v9"' /mnt/t/etc/ilinux/installe
 check "EFI files" test -s /mnt/e/aurora/stage2.bin -a -s /mnt/e/aurora/v9/Image.gz -a -s /mnt/e/aurora/v9/t6050-j716c.dtb -a -s /mnt/e/aurora/v9/initramfs.cpio.gz
 # Stage 2's binary ends without a newline, so boot= does not start a line for grep.
 check "boot= names the EFI partition" grep -aq "boot=$esp_id;aurora/v9/Image.gz;aurora/v9/t6050-j716c.dtb;aurora/v9/initramfs.cpio.gz\$" /mnt/e/aurora/stage2.bin
+check "the boot copy is the EFI partition's Stage 2" cmp -s "$boot_copy" /mnt/e/aurora/stage2.bin
 check "root= names the Linux partition" grep -aq "^chosen.bootargs=.* root=PARTUUID=$root_id rootflags=subvol=@,noatime,compress=zstd\$" /mnt/e/aurora/stage2.bin
 umount /mnt/e /mnt/t
 

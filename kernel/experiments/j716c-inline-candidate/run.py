@@ -63,7 +63,18 @@ def stage_usb1_v8(job, inputs):
     return job, inputs
 
 
-def stage(out, collector, ram2=False, usb1_quiet=False, usb1_trace=False, usb1_v8=False):
+def stage_ssd_stage1(job, inputs):
+    """Aura 1.0.0b19's lab Stage 1 for the SSD install: kit v8's pinned source and crate closure."""
+    job, inputs = stage_usb1_v8(job, inputs)
+    for name in ("usb1-v8.sh", "add_j716c_dcp_row.py"):
+        (job / name).unlink()
+    (inputs / "aura-1.0.0b19-b226aae1-clang.bin").unlink()
+    (inputs / "fork-kboot_display_handoff.c").unlink()
+    copy(GUEST / "ssd-stage1.sh", job / "ssd-stage1.sh")
+    return job, inputs
+
+
+def stage(out, collector, ram2=False, usb1_quiet=False, usb1_trace=False, usb1_v8=False, ssd_stage1=False):
     job = out / "job"
     job.mkdir(mode=0o700)
     inputs = out / "inputs"
@@ -93,6 +104,8 @@ def stage(out, collector, ram2=False, usb1_quiet=False, usb1_trace=False, usb1_v
     (job / "run.sh").chmod(0o700)
     if usb1_v8:
         return stage_usb1_v8(job, inputs)
+    if ssd_stage1:
+        return stage_ssd_stage1(job, inputs)
     source = json.loads((ROOT / graphics / "sources.json").read_text())["sources"][0]
     if source["name"] != "aura":
         raise ValueError("Unexpected source manifest record")
@@ -134,7 +147,7 @@ def stage(out, collector, ram2=False, usb1_quiet=False, usb1_trace=False, usb1_v
     return job, inputs
 
 
-def run(name, collector, ram2=False, usb1_quiet=False, usb1_trace=False, usb1_v8=False):
+def run(name, collector, ram2=False, usb1_quiet=False, usb1_trace=False, usb1_v8=False, ssd_stage1=False):
     out = BUILD / name
     runner = load(JOBS / "098-j716c-omarchy-root/run-host.py")
     owner = f"codex-j716c-ram1-{os.getpid()}"
@@ -147,7 +160,7 @@ def run(name, collector, ram2=False, usb1_quiet=False, usb1_trace=False, usb1_v8
         if subprocess.run(["/usr/bin/pgrep", "-x", "vzrun"], stdout=subprocess.DEVNULL).returncode != 1:
             raise RuntimeError("Retained VM must be idle")
         out.mkdir(mode=0o700)
-        job, inputs = stage(out, collector, ram2, usb1_quiet, usb1_trace, usb1_v8)
+        job, inputs = stage(out, collector, ram2, usb1_quiet, usb1_trace, usb1_v8, ssd_stage1)
         vm = runner.VM
         command = [
             "/usr/bin/caffeinate", "-i", str(vm / "bin/vzrun"), "--cpus", "6", "--mem", "16", "--no-net",
@@ -165,7 +178,7 @@ def run(name, collector, ram2=False, usb1_quiet=False, usb1_trace=False, usb1_v8
             if path.is_symlink() or not path.is_dir():
                 raise ValueError(f"Required build share absent: {tag}")
             command.extend(("--share", f"{path}:{tag}" + ("" if tag == "job" else ":ro")))
-        vm_status = runner.launch(command, out / "console.log", 2400 if usb1_v8 else 900)
+        vm_status = runner.launch(command, out / "console.log", 2400 if usb1_v8 or ssd_stage1 else 900)
         result = job / "out/guest-exit.txt"
         receipt = job / "out/candidate.json"
         success = vm_status == 0 and result.is_file() and result.read_text() == "0\n" and receipt.is_file()
@@ -183,16 +196,18 @@ def main():
     modes.add_argument("--usb1-quiet", action="store_true", help="Build the USB1 Stage 2 console comparison")
     modes.add_argument("--usb1-trace", action="store_true", help="Observe per-core startup in the quiet USB1 stage")
     modes.add_argument("--usb1-v8", action="store_true", help="Build the Aura 1.0.0b19 Stage 2 of kit v8")
+    modes.add_argument("--ssd-stage1", action="store_true",
+                       help="Build the Aura 1.0.0b19 lab Stage 1 boot object for the SSD install")
     args = parser.parse_args()
     if re.fullmatch(r"j716c-inline-candidate-[A-Za-z0-9-]{1,48}", args.run_name) is None:
         parser.error("Choose a fresh j716c-inline-candidate-* directory")
-    usb1 = args.usb1_quiet or args.usb1_trace or args.usb1_v8
+    usb1 = args.usb1_quiet or args.usb1_trace or args.usb1_v8 or args.ssd_stage1
     if usb1 and args.collector is not None:
         parser.error("The USB1 comparison reuses the pinned Linux payload")
     if not usb1 and (args.collector is None or args.collector.is_symlink() or
                                 not args.collector.resolve().is_relative_to(BUILD.resolve())):
         parser.error("Use a locally built collector in build/")
-    run(args.run_name, args.collector, args.ram2, args.usb1_quiet, args.usb1_trace, args.usb1_v8)
+    run(args.run_name, args.collector, args.ram2, args.usb1_quiet, args.usb1_trace, args.usb1_v8, args.ssd_stage1)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,70 @@
+{
+ "storage seqwrite 8192 KiB 1t": [
+  8.44,
+  "GB/s"
+ ],
+ "storage seqread 8192 KiB 1t": [
+  11.14,
+  "GB/s"
+ ],
+ "storage seqread 8192 KiB 4t": [
+  13.33,
+  "GB/s"
+ ],
+ "storage randread 4 KiB 1t": [
+  14187,
+  "IOPS"
+ ],
+ "storage randread 4 KiB 1t p50": [
+  69.0,
+  "us"
+ ],
+ "storage randread 4 KiB 8t": [
+  126724,
+  "IOPS"
+ ],
+ "storage randread 4 KiB 8t p50": [
+  62.0,
+  "us"
+ ],
+ "storage randread 4 KiB 32t": [
+  246528,
+  "IOPS"
+ ],
+ "storage randread 4 KiB 32t p50": [
+  128.0,
+  "us"
+ ],
+ "storage randwrite 4 KiB 1t": [
+  10505,
+  "IOPS"
+ ],
+ "storage randwrite 4 KiB 1t p50": [
+  86.0,
+  "us"
+ ],
+ "storage randwrite 4 KiB 8t": [
+  42545,
+  "IOPS"
+ ],
+ "storage randwrite 4 KiB 8t p50": [
+  107.0,
+  "us"
+ ],
+ "storage syncwrite 4 KiB 1t": [
+  7544,
+  "IOPS"
+ ],
+ "storage syncwrite 4 KiB 1t p50": [
+  124.0,
+  "us"
+ ],
+ "storage syncwrite 4 KiB 4t": [
+  25753,
+  "IOPS"
+ ],
+ "storage syncwrite 4 KiB 4t p50": [
+  116.0,
+  "us"
+ ]
+}

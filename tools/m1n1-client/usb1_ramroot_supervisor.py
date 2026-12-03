@@ -5,6 +5,12 @@
 Default mode checks files and never touches USB. Only --arm runs the pinned upstream
 sender, rendered in memory for a boot kit plus a base root. Raw output and registry data
 are never saved; the event stream holds fixed labels and elapsed seconds.
+
+The ssd-boot profiles send one plain image instead: the Stage 2 file that ilinux-ssd-install
+wrote to the EFI partition, so Stage 2 boots the system installed on the internal SSD (step 5b
+of native/storage/j716c-ssd-install-plan.md). That file names this Mac's partitions and stays
+private, so it is bound by structure rather than by digest: kit v9's pinned Stage 2, then exactly
+its two lines, nothing else.
 """
 import argparse
 import contextlib
@@ -29,6 +35,7 @@ BINDING_SHA = "b645b8f022383204a03c8b6a92a8ed244eab593743c13ad4892675f0963b3133"
 VERIFIED_SENDER = "proxyclient/tools/chainload_usb1_verified.py"
 UPSTREAM_SENDER = "proxyclient/tools/chainload.py"
 RENDERED_SHA = "852f08bc64452b0666604e9d7106e201fe9c4ef6819528547bde003deb0b37aa"
+RENDERED_SSD_BOOT_SHA = "dcb30832182a7fddff27343185ffa8c43955d9bd484f6abf7ea1b2cea1c6e4fe"
 FLAGS = ["--raw", "--relocate", "--vector-only", "--t6050-run-base"]
 DEADLINE = 1800
 DEADLINE_RANGE = (300, 3600)
@@ -92,11 +99,29 @@ PROFILES = {
                               BASE_V9, 17734532),
     # The SSD install kit: kit v9 with the internal SSD reachable and ilinux-ssd-install, which
     # writes only the EFI and Linux partitions (native/storage/j716c-ssd-install-plan.md).
-    "ssd-install-v9": Profile(Payload("build/usb1-omarchy-m1/omarchy-kit-v9-ssd.bin", 68756925,
-                                      "6b73df99cfd41ab36930d42367b5fb7a2c09d37a8921bef7fb9043cb454cbcda"),
+    "ssd-install-v9": Profile(Payload("build/usb1-omarchy-m1/omarchy-kit-v9-ssd.bin", 69632093,
+                                      "c0cfbf9da923749cd6dc4089580bcce459a4a91cc11e2c6424f11ed934f47eb3"),
                               BASE_V9, 17734508),
 }
 OMARCHY = PROFILES["desktop"]
+
+
+class SsdBoot(NamedTuple):
+    path: str
+    stage2_bytes: int
+    stage2_sha256: str
+    bootargs: str
+    label: str
+
+
+# Step 5b: the EFI partition's Stage 2 file from an SSD install of kit v9 (its Stage 2 is the
+# desktop-v9 kit's, accelerated), copied off the install session by the M1.
+SSD_BOOT = {
+    "ssd-boot-v9": SsdBoot("build/usb1-omarchy-m1/ssd-boot-v9.PRIVATE.bin", 3899392,
+                           "17a03caf6d8f59b25f3fa7fd36e36e8a83abe63f4fac7e6a4d3717904995903e",
+                           "console=tty0 earlycon keep_bootcon rdinit=/init rw loglevel=4 panic=0 arm64.nomte", "v9"),
+}
+PARTUUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 
 
 def load_ramroot():
@@ -122,6 +147,30 @@ def verify_payload(root, payload):
     if path.is_symlink() or not path.is_file() or path.stat().st_size != payload.size \
             or digest(path) != payload.sha256:
         raise ValueError("Payload mismatch")
+    return path
+
+
+def verify_ssd_image(root, boot):
+    """The private SSD boot image: the pinned Stage 2, then exactly its boot= and bootargs lines."""
+    path = root / boot.path
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("SSD boot image missing")
+    data = path.read_bytes()
+    if not boot.stage2_bytes < len(data) <= boot.stage2_bytes + 1024:
+        raise ValueError("SSD boot image length")
+    if hashlib.sha256(data[:boot.stage2_bytes]).hexdigest() != boot.stage2_sha256:
+        raise ValueError("SSD boot image Stage 2 mismatch")
+    folder = f"aurora/{boot.label}"
+    try:
+        lines = data[boot.stage2_bytes:].decode("ascii")
+    except UnicodeDecodeError:
+        raise ValueError("SSD boot image lines") from None
+    match = re.fullmatch(rf"boot=({PARTUUID});{folder}/Image\.gz;{folder}/t6050-j716c\.dtb;"
+                         rf"{folder}/initramfs\.cpio\.gz\n"
+                         rf"chosen\.bootargs={re.escape(boot.bootargs)} root=PARTUUID=({PARTUUID}) "
+                         rf"rootflags=subvol=@,noatime,compress=zstd\n", lines)
+    if not match or match.group(1) == match.group(2):
+        raise ValueError("SSD boot image lines")
     return path
 
 
@@ -153,6 +202,18 @@ def check(root, host, profile=OMARCHY):
     head_bytes, initramfs_bytes = load_ramroot().ramroot_layout(kit.read_bytes(), profile.base.size)
     if head_bytes != profile.head_bytes:
         raise ValueError("Boot kit layout mismatch")
+    return source, rendered, kit, base, host_tools(host)
+
+
+def check_ssd_boot(root, host, boot):
+    source = source_tree(root)
+    rendered = load_ramroot().render_ssd_boot((source / UPSTREAM_SENDER).read_bytes())
+    if hashlib.sha256(rendered).hexdigest() != RENDERED_SSD_BOOT_SHA:
+        raise ValueError("Rendered sender mismatch")
+    return source, rendered, verify_ssd_image(root, boot), host_tools(host)
+
+
+def host_tools(host):
     for package, version in (("construct", "2.10.70"), ("pyserial", "3.5")):
         if importlib.metadata.version(package) != version:
             raise ValueError("Dependency version mismatch")
@@ -160,7 +221,7 @@ def check(root, host, profile=OMARCHY):
     for name in ("clang", "ld.lld", "llvm-objcopy", "llvm-nm"):
         if not (llvm / name).is_file() or not os.access(llvm / name, os.X_OK):
             raise ValueError("Missing existing toolchain")
-    return source, rendered, kit, base, llvm
+    return llvm
 
 
 class EventFilter(io.TextIOBase):
@@ -216,6 +277,28 @@ class EventFilter(io.TextIOBase):
             self.emit("VECTOR_CALL_ENTERED")
 
 
+class SsdBootFilter(EventFilter):
+    """The SSD boot's stage messages: one image staged and read back, then the vector."""
+    def __init__(self, emit, image_bytes):
+        self.emit = emit
+        self.image_bytes = image_bytes + 4  # The sender appends one zero word.
+        self.line = ""
+        self.dropping = False
+        self.step = 0  # 1 image verified, 2 vector
+
+    def accept(self, line):
+        if re.fullmatch(r"aura base: 0x[0-9a-f]+", line):
+            self.emit("PROXY_SETUP_REACHED")
+        elif re.fullmatch(r"T6050 staging: raw \[0x[0-9a-f]+, 0x[0-9a-f]+\), BootArgs 0x[0-9a-f]+, run_base 0x[0-9a-f]+", line):
+            self.emit("BOARD_AND_STAGING_GUARDS_PASSED")
+        elif self.step == 0 and re.fullmatch(rf"USB1 SSD boot image verified: {self.image_bytes} bytes [0-9a-f]{{64}}", line):
+            self.step = 1
+            self.emit("IMAGE_READBACK_VERIFIED")
+        elif self.step == 1 and re.fullmatch(r"Vectoring to 0x[0-9a-f]+; no next-stage proxy request will be sent", line):
+            self.step = 2
+            self.emit("VECTOR_CALL_ENTERED")
+
+
 def event_writer(path):
     start = time.monotonic()
     fd = os.open(str(path), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
@@ -230,10 +313,17 @@ def event_writer(path):
 def child(root, host, run_dir, profile=OMARCHY):
     # Called only in the parent's new, deadline-bound process group.
     emit, events = event_writer(run_dir / "events.jsonl")
-    capture = EventFilter(emit, profile)
+    ssd = isinstance(profile, SsdBoot)
+    capture = None if ssd else EventFilter(emit, profile)
     try:
-        source, rendered, kit, base, llvm = check(root, host, profile)
-        sender = run_dir / "tmp" / "chainload_usb1_ramroot.py"
+        if ssd:
+            source, rendered, image, llvm = check_ssd_boot(root, host, profile)
+            capture = SsdBootFilter(emit, image.stat().st_size)
+            arguments, finished = [str(image)], 2
+        else:
+            source, rendered, kit, base, llvm = check(root, host, profile)
+            arguments, finished = ["--ramroot-base", str(base), str(kit)], 4
+        sender = run_dir / "tmp" / ("chainload_usb1_ssd_boot.py" if ssd else "chainload_usb1_ramroot.py")
         fd = os.open(str(sender), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, "wb") as stream:
             stream.write(rendered)
@@ -260,7 +350,7 @@ def child(root, host, run_dir, profile=OMARCHY):
         os.environ["USE_CLANG"] = "1"
         # The rendered file lives in the run directory; the pinned client library stays in place.
         sys.path.insert(0, str(source / "proxyclient"))
-        sys.argv = [str(sender)] + FLAGS + ["--ramroot-base", str(base), str(kit)]
+        sys.argv = [str(sender)] + FLAGS + arguments
         emit("SENDER_ENTERED_ONCE")
         with contextlib.redirect_stdout(capture), contextlib.redirect_stderr(capture):
             try:
@@ -268,7 +358,7 @@ def child(root, host, run_dir, profile=OMARCHY):
                 rc = 1  # A normal fallthrough is not the qualified vector exit.
             except SystemExit as result:
                 rc = result.code if isinstance(result.code, int) else 1
-        if rc == 0 and capture.step == 4:
+        if rc == 0 and capture.step == finished:
             emit("VECTOR_ACK_RETURNED")
             return 0
         emit("SENDER_STOPPED_WITHOUT_VERIFIED_ACK")
@@ -327,21 +417,25 @@ def main():
     parser.add_argument("--run-dir", type=Path)
     parser.add_argument("--deadline-seconds", type=int, default=DEADLINE)
     parser.add_argument("--arm", action="store_true")
-    parser.add_argument("--profile", choices=sorted(PROFILES), default="desktop")
+    parser.add_argument("--profile", choices=sorted(PROFILES) + sorted(SSD_BOOT), default="desktop")
     parser.add_argument("--child", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
-    profile = PROFILES[args.profile]
+    profile = SSD_BOOT[args.profile] if args.profile in SSD_BOOT else PROFILES[args.profile]
     root = HERE.parents[1]
     host = args.host_tools_root.resolve()
     if not DEADLINE_RANGE[0] <= args.deadline_seconds <= DEADLINE_RANGE[1]:
         parser.error("Deadline outside the reviewed range")
     if args.child:
         return child(root, host, args.run_dir.resolve(), profile)
-    check(root, host, profile)
+    if isinstance(profile, SsdBoot):
+        image = check_ssd_boot(root, host, profile)[2]
+        receipt = {"image_bytes": image.stat().st_size, "stage2_sha256": profile.stage2_sha256}
+    else:
+        check(root, host, profile)
+        receipt = {"kit_sha256": profile.kit.sha256, "base_sha256": profile.base.sha256}
     if not args.arm:
         print(json.dumps({"offline_check": "PASS", "usb_discovery": False, "port_opened": False,
-                          "profile": args.profile, "kit_sha256": profile.kit.sha256,
-                          "base_sha256": profile.base.sha256}))
+                          "profile": args.profile, **receipt}))
         return 0
     if args.run_dir is None:
         parser.error("--arm requires a fresh --run-dir")

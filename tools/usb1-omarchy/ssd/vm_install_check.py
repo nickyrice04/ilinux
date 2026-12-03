@@ -68,7 +68,7 @@ ExecStartPre=/usr/bin/sleep 20
 ExecStart=/usr/local/lib/ilinux-ssd-smoke/vm-boot-smoke.sh
 StandardOutput=journal+console
 StandardError=journal+console
-TimeoutStartSec=400s
+TimeoutStartSec=900s
 """
 
 
@@ -443,7 +443,7 @@ def main():
         # Phase 2: boot the installed system from the disk, as Stage 2 would.
         if passed and not problems and not esp_problems:
             code, text = run_vm(host, disk, image, out / "initramfs.cpio.gz", vm_cmdline(cmdline, "ilinux.vm_ssd_boot"),
-                                out / "boot-console.log", 900)
+                                out / "boot-console.log", 1500)
             lines = [line[line.index("VMBOOT"):] for line in text.splitlines() if "VMBOOT" in line]
             print("\n".join(lines))
             boot_problems = check_disk(disk, record, installer)
