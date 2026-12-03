@@ -1,5 +1,12 @@
 # Decisions Log
 
+### M1 — M5 SSD dry run passed, December 3
+
+Record the exact five-partition dry-run pass before any install decision.
+Use the USB device inventory to isolate the Ethernet issue while keeping
+the working Wi-Fi session.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — first v9 desktop report, December 3
 
 Keep the current v9 session for the read-only SSD dry run and an Ethernet

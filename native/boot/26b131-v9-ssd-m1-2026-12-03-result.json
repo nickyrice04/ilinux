@@ -93,7 +93,7 @@
     "retry_allowed": false
   },
   "desktop_observation": "OWNER_CONFIRMED_OMARCHY_DESKTOP",
-  "ssd_dry_run": "PENDING",
+  "ssd_dry_run": "PASS_OWNER_PHOTO",
   "ssd_install": "NOT_RUN",
   "stage1_enrollment": "NOT_RUN",
   "hardware_report": {
@@ -131,5 +131,32 @@
       19,
       5
     ]
+  },
+  "ssd_dry_run_details": {
+    "partition_count_matched": 5,
+    "efi_target": {
+      "partition": 3,
+      "size_gib": 2,
+      "planned_filesystem": "FAT32"
+    },
+    "linux_target": {
+      "partition": 4,
+      "size_tb": 1.5,
+      "planned_filesystem": "btrfs"
+    },
+    "speaker_units_masked": 10,
+    "initramfs_modules": 5,
+    "initramfs_mib": 8.0,
+    "reported_disk_write": false
+  },
+  "ethernet_diagnostics": {
+    "evidence": "owner terminal photo",
+    "network_manager": {
+      "wifi": "connected",
+      "loopback": "connected (externally)",
+      "ethernet_present": false
+    },
+    "lsusb_available": false,
+    "usb_enumeration": "PENDING"
   }
 }

@@ -1,5 +1,12 @@
 # Blockers
 
+### M1 — M5 SSD dry run passed, December 3
+
+The native SSD dry-run check is closed. The write step awaits explicit
+owner approval. Ethernet is absent from NetworkManager in this boot. USB
+enumeration remains to be checked because lsusb is absent from the image.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — first v9 desktop report, December 3
 
 The v9 boot used simple-framebuffer. Panel backlight, notch switch and

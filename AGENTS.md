@@ -1,5 +1,12 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — M5 SSD dry run passed, December 3
+
+The M5 native SSD dry run matched all five partitions and built an 8.0 MiB
+initramfs. Speakers remained locked. The owner has to approve the separate
+write step. NetworkManager showed Wi-Fi and loopback only.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — first v9 desktop report, December 3
 
 M5 reached Omarchy with 18 cores, Wi-Fi up and the SSD visible. The

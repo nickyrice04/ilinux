@@ -1,5 +1,12 @@
 # Coordination: agents working in this workspace
 
+### M1 — M5 SSD dry run passed, December 3
+
+M5 is still in the v9 RAM session. The exact SSD dry run passed. The owner
+can check USB enumeration while waiting on the decision to format the two
+prepared Linux partitions.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — first v9 desktop report, December 3
 
 M5 is at the v9 Omarchy desktop. M1 recorded the hardware report. The owner
