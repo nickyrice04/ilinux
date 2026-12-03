@@ -197,21 +197,47 @@
       "evidence": "owner report",
       "observation": "No audible playback reported using an older pair of wired earbuds",
       "open_checks": [
-        "earbuds verified elsewhere",
-        "active PipeWire output port",
+        "working earbuds comparison",
+        "application stream routing during the silent playback",
         "cause of silent playback"
       ],
-      "followup": "The owner reports the headphones were detected and playback remained silent."
+      "followup": "The owner reports the headphones were detected and playback remained silent.",
+      "port_snapshots": [
+        {
+          "active_port": "analog-output-headphones",
+          "headphone_availability": "unknown"
+        },
+        {
+          "active_port": "analog-output-speaker",
+          "headphone_availability": "not available"
+        }
+      ],
+      "port_snapshot_evidence": "Owner photo of two successive pactl outputs. Plug state and application stream routing at each capture were unspecified."
     },
     "hdmi": {
       "evidence": "owner report",
       "observation": "No external picture reported with HDMI",
       "open_checks": [
         "built-in port or adapter",
-        "kernel connector state",
-        "compositor output detection"
+        "external path and cause of failed detection"
       ],
-      "followup": "The owner reports no output from hyprctl monitors all filtered for lines beginning with Monitor."
+      "followup": "The owner reports no output from hyprctl monitors all filtered for lines beginning with Monitor.",
+      "kernel_connector_snapshot": {
+        "evidence": "Owner photo of DRM sysfs connector status",
+        "connected": [
+          "eDP-1"
+        ],
+        "disconnected": [
+          "DP-1",
+          "DP-2",
+          "DP-3",
+          "DP-4",
+          "DP-5",
+          "DP-6"
+        ],
+        "named_hdmi_connector_listed": false
+      },
+      "hyprland_filter_limitation": "The filter used lowercase monitor, which does not match the capitalized Monitor heading."
     }
   },
   "ssh_diagnostics": {

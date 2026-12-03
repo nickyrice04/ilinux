@@ -2,10 +2,10 @@
 
 ### M1 — v8 headphone jack and HDMI observations, December 2
 
-The owner reports wired headphones detected with silent playback and a blank
-HDMI display. The active audio route remains open. The filtered Hyprland
-monitor command produced no lines by owner report. Kernel connector status
-and HDMI connection type remain to be checked.
+The owner reports silent wired headphones and a blank HDMI display. A photo
+shows the headphone port active in one snapshot and the speaker port active
+in another. DRM reports the internal panel connected and six DP connectors
+disconnected. Physical HDMI path, playback route and causes remain open.
 Evidence: native/boot/26b131-usb1-omarchy-v8-m1-2026-12-02-result.md.
 
 ### M1 — v8 SSH diagnostics and GPU comparison, December 2

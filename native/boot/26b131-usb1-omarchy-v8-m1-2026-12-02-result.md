@@ -73,15 +73,19 @@ limit. Immediate service exit was not independently verified.
 
 ## Headphone and HDMI observations
 
-The owner reported that Linux detected the wired earbuds and playback
-remained silent. The active audio output and earbud condition remain open.
-The headphone codec and sound cards registered earlier in the session.
+The owner reported silent playback with the wired earbuds. A photo of two
+successive `pactl` outputs shows the headphone port active with availability
+unknown, then the speaker port active with headphones unavailable. The plug
+state at each snapshot and the application's playback route during the silent
+test are unspecified. The headphone port could be selected. Audible playback
+remains unverified.
 
-The HDMI display stayed blank. The owner reported no lines from the
-Hyprland command filtered for monitor headings. HDMI connection type,
-kernel connector status and compositor output detection remain open.
-Reading the DRM connector status with the display plugged in can establish
-whether the kernel sees it.
+The HDMI display stayed blank. The DRM status photo shows the internal
+`eDP-1` panel connected and six external `DP` connectors disconnected. The
+listing contains no connector named HDMI. The exact physical connection is
+unspecified. The earlier Hyprland command filtered for lowercase `monitor`,
+so the empty filtered output is inconclusive. The DRM snapshot establishes
+the kernel's observed connector state.
 
 Macintosh HD return remains pending.
 
