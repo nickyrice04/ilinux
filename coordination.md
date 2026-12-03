@@ -1,5 +1,11 @@
 # Coordination: agents working in this workspace
 
+### M1 — private SSD image verified, RAM tests continue, December 3
+
+The private boot-file intake passed and the sender remains disarmed. M5
+stays up for v9 hardware checks. Await a fresh USB-ready cue after testing.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 boot copy and power check confirmed, December 3
 
 M5 is still in the RAM session and the owner asks for the first SSD boot.

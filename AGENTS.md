@@ -1,5 +1,11 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — private SSD image verified, RAM tests continue, December 3
+
+M1 verified the private Stage 2 file and holds it in memory. Keep M5 in
+Omarchy RAM for the owner-requested remaining v9 checks before Boot 2.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 boot copy and power check confirmed, December 3
 
 Photo confirms the installed v9 SSD and the 3,899,697-byte private boot

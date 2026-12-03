@@ -1,5 +1,11 @@
 # Decisions Log
 
+### M1 — private SSD image verified, RAM tests continue, December 3
+
+Use the existing RAM session for v9 validation before the first SSD boot.
+Start with headphone playback and camera tuning verification.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 boot copy and power check confirmed, December 3
 
 Use the existing USB1 Stage 1 for the first installed-system boot. Keep

@@ -193,5 +193,13 @@
     "keyboard_light_owner_saw_illumination": true,
     "panel_brightness_control_available": false,
     "lowest_cpu_step_total_w": 12.49
+  },
+  "ssd_boot_image_intake": {
+    "status": "VERIFIED_IN_M1_MEMORY_AWAITING_CUE",
+    "bytes": 3899697,
+    "verified_pinned_stage2_and_configuration_shape": true,
+    "transport": "local TLS with public-key pin",
+    "m1_storage": "process memory only",
+    "usb_sender_armed": false
   }
 }

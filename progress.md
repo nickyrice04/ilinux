@@ -1,5 +1,11 @@
 # Progress Log
 
+### M1 — private SSD image verified, RAM tests continue, December 3
+
+Verified the 3,899,697-byte private Stage 2 file in memory. No boot transfer
+has begun. Remaining v9 functional and load tests continue in RAM.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 boot copy and power check confirmed, December 3
 
 M5 photo verifies native v9 install completion and the boot-copy size.

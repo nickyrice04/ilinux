@@ -1,5 +1,11 @@
 # Blockers
 
+### M1 — private SSD image verified, RAM tests continue, December 3
+
+The Stage 2 transfer-to-M1 check is closed. The first SSD boot awaits the
+remaining RAM-session checks and owner cue. Display and Ethernet leads remain open.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 boot copy and power check confirmed, December 3
 
 The first installed-system boot still needs the private Stage 2 handoff.
