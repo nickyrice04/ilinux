@@ -1,5 +1,12 @@
 # Decisions Log
 
+### M1 — v9 SSD install reported successful, December 3
+
+Keep the v9 RAM session for the remaining hardware checks, starting with
+the default power check. Confirm the boot copy before ending the RAM
+session. The installed-system boot and Stage 1 enrollment remain separate.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — owner approved v9 SSD installation, December 3
 
 Proceed with the owner-operated write for the two prepared partitions.

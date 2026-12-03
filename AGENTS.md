@@ -1,5 +1,12 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — v9 SSD install reported successful, December 3
+
+The owner reported that v9 installed and that the installer reported the
+partition table and Apple partition checks unchanged. M5 stays in Omarchy
+RAM for v9 tests and confirmation of the private boot copy.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — owner approved v9 SSD installation, December 3
 
 The owner approved the v9 write to the prepared EFI and Linux partitions

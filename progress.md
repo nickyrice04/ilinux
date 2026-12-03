@@ -1,5 +1,12 @@
 # Progress Log
 
+### M1 — v9 SSD install reported successful, December 3
+
+The owner reported Installed with the partition table and Apple partitions
+unchanged according to the installer checks. Native v9 SSD installation
+is owner-confirmed. Boot from the SSD is pending.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — owner approved v9 SSD installation, December 3
 
 Owner approved the prepared SSD partition format and v9 installation.

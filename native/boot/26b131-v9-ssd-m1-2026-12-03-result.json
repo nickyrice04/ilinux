@@ -94,7 +94,7 @@
   },
   "desktop_observation": "OWNER_CONFIRMED_OMARCHY_DESKTOP",
   "ssd_dry_run": "PASS_OWNER_PHOTO",
-  "ssd_install": "NOT_RUN",
+  "ssd_install": "OWNER_REPORTED_INSTALLED",
   "stage1_enrollment": "NOT_RUN",
   "hardware_report": {
     "evidence": "owner photo before and after Wi-Fi connection",
@@ -165,5 +165,12 @@
     "status": "OWNER_APPROVED",
     "scope": "format the prepared 2 GiB EFI and 1.5 TB Linux partitions and install v9",
     "date": "2026-12-03"
+  },
+  "ssd_install_result": {
+    "partition_table_unchanged_reported": true,
+    "apple_partition_checks_passed_reported": true,
+    "current_session": "Omarchy RAM",
+    "private_boot_copy_presence": "PENDING",
+    "installed_system_boot": "NOT_RUN"
   }
 }

@@ -1,5 +1,12 @@
 # Blockers
 
+### M1 — v9 SSD install reported successful, December 3
+
+The SSD install result is owner-confirmed. The private boot copy and a
+boot of the installed system still need verification. V9 display fallback
+and Ethernet enumeration remain open.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — owner approved v9 SSD installation, December 3
 
 The SSD write approval is in. Native install output is pending. Ethernet

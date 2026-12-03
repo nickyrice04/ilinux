@@ -1,5 +1,12 @@
 # Coordination: agents working in this workspace
 
+### M1 — v9 SSD install reported successful, December 3
+
+M5 reports a completed install and remains in the RAM session. Confirm the
+private boot copy and continue the v9 test list. The SSD boot and Recovery
+remain separate phases.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — owner approved v9 SSD installation, December 3
 
 The owner now has approval to run the v9 installer write on M5. Await the
