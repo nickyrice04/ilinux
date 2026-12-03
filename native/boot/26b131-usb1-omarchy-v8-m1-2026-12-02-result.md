@@ -21,7 +21,8 @@ Two sound cards registered. The owner heard silence on the internal speakers
 during YouTube playback. The v8 handoff describes a deliberate silent floor
 until a speaker-protection daemon holds the lease. The F5 mic control showed
 mute/unmute feedback. The later local meter detected microphone signal.
-Headphone-jack playback remains untested. The photo lists the Apple ISP among six video nodes, which also
+The owner later reported silence using older wired earbuds in the headphone
+jack. The photo lists the Apple ISP among six video nodes, which also
 include media codec devices. The owner saw the camera briefly before a
 password prompt. The later browser test established a moving preview.
 The original prompt was not identified.
@@ -63,12 +64,20 @@ browser controls stay comparatively clean. Low-light gain and ISP processing
 are plausible causes. The recording of the display cannot establish either.
 A bright, evenly lit scene and a macOS preview in the same light would help
 separate lighting from the Linux capture pipeline. The browser test itself
-retains no media. Microphone quality and the headphone jack remain unmeasured.
+retains no media. Microphone recording quality remains unmeasured.
 
 The preview listener closed and the temporary firewall rule was removed.
 A fresh SSH connection failed as expected. The M1 setup page closed and the
 ephemeral client keys were deleted. The M5 SSH service has a 15-minute runtime
 limit. Immediate service exit was not independently verified.
+
+## Headphone and HDMI observations
+
+The owner reported no audible playback with an older pair of wired earbuds
+and no picture over HDMI. The headphone codec and sound cards registered
+earlier in the session. Jack detection, selected audio output, earbud condition,
+HDMI connection type and compositor output detection remain open. A short
+port and output check can distinguish detection from routing or display enablement.
 
 Macintosh HD return remains pending.
 

@@ -1,5 +1,13 @@
 # Decisions Log
 
+### M1 — v8 headphone jack and HDMI observations, December 2
+
+The owner reports silence with older wired earbuds and no external picture
+over HDMI. Jack detection and audio routing remain open. HDMI connection type
+and external output detection remain open. The earlier report records two
+registered sound cards and working USB-C Ethernet.
+Evidence: native/boot/26b131-usb1-omarchy-v8-m1-2026-12-02-result.md.
+
 ### M1 — v8 SSH diagnostics and GPU comparison, December 2
 
 A temporary address-scoped firewall rule admitted the key-only session.

@@ -192,7 +192,24 @@
     "microphone_capture": "local level meter reacted to speech by owner report",
     "camera": "moving browser preview with visible static by owner report",
     "usb_c_ethernet": "worked with adapter attached before boot",
-    "network_rate_ui": "owner reported about 45 MB/s; interface, units and sustained rate unverified"
+    "network_rate_ui": "owner reported about 45 MB/s; interface, units and sustained rate unverified",
+    "headphone_jack": {
+      "evidence": "owner report",
+      "observation": "No audible playback reported using an older pair of wired earbuds",
+      "open_checks": [
+        "earbuds verified elsewhere",
+        "jack detection",
+        "active PipeWire output port"
+      ]
+    },
+    "hdmi": {
+      "evidence": "owner report",
+      "observation": "No external picture reported with HDMI",
+      "open_checks": [
+        "built-in port or adapter",
+        "external output detected by compositor"
+      ]
+    }
   },
   "ssh_diagnostics": {
     "kernel": "7.3.0-1-51-ARCH",
