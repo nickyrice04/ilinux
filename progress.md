@@ -1,5 +1,12 @@
 # Progress Log
 
+### M1 — standalone v9 SSD boot approved, December 3
+
+Stage 1 passed 15 offline checks with the private build check skipped.
+USB1 rollback passed 17 checks. Both pinned commands and the retained
+rollback object's digest verified on M1.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 SSD home persistence verified, December 3
 
 The original zero-byte marker survived a shutdown and USB-assisted boot.

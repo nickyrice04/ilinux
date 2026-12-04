@@ -1,5 +1,12 @@
 # Coordination: agents working in this workspace
 
+### M1 — standalone v9 SSD boot approved, December 3
+
+M1 completed the offline preflight for approved Lab Stage 1 enrollment.
+The M5 agent takes over on Macintosh HD with the private build and staged
+USB1 rollback check. Use the Stage 1 section of the existing handoff.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 SSD home persistence verified, December 3
 
 M5 is running installed Omarchy. The USB-assisted SSD persistence check

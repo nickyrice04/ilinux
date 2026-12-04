@@ -1,5 +1,12 @@
 # Blockers
 
+### M1 — standalone v9 SSD boot approved, December 3
+
+The owner approved the standalone Lab boot test. The M5 private Stage 1
+build and staged rollback object still require local verification before
+enrollment.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 SSD home persistence verified, December 3
 
 Home-file persistence is verified. Standalone SSD boot awaits the Lab

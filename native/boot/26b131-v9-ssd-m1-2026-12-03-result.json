@@ -917,5 +917,26 @@
     },
     "marker_name": "v9-ssd-persistence-check",
     "marker_size_bytes": 0
+  },
+  "standalone_stage1_preflight": {
+    "owner_approval": {
+      "date": "2026-12-03",
+      "scope": "replace iLinux Boot Lab Stage 1 in paired Recovery for the standalone SSD boot test"
+    },
+    "policies_required": {
+      "macintosh_hd": "Full",
+      "lab": "Permissive",
+      "lab_kernel_ctrr": "Disabled"
+    },
+    "pinned_enrollment_and_rollback_command_verification": "PASS",
+    "stage1_offline_suite": {
+      "passed": 15,
+      "private_build_skipped": 1
+    },
+    "rollback_offline_suite_passed": 17,
+    "m1_retained_usb1_rollback_pin": "PASS",
+    "m5_private_build_and_rollback_verification": "PENDING",
+    "m5_staging": "NOT_RUN",
+    "recovery_enrollment": "NOT_RUN"
   }
 }

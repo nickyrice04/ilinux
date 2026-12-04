@@ -1,5 +1,12 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — standalone v9 SSD boot approved, December 3
+
+The owner approved replacing iLinux Boot Lab Stage 1 in paired Recovery
+for the standalone SSD boot test. M1 verified the pinned commands and
+retained rollback. M5 private build and rollback checks are pending.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 SSD home persistence verified, December 3
 
 The v9 SSD persistence check passed after the second USB-assisted boot.

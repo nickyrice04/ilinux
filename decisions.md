@@ -1,5 +1,12 @@
 # Decisions Log
 
+### M1 — standalone v9 SSD boot approved, December 3
+
+Apply the owner's approval to iLinux Boot Lab Stage 1 in paired Recovery.
+Use the existing enrollment guards for Macintosh HD Full, Lab Permissive
+and Lab Kernel CTRR Disabled.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 SSD home persistence verified, December 3
 
 Close the v9 home-file persistence check on the owner console evidence.
