@@ -171,7 +171,7 @@
     "apple_partition_checks_passed_reported": true,
     "current_session": "Omarchy RAM",
     "private_boot_copy_presence": "OWNER_PHOTO_CONFIRMED",
-    "installed_system_boot": "NOT_RUN",
+    "installed_system_boot": "USB_HANDOFF_ACKNOWLEDGED_ROOT_UNVERIFIED",
     "initramfs_modules": 5,
     "private_boot_copy_bytes": 3899697
   },
@@ -195,7 +195,7 @@
     "lowest_cpu_step_total_w": 12.49
   },
   "ssd_boot_image_intake": {
-    "status": "REUPLOADED_VERIFIED_IN_MEMORY_DISARMED",
+    "status": "VERIFIED_AND_CONSUMED_BY_ONE_USB_SEND",
     "bytes": 3899697,
     "verified_pinned_stage2_and_configuration_shape": true,
     "transport": "local TLS with public-key pin",
@@ -690,5 +690,48 @@
     "local_agent_identities_cleared": true,
     "local_agent_socket_removed": true,
     "setup_listener_closed": true
+  },
+  "first_ssd_boot_transfer": {
+    "status": "VECTOR_ACK_RETURNED",
+    "owner_reported_controller_ready": true,
+    "bytes": 3899697,
+    "send_attempts": 1,
+    "events": [
+      {
+        "event": "WAITING_FOR_PRIMARY",
+        "elapsed_s": 0.009
+      },
+      {
+        "event": "PRIMARY_METADATA_SELECTED",
+        "elapsed_s": 0.031
+      },
+      {
+        "event": "SENDER_ENTERED_ONCE",
+        "elapsed_s": 0.031
+      },
+      {
+        "event": "PROXY_SETUP_REACHED",
+        "elapsed_s": 0.193
+      },
+      {
+        "event": "BOARD_AND_STAGING_GUARDS_PASSED",
+        "elapsed_s": 0.955
+      },
+      {
+        "event": "IMAGE_READBACK_VERIFIED",
+        "elapsed_s": 1.282
+      },
+      {
+        "event": "VECTOR_CALL_ENTERED",
+        "elapsed_s": 1.358
+      },
+      {
+        "event": "VECTOR_ACK_RETURNED",
+        "elapsed_s": 1.359
+      }
+    ],
+    "sender_exit": 0,
+    "retry_allowed": false,
+    "root_mount": "UNVERIFIED"
   }
 }

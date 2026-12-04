@@ -1,5 +1,11 @@
 # Decisions Log
 
+### M1 — v9 SSD boot image handed off, December 3
+
+Use the M5 root mount to establish SSD boot success. The acknowledged
+USB transfer consumes the authorized one-shot send.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 thermal qualification complete, December 3
 
 Record the thermal results as separate same-machine runs with their observed

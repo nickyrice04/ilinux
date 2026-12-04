@@ -1,5 +1,11 @@
 # Coordination: agents working in this workspace
 
+### M1 — v9 SSD boot image handed off, December 3
+
+The one-shot M1 sender is consumed and closed. The owner can verify the M5
+root mount once Omarchy prompts for login.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 thermal qualification complete, December 3
 
 M5 remains in the v9 RAM session. M1 finished collecting Wi-Fi and thermal

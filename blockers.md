@@ -1,5 +1,11 @@
 # Blockers
 
+### M1 — v9 SSD boot image handed off, December 3
+
+The first SSD boot has reached the USB handoff. Verification of the btrfs
+root mount awaits the M5 console.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 thermal qualification complete, December 3
 
 Internal-speaker playback remains blocked because the guard's mixer scan

@@ -1,5 +1,11 @@
 # Progress Log
 
+### M1 — v9 SSD boot image handed off, December 3
+
+V9 Stage 2 passed full USB readback and its vector acknowledgement
+returned at 1.359 seconds. The sender exited 0.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 thermal qualification complete, December 3
 
 V9 passed all six thermal load stages on AC. Sustained 18-thread FMA
