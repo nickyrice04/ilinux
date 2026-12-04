@@ -1,5 +1,13 @@
 # Coordination: agents working in this workspace
 
+### M1 — v9 thermal qualification complete, December 3
+
+M5 remains in the v9 RAM session. M1 finished collecting Wi-Fi and thermal
+results and removed temporary SSH access. M1 has the verified private SSD
+boot image in memory. Keep the sender disarmed until the owner reports
+that the USB controller is ready for the first SSD boot.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 Wi-Fi measured and thermal run started, December 3
 
 M1 has temporary SSH to the v9 RAM session. The Wi-Fi benchmark finished.

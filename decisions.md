@@ -1,5 +1,13 @@
 # Decisions Log
 
+### M1 — v9 thermal qualification complete, December 3
+
+Record the thermal results as separate same-machine runs with their observed
+fan responses. Keep internal speakers locked pending review of the mixer
+guard. Use the existing one-shot USB route for the first SSD boot after
+the owner signals readiness.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 Wi-Fi measured and thermal run started, December 3
 
 Keep the speaker path locked under the current guard. Collect the v9

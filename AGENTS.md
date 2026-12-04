@@ -1,5 +1,13 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — v9 thermal qualification complete, December 3
+
+V9 Wi-Fi and thermal qualification finished in the M5 RAM session. All six
+thermal load stages passed. Speaker playback remains blocked at preflight.
+M1 refreshed the private SSD boot image in memory and closed temporary SSH
+access. First SSD boot awaits the owner's USB-ready signal.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 Wi-Fi measured and thermal run started, December 3
 
 V9 Wi-Fi tests completed over SSH. Speaker playback stayed locked because

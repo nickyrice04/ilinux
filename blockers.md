@@ -1,5 +1,12 @@
 # Blockers
 
+### M1 — v9 thermal qualification complete, December 3
+
+Internal-speaker playback remains blocked because the guard's mixer scan
+omits the inactive protection control. USB Ethernet and display handoff
+remain open. The first SSD boot awaits the owner's USB-ready signal.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 Wi-Fi measured and thermal run started, December 3
 
 Speaker validation stops because default amixer omits the inactive lease

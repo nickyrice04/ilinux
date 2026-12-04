@@ -1,5 +1,13 @@
 # Progress Log
 
+### M1 — v9 thermal qualification complete, December 3
+
+V9 passed all six thermal load stages on AC. Sustained 18-thread FMA
+reached 1,664.647 GFLOP/s, up 10.2% over v8 and at 97.7% of macOS. Fans
+stopped after cooldown and safe CPU ceilings returned. The private SSD
+boot image was refreshed in M1 memory.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 Wi-Fi measured and thermal run started, December 3
 
 The Wi-Fi single-stream paths reached 112.71 Mbps receive and 139.27 Mbps
