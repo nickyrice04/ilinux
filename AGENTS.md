@@ -1,5 +1,11 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — v9 SSD home persistence verified, December 3
+
+The v9 SSD persistence check passed after the second USB-assisted boot.
+The owner's photo shows the installed @home mount and original marker.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — Omarchy returned after v9 persistence reboot, December 3
 
 The second USB-assisted v9 SSD boot was acknowledged. The owner reports

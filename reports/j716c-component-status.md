@@ -86,9 +86,9 @@ only for baselines and for copying out files to study.
 The Critical rows, in rough dependency order:
 
 1. **Wi-Fi.** Fix ready in kit v5.
-2. **Boot without the second Mac, and a persistent root with updates.** The first USB-assisted
-   v9 boot mounted the installed btrfs root. Persistence across a reboot and boot without M1
-   remain open. [SSD install plan](../native/storage/j716c-ssd-install-plan.md)
+2. **Boot without the second Mac, and a persistent root with updates.** The USB-assisted
+   v9 boots confirmed the installed btrfs root and home-file persistence. Standalone boot
+   and update validation remain open. [SSD install plan](../native/storage/j716c-ssd-install-plan.md)
 3. **Internal SSD.** V9 measured 10.69 GB/s sequential writing and 12.51 GB/s four-thread
    sequential reading. Per-write sync reached 1.2–2.2% of the macOS reference IOPS.
    [Native SSD benchmark](../native/boot/26b131-v9-ssd-m1-2026-12-03-result.md#native-internal-ssd-benchmark)

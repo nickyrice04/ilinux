@@ -1,5 +1,11 @@
 # Decisions Log
 
+### M1 — v9 SSD home persistence verified, December 3
+
+Close the v9 home-file persistence check on the owner console evidence.
+The standalone boot test requires explicit approval of Lab Stage 1 enrollment.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — Omarchy returned after v9 persistence reboot, December 3
 
 Record desktop return on the second USB-assisted boot. Verify the home

@@ -1,5 +1,11 @@
 # Coordination: agents working in this workspace
 
+### M1 — v9 SSD home persistence verified, December 3
+
+M5 is running installed Omarchy. The USB-assisted SSD persistence check
+is complete. The standalone Lab boot awaits approval for Stage 1 enrollment.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — Omarchy returned after v9 persistence reboot, December 3
 
 The persistence sender has exited with its one-shot receipt consumed.

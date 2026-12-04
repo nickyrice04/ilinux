@@ -744,7 +744,7 @@
   },
   "installed_system_followup": {
     "ssd_performance": "COMPLETED_OWNER_TERMINAL_PHOTO",
-    "reboot_persistence": "OMARCHY_RETURNED_MARKER_UNVERIFIED",
+    "reboot_persistence": "PASS_OWNER_TERMINAL_PHOTO",
     "standalone_stage1_boot": "NOT_RUN"
   },
   "ssd_benchmark": {
@@ -865,7 +865,7 @@
     "boot_image_consumed": true
   },
   "persistence_reboot": {
-    "status": "OMARCHY_RETURNED_MARKER_UNVERIFIED",
+    "status": "HOME_PERSISTENCE_VERIFIED",
     "owner_reported_controller_ready": true,
     "owner_reported_omarchy_running": true,
     "send_attempts": 1,
@@ -905,7 +905,17 @@
     ],
     "sender_exit": 0,
     "retry_allowed": false,
-    "home_mount_verified_after_reboot": false,
-    "marker_survived": "UNVERIFIED"
+    "home_mount_verified_after_reboot": true,
+    "marker_survived": true,
+    "home_mount": {
+      "evidence": "owner terminal photo after USB-assisted reboot",
+      "target": "/home",
+      "source": "/dev/nvme0n1p4[/@home]",
+      "filesystem": "btrfs",
+      "read_write": true,
+      "compression": "zstd:3"
+    },
+    "marker_name": "v9-ssd-persistence-check",
+    "marker_size_bytes": 0
   }
 }

@@ -1,5 +1,11 @@
 # Progress Log
 
+### M1 — v9 SSD home persistence verified, December 3
+
+The original zero-byte marker survived a shutdown and USB-assisted boot.
+The console showed /home mounted from the internal SSD's btrfs @home.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — Omarchy returned after v9 persistence reboot, December 3
 
 The second v9 Stage 2 image passed full readback and its vector
