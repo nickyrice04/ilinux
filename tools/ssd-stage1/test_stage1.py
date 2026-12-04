@@ -100,6 +100,18 @@ class Prepare(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "found 0"):
             prepare.esp_id(diskutil(listing, {"disk0s7": dict(good, TotalSize=1 << 30), "disk4s1": other}))
 
+    def test_diskutil_takes_plist_before_the_device(self):
+        # diskutil info refuses "info disk0s3 -plist"; the fake above cannot show that.
+        self.assertEqual(prepare.diskutil_argv("list"), ["/usr/sbin/diskutil", "list", "-plist"])
+        self.assertEqual(prepare.diskutil_argv("info", "disk0s3"), ["/usr/sbin/diskutil", "info", "-plist", "disk0s3"])
+
+    def test_this_mac_has_the_planned_partition(self):
+        # Read-only, on the M5 itself: the real diskutil finds exactly one planned EFI partition.
+        model = subprocess.run(["/usr/sbin/sysctl", "-n", "hw.model"], capture_output=True, text=True)
+        if model.returncode or model.stdout.strip() != "Mac17,6":
+            self.skipTest("not the M5")
+        self.assertTrue(prepare.UUID.fullmatch(prepare.esp_id()))  # the ID itself is never printed
+
     def test_pins_match_the_build(self):
         receipt = ROOT / "build/j716c-inline-candidate-ssd-stage1-v1/job/out/candidate.json"
         if not receipt.is_file():

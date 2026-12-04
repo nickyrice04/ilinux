@@ -57,10 +57,15 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def diskutil_argv(verb, *args):
+    """diskutil's command line: -plist goes right after the verb ("info -plist disk0s3")."""
+    return ["/usr/sbin/diskutil", verb, "-plist", *args]
+
+
 def esp_id(diskutil=None):
     """The ID of the one EFI partition at the planned offset and size, in lowercase. Read-only."""
     diskutil = diskutil or (lambda *args: plistlib.loads(
-        subprocess.run(["/usr/sbin/diskutil", *args, "-plist"], capture_output=True, check=True).stdout))
+        subprocess.run(diskutil_argv(*args), capture_output=True, check=True).stdout))
     found = []
     listing = diskutil("list")
     for disk in listing.get("AllDisksAndPartitions", []):
@@ -121,8 +126,9 @@ def pinned_build(path=BUILD):
 def do_fill(name):
     require(re.fullmatch(r"ssd-stage1-[a-z0-9-]{1,40}", name), "use a fresh ssd-stage1-* name")
     out = ROOT / "build" / name
+    require(not out.exists(), "use a fresh ssd-stage1-* name")
+    data = fill(pinned_build(), esp_id(), FIELDS_OFFSET)  # before any folder exists, so a refusal leaves none
     out.mkdir(mode=0o700)
-    data = fill(pinned_build(), esp_id(), FIELDS_OFFSET)
     write_sparse(out / "ssd-stage1.PRIVATE.macho", data)
     receipt = {"schema": "ilinux-ssd-stage1-filled-v1", "private": True, "boot_object_bytes": len(data),
                "unfilled_sha256": BOOT_SHA256, "stage2_path": STAGE2_PATH, "window_ms": WINDOW_MS}

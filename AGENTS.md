@@ -1,5 +1,22 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M5 — Stage 1 for the standalone SSD boot: build verified and filled, December 4
+
+- The private Stage 1 build matches its pins on the M5 (`test_pins_match_the_build`, the check
+  M1 skipped).
+- `prepare.py fill` called `diskutil info <disk> -plist`, which `diskutil` refuses. It now calls
+  `diskutil info -plist <disk>`. A new read-only test runs the real `diskutil` on the M5, and the 18
+  Stage 1 tests pass. `enroll_recovery.sh` and the Recovery line are unchanged.
+- Filled object: `build/ssd-stage1-20261204/` (private). Checked as `enroll_recovery.sh` checks it:
+  - only the 240 configuration bytes differ from the pinned build;
+  - it names this Mac's EFI partition and `;aurora/stage2.bin`;
+  - no proxy window, and a valid checksum.
+- **Not yet done:** the owner's one `sudo` command. It checks the USB1 rollback object (root-only,
+  `69f90c75…`), then stages the filled object at `iLinux-SSD/` on the Lab's data volume and reads
+  it back.
+- The EFI partition is `disk0s3` on December 4 (`disk0s7` on December 3). Every tool finds it by
+  offset and size, never by name.
+
 ### M5 — v9.1: one update for the installed system, and synced writes compared fairly, December 4
 
 Offline; nothing has run on the Mac. Details in `native/boot/26b131-v9.1-update.md`.

@@ -363,6 +363,9 @@ final kit `c0cfbf9d…7eb3`; private logs under `build/`; the kit is in the M1 h
    - Install the new Stage 1 on the Lab volume (option A below), keeping its reduced-security
      policy and CTRR setting.
    - Before the visit, from macOS: `prepare.py fill`, then `sudo … prepare.py stage`.
+     December 4: the private build matched its pins and `fill` ran, after a fix to the order of
+     `diskutil`'s arguments; the filled object is in `build/ssd-stage1-20261204/`. Staging is one
+     `sudo` command for the owner, which first checks the USB1 rollback object (`69f90c75…`).
    - In the Lab's Recovery: the one-paste line in `tools/ssd-stage1/recovery-command.txt`.
    - The current Stage 1 image is kept for a rollback. Optional, if the owner approves at the visit: delete the Lab's unused
    models and sleep image (see "Space the Lab doesn't use"), about 13 GB back to macOS.
