@@ -1,5 +1,11 @@
 # Decisions Log
 
+### M1 — v9 GPU report and time display, December 3
+
+Treat the offscreen GPU benchmark and the boot framebuffer as separate
+observations. Confirm the live timezone before classifying the clock report.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 camera preview confirmed, December 3
 
 Record camera capture and the post-stream tuning check as passed. Keep

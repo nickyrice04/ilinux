@@ -211,6 +211,57 @@
     ],
     "noise": "owner reports less static than v8, with some still visible",
     "sensor_tuning_readback": "OWNER_REPORTED_OK_AFTER_PREVIEW",
-    "matched_lighting_comparison": "NOT_RUN"
+    "matched_lighting_comparison": "NOT_RUN",
+    "sensor_model_code": "0x958",
+    "sensor_configs": 13,
+    "tuning_file_reported_present": true
+  },
+  "gpu_report": {
+    "evidence": "owner terminal photo",
+    "renderer": "Apple M5 Max (G17C B1)",
+    "opengl": "4.6 Core Profile",
+    "mesa": "26.3.0-devel d1c183b2c3",
+    "cpu_ceiling_mhz": {
+      "safe": 1992,
+      "full": 4608
+    },
+    "alu_gflops": {
+      "safe": 15090,
+      "full": 15080
+    },
+    "fill_gpix_s": {
+      "safe": 188.7,
+      "full": 191.3
+    },
+    "draw_mdraws_s": {
+      "safe": 0.9989,
+      "full": 1.155
+    },
+    "upload_gb_s": {
+      "safe": 22.67,
+      "full": 41.56
+    },
+    "readback_gb_s": {
+      "safe": 17.41,
+      "full": 33.21
+    },
+    "alu_peak_busy_percent": {
+      "safe": 99,
+      "full": 98
+    },
+    "alu_pstate": {
+      "safe": 13,
+      "full": 13
+    }
+  },
+  "desktop_clock": {
+    "owner_observation": "v9 showed Friday and the wrong local time; v8 had appeared correct",
+    "shipped_base_timezone": {
+      "v8": "UTC",
+      "v9": "UTC"
+    },
+    "example_utc": "2026-12-04T00:10:52Z",
+    "corresponding_new_york_time": "2026-12-03T19:10:52-05:00",
+    "runtime_timezone_and_sync_recheck": "PENDING"
   }
 }

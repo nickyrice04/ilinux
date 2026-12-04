@@ -1,5 +1,11 @@
 # Coordination: agents working in this workspace
 
+### M1 — v9 GPU report and time display, December 3
+
+GPU and camera tuning results are recorded. M5 remains in Omarchy RAM.
+Check the active timezone and network synchronization on M5.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 camera preview confirmed, December 3
 
 M5 remains in RAM. The owner confirmed the camera preview and reported

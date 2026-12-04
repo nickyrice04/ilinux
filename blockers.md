@@ -1,5 +1,12 @@
 # Blockers
 
+### M1 — v9 GPU report and time display, December 3
+
+The GPU benchmark completed with hardware acceleration. Display handoff
+remains open. The reported desktop-time mismatch still needs a runtime
+timezone and clock synchronization check.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 camera preview confirmed, December 3
 
 Camera streaming works and the post-stream tuning row reported OK. Noise

@@ -1,5 +1,12 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — v9 GPU report and time display, December 3
+
+The v9 GPU report completed with the Apple M5 Max renderer. The desktop
+clock reportedly shows the wrong local day and time. Both delivered base
+archives set UTC. The live timezone and NTP state still need a check.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 camera preview confirmed, December 3
 
 The owner confirmed the v9 camera preview works at 640 × 480, with less
