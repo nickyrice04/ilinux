@@ -744,7 +744,7 @@
   },
   "installed_system_followup": {
     "ssd_performance": "COMPLETED_OWNER_TERMINAL_PHOTO",
-    "reboot_persistence": "NOT_RUN",
+    "reboot_persistence": "MARKER_CREATED_REBOOT_PENDING",
     "standalone_stage1_boot": "NOT_RUN"
   },
   "ssd_benchmark": {
@@ -850,5 +850,12 @@
         "unit": "us"
       }
     }
+  },
+  "persistence_check_preparation": {
+    "marker": "OWNER_PHOTO_CONFIRMED_AFTER_MOUNT_GUARDS",
+    "first_upload": "VERIFIER_DEPENDENCY_ERROR",
+    "recovered_intake": "PINNED_ENVIRONMENT_SYNTHETIC_UPLOAD_PASS",
+    "live_image_verified": false,
+    "reboot_attempted": false
   }
 }

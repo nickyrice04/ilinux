@@ -1,5 +1,11 @@
 # Blockers
 
+### M1 — v9 persistence marker ready, December 3
+
+The first marker-session upload hit a host dependency error. The corrected
+intake is available, and the live upload is pending.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 SSD performance measured, December 3
 
 Per-write sync reached 1.2–2.2% of macOS IOPS in this benchmark. Filesystem

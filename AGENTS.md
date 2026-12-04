@@ -1,5 +1,11 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — v9 persistence marker ready, December 3
+
+The v9 home persistence marker is ready. M1 recovered the boot-image
+intake with its pinned Python environment. The live upload is pending.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 SSD performance measured, December 3
 
 The three-run v9 SSD benchmark completed from the installed system.

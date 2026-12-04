@@ -1,5 +1,11 @@
 # Decisions Log
 
+### M1 — v9 persistence marker ready, December 3
+
+Verify the installed Stage 2 image in memory before the persistence boot.
+Use the pinned Python environment for intake and the one-shot sender.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 SSD performance measured, December 3
 
 Report throughput and latency by SSD workload. The cause of the

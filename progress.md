@@ -1,5 +1,11 @@
 # Progress Log
 
+### M1 — v9 persistence marker ready, December 3
+
+The M5 photo confirms the persistence marker after the home and EFI
+mount checks. A synthetic upload passed through the repaired verifier.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 SSD performance measured, December 3
 
 Recorded native SSD medians against the same M5 in macOS. Linux sequential
