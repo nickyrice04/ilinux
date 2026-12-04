@@ -1,5 +1,11 @@
 # Decisions Log
 
+### M1 — Omarchy returned after v9 persistence reboot, December 3
+
+Record desktop return on the second USB-assisted boot. Verify the home
+mount and marker before closing the persistence check.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 persistence image verified, December 3
 
 Use the verified image from the installed EFI partition for the next

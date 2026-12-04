@@ -1,5 +1,11 @@
 # Coordination: agents working in this workspace
 
+### M1 — Omarchy returned after v9 persistence reboot, December 3
+
+The persistence sender has exited with its one-shot receipt consumed.
+M5 is in Omarchy. Next verify the live home mount and marker.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 persistence image verified, December 3
 
 The persistence image is in M1 memory. The owner can shut down Omarchy

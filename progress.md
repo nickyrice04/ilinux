@@ -1,5 +1,11 @@
 # Progress Log
 
+### M1 — Omarchy returned after v9 persistence reboot, December 3
+
+The second v9 Stage 2 image passed full readback and its vector
+acknowledgement returned at 1.348 seconds. The owner reports Omarchy.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 persistence image verified, December 3
 
 The live 3,899,697-byte image passed the verifier after the intake repair.

@@ -1,5 +1,11 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — Omarchy returned after v9 persistence reboot, December 3
+
+The second USB-assisted v9 SSD boot was acknowledged. The owner reports
+Omarchy running. Verification of the persistence marker is pending.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 persistence image verified, December 3
 
 M1 verified the live v9 image from the installed EFI partition. The

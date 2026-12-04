@@ -744,7 +744,7 @@
   },
   "installed_system_followup": {
     "ssd_performance": "COMPLETED_OWNER_TERMINAL_PHOTO",
-    "reboot_persistence": "MARKER_CREATED_REBOOT_PENDING",
+    "reboot_persistence": "OMARCHY_RETURNED_MARKER_UNVERIFIED",
     "standalone_stage1_boot": "NOT_RUN"
   },
   "ssd_benchmark": {
@@ -856,11 +856,56 @@
     "first_upload": "VERIFIER_DEPENDENCY_ERROR",
     "recovered_intake": "PINNED_ENVIRONMENT_SYNTHETIC_UPLOAD_PASS",
     "live_image_verified": true,
-    "reboot_attempted": false,
+    "reboot_attempted": true,
     "bytes": 3899697,
     "m1_storage": "process memory only",
     "upload_listener_closed": true,
     "setup_listener_closed": true,
-    "usb_sender_armed": false
+    "usb_sender_armed": false,
+    "boot_image_consumed": true
+  },
+  "persistence_reboot": {
+    "status": "OMARCHY_RETURNED_MARKER_UNVERIFIED",
+    "owner_reported_controller_ready": true,
+    "owner_reported_omarchy_running": true,
+    "send_attempts": 1,
+    "events": [
+      {
+        "event": "WAITING_FOR_PRIMARY",
+        "elapsed_s": 0.01
+      },
+      {
+        "event": "PRIMARY_METADATA_SELECTED",
+        "elapsed_s": 0.032
+      },
+      {
+        "event": "SENDER_ENTERED_ONCE",
+        "elapsed_s": 0.032
+      },
+      {
+        "event": "PROXY_SETUP_REACHED",
+        "elapsed_s": 0.197
+      },
+      {
+        "event": "BOARD_AND_STAGING_GUARDS_PASSED",
+        "elapsed_s": 0.95
+      },
+      {
+        "event": "IMAGE_READBACK_VERIFIED",
+        "elapsed_s": 1.272
+      },
+      {
+        "event": "VECTOR_CALL_ENTERED",
+        "elapsed_s": 1.347
+      },
+      {
+        "event": "VECTOR_ACK_RETURNED",
+        "elapsed_s": 1.348
+      }
+    ],
+    "sender_exit": 0,
+    "retry_allowed": false,
+    "home_mount_verified_after_reboot": false,
+    "marker_survived": "UNVERIFIED"
   }
 }

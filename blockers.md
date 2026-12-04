@@ -1,5 +1,11 @@
 # Blockers
 
+### M1 — Omarchy returned after v9 persistence reboot, December 3
+
+The second USB handoff and desktop return are confirmed. The
+post-reboot marker and home mount still require the owner's console.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 persistence image verified, December 3
 
 The persistence image passed live verification. Home-file survival still
