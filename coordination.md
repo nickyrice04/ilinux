@@ -3,7 +3,8 @@
 ### M1 — v9 GPU report and time display, December 3
 
 GPU and camera tuning results are recorded. M5 remains in Omarchy RAM.
-Check the active timezone and network synchronization on M5.
+The owner deferred the clock check. Wi-Fi throughput, speakers and thermals
+are open. Upload the private Stage 2 again after the RAM tests.
 Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
 
 ### M1 — v9 camera preview confirmed, December 3

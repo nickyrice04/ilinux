@@ -5,6 +5,7 @@
 V9 offscreen GPU testing reached 15,090 GFLOP/s at the safe CPU ceiling
 and 15,080 at full. Texture transfer improved at the full ceiling. The
 base-root UTC setting explains the reported day shift if active on M5.
+The first private image hold ended without arming the SSD boot.
 Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
 
 ### M1 — v9 camera preview confirmed, December 3

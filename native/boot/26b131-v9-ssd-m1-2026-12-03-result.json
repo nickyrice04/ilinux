@@ -195,12 +195,13 @@
     "lowest_cpu_step_total_w": 12.49
   },
   "ssd_boot_image_intake": {
-    "status": "VERIFIED_IN_M1_MEMORY_AWAITING_CUE",
+    "status": "VERIFIED_THEN_RELEASED_WHILE_DISARMED",
     "bytes": 3899697,
     "verified_pinned_stage2_and_configuration_shape": true,
     "transport": "local TLS with public-key pin",
     "m1_storage": "process memory only",
-    "usb_sender_armed": false
+    "usb_sender_armed": false,
+    "reupload_needed_before_boot": true
   },
   "wired_headphone_playback": "OWNER_CONFIRMED_AUDIBLE",
   "camera_preview": {
@@ -262,6 +263,6 @@
     },
     "example_utc": "2026-12-04T00:10:52Z",
     "corresponding_new_york_time": "2026-12-03T19:10:52-05:00",
-    "runtime_timezone_and_sync_recheck": "PENDING"
+    "runtime_timezone_and_sync_recheck": "DEFERRED_BY_OWNER"
   }
 }

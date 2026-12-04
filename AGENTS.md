@@ -4,7 +4,7 @@
 
 The v9 GPU report completed with the Apple M5 Max renderer. The desktop
 clock reportedly shows the wrong local day and time. Both delivered base
-archives set UTC. The live timezone and NTP state still need a check.
+archives set UTC. The owner deferred checking and changing the live timezone.
 Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
 
 ### M1 — v9 camera preview confirmed, December 3

@@ -3,8 +3,8 @@
 ### M1 — v9 GPU report and time display, December 3
 
 The GPU benchmark completed with hardware acceleration. Display handoff
-remains open. The reported desktop-time mismatch still needs a runtime
-timezone and clock synchronization check.
+remains open. The owner deferred the clock check. The SSD image must be
+received again before the SSD boot.
 Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
 
 ### M1 — v9 camera preview confirmed, December 3
