@@ -171,7 +171,7 @@
     "apple_partition_checks_passed_reported": true,
     "current_session": "Omarchy RAM",
     "private_boot_copy_presence": "OWNER_PHOTO_CONFIRMED",
-    "installed_system_boot": "USB_HANDOFF_ACKNOWLEDGED_ROOT_UNVERIFIED",
+    "installed_system_boot": "VERIFIED_USB_ASSISTED_SSD_ROOT",
     "initramfs_modules": 5,
     "private_boot_copy_bytes": 3899697
   },
@@ -732,6 +732,19 @@
     ],
     "sender_exit": 0,
     "retry_allowed": false,
-    "root_mount": "UNVERIFIED"
+    "root_mount": {
+      "status": "VERIFIED_OWNER_TERMINAL_PHOTO",
+      "target": "/",
+      "source": "/dev/nvme0n1p4[/@]",
+      "filesystem": "btrfs",
+      "read_write": true,
+      "compression": "zstd:3",
+      "desktop_reached": true
+    }
+  },
+  "installed_system_followup": {
+    "ssd_performance": "NOT_RUN",
+    "reboot_persistence": "NOT_RUN",
+    "standalone_stage1_boot": "NOT_RUN"
   }
 }

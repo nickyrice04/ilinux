@@ -1,5 +1,11 @@
 # Progress Log
 
+### M1 — v9 first SSD boot verified, December 3
+
+The M5 console shows /dev/nvme0n1p4[/@] mounted read-write on / as btrfs.
+First boot from the installed SSD is verified.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 SSD boot image handed off, December 3
 
 V9 Stage 2 passed full USB readback and its vector acknowledgement

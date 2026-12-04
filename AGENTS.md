@@ -1,5 +1,11 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — v9 first SSD boot verified, December 3
+
+The first native v9 boot from the internal SSD passed with USB assistance.
+The owner's photo confirms the Omarchy desktop and installed btrfs root.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 SSD boot image handed off, December 3
 
 M1 sent the private v9 Stage 2 once after the owner reported USB ready.

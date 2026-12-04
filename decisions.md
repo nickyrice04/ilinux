@@ -1,5 +1,11 @@
 # Decisions Log
 
+### M1 — v9 first SSD boot verified, December 3
+
+Record the first SSD boot as a USB-assisted pass based on the live root
+mount. Keep the standalone boot verification pending.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 SSD boot image handed off, December 3
 
 Use the M5 root mount to establish SSD boot success. The acknowledged

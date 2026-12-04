@@ -1,5 +1,11 @@
 # Blockers
 
+### M1 — v9 first SSD boot verified, December 3
+
+The first SSD root mount is confirmed. SSD speed, persistence across a
+reboot and boot without M1 remain untested.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 SSD boot image handed off, December 3
 
 The first SSD boot has reached the USB handoff. Verification of the btrfs

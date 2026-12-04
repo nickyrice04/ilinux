@@ -1,5 +1,11 @@
 # Coordination: agents working in this workspace
 
+### M1 — v9 first SSD boot verified, December 3
+
+M5 is running Omarchy from its installed btrfs root. Continue with the
+installed-system checks. Standalone Stage 1 is a separate later phase.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 SSD boot image handed off, December 3
 
 The one-shot M1 sender is consumed and closed. The owner can verify the M5
