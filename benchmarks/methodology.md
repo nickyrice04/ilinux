@@ -111,6 +111,15 @@ reaches the disk as on APFS. The macOS reference on this Mac is
 `results/macos-2026-12-03-storage`; the installed Linux system runs the same set with
 `ilinux-ssd-bench`.
 
+A synced write has different guarantees on the two systems. Linux's `fdatasync` empties the
+drive's write cache, but macOS's `fsync` does not. `F_FULLFSYNC` does. The set's syncwrite rows
+therefore compare unequal guarantees. `storage_parity.py run --durable` measures macOS both ways
+on the set's file: `syncwrite` (`fsync`) and `fullsyncwrite` (`F_FULLFSYNC`). `compare` adds
+"durable" rows, Linux `fdatasync` against macOS `F_FULLFSYNC`, when the reference has them. The
+durable reference is `results/macos-2026-12-04-storage-durable`. macOS's sequential write differed
+by a third between its two sessions (median 8.44 GB/s on December 3, 11.15 GB/s on December 4).
+Compare sequential writes against both sessions, or measure both systems on the same day.
+
 Limitations: macOS has no `io_uring`/libaio equivalent in this harness, so
 queue depth equals thread count. FileVault/inline encryption is always active
 on macOS. A Linux comparison must state its filesystem (ext4/btrfs) and

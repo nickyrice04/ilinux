@@ -10,6 +10,10 @@ the right group, and the clock sits just before the power button.
 The pointer runs a little slower than Omarchy's default. On this trackpad the default felt
 slightly faster than macOS.
 
+This keyboard has no keyboard-light keys, which is what Omarchy binds the keyboard light to, so
+Control with the screen-brightness keys (F1, F2) sets it. Omarchy already uses Shift and Option
+with them for the screen.
+
 Only files that are still exactly Omarchy's defaults in this image change: each is matched by
 its SHA-256 first. Run as root before the desktop starts (ilinux-session.service). Files keep
 their owner and mode. `omarchy bar position bottom` and the input file still work as usual.
@@ -26,6 +30,15 @@ SHELL = HOME / ".config/omarchy/shell.json"
 INPUT = HOME / ".config/hypr/input.lua"
 SHELL_DEFAULT_SHA256 = "8747cbdb2604fc1aef46915eb49a15829bf5004ca375e0dde78d4e345e6cecf7"
 INPUT_DEFAULT_SHA256 = "3db582d18fda68af5e271b85e05618d55cf65faa24cece40884be213e36da034"
+BINDINGS = HOME / ".config/hypr/bindings.lua"
+BINDINGS_DEFAULT_SHA256 = "95617442a89940fa50415ca59e6a93bf5e345420e1c51c2f3e27ddf37be9e6a3"
+BINDINGS_ADDITION = (
+    "\n-- iLinux, MacBook Pro 16-inch (J716c): this keyboard has no keyboard-light keys, so Control\n"
+    "-- with the screen-brightness keys (F1, F2) sets the keyboard light. Delete these lines to drop them.\n"
+    'o.bind("CTRL + XF86MonBrightnessUp", "Keyboard brightness up", "omarchy-brightness-keyboard up", '
+    "{ locked = true, repeating = true })\n"
+    'o.bind("CTRL + XF86MonBrightnessDown", "Keyboard brightness down", "omarchy-brightness-keyboard down", '
+    "{ locked = true, repeating = true })\n")
 SENSITIVITY = -0.15
 INPUT_ADDITION = (
     "\n-- iLinux, MacBook Pro 16-inch (J716c): a slightly slower pointer than Omarchy's default (0),\n"
@@ -68,7 +81,7 @@ def notch_layout(config):
     return dict(config, bar=dict(bar, layout=moved))
 
 
-def apply(shell=SHELL, input_file=INPUT):
+def apply(shell=SHELL, input_file=INPUT, bindings=BINDINGS):
     done = []
     if shell.is_file() and sha256(shell) == SHELL_DEFAULT_SHA256:
         moved = notch_layout(json.loads(shell.read_text()))
@@ -78,6 +91,9 @@ def apply(shell=SHELL, input_file=INPUT):
     if input_file.is_file() and sha256(input_file) == INPUT_DEFAULT_SHA256:
         write_like(input_file, input_file.read_text() + INPUT_ADDITION)
         done.append(f"pointer sensitivity {SENSITIVITY}")
+    if bindings.is_file() and sha256(bindings) == BINDINGS_DEFAULT_SHA256:
+        write_like(bindings, bindings.read_text() + BINDINGS_ADDITION)
+        done.append("keyboard light on Control + F1/F2")
     return done
 
 

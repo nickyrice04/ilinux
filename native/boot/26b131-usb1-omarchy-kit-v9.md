@@ -331,6 +331,10 @@ a PHY. Its route code keeps a fixed HDMI output first and a tree's own USB-C rou
 
 ## M1 handoff
 
+**Update, December 4:** v9's HDMI wiring kept the display driver from starting, and likely USB.
+The installed system gets [v9.1](26b131-v9.1-update.md): the tree without that wiring, the speaker
+guard fix and keyboard-light keys, by one pasted line. The kits below stay v9.
+
 **Update, December 3:** the next sitting boots the SSD install kit, which carries every v9
 test below plus the SSD install. Its handoff is [26b131-v9-ssd-m1-handoff.md](26b131-v9-ssd-m1-handoff.md).
 

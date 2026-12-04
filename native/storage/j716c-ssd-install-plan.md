@@ -384,6 +384,12 @@ handoff spells out the review and every step: [26b131-v9-ssd-m1-handoff.md](../b
    - The M1 sends `ssd-boot-v9`. Log in with the new password.
    - Check `findmnt /` (btrfs `@` on the SSD), `ilinux-hw-report` and `ilinux-ssd-bench`.
    - Make a file and reboot the same way; the file should still be there.
+2b. **Added December 4: the v9.1 update, over USB1** (about 20 minutes). Steps 1 and 2 passed
+   on December 3 ([result](../boot/26b131-v9-ssd-m1-2026-12-03-result.md)). The same sitting
+   found v9's display driver and USB not starting, no keyboard-light keys and the speaker guard
+   missing its control. [v9.1](../boot/26b131-v9.1-update.md) fixes them with one pasted line in
+   the installed system. Reboot the same way and check before step 3. Step 3 then boots v9.1,
+   because Stage 1 reads the same EFI partition.
 3. **Only if step 2 passed: the Recovery visit and the first boot without the M1** (steps 6 and
    7, about 40 minutes).
    - Back in macOS: `prepare.py fill` and `stage`.

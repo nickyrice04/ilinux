@@ -1,0 +1,220 @@
+#!/bin/bash
+# SPDX-License-Identifier: MIT
+# One-screen hardware summary of this RAM session, with details in ~/ilinux-hw-report.txt.
+# Prints no serial numbers, addresses or network names.
+shopt -s nullglob
+out="$HOME/ilinux-hw-report.txt"
+ok=0; bad=0
+row() {  # row LABEL STATE DETAIL
+    printf '%-18s %-5s %s\n' "$1" "$2" "$3"
+    if [ "$2" = OK ]; then ok=$((ok + 1)); else bad=$((bad + 1)); fi
+}
+driver_of() { local link; link=$(readlink "$1/device/driver" 2>/dev/null) && echo "${link##*/}"; }
+
+{
+echo "iLinux J716c hardware report"
+echo "kernel $(uname -r)"
+
+online=$(nproc)
+[ "$online" = 18 ] && state=OK || state=FAIL
+row "CPU cores" "$state" "$online of 18 online"
+
+policies=(/sys/devices/system/cpu/cpufreq/policy*)
+if [ "${#policies[@]}" != 0 ]; then
+    detail=""
+    for p in "${policies[@]}"; do
+        detail+="$(( $(cat "$p/scaling_max_freq") / 1000 ))/$(( $(cat "$p/cpuinfo_max_freq") / 1000 )) "
+    done
+    row "CPU frequency" OK "ceiling/max MHz per cluster: $detail"
+else
+    row "CPU frequency" FAIL "no frequency driver"
+fi
+
+# How idle cores wait. The loader appends idle=nop (they spin). The kit v4-v7 kernel saves the
+# registers WFI loses on these cores and sleeps in WFI only with j716c.wfi=probe; the kit v8 kernel
+# does so by default once its built-in drivers have probed. Both say so at boot.
+idle_log=$( { sudo -n journalctl -k -b -o cat --no-pager 2>/dev/null || sudo -n dmesg 2>/dev/null; } |
+    grep -a -o -E 'Apple: (idling in WFI, ignoring idle=nop( \(after built-in probes\))?|J716c shallow-WFI probe refused|preserving registers across WFI)' | sort -u | tr '\n' ';')
+refused=""
+case "$idle_log" in *refused*) refused="; the kernel refused j716c.wfi=probe" ;; esac
+if [[ "$idle_log" == *"after built-in probes"* ]]; then
+    row "CPU idle" OK "idle cores sleep in WFI once boot finishes (the kernel overrides idle=nop)"
+elif [[ "$idle_log" == *"idling in WFI"* ]]; then
+    row "CPU idle" OK "idle cores sleep in WFI (j716c.wfi=probe)"
+elif grep -qw 'idle=nop' /proc/cmdline; then
+    row "CPU idle" FAIL "idle cores spin (idle=nop): extra heat and power$refused"
+else
+    row "CPU idle" OK "WFI (no idle=nop on the command line)$refused"
+fi
+
+if systemctl is-active --quiet ilinux-thermald.service && [ -r /run/ilinux-cpu/thermal.json ]; then
+    thermal=$(python3 -c 'import json; s=json.load(open("/run/ilinux-cpu/thermal.json"))
+a = s.get("fan_assist") or {}
+c = "ceiling %d MHz, fans %s RPM, fan assist %s" % (s["cap_khz"] // 1000, s["fans_rpm"], a.get("status", "absent")
+    + (" at %s RPM" % a["targets_rpm"] if a.get("engaged") else ""))
+print(("OK hotspot %.1f C, " % s["die_c"] if s["die_c"] is not None else
+       "FAIL no SoC hotspot sensor, so the CPU stays at the safe ceiling; ") + c)' 2>/dev/null)
+    [ -n "$thermal" ] || thermal="FAIL running, but its state file is unreadable"
+    row "Thermal manager" "${thermal%% *}" "${thermal#* }"
+else
+    row "Thermal manager" FAIL "not running (the CPU stays at the safe ceiling)"
+fi
+
+status=""
+note=/proc/device-tree/chosen/j716c,dcp-handoff-status
+[ -r "$note" ] && status=$(tr -d '\0' < "$note")
+# Aura's Stage 2 (kits v8 on) writes no such line. When it hands the panel over, it turns the
+# display subsystem and the internal display processor on and marks the processor's live session.
+if [ -z "$status" ] && [ -d /proc/device-tree/display-subsystem ]; then
+    sub=okay
+    [ -r /proc/device-tree/display-subsystem/status ] && sub=$(tr -d '\0' < /proc/device-tree/display-subsystem/status)
+    live="not handed over"
+    for dcp in /proc/device-tree/soc@*/dcp@*; do
+        tr -d '\0' < "$dcp/compatible" 2>/dev/null | grep -q dcpext && continue
+        [ -r "$dcp/apple,rtkit-handoff" ] && live="handed over live ($(tr -d '\0' < "$dcp/apple,rtkit-handoff"))"
+    done
+    status="display subsystem $sub, internal display processor $live"
+fi
+display=""; gpu=""
+for card in /sys/class/drm/card[0-9]; do
+    d=$(driver_of "$card")
+    case "$d" in
+        apple*|appledrm*|dcp*) display="$d" ;;
+        simple*) [ -n "$display" ] || display="$d (boot framebuffer)" ;;
+    esac
+done
+for node in /sys/class/drm/renderD*; do gpu=$(driver_of "$node"); done
+case "$display" in
+    ""|*framebuffer*) row "Display" FAIL "${display:-no display device}; loader said: ${status:-nothing}" ;;
+    *) mode=$(cat /sys/class/drm/card*-eDP-1/modes 2>/dev/null | head -1)
+       row "Display" OK "$display ${mode:+panel $mode}; loader said: ${status:-nothing}" ;;
+esac
+if [ -n "$gpu" ]; then row "GPU driver" OK "render node driven by $gpu (acceleration: see renderer)"; else row "GPU driver" FAIL "no render node (software rendering)"; fi
+# The brightness keys run brightnessctl on the panel's backlight device; without one they do nothing.
+backlights=(/sys/class/backlight/*)
+if [ "${#backlights[@]}" != 0 ]; then
+    b=${backlights[0]}
+    row "Panel backlight" OK "${b##*/} at $(cat "$b/brightness" 2>/dev/null)/$(cat "$b/max_brightness" 2>/dev/null) (brightness keys use it)"
+else
+    row "Panel backlight" FAIL "no backlight device, so the brightness keys cannot work"
+fi
+# The kernel's notch switch (kit v9: ilinux-notch) and the cutout Omarchy's bar sizes itself to.
+notch=(/sys/class/drm/card*-eDP-*/notch)
+cutouts=/usr/share/omarchy-platform/display-cutouts.json
+if [ "${#notch[@]}" != 0 ]; then
+    row "Notch" OK "$(cat "${notch[0]}" 2>/dev/null) ($([ -r "$cutouts" ] && echo "bar reaches the camera housing" || echo "no $cutouts"); switch: ilinux-notch hidden|shown|follow)"
+else
+    row "Notch" FAIL "no notch switch: the kernel has no notch rows for the panel"
+fi
+# Kit v9 gives the HDMI port to the first external display engine (a fixed output it lends to
+# USB-C while idle). Its connector exists once that engine has started.
+hdmi=(/sys/class/drm/card*-HDMI-A-*)
+if [ "${#hdmi[@]}" != 0 ]; then
+    connector=${hdmi[0]##*/}
+    row "HDMI" OK "${connector#card*-} $(cat "${hdmi[0]}/status" 2>/dev/null) (plug a display in to test it)"
+else
+    row "HDMI" FAIL "no HDMI connector: the display engine for the HDMI port has not started"
+fi
+# The compositor's own word on what draws the desktop; only answers inside the desktop session.
+renderer=$(hyprctl systeminfo 2>/dev/null | tr -d '\000' | grep -a -i -m1 -E 'renderer|GL ver' | sed 's/^[[:space:]]*//' | cut -c1-90)
+[ -z "$renderer" ] || echo "                         $renderer"
+
+keyboard=$(grep -c -i -E 'N: Name=".*(keyboard|Keyboard)' /proc/bus/input/devices)
+touch=$(grep -c -i -E 'N: Name=".*(trackpad|touchpad|multi-touch|Touch)' /proc/bus/input/devices)
+[ "$keyboard" -gt 0 ] && row "Keyboard" OK "$keyboard input device(s)" || row "Keyboard" FAIL "no keyboard input device"
+[ "$touch" -gt 0 ] && row "Trackpad" OK "$touch input device(s)" || row "Trackpad" FAIL "no trackpad input device"
+kbd_lights=(/sys/class/leds/*kbd_backlight*)
+[ "${#kbd_lights[@]}" != 0 ] && row "Keyboard light" OK "${kbd_lights[0]##*/}" ||
+    row "Keyboard light" FAIL "no keyboard backlight device"
+
+wifi=""
+for dev in /sys/class/net/*; do [ -d "$dev/wireless" ] || [ -d "$dev/phy80211" ] && wifi="${dev##*/}"; done
+wifi_state=$(nmcli -t -f DEVICE,STATE device 2>/dev/null | grep "^$wifi:" | cut -d: -f2)
+if [ -n "$wifi" ] && [ "$wifi_state" = connected ]; then
+    row "Wi-Fi" OK "connected (details: ilinux-wifi-report)"
+elif [ -n "$wifi" ]; then
+    row "Wi-Fi" FAIL "interface present, ${wifi_state:-state unknown}; run ilinux-wifi-report"
+else
+    row "Wi-Fi" FAIL "no wireless interface"
+fi
+hci=(/sys/class/bluetooth/hci*)
+[ "${#hci[@]}" != 0 ] && row "Bluetooth" OK "${#hci[@]} controller(s); pairing not tested" || row "Bluetooth" FAIL "no controller"
+
+temps=0
+for t in /sys/class/hwmon/hwmon*/temp*_input; do temps=$((temps + 1)); done
+hottest=$(cat /sys/class/hwmon/hwmon*/temp*_input 2>/dev/null | sort -n | tail -1)
+[ "$temps" -gt 0 ] && row "Sensors" OK "$temps temperature inputs, hottest $(( ${hottest:-0} / 1000 )) C" || row "Sensors" FAIL "no temperature sensors"
+# Kit v9 describes 79 SMC power keys (all that macOS reads); the driver skips any it cannot read.
+power=0
+for hw in /sys/class/hwmon/hwmon*; do
+    [ "$(cat "$hw/name" 2>/dev/null)" = macsmc_hwmon ] || continue
+    for input in "$hw"/power*_input; do power=$((power + 1)); done
+done
+[ "$power" -ge 70 ] && row "Power readings" OK "$power SMC power channels (ilinux-power-check compares them with macOS)" ||
+    row "Power readings" FAIL "$power SMC power channels; kit v9 describes 79"
+
+battery=""
+for supply in /sys/class/power_supply/*; do
+    [ "$(cat "$supply/type" 2>/dev/null)" = Battery ] && battery="$(cat "$supply/capacity" 2>/dev/null)% $(cat "$supply/status" 2>/dev/null)"
+done
+loader=$(cat /run/ilinux-battery 2>/dev/null || echo "not loaded yet; it loads about 30 s after start-up")
+[ -n "$battery" ] && row "Battery" OK "$battery" || row "Battery" FAIL "no battery device (driver: $loader)"
+
+cards=$(grep -c '^ *[0-9]' /proc/asound/cards 2>/dev/null)
+names=$(sed -n 's/^ *[0-9]* \[\([^]]*\)\].*/\1/p' /proc/asound/cards 2>/dev/null | sed 's/ *$//' | paste -sd, -)
+[ "${cards:-0}" -gt 0 ] && row "Sound" OK "$cards card(s): $names" || row "Sound" FAIL "no sound card"
+cameras=()
+for v in /sys/class/video4linux/video*; do
+    [ -r "$v/name" ] && cameras+=("$(cat "$v/name")")
+done
+[ "${#cameras[@]}" != 0 ] && row "Camera" OK "${#cameras[@]} video device(s): $(printf '%s\n' "${cameras[@]}" | sort -u | paste -sd, -)" ||
+    row "Camera" FAIL "no video device"
+# The camera driver names the sensor and its tuning file once; it loads the file when a stream starts.
+kernel_log=$(sudo -n dmesg 2>/dev/null)
+sensor=$(grep -a -o -E 'ch [0-9]+: sensor 0x[0-9a-f]+, [0-9]+ configs, platform 0x[0-9a-f]+, setfile [^ ]+' <<< "$kernel_log" | tail -1)
+tuning_error=$(grep -a -o -E "setfile '[^']+' (missing|too small|has magic|load failed).*|failed to read setfile.*" <<< "$kernel_log" | tail -1)
+tuning_note=$(grep -a -o -E "noise filter gains not computed.*" <<< "$kernel_log" | tail -1)
+setfile=${sensor##* setfile }
+if [ -z "$sensor" ]; then
+    row "Camera tuning" FAIL "the camera driver has not named its sensor yet (open the camera once, then run this again)"
+elif [ -n "$tuning_error" ]; then
+    row "Camera tuning" FAIL "${sensor#*: }; $tuning_error"
+elif [ -r "/usr/lib/firmware/$setfile" ]; then
+    row "Camera tuning" OK "${sensor#*: } (file present, loaded when a stream starts${tuning_note:+; $tuning_note})"
+else
+    row "Camera tuning" FAIL "${sensor#*: }; /usr/lib/firmware/$setfile is missing"
+fi
+
+blocks=(/sys/class/block/nvme*)
+[ "${#blocks[@]}" = 0 ] && row "Internal SSD" FAIL "not visible to Linux; the SSD kit should see it" || row "Internal SSD" OK "visible on purpose: SSD kit or installed system; macOS partitions hidden from the desktop"
+
+if timedatectl show -p NTPSynchronized --value 2>/dev/null | grep -q yes; then
+    row "Clock" OK "set from the network"
+else
+    row "Clock" FAIL "not set from the network yet (needs Wi-Fi); now $(date -u '+%Y-%m-%d %H:%M UTC')"
+fi
+
+if systemctl is-active --quiet ufw.service 2>/dev/null; then
+    row "Firewall" OK "active"
+else
+    row "Firewall" FAIL "off: this kernel has no nftables support; use networks you trust"
+fi
+
+failed=$(systemctl --failed --no-legend 2>/dev/null | wc -l)
+row "System services" "$([ "$failed" = 0 ] && echo OK || echo FAIL)" "$failed failed unit(s)"
+echo "$ok OK, $bad not OK"
+} | tee "$out"
+
+{
+echo; echo "== details =="; cat /proc/cmdline
+echo; echo "-- drm"; for c in /sys/class/drm/card*; do echo "${c##*/} $(driver_of "$c") $(cat "$c/status" 2>/dev/null)"; done
+echo; echo "-- input"; grep 'N: Name' /proc/bus/input/devices
+echo; echo "-- modules"; lsmod | awk '{print $1}' | grep -E 'aurora|apple|centauri|macsmc|dcp|snd' | sort | tr '\n' ' '
+echo; echo "-- sensors"; sensors 2>/dev/null | grep -v -i -E 'serial|address'
+echo; echo "-- failed units"; systemctl --failed --no-legend 2>/dev/null
+echo; echo "-- battery"; /usr/local/bin/ilinux-battery status 2>/dev/null | grep -v -i serial
+echo; echo "-- frequency"; /usr/local/bin/ilinux-cpu status 2>/dev/null
+echo; echo "-- kernel warnings and errors (last 60)"
+sudo -n dmesg --level=emerg,alert,crit,err,warn 2>/dev/null | grep -v -i -E '([0-9a-f]{2}:){5}[0-9a-f]{2}' | tail -60
+} >> "$out" 2>&1
+echo "Details: $out"

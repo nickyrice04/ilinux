@@ -63,6 +63,18 @@ fi
 status=""
 note=/proc/device-tree/chosen/j716c,dcp-handoff-status
 [ -r "$note" ] && status=$(tr -d '\0' < "$note")
+# Aura's Stage 2 (kits v8 on) writes no such line. When it hands the panel over, it turns the
+# display subsystem and the internal display processor on and marks the processor's live session.
+if [ -z "$status" ] && [ -d /proc/device-tree/display-subsystem ]; then
+    sub=okay
+    [ -r /proc/device-tree/display-subsystem/status ] && sub=$(tr -d '\0' < /proc/device-tree/display-subsystem/status)
+    live="not handed over"
+    for dcp in /proc/device-tree/soc@*/dcp@*; do
+        tr -d '\0' < "$dcp/compatible" 2>/dev/null | grep -q dcpext && continue
+        [ -r "$dcp/apple,rtkit-handoff" ] && live="handed over live ($(tr -d '\0' < "$dcp/apple,rtkit-handoff"))"
+    done
+    status="display subsystem $sub, internal display processor $live"
+fi
 display=""; gpu=""
 for card in /sys/class/drm/card[0-9]; do
     d=$(driver_of "$card")

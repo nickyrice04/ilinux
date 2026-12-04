@@ -3,6 +3,7 @@
 """Matched internal-SSD benchmark for macOS and the installed Linux system (storbench).
 
   storage_parity.py run STORBENCH DIR OUT.jsonl [--runs 3]   the matched set, every run recorded
+  storage_parity.py run --durable STORBENCH DIR OUT.jsonl      macOS: synced writes, fsync and F_FULLFSYNC
   storage_parity.py reference OUT.jsonl REFERENCE.json         medians, as the macOS reference
   storage_parity.py compare OUT.jsonl REFERENCE.json           medians against the reference
 
@@ -13,6 +14,11 @@ systems (F_NOCACHE, O_DIRECT) and writes random data. On btrfs the file is made 
 direct I/O reaches the disk without checksums or compression, as on macOS's APFS file.
 Each test runs --runs times; reports use the median. Only the one file in DIR is touched, and it
 is deleted at the end.
+
+A synced write means different things on the two systems. Linux's fdatasync empties the drive's
+write cache; macOS's fsync does not, and F_FULLFSYNC does. The set's syncwrite rows therefore
+compare unequal guarantees. --durable measures macOS both ways on the set's file, and compare adds
+"durable" rows, Linux fdatasync against macOS F_FULLFSYNC, when the reference has them.
 """
 import argparse
 import json
@@ -34,6 +40,12 @@ TESTS = (  # (mode, block KiB, threads, seconds or None)
     ("randwrite", 4, 8, 5),
     ("syncwrite", 4, 1, 5),
     ("syncwrite", 4, 4, 5),
+)
+DURABLE = (  # macOS only, after the set's file is written: fsync, then F_FULLFSYNC, per write
+    ("syncwrite", 4, 1, 5),
+    ("syncwrite", 4, 4, 5),
+    ("fullsyncwrite", 4, 1, 5),
+    ("fullsyncwrite", 4, 4, 5),
 )
 
 
@@ -65,14 +77,18 @@ def prepare(path, run=subprocess.run):
                 raise SystemExit("could not make the test file NOCOW")
 
 
-def run_set(storbench, directory, out, runs=3, execute=subprocess.run):
+def run_set(storbench, directory, out, runs=3, execute=subprocess.run, durable=False):
+    if durable and platform.system() != "Darwin":
+        raise SystemExit("--durable is for macOS: Linux's fdatasync already empties the drive's cache, "
+                         "so the set's syncwrite is the durable write there")
+    tests = TESTS[:1] + DURABLE if durable else TESTS
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / "storbench.dat"
     try:
         with open(out, "x") as stream:
             for number in range(1, runs + 1):
                 prepare(path, execute)
-                for test in TESTS:
+                for test in tests:
                     reply = execute(command(storbench, path, test), capture_output=True, text=True, check=True)
                     row = json.loads(reply.stdout.strip().splitlines()[-1])
                     row.update({"name": name(test), "run": number})
@@ -92,7 +108,7 @@ def summary_value(row):
 def medians(path):
     rows = [json.loads(line) for line in Path(path).read_text().splitlines() if line.strip()]
     found = {}
-    for test in TESTS:
+    for test in dict.fromkeys(TESTS + DURABLE):
         picked = [row for row in rows if row["name"] == name(test)]
         if not picked:
             continue
@@ -114,6 +130,18 @@ def compare(path, reference):
         # Latency: lower is better, so the share is macOS's over Linux's.
         share = other / value if unit == "us" else value / other
         lines.append(f"{key:<34} {value:>9} {unit:<3}{other:>9} {unit:<3}{share:>8.0%}")
+    durable = []
+    for threads in (1, 4):
+        for suffix in ("", " p50"):
+            linux, macos = f"storage syncwrite 4 KiB {threads}t{suffix}", f"storage fullsyncwrite 4 KiB {threads}t{suffix}"
+            if linux in mine and macos in theirs:
+                (value, unit), other = mine[linux], theirs[macos][0]
+                share = other / value if unit == "us" else value / other
+                durable.append(f"{'durable write 4 KiB ' + str(threads) + 't' + suffix:<34} "
+                               f"{value:>9} {unit:<3}{other:>9} {unit:<3}{share:>8.0%}")
+    if durable:
+        lines += durable + ["durable: Linux fdatasync against macOS F_FULLFSYNC, both emptying the drive's cache;",
+                            "syncwrite: macOS fsync leaves the data in the drive's cache"]
     return "\n".join(lines)
 
 
@@ -125,13 +153,14 @@ def main(argv):
     one.add_argument("directory", type=Path)
     one.add_argument("out", type=Path)
     one.add_argument("--runs", type=int, default=3)
+    one.add_argument("--durable", action="store_true", help="macOS: synced writes with fsync and F_FULLFSYNC")
     for action in ("reference", "compare"):
         two = sub.add_parser(action)
         two.add_argument("results", type=Path)
         two.add_argument("reference", type=Path)
     args = cli.parse_args(argv)
     if args.action == "run":
-        run_set(args.storbench, args.directory, args.out, args.runs)
+        run_set(args.storbench, args.directory, args.out, args.runs, durable=args.durable)
     elif args.action == "reference":
         Path(args.reference).write_text(json.dumps(medians(args.results), indent=1) + "\n")
     else:

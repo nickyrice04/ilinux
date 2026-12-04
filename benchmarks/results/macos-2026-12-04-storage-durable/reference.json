@@ -1,0 +1,38 @@
+{
+ "storage seqwrite 8192 KiB 1t": [
+  11.15,
+  "GB/s"
+ ],
+ "storage syncwrite 4 KiB 1t": [
+  9819,
+  "IOPS"
+ ],
+ "storage syncwrite 4 KiB 1t p50": [
+  90.0,
+  "us"
+ ],
+ "storage syncwrite 4 KiB 4t": [
+  28121,
+  "IOPS"
+ ],
+ "storage syncwrite 4 KiB 4t p50": [
+  101.0,
+  "us"
+ ],
+ "storage fullsyncwrite 4 KiB 1t": [
+  257,
+  "IOPS"
+ ],
+ "storage fullsyncwrite 4 KiB 1t p50": [
+  3856.0,
+  "us"
+ ],
+ "storage fullsyncwrite 4 KiB 4t": [
+  301,
+  "IOPS"
+ ],
+ "storage fullsyncwrite 4 KiB 4t p50": [
+  13041.0,
+  "us"
+ ]
+}

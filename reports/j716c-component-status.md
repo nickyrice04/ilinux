@@ -12,7 +12,10 @@ panel, brightness, HDMI, audio, camera, power, fan and measurement rows include 
 [v8 session](../native/boot/26b131-usb1-omarchy-v8-m1-2026-12-02-result.md). Rows marked
 "In kit v8, not booted" describe hardware that [kit v8](../native/boot/26b131-usb1-omarchy-kit-v8.md)
 enables for the first time; rows naming kit v9 describe what
-[kit v9](../native/boot/26b131-usb1-omarchy-kit-v9.md) adds.
+[kit v9](../native/boot/26b131-usb1-omarchy-kit-v9.md) adds. The panel, brightness, HDMI,
+keyboard-light, speaker, SSD and USB-C rows also include the
+[v9 SSD sitting](../native/boot/26b131-v9-ssd-m1-2026-12-03-result.md) and what the
+[v9.1 update](../native/boot/26b131-v9.1-update.md) changes.
 
 The spreadsheet is [`j716c-component-status.csv`](j716c-component-status.csv). GitHub shows it
 as a searchable table, and Numbers or Excel open it directly. It has one row for each major
@@ -90,8 +93,11 @@ The Critical rows, in rough dependency order:
    v9 boots confirmed the installed btrfs root and home-file persistence. Standalone boot
    and update validation remain open. [SSD install plan](../native/storage/j716c-ssd-install-plan.md)
 3. **Internal SSD.** V9 measured 10.69 GB/s sequential writing and 12.51 GB/s four-thread
-   sequential reading. Per-write sync reached 1.2–2.2% of the macOS reference IOPS.
-   [Native SSD benchmark](../native/boot/26b131-v9-ssd-m1-2026-12-03-result.md#native-internal-ssd-benchmark)
+   sequential reading. That is at parity within macOS's day-to-day spread. With the same
+   guarantee (Linux `fdatasync`, macOS `F_FULLFSYNC`), synced writes reached 65% of macOS at one
+   thread and 103% at four. macOS's plain `fsync` skips the drive flush.
+   [Native SSD benchmark](../native/boot/26b131-v9-ssd-m1-2026-12-03-result.md#native-internal-ssd-benchmark) ·
+   [durable comparison](../native/boot/26b131-v9.1-update.md#synced-writes-compared-fairly)
 4. **CPU idle states.** Cores currently spin when idle.
 5. **Full CPU frequency range** under thermal control. Sessions start capped near 2 GHz.
 6. **Confirmed GPU acceleration**, then GPU speed and power compared with Metal.

@@ -8,6 +8,7 @@ import math
 import os
 from pathlib import Path
 import struct
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -235,6 +236,20 @@ class KernelControls(unittest.TestCase):
         self.assertIn("over temperature, over current, its group is switched off",
                       tool.kernel_reasons(self.parse(a="7,3,1"))[0])
         self.assertIn("no amplifier fault controls", tool.kernel_reasons({"Speaker Protection": [0]})[0])
+
+    def test_the_lease_control_is_read_while_inactive(self):
+        # The kernel keeps the lease control inactive until an engine owns it; amixer lists
+        # inactive controls only with -i (the M1's preflight on December 3).
+        inactive = CONTROLS.replace("access=rw---R--", "access=rwiv----").format(lease=0, a="0,0,0")
+        with patch.object(tool.subprocess, "run",
+                          return_value=subprocess.CompletedProcess([], 0, inactive, "")) as run:
+            controls = tool.read_controls()
+        self.assertEqual(run.call_args.args[0], ["amixer", "-c", tool.CARD, "-i", "contents"])
+        self.assertIs(tool.granted(controls), False)
+        self.assertIs(tool.granted({"Speaker Protection": [40]}), True)
+        self.assertIs(tool.granted({"Speaker Protection": ["off"]}), False)
+        self.assertIs(tool.granted({"Speaker Protection": ["on"]}), True)
+        self.assertIsNone(tool.granted({}))
         self.assertIn("unreadable", tool.kernel_reasons({"X Amp Fault Status": [0, 0]})[0])
 
     def test_an_older_clock_report_is_a_note_and_a_new_report_stops(self):

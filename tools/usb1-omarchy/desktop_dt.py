@@ -356,8 +356,12 @@ def v9_hdmi(nodes, handle):
             "power_commands": {name: entry for name, (entry, _) in V9_HDMI_POWER.items()}}
 
 
-def transform_v9(source):
-    """(tree, report): transform_v8's tree with the power channels, keyboard light and HDMI added."""
+def transform_v9(source, hdmi=True):
+    """(tree, report): transform_v8's tree with the power channels and keyboard light added, and with
+    hdmi (kit v9) the HDMI wiring. v9.1 (hdmi=False) keeps v8's display setup: on the Mac, v9's HDMI
+    wiring left the display driver unbound and no USB device enumerated (M1 result, December 3;
+    native/boot/26b131-v9-ssd-m1-2026-12-03-result.md). v8 started both with the same kernel and
+    Stage 2, and every community T6050 tree keeps ATC3 a disabled combo PHY."""
     v8_data, v8_report = transform_v8(source)
     root, reservations, boot = fdt.parse(v8_data)
     nodes = dict(fdt.walk(root))
@@ -398,7 +402,7 @@ def transform_v9(source):
         "color": u32(V9_LED_COLOR_WHITE), "max-brightness": u32(255), "default-state": string("keep"),
     })
     root.children.append(fdt.Node("led-controller", {"compatible": string("pwm-leds")}, [led]))
-    hdmi = v9_hdmi(nodes, handle + 1)
+    hdmi_report = v9_hdmi(nodes, handle + 1) if hdmi else None
     data = fdt.encode(root, reservations, boot)
 
     result, result_reservations, result_boot = fdt.parse(data)
@@ -409,10 +413,29 @@ def transform_v9(source):
     require(added == [V9_HWMON + "/power-" + key for key in V9_POWER_KEYS]
             + ["/led-controller", "/led-controller/led-0"], "unexpected nodes added")
     changed = [path for path in before if before[path] != after[path]]
-    require(sorted(changed) == sorted([V9_PWM, V9_HDMI_PHY, V9_HDMI_XBAR, V9_HDMI_DCP]), "a node outside the plan changed")
+    planned = [V9_PWM] + ([V9_HDMI_PHY, V9_HDMI_XBAR, V9_HDMI_DCP] if hdmi else [])
+    require(sorted(changed) == sorted(planned), "a node outside the plan changed")
     old, new = dict(before[V9_PWM]), dict(after[V9_PWM])
     require(new.pop("status") == b"okay\0" and new.pop("phandle") == u32(handle) and old.pop("status") == DISABLED
             and old == new, "unexpected change at " + V9_PWM)
+    if hdmi:
+        check_v9_hdmi(before, after, handle)
+    require(all(after[path] == before[path] for path in before if path in V8_DISABLED), "v8's disabled nodes changed")
+    report = dict(v8_report)
+    report.update({
+        "schema": "ilinux-j716c-desktop-dt-v9" if hdmi else "ilinux-j716c-desktop-dt-v9.1",
+        "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),
+        "v8_tree_sha256": v8_report["sha256"],
+        "power_channels_added": len(V9_POWER_KEYS), "power_channels": len(V9_POWER_KEYS) + len(present),
+        "keyboard_light": {"controller": V9_PWM, "channel": 0, "period_ns": V9_LED_PERIOD_NS,
+                           "phandle": handle, "name": "kbd_backlight"},
+        "hdmi": hdmi_report,
+    })
+    return data, report
+
+
+def check_v9_hdmi(before, after, handle):
+    """The HDMI wiring's own changes, and nothing else, at the three nodes it touches."""
     old, new = dict(before[V9_HDMI_XBAR]), dict(after[V9_HDMI_XBAR])
     require(new.pop("status") == b"okay\0" and new.pop("phandle") == u32(handle + 1) and old.pop("status") == DISABLED
             and old == new, "unexpected change at " + V9_HDMI_XBAR)
@@ -428,18 +451,6 @@ def transform_v9(source):
             and set(new) <= set(old) and new["compatible"] == b"apple,t6050-dp-phy\0" and new["status"] == b"okay\0"
             and all(new[k] == old[k] for k in ("#reset-cells", "apple,port-index", "phandle")),
             "unexpected change at " + V9_HDMI_PHY)
-    require(all(after[path] == before[path] for path in before if path in V8_DISABLED), "v8's disabled nodes changed")
-    report = dict(v8_report)
-    report.update({
-        "schema": "ilinux-j716c-desktop-dt-v9",
-        "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),
-        "v8_tree_sha256": v8_report["sha256"],
-        "power_channels_added": len(V9_POWER_KEYS), "power_channels": len(V9_POWER_KEYS) + len(present),
-        "keyboard_light": {"controller": V9_PWM, "channel": 0, "period_ns": V9_LED_PERIOD_NS,
-                           "phandle": handle, "name": "kbd_backlight"},
-        "hdmi": hdmi,
-    })
-    return data, report
 
 
 # ---- the SSD install kit and the installed system (native/storage/j716c-ssd-install-plan.md) ----
@@ -450,9 +461,9 @@ def transform_v9(source):
 V9_SSD = SOC + "/nvme@45dcc0000"
 
 
-def transform_v9_ssd(source):
-    """(tree, report): transform_v9's tree with the SSD controller turned on again."""
-    v9_data, v9_report = transform_v9(source)
+def transform_v9_ssd(source, hdmi=True):
+    """(tree, report): transform_v9's tree (v9.1's with hdmi=False) with the SSD controller turned on."""
+    v9_data, v9_report = transform_v9(source, hdmi)
     reference = dict(fdt.walk(fdt.parse(source)[0]))[V9_SSD].props
     root, reservations, boot = fdt.parse(v9_data)
     nodes = dict(fdt.walk(root))
@@ -471,7 +482,8 @@ def transform_v9_ssd(source):
     require(changed == [V9_SSD] and after[V9_SSD] == dict(reference), "a node outside the plan changed")
     require(enabled(dict(fdt.walk(result)), V9_SSD), "the SSD controller is still off")
     report = dict(v9_report)
-    report.update({"schema": "ilinux-j716c-desktop-dt-v9-ssd", "bytes": len(data),
+    report.update({"schema": "ilinux-j716c-desktop-dt-v9-ssd" if hdmi else "ilinux-j716c-desktop-dt-v9.1-ssd",
+                   "bytes": len(data),
                    "sha256": hashlib.sha256(data).hexdigest(), "v9_tree_sha256": v9_report["sha256"],
                    "ssd_controller": V9_SSD})
     return data, report

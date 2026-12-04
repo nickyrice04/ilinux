@@ -9,6 +9,9 @@
 //   storbench syncwrite FILE [-b KiB] [-t threads] [-s secs]   (overwrites FILE)
 //       random writes, each followed by fsync (fdatasync on Linux): the
 //       durability cost apps such as package managers, git and browsers pay
+//   storbench fullsyncwrite FILE [-b KiB] [-t threads] [-s secs]   (overwrites FILE)
+//       the same with F_FULLFSYNC on macOS, which also empties the drive's
+//       write cache, as Linux's fdatasync does; on Linux it is syncwrite
 //
 // Each thread issues synchronous I/O, so -t approximates queue depth.
 // The page/buffer cache is bypassed on both OSes; data written is random
@@ -69,7 +72,7 @@ struct job {
     const char *path;
     int write;          // 0 read, 1 write
     int random;
-    int sync_each;      // fsync after every write (syncwrite)
+    int sync_each;      // after every write: 1 fsync (syncwrite), 2 F_FULLFSYNC (fullsyncwrite)
     size_t bs;
     off_t lo, hi;       // region for sequential jobs; file size for random
     double secs;
@@ -104,9 +107,14 @@ static void *io_worker(void *p) {
             ssize_t r = j->write ? pwrite(fd, buf, j->bs, off) : pread(fd, buf, j->bs, off);
             if (r > 0 && j->sync_each) {
 #ifdef __APPLE__
-                fsync(fd);
+                // fsync leaves the data in the drive's write cache; F_FULLFSYNC empties it.
+                if (j->sync_each == 2) {
+                    if (fcntl(fd, F_FULLFSYNC) != 0) { perror("F_FULLFSYNC"); exit(1); }
+                } else {
+                    fsync(fd);
+                }
 #else
-                fdatasync(fd);
+                fdatasync(fd);  // empties the drive's write cache too (a flush command)
 #endif
             }
             double b = now();
@@ -134,11 +142,16 @@ static off_t file_size(const char *path) {
 
 int main(int argc, char **argv) {
     if (argc < 3) {
-        fprintf(stderr, "usage: %s seqwrite|seqread|randread|randwrite|syncwrite FILE [-m MiB] [-b KiB] "
-                        "[-t threads] [-s secs]\n", argv[0]);
+        fprintf(stderr, "usage: %s seqwrite|seqread|randread|randwrite|syncwrite|fullsyncwrite FILE "
+                        "[-m MiB] [-b KiB] [-t threads] [-s secs]\n", argv[0]);
         return 2;
     }
     const char *mode = argv[1], *path = argv[2];
+    static const char *const modes[] = {"seqwrite", "seqread", "randread", "randwrite", "syncwrite",
+                                        "fullsyncwrite"};
+    int known = 0;
+    for (size_t i = 0; i < sizeof modes / sizeof *modes; i++) known |= !strcmp(mode, modes[i]);
+    if (!known) { fprintf(stderr, "unknown mode %s\n", mode); return 2; }
     size_t mib = 1024, bs_kib = 0;
     int threads = 1;
     double secs = 10;
@@ -148,7 +161,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "-t") && i + 1 < argc) threads = atoi(argv[++i]);
         else if (!strcmp(argv[i], "-s") && i + 1 < argc) secs = atof(argv[++i]);
     }
-    int sync_each = !strcmp(mode, "syncwrite");
+    int sync_each = !strcmp(mode, "syncwrite") ? 1 : !strcmp(mode, "fullsyncwrite") ? 2 : 0;
     int is_write = !strcmp(mode, "seqwrite") || !strcmp(mode, "randwrite") || sync_each;
     int is_rand = !strncmp(mode, "rand", 4) || sync_each;
     size_t bs = (bs_kib ? bs_kib : (is_rand ? 4 : 8192)) * 1024;

@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import stat
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -933,6 +934,23 @@ class DesktopDefaults(unittest.TestCase):
             self.assertTrue(input_file.read_text().endswith("hl.config({ input = { sensitivity = -0.15 } })\n"))
             self.assertEqual(json.loads(shell.read_text())["bar"]["layout"]["center"], [])
 
+    def test_the_keyboard_light_gets_keys_this_keyboard_has(self):
+        with tempfile.TemporaryDirectory() as base:
+            bindings = Path(base) / "bindings.lua"
+            bindings.write_text("-- Keep only your personal keybinding overrides here.\n")
+            bindings.chmod(0o644)
+            missing = Path(base) / "absent"
+            self.assertEqual(desktop_defaults.apply(missing, missing, bindings), [])  # not the image's bytes
+            with patch.object(desktop_defaults, "BINDINGS_DEFAULT_SHA256", desktop_defaults.sha256(bindings)):
+                self.assertEqual(desktop_defaults.apply(missing, missing, bindings), ["keyboard light on Control + F1/F2"])
+                self.assertEqual(desktop_defaults.apply(missing, missing, bindings), [])  # once only
+            text = bindings.read_text()
+            self.assertEqual(text.count('o.bind("CTRL + XF86MonBrightnessUp"'), 1)
+            self.assertIn('"omarchy-brightness-keyboard down"', text)
+            self.assertEqual(stat.S_IMODE(bindings.stat().st_mode), 0o644)
+        # Omarchy binds SHIFT and ALT with these keys for the screen, and nothing to CTRL.
+        self.assertNotIn("SHIFT + XF86MonBrightness", desktop_defaults.BINDINGS_ADDITION)
+
     def test_registered_in_the_kit_and_run_before_the_desktop(self):
         self.assertEqual(build_kit.PUBLIC_FILES["usr/local/lib/ilinux/desktop-defaults"], 0o755)
         self.assertEqual(build_kit.PUBLIC_FILES["etc/systemd/system/ilinux-pacman-keyring.service"], 0o644)
@@ -1227,6 +1245,25 @@ class DeviceTreeV9(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "SMC output command differs"):
             desktop_dt.transform_v9(desktop_dt.fdt.encode(root, reservations, boot))
 
+    def test_v9_1_keeps_v8s_display_setup(self):
+        tree, report = desktop_dt.transform_v9(self.source, hdmi=False)
+        v8_tree, _ = desktop_dt.transform_v8(self.source)
+        before, after = self.nodes(v8_tree), self.nodes(tree)
+        self.assertEqual([p for p in before if before[p].props != after[p].props], [desktop_dt.V9_PWM])
+        self.assertEqual(len([p for p in after if p not in before]), 78)
+        for path in (desktop_dt.V9_HDMI_PHY, desktop_dt.V9_HDMI_XBAR, desktop_dt.V9_HDMI_DCP):
+            self.assertEqual(after[path].props, before[path].props, path)
+        self.assertEqual(desktop_dt.fdt.text(after[desktop_dt.V9_HDMI_PHY].props["compatible"]), ["apple,t6050-combo-phy"])
+        self.assertEqual(after[desktop_dt.V9_HDMI_PHY].props["status"], desktop_dt.DISABLED)
+        self.assertEqual((report["schema"], report["hdmi"], report["power_channels"]),
+                         ("ilinux-j716c-desktop-dt-v9.1", None, 79))
+        ssd_tree, ssd_report = desktop_dt.transform_v9_ssd(self.source, hdmi=False)
+        ssd = self.nodes(ssd_tree)
+        self.assertEqual([p for p in after if after[p].props != ssd[p].props], [desktop_dt.V9_SSD])
+        self.assertEqual(ssd_report["schema"], "ilinux-j716c-desktop-dt-v9.1-ssd")
+        # Kit v9's trees are unchanged by the switch.
+        self.assertEqual(desktop_dt.transform_v9(self.source)[0], desktop_dt.transform_v9(self.source, hdmi=True)[0])
+
     def test_the_ssd_tree_only_turns_the_controller_on(self):
         tree, _ = desktop_dt.transform_v9(self.source)
         ssd_tree, report = desktop_dt.transform_v9_ssd(self.source)
@@ -1318,6 +1355,35 @@ def load_installer():
     loader.exec_module(module)
     return module
 
+
+class DisplayHandoffRow(unittest.TestCase):
+    """The report's display line reads Aura's own marks in the device tree."""
+
+    def status(self, subsystem, handoff):
+        report = (HERE / "overlay-root/usr/local/bin/ilinux-hw-report").read_text()
+        start = report.index('status=""\nnote=')
+        snippet = report[start:report.index("display=\"\"; gpu=\"\"")]
+        with tempfile.TemporaryDirectory() as base:
+            dt = Path(base)
+            (dt / "display-subsystem").mkdir()
+            if subsystem is not None:
+                (dt / "display-subsystem/status").write_bytes(subsystem.encode() + b"\0")
+            for name, compat in (("dcp@48ae00000", b"apple,t6050-dcp\0apple,dcp\0"),
+                                 ("dcp@2b2e00000", b"apple,t6050-dcpext\0apple,dcpext\0")):
+                (dt / "soc@200000000" / name).mkdir(parents=True)
+                (dt / "soc@200000000" / name / "compatible").write_bytes(compat)
+                if handoff:
+                    (dt / "soc@200000000" / name / "apple,rtkit-handoff").write_bytes(b"dcp-live-v1\0")
+            body = snippet.replace("/proc/device-tree", str(dt)) + '\nprintf "%s" "$status"\n'
+            return subprocess.run(["/bin/bash", "-c", body], capture_output=True, text=True, timeout=5).stdout
+
+    def test_handed_over_and_not(self):
+        self.assertEqual(self.status("okay", True),
+                         "display subsystem okay, internal display processor handed over live (dcp-live-v1)")
+        self.assertEqual(self.status("disabled", False),
+                         "display subsystem disabled, internal display processor not handed over")
+        self.assertEqual(self.status(None, False),
+                         "display subsystem okay, internal display processor not handed over")
 
 class SsdInstallKit(unittest.TestCase):
     """--ssd: kit v9 with the internal SSD reachable, ilinux-ssd-install and what it writes."""

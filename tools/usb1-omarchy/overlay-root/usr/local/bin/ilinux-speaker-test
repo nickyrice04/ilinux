@@ -232,7 +232,7 @@ CONTROL = re.compile(r"^numid=\d+,iface=\w+,name='([^']*)'.*\n(?:\s+;.*\n)*\s+: 
 
 
 def parse_controls(text):
-    """{control name: [values]} from `amixer contents`, numbers where they are numbers."""
+    """{control name: [values]} from `amixer -i contents`, numbers where they are numbers."""
     found = {}
     for name, values in CONTROL.findall(text):
         items = []
@@ -305,11 +305,16 @@ def kernel_notes(controls):
 def granted(controls):
     """Whether the kernel reports the speaker lease granted (None: no such control)."""
     values = controls.get("Speaker Protection")
-    return None if not values else bool(values[0])
+    if not values:
+        return None
+    # An integer lease (the kernel's control) or, defensively, a switch printed as on/off.
+    return values[0] == "on" if isinstance(values[0], str) else bool(values[0])
 
 
 def read_controls(card=CARD):
-    result = subprocess.run(["amixer", "-c", card, "contents"], capture_output=True, text=True)
+    # -i: inactive controls too. The kernel keeps "Speaker Protection" inactive until an engine
+    # takes the lease, and amixer leaves inactive controls out by default (M1, December 3).
+    result = subprocess.run(["amixer", "-c", card, "-i", "contents"], capture_output=True, text=True)
     return parse_controls(result.stdout) if result.returncode == 0 else None
 
 

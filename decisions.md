@@ -1,5 +1,28 @@
 # Decisions Log
 
+### M5 — v9.1: one update for the installed system, and synced writes compared fairly, December 4
+
+Offline; nothing has run on the Mac. Details in `native/boot/26b131-v9.1-update.md`.
+- **Fixes for what the December 3 sitting found,** applied by one pasted line in the installed
+  system (`tools/usb1-omarchy/ssd/update-v9.1/update-command.txt`):
+  - the device tree without v9's HDMI wiring, which kept the display driver from starting (no
+    brightness or notch control) and likely USB too;
+  - the speaker guard reads inactive mixer controls (`amixer -i`);
+  - the keyboard light on Control + F1/F2;
+  - the hardware report's display hand-off line.
+- **The update** saves this boot's logs first, with IDs blanked. It checks every download against
+  its pin and keeps the `.v9` files. It makes v9.1's device tree on the Mac from the installed v9
+  tree: device trees are not published, because the community tree carries another unit's data.
+  `revert-command.txt` undoes it, and so does a macOS line in the note if the system does not
+  start.
+- **Synced writes:** with the same guarantee (Linux `fdatasync`, macOS `F_FULLFSYNC`, measured
+  December 4), Linux reaches 65% of macOS at one thread and 103% at four. The update's log step
+  counts drive flushes per `fdatasync`, the suspected cause of the one-thread gap.
+- **Next sitting:**
+  1. Boot the installed system over USB1 (`ssd-boot-v9`; nothing on M1 changes).
+  2. Paste the update line, then reboot the same way and run the checks.
+  3. Then the Recovery visit for the standalone Stage 1, which boots v9.1.
+
 ### M1 — standalone v9 SSD boot approved, December 3
 
 Apply the owner's approval to iLinux Boot Lab Stage 1 in paired Recovery.
