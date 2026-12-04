@@ -1,5 +1,12 @@
 # Blockers
 
+### M1 — v9 Wi-Fi measured and thermal run started, December 3
+
+Speaker validation stops because default amixer omits the inactive lease
+control from enumeration. A direct read shows value 0. Thermal results
+and a fresh private SSD boot image are pending.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 GPU report and time display, December 3
 
 The GPU benchmark completed with hardware acceleration. Display handoff

@@ -1,5 +1,12 @@
 # Decisions Log
 
+### M1 — v9 Wi-Fi measured and thermal run started, December 3
+
+Keep the speaker path locked under the current guard. Collect the v9
+thermal data from the guarded local run. Compare the Wi-Fi numbers as
+single-run LAN evidence.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 GPU report and time display, December 3
 
 Treat the offscreen GPU benchmark and the boot framebuffer as separate

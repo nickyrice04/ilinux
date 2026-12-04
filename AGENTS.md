@@ -1,5 +1,12 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — v9 Wi-Fi measured and thermal run started, December 3
+
+V9 Wi-Fi tests completed over SSH. Speaker playback stayed locked because
+the guard omits the inactive lease control. The v9 thermal qualification
+is running locally on M5.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 GPU report and time display, December 3
 
 The v9 GPU report completed with the Apple M5 Max renderer. The desktop

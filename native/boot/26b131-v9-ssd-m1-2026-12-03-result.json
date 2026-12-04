@@ -264,5 +264,198 @@
     "example_utc": "2026-12-04T00:10:52Z",
     "corresponding_new_york_time": "2026-12-03T19:10:52-05:00",
     "runtime_timezone_and_sync_recheck": "DEFERRED_BY_OWNER"
+  },
+  "wifi_throughput": {
+    "protocol": "bounded direct TCP between M5 and M1",
+    "route_confirmed_wifi": true,
+    "total_payload_bytes": 671088640,
+    "elapsed_s": 51.51,
+    "phases": [
+      {
+        "direction": "receive",
+        "streams": 1,
+        "bytes": 134217728,
+        "mbps": 112.71,
+        "m1_ping": {
+          "transmitted": 10,
+          "received": 9,
+          "loss_percent": 10.0,
+          "rtt_min_avg_max_mdev_ms": [
+            7.688,
+            160.941,
+            261.707,
+            86.752
+          ]
+        },
+        "gateway_ping": {
+          "transmitted": 10,
+          "received": 10,
+          "loss_percent": 0.0,
+          "rtt_min_avg_max_mdev_ms": [
+            3.665,
+            101.355,
+            234.209,
+            71.358
+          ]
+        }
+      },
+      {
+        "direction": "receive",
+        "streams": 4,
+        "bytes": 134217728,
+        "mbps": 106.19,
+        "m1_ping": {
+          "transmitted": 10,
+          "received": 7,
+          "loss_percent": 30.0,
+          "rtt_min_avg_max_mdev_ms": [
+            10.692,
+            131.425,
+            260.195,
+            72.525
+          ]
+        },
+        "gateway_ping": {
+          "transmitted": 10,
+          "received": 10,
+          "loss_percent": 0.0,
+          "rtt_min_avg_max_mdev_ms": [
+            4.355,
+            78.407,
+            228.786,
+            64.815
+          ]
+        }
+      },
+      {
+        "direction": "transmit",
+        "streams": 1,
+        "bytes": 134217728,
+        "mbps": 139.27,
+        "m1_ping": {
+          "transmitted": 10,
+          "received": 10,
+          "loss_percent": 0.0,
+          "rtt_min_avg_max_mdev_ms": [
+            9.526,
+            59.456,
+            163.281,
+            43.422
+          ]
+        },
+        "gateway_ping": {
+          "transmitted": 10,
+          "received": 10,
+          "loss_percent": 0.0,
+          "rtt_min_avg_max_mdev_ms": [
+            3.138,
+            29.118,
+            84.786,
+            29.339
+          ]
+        }
+      },
+      {
+        "direction": "transmit",
+        "streams": 4,
+        "bytes": 134217728,
+        "mbps": 149.04,
+        "m1_ping": {
+          "transmitted": 10,
+          "received": 10,
+          "loss_percent": 0.0,
+          "rtt_min_avg_max_mdev_ms": [
+            8.187,
+            88.638,
+            194.163,
+            61.072
+          ]
+        },
+        "gateway_ping": {
+          "transmitted": 10,
+          "received": 10,
+          "loss_percent": 0.0,
+          "rtt_min_avg_max_mdev_ms": [
+            2.475,
+            21.128,
+            94.074,
+            25.566
+          ]
+        }
+      },
+      {
+        "direction": "both",
+        "streams": 2,
+        "bytes": 134217728,
+        "mbps": 117.23,
+        "m1_ping": {
+          "transmitted": 10,
+          "received": 10,
+          "loss_percent": 0.0,
+          "rtt_min_avg_max_mdev_ms": [
+            12.186,
+            161.087,
+            307.351,
+            85.628
+          ]
+        },
+        "gateway_ping": {
+          "transmitted": 10,
+          "received": 10,
+          "loss_percent": 0.0,
+          "rtt_min_avg_max_mdev_ms": [
+            2.189,
+            79.344,
+            240.326,
+            73.225
+          ]
+        }
+      }
+    ],
+    "idle_ping": {
+      "M1": {
+        "transmitted": 10,
+        "received": 10,
+        "loss_percent": 0.0,
+        "rtt_min_avg_max_mdev_ms": [
+          5.03,
+          19.666,
+          60.183,
+          20.886
+        ]
+      },
+      "gateway": {
+        "transmitted": 10,
+        "received": 10,
+        "loss_percent": 0.0,
+        "rtt_min_avg_max_mdev_ms": [
+          2.47,
+          3.445,
+          5.939,
+          1.157
+        ]
+      }
+    },
+    "m5_host_tcp_retransmit_delta": 219,
+    "cpu_ceilings_khz": [
+      1992000,
+      1980000,
+      1992000
+    ],
+    "temperature_sampling": "excluded six channels that returned ENODATA after initial dry attempt"
+  },
+  "speaker_preflight": {
+    "status": "PLAYBACK_BLOCKED_BY_GUARD_MIXER_ENUMERATION",
+    "units_masked": 10,
+    "default_amixer_lists_speaker_protection": false,
+    "include_inactive_amixer_lists_speaker_protection": true,
+    "direct_control_value": 0,
+    "direct_control_access": "rwiv----",
+    "playback_started": false
+  },
+  "thermal_qualification": {
+    "status": "RUNNING_ON_M5",
+    "ac_power": true,
+    "local_timeout_s": 1800
   }
 }

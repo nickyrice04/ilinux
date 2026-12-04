@@ -1,5 +1,12 @@
 # Progress Log
 
+### M1 — v9 Wi-Fi measured and thermal run started, December 3
+
+The Wi-Fi single-stream paths reached 112.71 Mbps receive and 139.27 Mbps
+transmit. The v9 thermal qualification started on AC. Speaker playback
+was held at the guard.
+Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 GPU report and time display, December 3
 
 V9 offscreen GPU testing reached 15,090 GFLOP/s at the safe CPU ceiling
