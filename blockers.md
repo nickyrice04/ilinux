@@ -2,8 +2,8 @@
 
 ### M1 — v9 camera preview confirmed, December 3
 
-Camera streaming works. Noise remains and the sensor tuning readback is
-open. A matched-light comparison has yet to run.
+Camera streaming works and the post-stream tuning row reported OK. Noise
+remains. A matched-light comparison has yet to run.
 Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
 
 ### M1 — v9 wired headphone playback passed, December 3

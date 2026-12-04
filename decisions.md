@@ -2,8 +2,8 @@
 
 ### M1 — v9 camera preview confirmed, December 3
 
-Record camera capture as passed and keep noise and tuning open. Use the
-post-stream hardware report for the tuning result.
+Record camera capture and the post-stream tuning check as passed. Keep
+residual image noise open until a matched-light comparison.
 Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
 
 ### M1 — v9 wired headphone playback passed, December 3

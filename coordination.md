@@ -2,8 +2,8 @@
 
 ### M1 — v9 camera preview confirmed, December 3
 
-M5 remains in RAM. The camera preview is confirmed. Collect the camera
-tuning line before moving on to the remaining hardware checks.
+M5 remains in RAM. The owner confirmed the camera preview and reported
+Camera tuning OK. The GPU report is next.
 Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
 
 ### M1 — v9 wired headphone playback passed, December 3

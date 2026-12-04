@@ -210,7 +210,7 @@
       480
     ],
     "noise": "owner reports less static than v8, with some still visible",
-    "sensor_tuning_readback": "PENDING",
+    "sensor_tuning_readback": "OWNER_REPORTED_OK_AFTER_PREVIEW",
     "matched_lighting_comparison": "NOT_RUN"
   }
 }

@@ -3,7 +3,7 @@
 ### M1 — v9 camera preview confirmed, December 3
 
 The owner confirmed the v9 camera preview works at 640 × 480, with less
-static than v8. The post-stream camera tuning line remains pending.
+static than v8. The owner reported Camera tuning OK after streaming.
 Evidence: native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
 
 ### M1 — v9 wired headphone playback passed, December 3
