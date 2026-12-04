@@ -1,5 +1,12 @@
 # Coordination: agents working in this workspace
 
+### M1 — v9 SSD performance measured, December 3
+
+M5 remains in the installed v9 session. The SSD benchmark summary is
+recorded. The next installed-system check is home-file persistence after
+a fresh, separately cued USB-assisted boot.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 first SSD boot verified, December 3
 
 M5 is running Omarchy from its installed btrfs root. Continue with the

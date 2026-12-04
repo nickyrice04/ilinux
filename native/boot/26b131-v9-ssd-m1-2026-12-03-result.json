@@ -743,8 +743,112 @@
     }
   },
   "installed_system_followup": {
-    "ssd_performance": "NOT_RUN",
+    "ssd_performance": "COMPLETED_OWNER_TERMINAL_PHOTO",
     "reboot_persistence": "NOT_RUN",
     "standalone_stage1_boot": "NOT_RUN"
+  },
+  "ssd_benchmark": {
+    "status": "COMPLETED_THREE_RUNS",
+    "evidence": "owner terminal photo showing run output and medians",
+    "profile": "installed v9 on internal btrfs SSD",
+    "macos_reference": "benchmarks/results/macos-2026-12-03-storage/reference.json",
+    "macos_reference_values_verified": true,
+    "per_write_sync_call": {
+      "linux": "fdatasync",
+      "macos": "fsync"
+    },
+    "end_of_write_worker_sync_call": {
+      "linux": "fsync",
+      "macos": "F_FULLFSYNC with fsync fallback"
+    },
+    "crash_durability_equivalence": "UNVERIFIED",
+    "linux_raw_run_logs_collected": false,
+    "medians": {
+      "storage seqwrite 8192 KiB 1t": {
+        "linux": 10.69,
+        "macos": 8.44,
+        "unit": "GB/s"
+      },
+      "storage seqread 8192 KiB 1t": {
+        "linux": 10.32,
+        "macos": 11.14,
+        "unit": "GB/s"
+      },
+      "storage seqread 8192 KiB 4t": {
+        "linux": 12.51,
+        "macos": 13.33,
+        "unit": "GB/s"
+      },
+      "storage randread 4 KiB 1t": {
+        "linux": 13368,
+        "macos": 14187,
+        "unit": "IOPS"
+      },
+      "storage randread 4 KiB 1t p50": {
+        "linux": 75.1,
+        "macos": 69.0,
+        "unit": "us"
+      },
+      "storage randread 4 KiB 8t": {
+        "linux": 102271,
+        "macos": 126724,
+        "unit": "IOPS"
+      },
+      "storage randread 4 KiB 8t p50": {
+        "linux": 77.3,
+        "macos": 62.0,
+        "unit": "us"
+      },
+      "storage randread 4 KiB 32t": {
+        "linux": 346495,
+        "macos": 246528,
+        "unit": "IOPS"
+      },
+      "storage randread 4 KiB 32t p50": {
+        "linux": 90.6,
+        "macos": 128.0,
+        "unit": "us"
+      },
+      "storage randwrite 4 KiB 1t": {
+        "linux": 34513,
+        "macos": 10505,
+        "unit": "IOPS"
+      },
+      "storage randwrite 4 KiB 1t p50": {
+        "linux": 24.3,
+        "macos": 86.0,
+        "unit": "us"
+      },
+      "storage randwrite 4 KiB 8t": {
+        "linux": 212630,
+        "macos": 42545,
+        "unit": "IOPS"
+      },
+      "storage randwrite 4 KiB 8t p50": {
+        "linux": 36.5,
+        "macos": 107.0,
+        "unit": "us"
+      },
+      "storage syncwrite 4 KiB 1t": {
+        "linux": 166,
+        "macos": 7544,
+        "unit": "IOPS"
+      },
+      "storage syncwrite 4 KiB 1t p50": {
+        "linux": 6000.6,
+        "macos": 124.0,
+        "unit": "us"
+      },
+      "storage syncwrite 4 KiB 4t": {
+        "linux": 311,
+        "macos": 25753,
+        "unit": "IOPS"
+      },
+      "storage syncwrite 4 KiB 4t p50": {
+        "linux": 12083.0,
+        "macos": 116.0,
+        "unit": "us"
+      }
+    }
   }
 }

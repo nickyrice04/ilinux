@@ -1,5 +1,12 @@
 # Progress Log
 
+### M1 — v9 SSD performance measured, December 3
+
+Recorded native SSD medians against the same M5 in macOS. Linux sequential
+writes reached 127% of macOS and reads reached 93–94%. Four-thread per-write
+sync reached 311 IOPS against 25,753 on macOS.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 first SSD boot verified, December 3
 
 The M5 console shows /dev/nvme0n1p4[/@] mounted read-write on / as btrfs.

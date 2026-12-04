@@ -1,5 +1,12 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — v9 SSD performance measured, December 3
+
+The three-run v9 SSD benchmark completed from the installed system.
+Sequential writes hit 10.69 GB/s and four-thread reads hit 12.51 GB/s.
+Per-write sync is the largest measured storage parity gap.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 first SSD boot verified, December 3
 
 The first native v9 boot from the internal SSD passed with USB assistance.

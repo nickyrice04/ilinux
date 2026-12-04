@@ -1,5 +1,12 @@
 # Blockers
 
+### M1 — v9 SSD performance measured, December 3
+
+Per-write sync reached 1.2–2.2% of macOS IOPS in this benchmark. Filesystem
+and durability semantics differ, and the cause remains open. Reboot
+persistence and a standalone Stage 1 boot remain unverified.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 first SSD boot verified, December 3
 
 The first SSD root mount is confirmed. SSD speed, persistence across a

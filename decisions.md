@@ -1,5 +1,11 @@
 # Decisions Log
 
+### M1 — v9 SSD performance measured, December 3
+
+Report throughput and latency by SSD workload. The cause of the
+per-write sync gap remains open.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 first SSD boot verified, December 3
 
 Record the first SSD boot as a USB-assisted pass based on the live root
