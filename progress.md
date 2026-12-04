@@ -1,5 +1,11 @@
 # Progress Log
 
+### M1 — v9 persistence image verified, December 3
+
+The live 3,899,697-byte image passed the verifier after the intake repair.
+The upload and copy page closed.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 persistence marker ready, December 3
 
 The M5 photo confirms the persistence marker after the home and EFI

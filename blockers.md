@@ -1,5 +1,11 @@
 # Blockers
 
+### M1 — v9 persistence image verified, December 3
+
+The persistence image passed live verification. Home-file survival still
+requires the next USB-assisted boot and an owner console check.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 persistence marker ready, December 3
 
 The first marker-session upload hit a host dependency error. The corrected

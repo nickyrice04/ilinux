@@ -1,5 +1,11 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — v9 persistence image verified, December 3
+
+M1 verified the live v9 image from the installed EFI partition. The
+persistence reboot awaits the owner's USB controller cue.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 persistence marker ready, December 3
 
 The v9 home persistence marker is ready. M1 recovered the boot-image

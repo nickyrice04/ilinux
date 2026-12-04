@@ -1,5 +1,11 @@
 # Coordination: agents working in this workspace
 
+### M1 — v9 persistence image verified, December 3
+
+The persistence image is in M1 memory. The owner can shut down Omarchy
+and select iLinux Boot Lab. The sender awaits the USB-ready cue.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 persistence marker ready, December 3
 
 M5 is still running the installed system. The marker exists. M1 is

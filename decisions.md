@@ -1,5 +1,11 @@
 # Decisions Log
 
+### M1 — v9 persistence image verified, December 3
+
+Use the verified image from the installed EFI partition for the next
+one-shot test, after the owner confirms USB controller readiness.
+Evidence in native/boot/26b131-v9-ssd-m1-2026-12-03-result.md.
+
 ### M1 — v9 persistence marker ready, December 3
 
 Verify the installed Stage 2 image in memory before the persistence boot.

@@ -855,7 +855,12 @@
     "marker": "OWNER_PHOTO_CONFIRMED_AFTER_MOUNT_GUARDS",
     "first_upload": "VERIFIER_DEPENDENCY_ERROR",
     "recovered_intake": "PINNED_ENVIRONMENT_SYNTHETIC_UPLOAD_PASS",
-    "live_image_verified": false,
-    "reboot_attempted": false
+    "live_image_verified": true,
+    "reboot_attempted": false,
+    "bytes": 3899697,
+    "m1_storage": "process memory only",
+    "upload_listener_closed": true,
+    "setup_listener_closed": true,
+    "usb_sender_armed": false
   }
 }
