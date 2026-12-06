@@ -1,0 +1,245 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: MIT
+"""/usr/local/lib/ilinux/touchid-evidence: one read-only checkpoint of what Touch ID changed.
+
+  touchid-evidence LABEL       record a checkpoint, compare it with the last one, print a verdict
+
+It reads, and never writes, the iBoot System Container; it never opens /dev/sep-bio and sends
+nothing to the Secure Enclave. A checkpoint holds:
+  - the driver's diag attributes (passive files);
+  - this boot's xART requests, from the driver's trace (xarm_trace=1, which ilinux-touchid sets):
+    shared root writes (op 0x01), session-record writes (0x06) and deletes (0x07), and the
+    guard's refusals and one-time rewrites of records Linux did not create;
+  - the guard's list of Linux's own records and its file of saved previous values;
+  - a SHA-256 for every 4 KiB block of the iBoot System Container, so the next checkpoint can say
+    which blocks changed, and whether they lie inside the gigalocker (.gl) extent.
+
+Exit status: 0 for PASS, 3 for STOP (each reason is printed), 2 when it could not run.
+The report goes to /var/lib/ilinux-touchid/evidence/ and, without any identifier, to the EFI
+partition's ilinux-logs/touchid-evidence/, where macOS can read it.
+
+Paths can be moved for tests with ILINUX_TOUCHID_ISC, _DRIVER, _STATE, _VARLIB, _EFI_LOGS,
+_KLOG_FILE (a kernel log to read instead of journalctl) and _BOOT_ID.
+"""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+
+ENV = os.environ
+ISC = Path(ENV.get("ILINUX_TOUCHID_ISC", "/dev/disk/by-partlabel/iBootSystemContainer"))
+DRIVER = Path(ENV.get("ILINUX_TOUCHID_DRIVER", "/sys/bus/platform/drivers/apple_sep"))
+STATE = Path(ENV.get("ILINUX_TOUCHID_STATE", "/var/lib/ilinux-touchid")) / "evidence"
+VARLIB = Path(ENV.get("ILINUX_TOUCHID_VARLIB", "/var/lib"))
+EFI_LOGS = Path(ENV.get("ILINUX_TOUCHID_EFI_LOGS", "/boot/efi/ilinux-logs")) / "touchid-evidence"
+BLOCK = 4096
+SLOT = 0x9000          # one gigalocker slot (community analysis of AppleSEPManager)
+GL_DEFAULT = 6 << 20   # the .gl extent's size on the Macs the community inspected
+DIAG = ("profile", "attach", "keystore", "keybag", "sensor", "sensor_attach", "touchid", "restore",
+        "matching", "xart", "xart_guard", "xart_guard_list", "xart_guard_refusals", "xarm_failures")
+OPS = {"00": "root_read", "01": "root_write", "05": "session_read", "06": "session_write",
+       "07": "session_delete"}
+COUNTED = ("root_write", "session_write", "session_delete", "root_read", "session_read", "other_op",
+           "failed_replies", "guard_refused", "guard_allowed_rewrite", "restored")
+LABEL = re.compile(r"[a-z0-9][a-z0-9-]{0,39}")
+
+
+def diag():
+    """The first bound device's diag attributes, or {} when the driver is not bound."""
+    for device in sorted(DRIVER.glob("*/diag")):
+        values = {}
+        for name in DIAG:
+            try:
+                values[name] = (device / name).read_text().strip()
+            except OSError:
+                values[name] = "-"
+        return values
+    return {}
+
+
+def kernel_log():
+    if "ILINUX_TOUCHID_KLOG_FILE" in ENV:
+        return Path(ENV["ILINUX_TOUCHID_KLOG_FILE"]).read_text(errors="replace")
+    done = subprocess.run(["journalctl", "-k", "-b", "--no-pager", "-o", "short-monotonic"],
+                          capture_output=True, text=True, errors="replace", timeout=60)
+    return done.stdout
+
+
+def log_facts(text):
+    """Counts of this boot's xART requests and guard decisions, and the store's layout."""
+    counts = dict.fromkeys(COUNTED, 0)
+    facts = {"counts": counts, "gl_base": None, "gl_slots": None, "max_revision": None,
+             "guard_level": None, "records_at_probe": None, "linux_records_at_probe": None}
+    for line in text.splitlines():
+        if "xarm: op 0x" in line:
+            m = re.search(r"xarm: op 0x([0-9a-fA-F]{2}) request_len \d+ reply_status 0x([0-9a-fA-F]{2})", line)
+            if m:
+                counts[OPS.get(m[1].lower(), "other_op")] += 1
+                if m[2] != "00":
+                    counts["failed_replies"] += 1
+        elif "xART guard: refused to" in line or "refusing to write" in line or "refusing it" in line:
+            counts["guard_refused"] += 1
+        elif "xART guard: allowed one rewrite of kind-" in line:
+            counts["guard_allowed_rewrite"] += 1
+        elif "Touch ID: restored" in line:
+            counts["restored"] += 1
+        m = re.search(r"APFS-resolved \.gl extent \(base 0x([0-9a-fA-F]+)\)", line)
+        if m:
+            facts["gl_base"] = int(m[1], 16)
+        m = re.search(r"(\d+) slots, (\d+) live records, max revision (\d+)", line)
+        if m:
+            facts["gl_slots"], facts["max_revision"] = int(m[1]), int(m[3])
+        m = re.search(r"xART guard level (\d+): (\d+) session records exist, (\d+) created by Linux", line)
+        if m:
+            facts["guard_level"], facts["records_at_probe"], facts["linux_records_at_probe"] = map(int, m.groups())
+    return facts
+
+
+def host_files():
+    """The driver's files under /var/lib: size and a short digest, never their contents."""
+    found = {}
+    for path in sorted(VARLIB.glob("aurora-sep-*.bin")):
+        data = path.read_bytes()
+        found[path.name] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()[:16]}
+    return found
+
+
+def block_hashes(device):
+    """(whole SHA-256, one 32-byte digest per 4 KiB block)."""
+    whole, blocks = hashlib.sha256(), bytearray()
+    with open(device, "rb") as source:
+        while True:
+            chunk = source.read(BLOCK * 256)
+            if not chunk:
+                break
+            whole.update(chunk)
+            for at in range(0, len(chunk), BLOCK):
+                blocks += hashlib.sha256(chunk[at:at + BLOCK]).digest()
+    return whole.hexdigest(), bytes(blocks)
+
+
+def changed_blocks(before, after):
+    count = max(len(before), len(after)) // 32
+    return [i for i in range(count) if before[i * 32:(i + 1) * 32] != after[i * 32:(i + 1) * 32]]
+
+
+def previous_snapshot():
+    snapshots = sorted(STATE.glob("[0-9][0-9][0-9]-*.json"))
+    if not snapshots:
+        return None, None
+    last = snapshots[-1]
+    blocks = last.with_suffix(".blocks")
+    return json.loads(last.read_text()), (blocks.read_bytes() if blocks.exists() else None)
+
+
+def verdict(now, before, changed, extent):
+    """PASS, or STOP with every reason, for this checkpoint against the last one."""
+    reasons = []
+    d = now["diag"]
+    if d:
+        if d.get("xart_guard") not in ("1", "-"):
+            reasons.append(f"the xART guard reads {d.get('xart_guard')}, not 1")
+        if d.get("touchid") == "failed":
+            reasons.append("Touch ID failed this boot (diag touchid failed)")
+        if d.get("restore") == "unproven":
+            reasons.append("the enrolled fingerprints could not be proven (diag restore unproven)")
+        if d.get("matching") == "blocked":
+            reasons.append("a match could not save its state (diag matching blocked)")
+        for name in ("xart_guard_refusals", "xarm_failures"):
+            if d.get(name, "0") not in ("0", "-"):
+                reasons.append(f"diag {name} is {d[name]}")
+    same_boot = before is not None and before["boot_id"] == now["boot_id"]
+    base = before["log"]["counts"] if same_boot else dict.fromkeys(COUNTED, 0)
+    delta = {k: now["log"]["counts"][k] - base.get(k, 0) for k in COUNTED}
+    if delta["guard_refused"] > 0:
+        reasons.append(f"the guard refused {delta['guard_refused']} request(s)")
+    if delta["failed_replies"] > 0:
+        reasons.append(f"{delta['failed_replies']} xART request(s) failed")
+    if delta["guard_allowed_rewrite"] > 1:
+        reasons.append(f"{delta['guard_allowed_rewrite']} rewrites of records Linux did not create (at most 1 per boot is expected)")
+    outside = [b for b in changed if extent is None or not extent[0] <= b * BLOCK < extent[1]]
+    if same_boot and changed:
+        if extent is None:
+            reasons.append(f"{len(changed)} block(s) of the iBoot System Container changed, and the gigalocker's place is unknown")
+        elif outside:
+            reasons.append(f"{len(outside)} block(s) of the iBoot System Container changed outside the gigalocker")
+        if not now["diag"] and not (before and before["diag"]):
+            reasons.append("the iBoot System Container changed while the Touch ID driver was not loaded")
+    return ("STOP" if reasons else "PASS"), reasons, delta, same_boot, outside
+
+
+def extent_of(facts):
+    if facts["gl_base"] is None:
+        return None
+    size = facts["gl_slots"] * SLOT if facts["gl_slots"] else GL_DEFAULT
+    return facts["gl_base"], facts["gl_base"] + max(size, GL_DEFAULT)
+
+
+def report(now, result):
+    status, reasons, delta, same_boot, outside = result
+    lines = [f"Touch ID checkpoint {now['number']:03d} '{now['label']}' at {now['time']}: {status}"]
+    lines += [f"  STOP: {reason}" for reason in reasons]
+    d = now["diag"]
+    lines.append("  driver: " + (", ".join(f"{k} {d[k]}" for k in DIAG if k in d) if d else "not loaded"))
+    scope = "since the last checkpoint" if same_boot else "this boot so far (the last checkpoint was another boot)"
+    lines.append(f"  enclave requests {scope}: shared root writes {delta['root_write']}, "
+                 f"session-record writes {delta['session_write']}, deletes {delta['session_delete']}, "
+                 f"rewrites of records Linux did not create {delta['guard_allowed_rewrite']}, "
+                 f"refused {delta['guard_refused']}, failed {delta['failed_replies']}, "
+                 f"reads {delta['root_read'] + delta['session_read']}")
+    f = now["log"]
+    if f["guard_level"] is not None:
+        lines.append(f"  guard at probe: level {f['guard_level']}, {f['records_at_probe']} session records, "
+                     f"{f['linux_records_at_probe']} of them Linux's; gigalocker max revision {f['max_revision']}")
+    owned = now["files"].get("aurora-sep-xart-owned.bin", {}).get("bytes", 0) // 32
+    lines.append(f"  Linux's own xART records listed: {owned}; saved previous values: "
+                 f"{now['files'].get('aurora-sep-xart-policy-previous.bin', {}).get('bytes', 0)} bytes")
+    if now["changed"] is None:
+        lines.append("  iBoot System Container: first checkpoint, nothing to compare")
+    else:
+        where = f", {len(outside)} outside the gigalocker" if outside else ""
+        lines.append(f"  iBoot System Container: {len(now['changed'])} block(s) changed since the last checkpoint{where}"
+                     + ("" if same_boot else " (another boot in between: macOS's own writes count too)"))
+    return "\n".join(lines) + "\n"
+
+
+def main(argv):
+    if len(argv) != 2 or not LABEL.fullmatch(argv[1]):
+        print(__doc__.split("\n\n")[0], file=sys.stderr)
+        return 2
+    try:
+        STATE.mkdir(parents=True, exist_ok=True, mode=0o700)
+        before, before_blocks = previous_snapshot()
+        number = (before["number"] + 1) if before else 1
+        boot_id = ENV.get("ILINUX_TOUCHID_BOOT_ID") or Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+        facts = log_facts(kernel_log())
+        whole, blocks = block_hashes(ISC)
+        changed = changed_blocks(before_blocks, blocks) if before_blocks is not None else None
+        now = {"number": number, "label": argv[1], "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+               "boot_id": boot_id, "diag": diag(), "log": facts, "files": host_files(),
+               "isc_sha256": whole, "changed": changed}
+        result = verdict(now, before, changed or [], extent_of(facts))
+        now["verdict"], now["reasons"] = result[0], result[1]
+        stem = STATE / f"{number:03d}-{argv[1]}"
+        stem.with_suffix(".blocks").write_bytes(blocks)
+        stem.with_suffix(".json").write_text(json.dumps(now, indent=1, sort_keys=True) + "\n")
+        text = report(now, result)
+        stem.with_suffix(".txt").write_text(text)
+        try:
+            EFI_LOGS.mkdir(parents=True, exist_ok=True)
+            (EFI_LOGS / f"{number:03d}-{argv[1]}.txt").write_text(text)
+        except OSError as error:
+            text += f"  (could not copy the report to the EFI partition: {error})\n"
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        print(f"touchid-evidence: could not record the checkpoint: {error}", file=sys.stderr)
+        return 2
+    sys.stdout.write(text)
+    return 0 if result[0] == "PASS" else 3
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

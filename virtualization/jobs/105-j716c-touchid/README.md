@@ -73,6 +73,16 @@ space. **Run 5 passed** (`TOUCHID_KIT_CHECKS_PASSED`).
   through presets. `apply-touchid` now enables both itself (the boot unit only runs while Touch ID
   is on).
 
+### December 6: the evidence tool
+
+Runs 6 and 7 added `touchid-evidence` (the read-only checkpoints) and the trace option.
+
+- **The new check:** the tool runs under the root's Python 3.14, against a fake container and
+  kernel log. A change inside the gigalocker, with the driver bound, must pass.
+- **The on rule** is now `xart_guard=1 xarm_trace=1`.
+- **Run 6 stopped on a harness mistake.** Its second checkpoint had no bound driver, so the tool
+  correctly said STOP ("changed while the Touch ID driver was not loaded").
+
 ## What it cannot check
 
 The Secure Enclave, the sensor, the iBoot System Container and enrolment exist only on the Mac.

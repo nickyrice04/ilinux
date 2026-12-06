@@ -78,7 +78,7 @@ def main():
             shutil.copyfile(HERE / file, job / file)
         (job / 'run.sh').chmod(0o755)
         paths = kit_paths()
-        if len(paths) != 8:
+        if len(paths) != 9:
             raise RuntimeError('unexpected FILES list in apply-touchid')
         for path in paths:
             target = job / 'kit' / path

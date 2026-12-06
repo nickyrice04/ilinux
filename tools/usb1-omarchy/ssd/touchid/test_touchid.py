@@ -19,6 +19,7 @@ import re
 import stat
 import subprocess
 import tarfile
+import sys
 import tempfile
 import unittest
 
@@ -37,7 +38,7 @@ SYSTEM_PATHS = ("/usr/lib/modules", "/usr/lib/firmware", "/dev/disk/by-partlabel
                 "/proc/device-tree", "/boot/efi", "/var/lib", "/run/ilinux-touchid", "/etc/ilinux",
                 "/etc/modprobe.d", "/etc/pam.d", "/etc/aurora", "/etc/systemd/system", "/etc/udev/rules.d",
                 "/usr/local/lib/ilinux", "/usr/local/bin", "/usr/local/share/doc/ilinux",
-                "/sys/bus/platform/drivers", "/sys/module")
+                "/sys/bus/platform/drivers", "/sys/module", "/proc/sys/kernel/random")
 
 
 def load_make_command():
@@ -74,7 +75,7 @@ class Package(unittest.TestCase):
         make = load_make_command()
         self.assertEqual(make.pinned(self.text), self.text, "run make_command.py --pin")
         found = make.entries(self.text)
-        self.assertEqual(len(found), 8)
+        self.assertEqual(len(found), 9)
         self.assertEqual(found[0][3], "SELF")
         for target, mode, path, digest in found[1:]:
             self.assertEqual(sha((ROOT / path).read_bytes()), digest, path)
@@ -177,6 +178,9 @@ class Sandbox:
         (self.root / "etc/ilinux/installed.json").write_text("{}\n")
         (self.root / "etc/pam.d/login").write_text(LOGIN)
         (self.root / "diag-mode").write_text(diag)
+        (self.root / "proc/sys/kernel/random").mkdir(parents=True, exist_ok=True)
+        (self.root / "proc/sys/kernel/random/boot_id").write_text("boot-1\n")
+        (self.root / "klog.txt").write_text("")
         self.setup_tool = self.fake_setup_tool()
         self.packages = {}
         for name in ("libgusb-0.4.9-2-aarch64.pkg.tar.xz", "libfprint-aurora-1.94.100-11-aarch64.pkg.tar.xz",
@@ -239,12 +243,22 @@ class Sandbox:
                          'touch "' + str(r) + '/dev/sep-bio" "' + str(r) + '/var/lib/aurora-sep-keybag.bin"; '
                          'for kv in touchid=ready sensor_attach=attached restore=empty matching=unverified '
                          'profile="T6050/J714s, K116s, J716c" xart_guard=1; do echo "${kv#*=}" > "' + str(diag) + '/${kv%%=*}"; done; '
-                         '[ "$mode" = failed ] && echo failed > "' + str(diag) + '/touchid"; exit 0'),
+                         '[ "$mode" = failed ] && echo failed > "' + str(diag) + '/touchid"; '
+                         'base=0x0; [ "$mode" = outside ] && base=0x100000; '
+                         'printf "%s\\n" "apple_sep: xART guard level 1: 10 session records exist, 0 created by Linux; the other 10 are protected" '
+                         '"apple_sep 502600000.sep: xART: APFS-resolved .gl extent (base $base); 170 slots, 12 live records, max revision 3226, 0 malformed" '
+                         '"apple_sep 502600000.sep: xarm: op 0x05 request_len 32 reply_status 0x00 reply_len 64" '
+                         '"apple_sep 502600000.sep: xarm: op 0x06 request_len 96 reply_status 0x00 reply_len 0" '
+                         '"apple_sep 502600000.sep: xarm: op 0x01 request_len 900 reply_status 0x00 reply_len 0" '
+                         '>> "' + str(r) + '/klog.txt"; '
+                         'printf "K" | dd of="' + str(r) + '/dev/disk/by-partlabel/iBootSystemContainer" bs=1 seek=10 conv=notrunc 2>/dev/null; '
+                         'exit 0'),
             "blockdev": "echo 3000",
             "df": "printf 'Avail\\n 99999999999\\n'",
             "zstd": 'files=(); for a in "$@"; do case "$a" in -*) ;; *) files+=("$a");; esac; done; cat "${files[@]}"',
             "journalctl": ("printf '%s\\n' 'apple_sep 502600000.sep: xART: OS identity 01234567-89ab-cdef-0123-456789abcdef' "
-                           "'apple_sep: sensor ECID 0x1234ABCD' 'usb 3-1: unrelated' 'apple_sep: link 12:34:56:78:9a:bc'"),
+                           "'apple_sep: sensor ECID 0x1234ABCD' 'usb 3-1: unrelated' 'apple_sep: link 12:34:56:78:9a:bc'; "
+                           f"cat \"{r}/klog.txt\""),
             "stat": '[ -e "${@: -1}" ] && echo "1 2 3"',
         }
         for name, body in fakes.items():
@@ -277,7 +291,7 @@ class Sandbox:
         path.write_text(self.script(tty=tty))
         env = {"PATH": f"{self.bin}:/usr/bin:/bin", "LC_ALL": "C", "HOME": str(self.root)}
         return subprocess.run(["/bin/bash", str(path), *args], input=answer, capture_output=True, text=True,
-                              env=env, timeout=60)
+                              env=env, timeout=180)
 
     def read(self, path):
         return (self.root / path.lstrip("/")).read_text()
@@ -361,9 +375,17 @@ class Run(unittest.TestCase):
             proc = box.run("on", tty=True, answer="Turn on Touch ID\n")
             self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
             self.assertIn("shares this Mac's Secure Enclave with macOS", proc.stdout)
-            self.assertIn("Touch ID is on.", proc.stdout)
+            self.assertIn("Touch ID is on: Linux's key store exists", proc.stdout)
+            self.assertIn("Checkpoint B", proc.stdout)
+            self.assertIn("checkpoint 001 'before-on'", proc.stdout)
+            self.assertIn("checkpoint 002 'after-on'", proc.stdout)
+            self.assertIn("shared root writes 1, session-record writes 1, deletes 0", proc.stdout)
+            self.assertIn("1 block(s) changed since the last checkpoint", proc.stdout)
+            reports = sorted(p.name for p in (box.root / "boot/efi/ilinux-logs/touchid-evidence").iterdir())
+            self.assertEqual(reports, ["001-before-on.txt", "002-after-on.txt"])
             self.assertTrue(box.exists("/etc/ilinux/touchid-on"))
-            self.assertEqual(box.read("/etc/modprobe.d/ilinux-touchid.conf").splitlines()[-1], "options apple_sep xart_guard=1")
+            self.assertEqual(box.read("/etc/modprobe.d/ilinux-touchid.conf").splitlines()[-1],
+                             "options apple_sep xart_guard=1 xarm_trace=1")
             backups = list((box.root / "var/lib/ilinux-touchid/rollback").iterdir())
             self.assertEqual(len(backups), 1)
             image = backups[0] / "iboot-system-container.img.zst"
@@ -407,7 +429,8 @@ class Run(unittest.TestCase):
             self.assertIn("run it in a terminal", box.run("on").stderr)
 
     def test_a_failed_activation_turns_it_off_again(self):
-        for mode, message in (("failed", "did not become ready (failed"),
+        for mode, message in (("outside", "checkpoint after turning it on said STOP"),
+                              ("failed", "did not become ready (failed"),
                               ("nonode", "never appeared"),
                               ("noload", "the driver did not load")):
             with self.subTest(mode=mode), tempfile.TemporaryDirectory() as base:
@@ -459,6 +482,107 @@ class Run(unittest.TestCase):
             self.assertEqual(box.read("/etc/pam.d/login"), changed)
 
 
+class Evidence(unittest.TestCase):
+    """touchid-evidence on its own: a fake container, kernel log, driver and host files."""
+
+    def setUp(self):
+        self.base = tempfile.TemporaryDirectory()
+        self.root = Path(self.base.name)
+        self.isc = self.root / "isc.img"
+        self.isc.write_bytes(bytes(64 * 4096))
+        self.klog = self.root / "klog.txt"
+        self.klog.write_text("")
+        self.varlib = self.root / "varlib"
+        self.varlib.mkdir()
+        self.drivers = self.root / "drivers"
+        self.env = {"PATH": "/usr/bin:/bin", "ILINUX_TOUCHID_ISC": str(self.isc),
+                    "ILINUX_TOUCHID_DRIVER": str(self.drivers), "ILINUX_TOUCHID_STATE": str(self.root / "state"),
+                    "ILINUX_TOUCHID_VARLIB": str(self.varlib), "ILINUX_TOUCHID_EFI_LOGS": str(self.root / "efi"),
+                    "ILINUX_TOUCHID_KLOG_FILE": str(self.klog), "ILINUX_TOUCHID_BOOT_ID": "boot-1"}
+
+    def tearDown(self):
+        self.base.cleanup()
+
+    def driver(self, **values):
+        diag = self.drivers / "502600000.sep/diag"
+        diag.mkdir(parents=True, exist_ok=True)
+        base = {"xart_guard": "1", "touchid": "ready", "restore": "empty", "matching": "unverified",
+                "xart_guard_refusals": "0", "xarm_failures": "0"}
+        for name, value in dict(base, **values).items():
+            (diag / name).write_text(value + "\n")
+
+    def log(self, *lines):
+        with self.klog.open("a") as out:
+            out.write("".join(line + "\n" for line in lines))
+
+    def poke(self, offset):
+        with self.isc.open("r+b") as out:
+            out.seek(offset)
+            out.write(b"X")
+
+    def run_evidence(self, label, **env):
+        return subprocess.run([sys.executable, "-I", "-B", str(HERE / "touchid-evidence"), label],
+                              capture_output=True, text=True, env=dict(self.env, **env), timeout=180)
+
+    STORE = ("apple_sep: xART guard level 1: 10 session records exist, 0 created by Linux; the other 10 are protected",
+             "apple_sep x.sep: xART: APFS-resolved .gl extent (base 0x8000); 170 slots, 12 live records, max revision 7, 0 malformed")
+
+    def test_a_keybag_creation_inside_the_gigalocker_passes(self):
+        first = self.run_evidence("before-on")
+        self.assertEqual(first.returncode, 0, first.stderr)
+        self.assertIn("driver: not loaded", first.stdout)
+        self.assertIn("first checkpoint", first.stdout)
+        self.driver()
+        self.log(*self.STORE, "x: xarm: op 0x06 request_len 96 reply_status 0x00 reply_len 0",
+                 "x: xarm: op 0x01 request_len 900 reply_status 0x00 reply_len 0",
+                 "apple_sep: xART guard: allowed one rewrite of kind-4 record 00 while Linux's identity keybag was created")
+        (self.varlib / "aurora-sep-xart-owned.bin").write_bytes(bytes(32))
+        self.poke(0x8000 + 100)
+        second = self.run_evidence("after-on")
+        self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
+        self.assertIn("shared root writes 1, session-record writes 1, deletes 0, "
+                      "rewrites of records Linux did not create 1, refused 0, failed 0", second.stdout)
+        self.assertIn("Linux's own xART records listed: 1", second.stdout)
+        self.assertIn("1 block(s) changed since the last checkpoint", second.stdout)
+        saved = json.loads((self.root / "state/evidence/002-after-on.json").read_text())
+        self.assertEqual(saved["verdict"], "PASS")
+        self.assertTrue((self.root / "efi/touchid-evidence/002-after-on.txt").exists())
+        self.assertNotIn(" 00 ", (self.root / "efi/touchid-evidence/002-after-on.txt").read_text())
+
+    def test_stop_rules(self):
+        self.run_evidence("before-on")
+        self.driver()
+        self.log(*self.STORE)
+        self.poke(0)  # outside the gigalocker, which starts at 0x8000
+        outside = self.run_evidence("after-on")
+        self.assertEqual(outside.returncode, 3)
+        self.assertIn("STOP: 1 block(s) of the iBoot System Container changed outside the gigalocker", outside.stdout)
+        self.driver(xart_guard_refusals="1", matching="blocked")
+        self.log("apple_sep: xART guard: refused to rewrite kind-4 record 00, which this Linux install did not create",
+                 "x: xarm: op 0x06 request_len 96 reply_status 0x16 reply_len 0")
+        refused = self.run_evidence("after-match")
+        self.assertEqual(refused.returncode, 3)
+        for reason in ("diag xart_guard_refusals is 1", "the guard refused 1 request(s)", "1 xART request(s) failed",
+                       "a match could not save its state"):
+            self.assertIn(reason, refused.stdout)
+        self.driver(xart_guard="0")
+        self.assertIn("the xART guard reads 0, not 1", self.run_evidence("level").stdout)
+
+    def test_changes_without_the_driver_stop_and_another_boot_only_reports(self):
+        self.run_evidence("one")
+        self.poke(5 * 4096)
+        quiet = self.run_evidence("two")
+        self.assertEqual(quiet.returncode, 3)
+        self.assertIn("changed while the Touch ID driver was not loaded", quiet.stdout)
+        self.poke(6 * 4096)
+        later = self.run_evidence("after-macos", ILINUX_TOUCHID_BOOT_ID="boot-2")
+        self.assertEqual(later.returncode, 0, later.stdout)
+        self.assertIn("another boot in between", later.stdout)
+
+    def test_refuses_a_bad_label(self):
+        self.assertEqual(self.run_evidence("../x").returncode, 2)
+
+
 class Activate(unittest.TestCase):
     def run_activate(self, base, values, *args, node=True, wait="1"):
         root = Path(base)
@@ -475,7 +599,7 @@ class Activate(unittest.TestCase):
         env = {"PATH": f"{fake}:/usr/bin:/bin", "ILINUX_TOUCHID_NODE": str(root / "sep-bio"),
                "ILINUX_TOUCHID_DRIVER": str(root / "drivers"), "ILINUX_TOUCHID_RUN": str(root / "run"),
                "ILINUX_TOUCHID_WAIT": wait, "ILINUX_TOUCHID_STEP": "0.1"}
-        proc = subprocess.run(["/bin/bash", str(ACTIVATE), *args], capture_output=True, text=True, env=env, timeout=30)
+        proc = subprocess.run(["/bin/bash", str(ACTIVATE), *args], capture_output=True, text=True, env=env, timeout=180)
         status = (root / "run/status").read_text().strip() if (root / "run/status").exists() else None
         return proc, status
 

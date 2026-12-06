@@ -70,7 +70,7 @@ test "$(wc -l < "$O/signatures.txt")" = 6
 # The kit's files, each against its pin in apply-touchid, as apply-touchid's install checks them.
 grep -E '^    "/[^"|]+\|[0-7]{4}\|[^"|]+\|([0-9a-f]{64}|SELF)"$' "$K/tools/usb1-omarchy/ssd/touchid/apply-touchid" |
     tr -d '"' | sed 's/^ *//' > "$W/files"
-test "$(wc -l < "$W/files")" = 8
+test "$(wc -l < "$W/files")" = 9
 while IFS='|' read -r target mode path sum; do
     [ "$sum" = SELF ] && continue
     test "$(sha256sum "$K/$path" | cut -d' ' -f1)" = "$sum"
@@ -197,12 +197,13 @@ chroot "$R" depmod 7.3.0-1-51-ARCH
 chroot "$R" modprobe -n -v -S 7.3.0-1-51-ARCH apple_sep > "$O/modprobe-off.txt" 2>&1 || true
 grep -Eqx 'install /bin/false *' "$O/modprobe-off.txt"
 cp "$R/etc/modprobe.d/ilinux-touchid.conf" "$W/off.conf"
-printf '%s\n' '# iLinux: the owner turned Touch ID on.' 'options apple_sep xart_guard=1' > "$R/etc/modprobe.d/ilinux-touchid.conf"
+printf '%s\n' '# iLinux: the owner turned Touch ID on.' 'options apple_sep xart_guard=1 xarm_trace=1' > "$R/etc/modprobe.d/ilinux-touchid.conf"
 chroot "$R" modprobe -n -v -S 7.3.0-1-51-ARCH apple_sep > "$O/modprobe-on.txt" 2>&1
-grep -Eq '^insmod (/usr)?/lib/modules/7\.3\.0-1-51-ARCH/kernel/drivers/soc/apple/apple-sep\.ko +xart_guard=1 *$' "$O/modprobe-on.txt"
+grep -Eq '^insmod (/usr)?/lib/modules/7\.3\.0-1-51-ARCH/kernel/drivers/soc/apple/apple-sep\.ko +xart_guard=1 xarm_trace=1 *$' "$O/modprobe-on.txt"
 cp "$W/off.conf" "$R/etc/modprobe.d/ilinux-touchid.conf"
 chroot "$R" modinfo -k 7.3.0-1-51-ARCH -p apple_sep > "$O/apple-sep-parameters.txt"
 grep -q '^xart_guard:' "$O/apple-sep-parameters.txt"
+grep -q '^xarm_trace:' "$O/apple-sep-parameters.txt"
 # Nothing else in this root loads the driver.
 grep -rIl -E 'modprobe[^#]*apple[-_]sep|apple[-_]sep\.service' "$R/etc" "$R/usr/lib/systemd" "$R/usr/lib/udev" \
     "$R/usr/lib/modprobe.d" 2>/dev/null | sed "s#^$R##" | sort > "$O/driver-loaders.txt" || true
@@ -217,6 +218,27 @@ chroot "$R" python3 -I -B /usr/local/lib/ilinux/touchid/aurora-touchid-setup --h
 grep -q -- '--check' "$O/setup-help.txt"
 chroot "$R" /bin/bash -n /usr/local/bin/ilinux-touchid
 chroot "$R" /bin/bash -n /usr/local/lib/ilinux/touchid-activate
+# The evidence tool under this root's Python, on a fake container and kernel log: two
+# checkpoints, the second after a change inside the gigalocker, must both pass.
+mkdir -p "$R/tmp/evidence-check"
+head -c 1048576 /dev/zero > "$R/tmp/evidence-check/isc.img"
+: > "$R/tmp/evidence-check/klog"
+E=(/usr/bin/env ILINUX_TOUCHID_ISC=/tmp/evidence-check/isc.img ILINUX_TOUCHID_DRIVER=/tmp/evidence-check/drivers
+   ILINUX_TOUCHID_STATE=/tmp/evidence-check/state ILINUX_TOUCHID_VARLIB=/tmp/evidence-check
+   ILINUX_TOUCHID_EFI_LOGS=/tmp/evidence-check/efi ILINUX_TOUCHID_KLOG_FILE=/tmp/evidence-check/klog
+   ILINUX_TOUCHID_BOOT_ID=vm python3 -I -B /usr/local/lib/ilinux/touchid-evidence)
+chroot "$R" "${E[@]}" vm-before > "$O/evidence-check.txt" 2>&1
+printf '%s\n' 'x: xART: APFS-resolved .gl extent (base 0x8000); 170 slots, 12 live records, max revision 7, 0 malformed' \
+    'x: xarm: op 0x01 request_len 900 reply_status 0x00 reply_len 0' >> "$R/tmp/evidence-check/klog"
+mkdir -p "$R/tmp/evidence-check/drivers/x.sep/diag"
+for kv in xart_guard=1 touchid=ready restore=empty matching=unverified xart_guard_refusals=0 xarm_failures=0; do
+    printf '%s\n' "${kv#*=}" > "$R/tmp/evidence-check/drivers/x.sep/diag/${kv%%=*}"
+done
+printf X | dd of="$R/tmp/evidence-check/isc.img" bs=1 seek=40000 conv=notrunc 2> /dev/null
+chroot "$R" "${E[@]}" vm-after >> "$O/evidence-check.txt" 2>&1
+grep -q "checkpoint 002 'vm-after' at .*: PASS" "$O/evidence-check.txt"
+grep -q "shared root writes 1" "$O/evidence-check.txt"
+rm -rf "$R/tmp/evidence-check"
 grep -E '^#?require_password_after_boot' "$R/etc/aurora/touchid.conf" > "$O/rearm-setting.txt" || true
 find "$R/etc" \( -name '*.pacnew' -o -name '*.pacsave' \) | sed "s#^$R##" | sort > "$O/pacnew-files.txt"
 printf '%s\n' TOUCHID_KIT_CHECKS_PASSED

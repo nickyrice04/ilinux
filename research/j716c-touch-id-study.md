@@ -29,6 +29,28 @@ Evidence labels: **Confirmed**, **Likely**, **Hypothesis**, **Unknown**.
   and needs a DFU restore, which erases the Mac; with FileVault off, macOS resets its keychain and
   Touch ID fingerprints. We have not observed it.
 
+## Update, December 6: the procedure
+
+The owner asked for Touch ID to feel confident, with the risk managed. The procedure is in
+`native/boot/26b131-touchid-update.md`:
+- the exact write rules at guard level 1;
+- the per-step write counts the community measured;
+- read-only checkpoints that count the SEP's shared writes on this Mac;
+- controls on macOS beforehand (Time Machine, the FileVault recovery key, a DFU rehearsal with
+  the M1);
+- staged checkpoints with stop rules.
+
+What the community trackers added on December 6:
+- **One macOS check.** An M3 Max with FileVault on came through three rounds of macOS and Linux:
+  same fingerprints, Touch ID unlock and keychain all fine (omacom/linux-aurora#396).
+- **Failures, all on the Linux side and fail-closed:** omacom/linux-aurora#396 and #209, and
+  aurora-silicon/linux#1190.
+- **No report of macOS damage.**
+- **The M5 Pro evidence** is one tester and one cycle, with no macOS check.
+
+The procedure recommends the next sitting, as its last item, once the standalone boot works and
+the controls pass.
+
 ## Answer
 
 **Leave Touch ID off on the J716c.**
