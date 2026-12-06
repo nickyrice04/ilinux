@@ -1,5 +1,11 @@
 # Progress Log
 
+### M1 — v9.1 sitting SSD image verified, December 5
+
+The live EFI image passed the pinned Stage 2 and configuration checks.
+The intake listener closed and the sender remains disarmed.
+Handoff in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 sitting preflight, December 5
 
 M1 fast-forwarded to b4fa237. The v9.1 suite passed eight methods with

@@ -1,5 +1,11 @@
 # Decisions Log
 
+### M1 — v9.1 sitting SSD image verified, December 5
+
+Use the now-verified installed Stage 2 for the first USB-assisted boot
+of the v9.1 sitting. Keep the post-update send tied to its own cue.
+Handoff in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 sitting preflight, December 5
 
 Use the installed Stage 2 for both USB-assisted boots during the v9.1

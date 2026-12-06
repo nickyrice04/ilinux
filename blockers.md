@@ -1,5 +1,11 @@
 # Blockers
 
+### M1 — v9.1 sitting SSD image verified, December 5
+
+The image intake is complete. The first boot still requires the
+controller-ready cue from the new selection of iLinux Boot Lab.
+Handoff in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 sitting preflight, December 5
 
 The v9.1 sitting needs a live verified Stage 2 image from the installed

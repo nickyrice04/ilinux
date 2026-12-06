@@ -1,5 +1,11 @@
 # Coordination: agents working in this workspace
 
+### M1 — v9.1 sitting SSD image verified, December 5
+
+The 3,899,697-byte installed SSD image is in M1 memory. The owner can
+select iLinux Boot Lab. M1 sends once after the controller-ready cue.
+Handoff in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 sitting preflight, December 5
 
 M1 owns the two USB sends for the v9.1 sitting. The owner reported USB

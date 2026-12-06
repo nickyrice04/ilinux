@@ -1,5 +1,11 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — v9.1 sitting SSD image verified, December 5
+
+M1 accepted and verified the installed SSD boot image from Macintosh
+HD. The first v9.1 sitting send awaits the owner's fresh USB-ready cue.
+Handoff in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 sitting preflight, December 5
 
 M1 pulled the December 5 handoff and verified the v9.1 and sleep command
