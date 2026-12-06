@@ -1,5 +1,11 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — v9.1 update applied, December 5
+
+The owner reported the v9.1 installer success line. M1 still holds the
+verified SSD image for the first boot using the updated device tree.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — initial v9.1 sitting SSD handoff confirmed, December 5
 
 The first v9.1 sitting USB transfer passed full readback and the M5

@@ -1,5 +1,10 @@
 # Blockers
 
+### M1 — v9.1 update applied, December 5
+
+The v9.1 update applied. Runtime checks await the post-update boot.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — initial v9.1 sitting SSD handoff confirmed, December 5
 
 The initial USB transfer is confirmed. The v9.1 update and next boot

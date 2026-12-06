@@ -1,5 +1,11 @@
 # Decisions Log
 
+### M1 — v9.1 update applied, December 5
+
+Proceed on the post-update controller-ready cue, then confirm the new
+display, USB, sleep readiness and speaker preflight.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — initial v9.1 sitting SSD handoff confirmed, December 5
 
 Send the retained Stage 2 at the separate post-update controller cue.

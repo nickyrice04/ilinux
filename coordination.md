@@ -1,5 +1,11 @@
 # Coordination: agents working in this workspace
 
+### M1 — v9.1 update applied, December 5
+
+The v9.1 update command completed on installed Omarchy. The owner can
+shut down and select iLinux Boot Lab. M1 awaits the post-update USB cue.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — initial v9.1 sitting SSD handoff confirmed, December 5
 
 M1 consumed the initial sender receipt and retains the verified image

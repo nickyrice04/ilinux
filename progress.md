@@ -1,5 +1,11 @@
 # Progress Log
 
+### M1 — v9.1 update applied, December 5
+
+V9.1 update completion is owner-confirmed. The image for the post-update
+USB-assisted boot remains verified and in M1 memory.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — initial v9.1 sitting SSD handoff confirmed, December 5
 
 Initial USB Stage 2 handoff returned at 1.349 seconds. The sender exited
