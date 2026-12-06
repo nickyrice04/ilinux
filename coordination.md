@@ -1,5 +1,11 @@
 # Coordination: agents working in this workspace
 
+### M1 — v9.1 speaker ladder stopped at owner's loudness limit, December 5
+
+The guarded speaker sitting is closed at the owner's stop. The third
+level is the owner's upper listening bound. Temporary SSH is closed.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 quiet and cutout speaker stages passed, December 5
 
 M1 retains temporary SSH. After the cutout the supervisor returned muted.

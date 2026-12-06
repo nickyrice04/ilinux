@@ -1,5 +1,11 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — v9.1 speaker ladder stopped at owner's loudness limit, December 5
+
+The owner stopped the speaker ladder at its third level because it was
+too loud and heard no crackling. The speakers are locked again.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 quiet and cutout speaker stages passed, December 5
 
 The v9.1 quiet and cutout speaker stages passed. The owner heard clean

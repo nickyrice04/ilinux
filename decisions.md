@@ -1,5 +1,11 @@
 # Decisions Log
 
+### M1 — v9.1 speaker ladder stopped at owner's loudness limit, December 5
+
+Respect the owner's loudness limit. A future listening scale or user
+volume cap needs calibration with ordinary audio on this M5.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 quiet and cutout speaker stages passed, December 5
 
 Use the already-qualified quiet and cutout results to gate the standard

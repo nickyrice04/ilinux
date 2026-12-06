@@ -1,5 +1,12 @@
 # Progress Log
 
+### M1 — v9.1 speaker ladder stopped at owner's loudness limit, December 5
+
+The first two ladder levels completed. The owner stopped during −20
+dBFS. All ten speaker units were remasked and the kernel refused the
+raw silence check.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 quiet and cutout speaker stages passed, December 5
 
 The quiet lease released about five seconds after playback. The cutout

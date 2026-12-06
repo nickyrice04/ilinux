@@ -1,5 +1,12 @@
 # Blockers
 
+### M1 — v9.1 speaker ladder stopped at owner's loudness limit, December 5
+
+The louder fourth level and ordinary playback remain unqualified.
+The owner wants future listening checks capped at or below the third
+level, with a lower practical target.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 quiet and cutout speaker stages passed, December 5
 
 The quiet and cutout stages passed. The four-step ladder remains pending
