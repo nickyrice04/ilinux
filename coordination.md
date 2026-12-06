@@ -1,5 +1,38 @@
 # Coordination: agents working in this workspace
 
+### M1 — macOS speaker reference for M5, December 5
+
+The owner reported clean-sounding built-in speakers in macOS and may
+continue the voicing investigation with the M5 agent. Omarchy playback
+ended locked and temporary SSH is closed. The low shelf was tested in
+isolated PipeWire with zero hardware devices.
+Evidence in native/boot/26b131-v9.1-update.md.
+
+### M1 — v9.1 gain rollback after reported rattle, December 5
+
+The restored −15 dB profile remains active at 65% after a passing silent
+stream. The owner can compare the same clip. Temporary SSH is still timed.
+Evidence in native/boot/26b131-v9.1-update.md.
+
+### M1 — v9.1 speaker gain comparison, December 5
+
+The owner requested a further increase. M1 verified the revised live
+graph and left ordinary playback enabled at 80%. Temporary SSH remains
+available within its original time limit for feedback on the adjustment.
+Evidence in native/boot/26b131-v9.1-update.md.
+
+### M1 — v9.1 live capped trial, December 5
+
+The capped desktop profile runs under its independent watcher on the M5.
+Temporary SSH is closed. The runtime profile ends at reboot.
+Evidence in native/boot/26b131-v9.1-update.md.
+
+### M1 — v9.1 proposed playback cap measured in isolation, December 5
+
+M1 verified the preview against the generated J716 graph and benchmarked
+its six limiter stages in a separate PipeWire instance. The active seat
+graph was untouched. Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 speaker ladder stopped at owner's loudness limit, December 5
 
 The guarded speaker sitting is closed at the owner's stop. The third

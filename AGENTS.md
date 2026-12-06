@@ -1,5 +1,46 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — M5 speakers sound fine in macOS, December 5
+
+The owner reported that the built-in speakers sound fine in macOS. The
+bass rattle persisted in Omarchy at 65% after gain rollback. Omarchy
+playback ended locked and temporary SSH is closed.
+Evidence in native/boot/26b131-v9.1-update.md.
+
+### M1 — v9.1 gain rollback after reported rattle, December 5
+
+The owner reported excess bass and near-rattle at −12 dB program gain.
+M1 restored −15 dB with the −24 dBFS cap. The live output passed a silent
+stream check and remains active at 65% for the owner's comparison.
+Evidence in native/boot/26b131-v9.1-update.md.
+
+### M1 — v9.1 revised program gain, December 5
+
+Normal playback is enabled this boot with −12 dB program gain and the
+same −24 dBFS ceiling. The protected ordinary path passed a silent stream
+check. Temporary SSH remains limited by its timer.
+Evidence in native/boot/26b131-v9.1-update.md.
+
+### M1 — v9.1 live capped normal speaker trial, December 5
+
+Normal YouTube playback works with a boot-local −24 dBFS pre-protection
+cap and −15 dB program gain. The watcher remains active independently
+of SSH, which is closed. Reboot ends the runtime profile.
+
+On the owner's listening cue, the capped desktop graph carried a stream
+at 30% with valid protection telemetry. Listening feedback is pending.
+
+The M5 loaded the −24 dBFS cap in the protected desktop graph. Silent
+checks passed, and the listening window timed out while muted. The
+speaker lock and stock generator were restored. Await the listening cue.
+Evidence in native/boot/26b131-v9.1-update.md.
+
+### M1 — v9.1 proposed playback cap measured in isolation, December 5
+
+The M5's six-lane PipeWire test measured −24 dBFS peak without hardware
+output. The preview accepts the native J716 graph. Live capped playback
+and listening remain pending. Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 speaker ladder stopped at owner's loudness limit, December 5
 
 The owner stopped the speaker ladder at its third level because it was

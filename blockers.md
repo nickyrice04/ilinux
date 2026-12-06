@@ -1,5 +1,38 @@
 # Blockers
 
+### M1 — Omarchy speaker tone remains open, December 5
+
+The owner reports normal sound in macOS. Matched-level listening and
+measurements of Omarchy's voicing and limiting remain open. The source of
+the Omarchy bass rattle is unknown.
+Evidence in native/boot/26b131-v9.1-update.md.
+
+### M1 — v9.1 rattle follow-up, December 5
+
+The restored −15 dB profile awaits the owner's same-clip comparison.
+The physical or signal cause of the reported rattle remains unknown.
+Evidence in native/boot/26b131-v9.1-update.md.
+
+### M1 — v9.1 additional speaker gain, December 5
+
+The live −12 dB gain profile passed a protected desktop stream check.
+Subjective loudness and persistence after reboot remain open.
+Evidence in native/boot/26b131-v9.1-update.md.
+
+### M1 — v9.1 capped normal audio works this boot, December 5
+
+The owner heard YouTube and requested gain adjustments. The final
+adjustment passed the live protection check at 100%. Separate comfort
+feedback for that adjustment and persistence across reboot remain open.
+Evidence in native/boot/26b131-v9.1-update.md.
+
+### M1 — v9.1 capped playback qualification, December 5
+
+The installed `on` command still requires the full standard ladder.
+The capped preview needs a live graph path and its own qualification,
+including restart refusal and an ordinary-media listening check.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 speaker ladder stopped at owner's loudness limit, December 5
 
 The louder fourth level and ordinary playback remain unqualified.

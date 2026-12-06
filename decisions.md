@@ -1,5 +1,51 @@
 # Decisions Log
 
+### M1 — macOS speaker comparison recorded, December 5
+
+Use the owner's macOS listening result as the reference for further
+matched-level playback work. Check voicing, volume mapping and limiting
+with the protection path in use before deciding whether to change a driver.
+Evidence in native/boot/26b131-v9.1-update.md.
+
+### M1 — v9.1 macOS comparison before further tuning, December 5
+
+The owner chose to listen to the same bass-heavy passage in macOS before
+trying the low-shelf preview on the M5 speakers. Lock Omarchy playback
+while the cause remains unknown.
+Evidence in native/boot/26b131-v9.1-update.md.
+
+### M1 — v9.1 gain rollback after reported rattle, December 5
+
+Restore −15 dB program gain after the report at −12 dB. Use 65% for the
+same-clip comparison, with the existing −24 dBFS digital cap.
+Evidence in native/boot/26b131-v9.1-update.md.
+
+### M1 — v9.1 revised program gain, December 5
+
+The owner's latest request moves the program gain to −12 dB. Keep the
+independently measured −24 dBFS digital peak cap. The watchdog stays
+active after a passing silent stream with the browser paused.
+Evidence in native/boot/26b131-v9.1-update.md.
+
+### M1 — v9.1 capped playback trial, December 5
+
+When preparation already publishes a passing graph, the capped watcher
+loads it through the vendor's session restart before the switch check.
+Playback gain can be increased independently of the −24 dBFS clamp.
+The enabled boot-local profile uses −15 dB program gain after listener
+feedback. The independent watcher stays active after SSH closes.
+
+Use the J716 cap for this boot with a separate telemetry watcher and
+listening confirmation. This uses the existing silent checks and leaves
+the previous ladder evidence intact. Evidence in native/boot/26b131-v9.1-update.md.
+
+### M1 — v9.1 proposed playback cap, December 5
+
+Place the proposed sample ceiling on all six program inputs of the
+protection plugin, leaving the amplifier calibration and sense routes in
+place. Use −24 dBFS peak as the first digital value to qualify with the
+owner. Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 speaker ladder stopped at owner's loudness limit, December 5
 
 Respect the owner's loudness limit. A future listening scale or user

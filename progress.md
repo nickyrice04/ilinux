@@ -1,5 +1,57 @@
 # Progress Log
 
+### M1 — M5 speakers sound fine in macOS, December 5
+
+The owner reported normal sound from the M5's built-in speakers in macOS.
+The existing findings record the Omarchy listening results, protection
+measurements, isolated bass trim and remaining sound comparison.
+Evidence in native/boot/26b131-v9.1-update.md.
+
+### M1 — v9.1 rattle persisted at 65%, December 5
+
+The owner heard the rattle primarily in bass-heavy sections after rollback.
+M1 verified the lock and no amplifier fault. Isolated PipeWire measured
+the diagnostic shelf at −5.52 dB at 80 Hz with the same digital peak cap.
+The owner chose a macOS comparison before another Linux listening check.
+Evidence in native/boot/26b131-v9.1-update.md.
+
+### M1 — v9.1 gain rollback after reported rattle, December 5
+
+The −12 dB profile sounded bass-heavy and nearly rattled to the owner.
+M1 stopped it, restored the −15 dB profile at 65% and verified the
+−24 dBFS peak cap in the live graph. Amplifier fault controls were clear.
+The restored stream acquired the protection lease with health mask zero.
+Evidence in native/boot/26b131-v9.1-update.md.
+
+### M1 — v9.1 additional speaker gain, December 5
+
+M1 verified a further 3 dB of program gain. The isolated test and live
+graph retained the same −24 dBFS peak limit. The comparison began at 80%.
+The revised profile passed a bounded silent stream through the desktop
+speaker output and remains enabled for this boot.
+Evidence in native/boot/26b131-v9.1-update.md.
+
+### M1 — v9.1 capped normal speaker trial, December 5
+
+After the owner's cue, the default capped path carried ordinary desktop
+audio at 30%, with a valid lease and protection health mask zero.
+The owner heard YouTube and wanted more gain at 100%. M1 re-tested and
+loaded 6 dB more gain with the same −24 dBFS peak ceiling. The owner
+requested a small further increase, so M1 re-tested and loaded 3 dB more.
+YouTube at 100% passed the lease and health checks with that setting.
+Normal playback was left enabled this boot, at the observed 75% slider.
+
+The protected PipeWire path reported −24 dBFS at the default output.
+Preparation, silent wiring and muted startup passed. The timed-out
+window reverted the graph and verified the lock. No audible playback ran.
+Evidence in native/boot/26b131-v9.1-update.md.
+
+### M1 — v9.1 proposed playback cap measured in isolation, December 5
+
+The preview accepted the M5's generated J716 protection graph. Isolated
+PipeWire 1.6.11 measured −24 dBFS peak across six capped program lanes.
+The amplifiers remained muted. Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 speaker ladder stopped at owner's loudness limit, December 5
 
 The first two ladder levels completed. The owner stopped during −20
