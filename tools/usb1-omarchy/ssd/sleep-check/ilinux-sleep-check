@@ -1,0 +1,587 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Read-only sleep check of the system installed on the SSD: step 1 of
+native/power/j716c-suspend-plan.md.
+
+Run it on that system through the one-paste line in command.txt (it downloads this file from a
+pinned commit and checks its SHA-256), or as:
+  sudo python3 -I -B ilinux-sleep-check
+
+It reads what the kernel, the loader, the device tree and the desktop offer for suspend and lid
+sleep, prints a summary, and saves the full report to the account's home and to the EFI partition
+(ilinux-logs/), where macOS can read it. It changes nothing: it never writes under /sys or /proc,
+starts no sleep, loads no module and changes no setting. Its only writes are its two new report
+folders. Partition and file-system IDs, MAC addresses, serial numbers and the host name are
+blanked; the report is still private: summarize it, never commit it.
+"""
+import argparse
+import hashlib
+import json
+import os
+import pwd
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ACCOUNT = "omarchy"
+EFI = "/boot/efi"
+TREE = "aurora/v9/t6050-j716c.dtb"
+TREES = {
+    "07da659cc8320b5598cc10ca5164905d4c02a00ff8b1fbeb1eb410d00372f8b1": "v9",
+    "b138bbd6741a481a63c1c8275e82118d583ec35489ff78787e0f08b4335a6805": "v9.1",
+}
+# Never read, not even by a glob: per-unit data, the boot loader's log partition and the speaker
+# system's private state.
+FORBIDDEN = ("/proc/device-tree/serial-number", "/sys/firmware/devicetree/base/serial-number",
+             "/proc/mtd", "/dev/mtd", "/var/lib/aurora-speaker-upgrade", "/var/lib/speakerguardd",
+             "/etc/speakerguardd", "serial_number")
+POWER_FILES = ("state", "mem_sleep", "disk", "pm_test", "pm_async", "pm_print_times",
+               "pm_debug_messages", "sync_on_suspend", "pm_freeze_timeout", "pm_wakeup_irq")
+SUPPLY_FIELDS = ("type", "status", "online", "capacity", "capacity_level", "energy_now",
+                 "energy_full", "energy_full_design", "charge_now", "charge_full",
+                 "charge_full_design", "power_now", "current_now", "voltage_now")
+LOGIND = ("HandleLidSwitch", "HandleLidSwitchExternalPower", "HandleLidSwitchDocked",
+          "HandlePowerKey", "HandleSuspendKey", "LidClosed", "Docked")
+SLEEP_UNITS = ("sleep.target", "suspend.target", "hibernate.target", "hybrid-sleep.target",
+               "suspend-then-hibernate.target")
+CMDLINE_KEEP = re.compile(r"(apple_sleep|macsmc_input|mem_sleep_default|no_console_suspend|"
+                          r"initcall_debug|pm_debug_messages|cpuidle|idle|nohlt|j716c)[.=]")
+LOG_KEEP = re.compile(r"apple-sleep|apple_sleep|s2idle|suspend|resum|S2R|deep sleep|T6050 sleep|"
+                      r"PCIe-C|macsmc|\blid\b|wakeup|PM: |CPU: All CPU|started at EL|ctxr|aurora|"
+                      r"\brtc|watchdog|pstore|ramoops", re.I)
+LOG_KEY = re.compile(r"profile's \d+ CPUs|deep sleep|S2R mailbox|s2r-mailbox|untested SoC", re.I)
+LOG_LINES = 400
+SW_LID, KEY_POWER = 0, 116
+SMC_INPUT = "Apple SMC power/lid events"
+
+
+def blank(text):
+    """Partition and file-system IDs, MAC addresses and serial numbers out, as apply-update does."""
+    text = re.sub(r"PARTUUID=[0-9A-Fa-f-]+", "PARTUUID=<id>", text)
+    text = re.sub(r"[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}", "<id>", text)
+    text = re.sub(r"([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}", "<mac>", text)
+    text = re.sub(r"(SerialNumber|[Ss]erial [Nn]umber|serial-number|serial_number)[:=]? *[^ ,;\n]+",
+                  r"\1 <serial>", text)
+    return re.sub(r"(Uniq=)\S+", r"\1<id>", text)
+
+
+class System:
+    """Reads under ROOT (/ on the Mac, a fixture in the tests) and runs read-only commands."""
+
+    def __init__(self, root="/", kernel_log=None, commands=None):
+        self.root = Path(root)
+        self.kernel_log = kernel_log
+        self.commands = commands  # None: run them; a dict: their outputs, for the tests
+
+    def path(self, name):
+        name = str(name)
+        if any(bad in name for bad in FORBIDDEN):
+            raise PermissionError(f"{name} is never read")
+        return self.root / name.lstrip("/")
+
+    def read(self, name, limit=1 << 16):
+        try:
+            with open(self.path(name), "rb") as handle:
+                return handle.read(limit)
+        except OSError:
+            return None
+
+    def text(self, name, default=None):
+        data = self.read(name)
+        if data is None:
+            return default
+        return data.decode("utf-8", "replace").replace("\0", " ").strip()
+
+    def exists(self, name):
+        return self.path(name).exists()
+
+    def listdir(self, name):
+        try:
+            return sorted(n for n in os.listdir(self.path(name)) if not any(b in n for b in FORBIDDEN))
+        except OSError:
+            return []
+
+    def glob(self, pattern):
+        found = []
+        for match in self.root.glob(pattern.lstrip("/")):
+            name = "/" + str(match.relative_to(self.root))
+            if not any(bad in name for bad in FORBIDDEN):
+                found.append(name)
+        return sorted(found)
+
+    def link(self, name):
+        try:
+            return os.readlink(self.path(name))
+        except OSError:
+            return None
+
+    def mode(self, name):
+        try:
+            return self.path(name).stat().st_mode & 0o777
+        except OSError:
+            return None
+
+    def run(self, key, argv, timeout=15):
+        if self.commands is not None:
+            return self.commands.get(key)
+        try:
+            done = subprocess.run(argv, capture_output=True, text=True, timeout=timeout, check=False,
+                                  env={"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "LC_ALL": "C"})
+        except (OSError, subprocess.SubprocessError):
+            return None
+        return done.stdout or None
+
+
+def last(path):
+    return path.rstrip("/").rsplit("/", 1)[-1] if path else None
+
+
+def account_home(system):
+    if system.root != Path("/"):
+        return f"/home/{ACCOUNT}"
+    try:
+        return pwd.getpwnam(ACCOUNT).pw_dir
+    except KeyError:
+        return None
+
+
+def parse_input_devices(text):
+    devices = []
+    for chunk in text.strip().split("\n\n"):
+        device = {}
+        for line in chunk.splitlines():
+            if line.startswith("N: Name="):
+                device["name"] = line[len("N: Name="):].strip().strip('"')
+            elif line.startswith("H: Handlers="):
+                device["handlers"] = line[len("H: Handlers="):].split()
+            elif line.startswith("S: Sysfs="):
+                device["sysfs"] = line[len("S: Sysfs="):].strip()
+            elif line.startswith("B: "):
+                key, _, value = line[3:].partition("=")
+                device[key] = value.split()
+        if device:
+            devices.append(device)
+    return devices
+
+
+def has_bit(words, bit):
+    """An /proc/bus/input/devices bitmap: hex longs (64 bits here), most significant first."""
+    if not words:
+        return False
+    words = list(reversed(words))
+    index, offset = divmod(bit, 64)
+    return index < len(words) and (int(words[index], 16) >> offset) & 1 == 1
+
+
+# Each section returns (facts, report lines).
+
+def section_system(system):
+    tree = system.read(f"{EFI}/{TREE}", limit=1 << 20)
+    facts = {
+        "kernel": system.text("/proc/sys/kernel/osrelease"),
+        "machine": system.text("/proc/device-tree/compatible"),
+        "installed_on_ssd": system.exists("/etc/ilinux/installed.json"),
+        "update_v9_1_record": system.exists("/etc/ilinux/update-v9.1.json"),
+        "tree": TREES.get(hashlib.sha256(tree).hexdigest(), "another tree") if tree else "not found",
+        "cpus_online": system.text("/sys/devices/system/cpu/online"),
+        "root_is_btrfs": None,
+    }
+    for line in (system.text("/proc/self/mounts", "") or "").splitlines():
+        parts = line.split()
+        if len(parts) > 2 and parts[1] == "/":
+            facts["root_is_btrfs"] = parts[2] == "btrfs"
+    return facts, [f"{key}: {value}" for key, value in facts.items()]
+
+
+def section_power(system):
+    facts = {name: system.text(f"/sys/power/{name}") for name in POWER_FILES}
+    stats = {name: system.text(f"/sys/power/suspend_stats/{name}")
+             for name in system.listdir("/sys/power/suspend_stats")}
+    lines = [f"{key}: {value}" for key, value in facts.items() if value is not None]
+    lines += [f"suspend_stats/{key}: {value}" for key, value in stats.items()]
+    facts["suspend_stats"] = stats
+    return facts, lines
+
+
+def section_loader(system):
+    base = "/proc/device-tree/chosen"
+    names = [n for n in system.listdir(base) if n.startswith(("aurora,", "aura,"))]
+    facts = {
+        "properties": names,
+        "s2r_mailbox": "aurora,s2r-mailbox" in names,
+        "s2r_unavailable": system.text(f"{base}/aurora,s2r-unavailable")
+        if "aurora,s2r-unavailable" in names else None,
+        "exec_window": "aurora,ctxr-exec-window" in names,
+    }
+    lines = ["loader properties in /chosen (names only): " + (", ".join(names) or "none")]
+    if facts["s2r_unavailable"] is not None:
+        lines.append(f"aurora,s2r-unavailable: {facts['s2r_unavailable']}")
+    tokens = (system.text("/proc/cmdline") or "").split()
+    kept = [t for t in tokens if CMDLINE_KEEP.match(t)]
+    facts["cmdline_sleep_args"] = kept
+    lines.append(f"sleep-related boot arguments: {' '.join(kept) or 'none'} "
+                 f"({len(tokens) - len(kept)} others not shown)")
+    return facts, lines
+
+
+def section_sleep_driver(system):
+    lines = []
+    nodes = system.glob("/proc/device-tree/sleep-controller@*")
+    for node in nodes:
+        lines.append(f"tree node {last(node)}: {system.text(f'{node}/compatible', '-')}; "
+                     f"status {system.text(f'{node}/status', 'okay')}")
+    drivers = {}
+    for driver in system.glob("/sys/bus/platform/drivers/*"):
+        if "sleep" in last(driver):
+            drivers[last(driver)] = [n for n in system.listdir(driver) if n not in
+                                     ("bind", "unbind", "uevent", "module", "new_id", "remove_id")]
+    for name, bound in drivers.items():
+        lines.append(f"driver {name}: {', '.join(bound) or 'bound to nothing'}")
+    params = {}
+    for module in ("apple_sleep", "macsmc_input"):
+        base = f"/sys/module/{module}/parameters"
+        for name in system.listdir(base):
+            mode = system.mode(f"{base}/{name}") or 0
+            params[f"{module}.{name}"] = {"value": system.text(f"{base}/{name}", "(not readable)"),
+                                          "writable": bool(mode & 0o200)}
+    for name, info in params.items():
+        lines.append(f"{name} = {info['value']}{'  (writable at runtime)' if info['writable'] else ''}")
+    facts = {"tree_nodes": [last(n) for n in nodes], "drivers": drivers, "params": params}
+    if not params:
+        lines.append("no apple_sleep or macsmc_input parameters exposed")
+    return facts, lines
+
+
+def section_kernel_log(system):
+    if system.kernel_log:
+        text = Path(system.kernel_log).read_text(encoding="utf-8", errors="replace")
+    else:
+        text = (system.run("kernel-log", ["journalctl", "-k", "-b", "--no-pager", "-o", "short-monotonic"])
+                or system.run("dmesg", ["dmesg"]) or "")
+    # Keep the time stamp, drop the host name journalctl puts before "kernel:".
+    all_lines = [re.sub(r"^(\[\s*[\d.]+\]) \S+ kernel: ", r"\1 ", line) for line in text.splitlines()]
+    kept = [line for line in all_lines if LOG_KEEP.search(line)]
+    boot_el = None
+    for line in all_lines:
+        match = re.search(r"started at (EL\d)", line)
+        if match:
+            boot_el = match.group(1)
+    key = [re.sub(r"^\[\s*[\d.]+\]\s*", "", line) for line in kept if LOG_KEY.search(line)]
+    facts = {"read": bool(all_lines), "boot_el": boot_el, "key_lines": key[:8], "kept": len(kept)}
+    if len(kept) > LOG_LINES:
+        kept = kept[:LOG_LINES // 2] + [f"... {len(kept) - LOG_LINES} lines left out ..."] + kept[-LOG_LINES // 2:]
+    return facts, kept or ["kernel log not readable (run it with sudo)" if not all_lines else "no sleep lines"]
+
+
+def section_wakeup(system):
+    sources = []
+    for entry in system.glob("/sys/class/wakeup/wakeup*"):
+        sources.append({"name": system.text(f"{entry}/name", "?"), "device": last(system.link(f"{entry}/device")),
+                        "events": system.text(f"{entry}/event_count"), "wakeups": system.text(f"{entry}/wakeup_count")})
+    lines = [f"{s['name']} (device {s['device']}): {s['events']} events, {s['wakeups']} wakeups" for s in sources]
+    return {"sources": sources}, lines or ["no wakeup sources registered"]
+
+
+def section_rtc(system):
+    clocks = []
+    for entry in system.glob("/sys/class/rtc/rtc*"):
+        clocks.append({"rtc": last(entry), "name": system.text(f"{entry}/name"),
+                       "compatible": system.text(f"{entry}/device/of_node/compatible"),
+                       "takes_alarms": system.exists(f"{entry}/wakealarm"),
+                       "hctosys": system.text(f"{entry}/hctosys")})
+    lines = [f"{c['rtc']}: {c['name']} ({c['compatible'] or 'no tree node'}); "
+             f"{'takes wake alarms' if c['takes_alarms'] else 'no wake alarm'}; system clock source: {c['hctosys']}"
+             for c in clocks]
+    return {"clocks": clocks}, lines or ["no RTC"]
+
+
+def section_input(system):
+    devices = parse_input_devices(system.text("/proc/bus/input/devices", "") or "")
+    facts = {"devices": [d.get("name") for d in devices], "smc_input": False,
+             "lid_switch": False, "power_button": False, "wakes": None}
+    lines = ["input devices: " + "; ".join(d.get("name", "?") for d in devices)] if devices else ["no input devices"]
+    smc = next((d for d in devices if d.get("name") == SMC_INPUT), None)
+    if smc:
+        facts.update(smc_input=True, lid_switch=has_bit(smc.get("SW"), SW_LID),
+                     power_button=has_bit(smc.get("KEY"), KEY_POWER))
+        sysfs = smc.get("sysfs", "")
+        if "/input/" in sysfs:
+            facts["wakes"] = system.text("/sys" + sysfs.rsplit("/input/", 1)[0] + "/power/wakeup")
+        lines.append(f"{SMC_INPUT}: lid switch {'yes' if facts['lid_switch'] else 'no'}, "
+                     f"power button {'yes' if facts['power_button'] else 'no'}, "
+                     f"handlers {' '.join(smc.get('handlers', []))}, wake {facts['wakes']}")
+    logind = {}
+    for prop in LOGIND:
+        out = system.run(f"logind-{prop}", ["busctl", "get-property", "org.freedesktop.login1",
+                                            "/org/freedesktop/login1", "org.freedesktop.login1.Manager", prop])
+        logind[prop] = out.strip() if out else None
+    out = system.run("logind-CanSuspend", ["busctl", "call", "org.freedesktop.login1", "/org/freedesktop/login1",
+                                           "org.freedesktop.login1.Manager", "CanSuspend"])
+    logind["CanSuspend"] = out.strip() if out else None
+    facts["logind"] = logind
+    lines += [f"logind {key}: {value}" for key, value in logind.items()]
+    return facts, lines
+
+
+def section_cpuidle(system):
+    base = "/sys/devices/system/cpu"
+    facts = {"driver": system.text(f"{base}/cpuidle/current_driver"),
+             "governor": system.text(f"{base}/cpuidle/current_governor")
+             or system.text(f"{base}/cpuidle/current_governor_ro"),
+             "states": [], "s2idle_cpus": {}}
+    for state in system.glob(f"{base}/cpu0/cpuidle/state*"):
+        facts["states"].append({key: system.text(f"{state}/{key}") for key in
+                                ("name", "desc", "latency", "residency", "disable", "usage", "time")})
+        facts["states"][-1]["s2idle"] = system.exists(f"{state}/s2idle")
+    cpus = system.glob(f"{base}/cpu[0-9]*")
+    for cpu in cpus:
+        for state in system.glob(f"{cpu}/cpuidle/state*"):
+            if system.exists(f"{state}/s2idle"):
+                facts["s2idle_cpus"][last(state)] = facts["s2idle_cpus"].get(last(state), 0) + 1
+    facts["cpus"] = len(cpus)
+    lines = [f"driver {facts['driver']}, governor {facts['governor']}, {len(cpus)} CPUs"]
+    for index, state in enumerate(facts["states"]):
+        lines.append(f"cpu0 state{index} {state['name']} ({state['desc']}): latency {state['latency']} us, "
+                     f"residency {state['residency']} us, used {state['usage']} times, "
+                     f"{'suspend-to-idle counter' if state['s2idle'] else 'no suspend-to-idle counter'}"
+                     f"{', disabled' if state['disable'] == '1' else ''}")
+    for name, count in facts["s2idle_cpus"].items():
+        lines.append(f"{name}: suspend-to-idle counter on {count} of {len(cpus)} CPUs")
+    return facts, lines
+
+
+def section_battery(system):
+    supplies = []
+    for entry in system.glob("/sys/class/power_supply/*"):
+        supply = {"name": last(entry)}
+        for field in SUPPLY_FIELDS:
+            value = system.text(f"{entry}/{field}")
+            if value is not None:
+                supply[field] = value
+        supplies.append(supply)
+    lines = [", ".join(f"{k} {v}" for k, v in s.items()) for s in supplies]
+    return {"supplies": supplies}, lines or ["no power supply devices"]
+
+
+def config_lines(text, keys=None):
+    kept = []
+    for line in (text or "").splitlines():
+        line = line.strip()
+        if line.startswith("# /"):
+            kept.append(line)
+        elif line and not line.startswith(("#", ";")) and (keys is None or line.startswith("[") or keys.match(line)):
+            kept.append(line)
+    return kept
+
+
+def section_settings(system):
+    facts = {
+        "sleep.conf": config_lines(system.run("sleep.conf", ["systemd-analyze", "cat-config", "systemd/sleep.conf"])),
+        "logind.conf": config_lines(system.run("logind.conf", ["systemd-analyze", "cat-config", "systemd/logind.conf"]),
+                                    re.compile(r"(Handle|Lid|Suspend|Hold|Idle|Inhibit)")),
+    }
+    states = (system.run("sleep-units", ["systemctl", "is-enabled", *SLEEP_UNITS]) or "").split()
+    facts["sleep_units"] = dict(zip(SLEEP_UNITS, states)) if len(states) == len(SLEEP_UNITS) else states
+    facts["sleep_hooks"] = system.listdir("/usr/lib/systemd/system-sleep") + system.listdir("/etc/systemd/system-sleep")
+    home = account_home(system)
+    hypr = []
+    if home:
+        text = system.text(f"{home}/.config/hypr/hypridle.conf") or ""
+        hypr = [line.strip() for line in text.splitlines() if not line.strip().startswith("#") and
+                re.search(r"(before|after)_sleep_cmd|lock_cmd|inhibit_sleep|on-timeout|timeout\s*=", line)]
+    facts["hypridle"] = hypr
+    lines = ["sleep.conf: " + (" | ".join(facts["sleep.conf"]) or "unknown"),
+             "logind.conf: " + (" | ".join(facts["logind.conf"]) or "unknown"),
+             f"sleep units: {facts['sleep_units']}",
+             "sleep hooks: " + (", ".join(facts["sleep_hooks"]) or "none"),
+             "hypridle (~/.config/hypr/hypridle.conf): " + (" | ".join(hypr) or "not found")]
+    return facts, lines
+
+
+def section_safety(system):
+    watchdogs = [{"name": last(w), "identity": system.text(f"{w}/identity"), "state": system.text(f"{w}/state"),
+                  "timeout": system.text(f"{w}/timeout")} for w in system.glob("/sys/class/watchdog/watchdog*")]
+    systemd = (system.run("watchdog", ["systemctl", "show", "-p", "RuntimeWatchdogUSec", "-p", "RebootWatchdogUSec"])
+               or "").split()
+    facts = {"watchdogs": watchdogs, "systemd_watchdog": systemd,
+             "snapper_configs": system.listdir("/etc/snapper/configs"), "snapshots": system.exists("/.snapshots"),
+             "pstore": system.listdir("/sys/fs/pstore"), "ramoops": system.exists("/sys/module/ramoops")}
+    lines = [f"watchdog {w['name']}: {w['identity']}, {w['state']}, timeout {w['timeout']} s" for w in watchdogs]
+    lines += [f"systemd: {' '.join(systemd) or 'unknown'}",
+              f"snapper configurations: {', '.join(facts['snapper_configs']) or 'none'}; "
+              f"/.snapshots {'present' if facts['snapshots'] else 'absent'}",
+              f"pstore: {', '.join(facts['pstore']) or 'empty'}; ramoops {'loaded' if facts['ramoops'] else 'not loaded'}"]
+    return facts, lines
+
+
+def section_devices(system):
+    pci = []
+    for entry in system.glob("/sys/bus/pci/devices/*"):
+        pci.append({"slot": last(entry), "id": f"{(system.text(f'{entry}/vendor') or '0x')[2:]}:"
+                                                f"{(system.text(f'{entry}/device') or '0x')[2:]}",
+                    "class": system.text(f"{entry}/class"), "driver": last(system.link(f"{entry}/driver")),
+                    "runtime": system.text(f"{entry}/power/runtime_status"),
+                    "control": system.text(f"{entry}/power/control"),
+                    "d3cold": system.text(f"{entry}/d3cold_allowed")})
+    usb = [n for n in system.listdir("/sys/bus/usb/devices") if ":" not in n]
+    drm = [n for n in system.listdir("/sys/class/drm") if n.startswith("card")]
+    facts = {"pci": pci, "usb_devices": usb, "drm": drm,
+             "display_driver": last(system.link("/sys/class/drm/card0/device/driver"))}
+    lines = [f"pci {p['slot']} {p['id']} class {p['class']}: driver {p['driver']}, runtime {p['runtime']} "
+             f"({p['control']}), d3cold {p['d3cold']}" for p in pci]
+    lines += [f"usb devices: {len(usb)} ({' '.join(usb) or 'none'})",
+              f"drm: {' '.join(drm) or 'none'}; card0 driver {facts['display_driver']}"]
+    return facts, lines
+
+
+SECTIONS = (("system", section_system), ("power", section_power), ("loader", section_loader),
+            ("sleep driver", section_sleep_driver), ("kernel log", section_kernel_log),
+            ("wake sources", section_wakeup), ("rtc", section_rtc), ("lid and power button", section_input),
+            ("cpu idle", section_cpuidle), ("battery", section_battery), ("settings", section_settings),
+            ("safety net", section_safety), ("devices", section_devices))
+
+
+def collect(system):
+    facts, report = {}, []
+    for title, function in SECTIONS:
+        try:
+            section_facts, lines = function(system)
+        except Exception as error:  # one failing section must not hide the others
+            section_facts, lines = {"error": repr(error)}, [f"section failed: {error!r}"]
+        facts[title] = section_facts
+        report.append((title, lines))
+    return facts, report
+
+
+def summary(facts):
+    def get(section, key, default=None):
+        return facts.get(section, {}).get(key, default)
+
+    rows = []
+    rows.append(("System", f"{get('system', 'kernel') or 'unknown kernel'}, device tree {get('system', 'tree')}, "
+                           f"CPUs {get('system', 'cpus_online') or '?'}, kernel at {get('kernel log', 'boot_el') or 'EL?'}"))
+    rows.append(("Sleep states", f"state: {get('power', 'state') or 'unknown'}; mem_sleep: {get('power', 'mem_sleep') or 'unknown'}"))
+    rows.append(("Self-test", f"pm_test: {get('power', 'pm_test')}" if get("power", "pm_test") else "pm_test not available"))
+    if get("loader", "s2r_mailbox"):
+        loader = "the loader published the S2R mailbox (deep sleep's way back)"
+    elif get("loader", "s2r_unavailable") is not None:
+        loader = f"no S2R mailbox; the loader says: {get('loader', 's2r_unavailable')}"
+    else:
+        loader = "no word from the loader about S2R"
+    rows.append(("Deep sleep", loader))
+    params = get("sleep driver", "params", {}) or {}
+    drivers = get("sleep driver", "drivers", {}) or {}
+    bound = "; ".join(f"{k} on {', '.join(v) or 'nothing'}" for k, v in drivers.items()) or "no sleep driver registered"
+    deep = params.get("apple_sleep.deep", {}).get("value", "?")
+    commit = params.get("apple_sleep.untested_commit", {}).get("value", "?")
+    writable = sum(1 for k, v in params.items() if k.startswith("apple_sleep.") and v["writable"])
+    total = sum(1 for k in params if k.startswith("apple_sleep."))
+    rows.append(("apple-sleep", f"{bound}; deep={deep}, untested_commit={commit}; "
+                                f"{total} parameters, {writable} writable at runtime"))
+    for line in get("kernel log", "key_lines", []) or []:
+        rows.append(("Kernel says", line[:160]))
+    if get("lid and power button", "smc_input"):
+        logind = get("lid and power button", "logind", {}) or {}
+        rows.append(("Lid", f"switch {'present' if get('lid and power button', 'lid_switch') else 'missing'}, "
+                            f"wake {get('lid and power button', 'wakes')}; logind LidClosed {logind.get('LidClosed')}"))
+        rows.append(("Power button", "present" if get("lid and power button", "power_button") else "missing"))
+    else:
+        rows.append(("Lid", f"no '{SMC_INPUT}' device"))
+    clocks = get("rtc", "clocks", []) or []
+    alarms = [f"{c['rtc']} ({c['compatible'] or c['name']})" for c in clocks if c["takes_alarms"]]
+    rows.append(("Timed wake", f"{', '.join(alarms)} take{'s' if len(alarms) == 1 else ''} wake alarms"
+                 if alarms else "no RTC takes wake alarms"))
+    s2idle = get("cpu idle", "s2idle_cpus", {}) or {}
+    rows.append(("CPU idle", f"{get('cpu idle', 'driver')} ({get('cpu idle', 'governor')}); suspend-to-idle counters: "
+                             + (", ".join(f"{k} on {v} CPUs" for k, v in s2idle.items()) or "none")))
+    battery = next((s for s in get("battery", "supplies", []) or [] if s.get("type") == "Battery"), None)
+    rows.append(("Battery", f"{battery.get('capacity', '?')}%, {battery.get('status', '?')}" if battery else "no battery device"))
+    sleep_conf = [l for l in get("settings", "sleep.conf", []) or [] if l.startswith("Allow")]
+    logind = get("lid and power button", "logind", {}) or {}
+    rows.append(("Settings", f"{' '.join(sleep_conf) or 'sleep.conf unknown'}; lid {logind.get('HandleLidSwitch')}; "
+                             f"CanSuspend {logind.get('CanSuspend')}"))
+    rows.append(("Safety net", f"snapper {', '.join(get('safety net', 'snapper_configs', []) or []) or 'none'}; "
+                               f"watchdogs {len(get('safety net', 'watchdogs', []) or [])}; "
+                               f"pstore {len(get('safety net', 'pstore', []) or [])} files"))
+    sources = get("wake sources", "sources", []) or []
+    rows.append(("Wake sources", f"{len(sources)} registered" + (": " + ", ".join(s["name"] for s in sources[:12]) if sources else "")))
+    return rows
+
+
+def render(stamp, rows, report):
+    out = [f"iLinux sleep check (read-only), {stamp} UTC", ""]
+    out += [f"  {name:<13} {value}" for name, value in rows]
+    for title, lines in report:
+        out += ["", f"== {title}"] + [f"  {line}" for line in lines]
+    return blank("\n".join(out) + "\n")
+
+
+def targets(args, stamp):
+    """Where the report goes: two new folders, or those given for the tests."""
+    if args.save_dir:
+        return [(os.path.join(d, f"sleep-check-{stamp}"), None) for d in args.save_dir]
+    if os.geteuid() != 0:
+        return []
+    found = []
+    try:
+        account = pwd.getpwnam(ACCOUNT)
+        found.append((os.path.join(account.pw_dir, f"ilinux-logs-{stamp}-sleep-check"), account))
+    except KeyError:
+        pass
+    with open("/proc/self/mounts", encoding="utf-8") as mounts:
+        if any(line.split()[1:3] == [EFI, "vfat"] for line in mounts if len(line.split()) > 2):
+            found.append((os.path.join(EFI, "ilinux-logs", f"{stamp}-sleep-check"), None))
+    return found
+
+
+def save(folders, text, data):
+    """The only writes: two files in each new folder. Nothing is ever overwritten."""
+    written = []
+    for folder, account in folders:
+        os.makedirs(folder)
+        for name, content in (("report.txt", text), ("facts.json", data)):
+            with open(os.path.join(folder, name), "x", encoding="utf-8") as handle:
+                handle.write(content)
+            if account:
+                os.chown(os.path.join(folder, name), account.pw_uid, account.pw_gid)
+        if account:
+            os.chown(folder, account.pw_uid, account.pw_gid)
+        written.append(folder)
+    os.sync()
+    return written
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Read-only sleep check (native/power/j716c-suspend-plan.md, step 1).")
+    parser.add_argument("--no-save", action="store_true", help="print the summary and save nothing")
+    parser.add_argument("--full", action="store_true", help="print the whole report, not just the summary")
+    parser.add_argument("--root", default="/", help=argparse.SUPPRESS)
+    parser.add_argument("--kernel-log", help=argparse.SUPPRESS)
+    parser.add_argument("--commands", help=argparse.SUPPRESS)
+    parser.add_argument("--save-dir", action="append", help=argparse.SUPPRESS)
+    parser.add_argument("--stamp", help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    commands = json.loads(Path(args.commands).read_text(encoding="utf-8")) if args.commands else None
+    system = System(args.root, args.kernel_log, commands)
+    stamp = args.stamp or time.strftime("%Y%m%d-%H%M%S", time.gmtime())
+    facts, report = collect(system)
+    rows = summary(facts)
+    text = render(stamp, rows, report)
+    print(text if args.full else text.split("\n== ", 1)[0].rstrip() + "\n")
+    if args.no_save:
+        return 0
+    folders = targets(args, stamp)
+    if not folders:
+        print("Not saved: run it with sudo to save the full report.")
+        return 0
+    data = blank(json.dumps({"stamp": stamp, "summary": rows, "facts": facts}, indent=1, sort_keys=True, default=str))
+    written = save(folders, text, data)
+    print("Full report: " + " and ".join(f"{folder}/report.txt" for folder in written))
+    print("It is private: summarize it, never commit it.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

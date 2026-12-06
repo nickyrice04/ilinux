@@ -1,5 +1,31 @@
 # Decisions Log
 
+### M5 — Suspend plan, and a read-only sleep check for the v9.1 sitting, December 5
+
+Offline; nothing has run on the Mac. Plan: `native/power/j716c-suspend-plan.md`.
+- **Suspend is off on purpose today.** The overlay's `sleep.conf.d` and `logind.conf.d` files turn
+  every sleep and lid action off, in the SSD install too. The installed kernel (`7.3.0-1-51-ARCH`)
+  has suspend-to-idle, `pm_test` and the community `apple-sleep` driver, which only dry-runs deep
+  sleep on an untested SoC. The private v9.1 tree has the sleep controller, and the PMU clock as a
+  wake source.
+- **The plan,** each step with the owner's OK: the read-only check; the kernel's `pm_test`
+  self-test; 10 real suspend-to-idle cycles; a lid-sleep update with a revert line; an overnight
+  drain against macOS (1.50%/h on battery, November 28 to December 5); deep sleep last.
+- **The sleep check** (`tools/usb1-omarchy/ssd/sleep-check/`) is in step 4 of the v9.1 sitting,
+  before the speaker stages. One pasted line (`command.txt`, pinned to a commit and the tool's
+  SHA-256) runs `ilinux-sleep-check` with sudo. It reads the sleep settings, the kernel log, wake
+  sources, whether Aura offered its deep-sleep mailbox, the lid and power keys, idle counters and
+  the safety net (watchdogs, snapshots, pstore). It prints a one-screen summary and saves a report
+  next to the update's logs, with IDs blanked. It writes nothing else and runs only read-only
+  commands. 14 tests, Python 3.9 included; not yet run on real Linux.
+- **Owner, December 5:**
+  - ran the Stage 1 staging command. `iLinux-SSD/` is on the Lab's data volume; it is root-only,
+    so it was not read from here. `enroll_recovery.sh` checks the file against its pin before it
+    enrolls anything;
+  - order: the v9.1 sitting, then the Recovery visit and the first boot without M1. Touch ID
+    (`native/boot/26b131-touchid-update.md`, not run; Time Machine backup first) and a second HDMI
+    attempt go in a later sitting.
+
 ### M5 — Stage 1 for the standalone SSD boot: build verified and filled, December 4
 
 - The private Stage 1 build matches its pins on the M5 (`test_pins_match_the_build`, the check
