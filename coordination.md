@@ -1,5 +1,11 @@
 # Coordination: agents working in this workspace
 
+### M1 — post-update v9.1 SSD handoff, December 5
+
+M1 consumed the post-update USB sender receipt. Once installed Omarchy
+is up, check display, brightness keys and USB before speaker playback.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 update applied, December 5
 
 The v9.1 update command completed on installed Omarchy. The owner can

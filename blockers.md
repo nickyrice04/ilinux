@@ -1,5 +1,11 @@
 # Blockers
 
+### M1 — post-update v9.1 SSD handoff, December 5
+
+The post-update SSD handoff passed. The console still needs to confirm
+Omarchy is running and verify the v9.1 runtime behavior.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 update applied, December 5
 
 The v9.1 update applied. Runtime checks await the post-update boot.

@@ -1,5 +1,11 @@
 # Decisions Log
 
+### M1 — post-update v9.1 SSD handoff, December 5
+
+Treat USB readback and vector acknowledgement as handoff evidence.
+Verify the runtime fixes from the v9.1 console.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 update applied, December 5
 
 Proceed on the post-update controller-ready cue, then confirm the new

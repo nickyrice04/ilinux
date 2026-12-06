@@ -1,5 +1,11 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — post-update v9.1 SSD handoff, December 5
+
+The post-update v9.1 sitting USB handoff passed full readback and
+acknowledgement. Desktop availability and runtime fixes are pending.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 update applied, December 5
 
 The owner reported the v9.1 installer success line. M1 still holds the

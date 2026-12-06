@@ -1,5 +1,11 @@
 # Progress Log
 
+### M1 — post-update v9.1 SSD handoff, December 5
+
+The post-update Stage 2 handoff returned at 1.366 seconds. The sender
+exited 0. The pinned sleep-check copy page was verified.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 update applied, December 5
 
 V9.1 update completion is owner-confirmed. The image for the post-update
