@@ -1,5 +1,11 @@
 # Decisions Log
 
+### M1 — v9.1 silent speaker stages passed, December 5
+
+Proceed with the guarded quiet signal once the owner is listening.
+If the wait expires, the staged tool will lock the speakers.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 runtime and LAN checks, December 5
 
 Treat the wired and wireless results as direct LAN measurements on the

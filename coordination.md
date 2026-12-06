@@ -1,5 +1,11 @@
 # Coordination: agents working in this workspace
 
+### M1 — v9.1 silent speaker stages passed, December 5
+
+M1 has temporary SSH for the guarded speaker test. The owner needs to
+listen for the first faint signal. An idle timer locks the speakers.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 runtime and LAN checks, December 5
 
 The v9.1 post-boot checks ran via temporary SSH, then access was closed.

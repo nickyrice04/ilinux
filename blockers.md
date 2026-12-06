@@ -1,5 +1,11 @@
 # Blockers
 
+### M1 — v9.1 silent speaker stages passed, December 5
+
+The silent speaker stages passed. The audible checks await confirmation
+that the owner is listening at the M5.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 runtime and LAN checks, December 5
 
 The internal display works with Apple DRM. The notch switch and HDMI

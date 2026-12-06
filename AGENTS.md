@@ -1,5 +1,11 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — v9.1 silent speaker stages passed, December 5
+
+The owner approved guarded v9.1 speaker qualification. Prepare, silent
+wiring and muted startup passed. The first sound awaits the listener.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 runtime and LAN checks, December 5
 
 V9.1 is running from SSD. Apple DRM, panel brightness, keyboard light

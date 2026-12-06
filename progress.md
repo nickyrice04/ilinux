@@ -1,5 +1,11 @@
 # Progress Log
 
+### M1 — v9.1 silent speaker stages passed, December 5
+
+Speaker tuning and silent wiring passed on the M5. The supervisor
+started muted and the amplifiers were at 27–32 °C with no fault.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 runtime and LAN checks, December 5
 
 V9.1 Ethernet reached 681.37 Mbps receive and 404.25 Mbps transmit at
