@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: MIT
+# Loads the Secure Enclave driver (apple_sep) at boot, but only once the owner has turned Touch ID
+# on with "ilinux-touchid on", which writes /etc/ilinux/touchid-on. While that file is missing,
+# /etc/modprobe.d/ilinux-touchid.conf makes modprobe refuse the driver, so nothing else loads it.
+# The driver opens the iBoot System Container's partition and its files under /var/lib as it
+# probes, and does not retry, so it loads after both are there.
+[Unit]
+Description=Load the Touch ID driver (iLinux, owner-enabled)
+Documentation=file:///usr/local/share/doc/ilinux/touchid.md
+ConditionPathExists=/etc/ilinux/touchid-on
+After=local-fs.target
+RequiresMountsFor=/var/lib
+Before=fprintd.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=/usr/bin/udevadm wait --timeout=20 /dev/disk/by-partlabel/iBootSystemContainer
+ExecStart=/usr/bin/modprobe apple_sep
+TimeoutStartSec=60
+
+[Install]
+WantedBy=multi-user.target

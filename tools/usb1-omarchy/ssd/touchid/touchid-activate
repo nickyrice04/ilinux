@@ -1,0 +1,95 @@
+#!/bin/bash
+# SPDX-License-Identifier: MIT
+# /usr/local/lib/ilinux/touchid-activate: open /dev/sep-bio once, which starts Touch ID (the
+# Secure Enclave driver brings the sensor up and restores the enrolled fingerprints on the first
+# open), then wait for the driver's diag attributes to say whether it can enrol and match. The
+# answer goes to /run/ilinux-touchid/status: "ready", or the reason it is not. Reading the
+# attributes sends nothing to the enclave.
+#
+#   touchid-activate            activate and record the result (ilinux-touchid-activate.service)
+#   touchid-activate --needed   exit 1 when this boot's node already has a result (its ExecCondition)
+#
+# The paths can be moved for tests: ILINUX_TOUCHID_NODE, ILINUX_TOUCHID_DRIVER, ILINUX_TOUCHID_RUN,
+# ILINUX_TOUCHID_WAIT (seconds, default 45) and ILINUX_TOUCHID_STEP (seconds between reads).
+set -uo pipefail
+NODE=${ILINUX_TOUCHID_NODE:-/dev/sep-bio}
+DRIVER=${ILINUX_TOUCHID_DRIVER:-/sys/bus/platform/drivers/apple_sep}
+RUN=${ILINUX_TOUCHID_RUN:-/run/ilinux-touchid}
+WAIT=${ILINUX_TOUCHID_WAIT:-45}
+STEP=${ILINUX_TOUCHID_STEP:-0.5}
+STATUS=$RUN/status
+DONE=$RUN/activated
+
+# The node as this boot's driver made it: a driver loaded again makes a new one.
+node_id() {
+    stat -L -c '%d %i %Z' "$NODE" 2>/dev/null
+}
+
+if [ "${1:-}" = --needed ]; then
+    [ -s "$DONE" ] && [ "$(cat "$DONE")" = "$(node_id)" ] && exit 1
+    exit 0
+fi
+
+attribute() {  # the first bound device's diag attribute, or "missing"
+    local file
+    for file in "$DRIVER"/*/diag/"$1"; do
+        if [ -r "$file" ]; then
+            tr -d '\n' < "$file"
+            return
+        fi
+    done
+    printf missing
+}
+
+record() {  # record STATUS REASON
+    mkdir -p -m 0755 "$RUN"
+    printf '%s\n' "$1" > "$STATUS.new" && mv -f "$STATUS.new" "$STATUS"
+    printf '%s\n' "$2" > "$RUN/reason.new" && mv -f "$RUN/reason.new" "$RUN/reason"
+    node_id > "$DONE.new" && mv -f "$DONE.new" "$DONE"
+}
+
+finish() {  # finish STATUS REASON
+    record "$1" "$2"
+    if [ "$1" = ready ]; then
+        echo "Touch ID is ready to enrol and match."
+        exit 0
+    fi
+    echo "Touch ID is not ready: $2" >&2
+    exit 1
+}
+
+[ -e "$NODE" ] || finish not-ready "the driver has not published $NODE"
+# A ready from earlier this boot stands: each enrol and verify brings the sensor up again, and
+# one bring-up can fail and recover.
+previous=$(cat "$STATUS" 2>/dev/null || true)
+
+# The node takes one opener at a time; a busy node is fprintd's, which has activated Touch ID.
+true 2>/dev/null < "$NODE"
+
+# The driver retries the sensor about 10 s after a short fall, so wait up to 45 s.
+start=$SECONDS
+while :; do
+    touchid=$(attribute touchid)
+    sensor_attach=$(attribute sensor_attach)
+    restore=$(attribute restore)
+    matching=$(attribute matching)
+    state="touchid $touchid, sensor_attach $sensor_attach, restore $restore, matching $matching"
+    if [ "$touchid" = missing ] || [ "$sensor_attach" = missing ] || [ "$restore" = missing ] ||
+       [ "$matching" = missing ]; then
+        finish not-ready "the driver lacks a diag attribute ($state)"
+    elif [ "$touchid" = failed ]; then
+        finish failed "activation failed ($state)"
+    elif [ "$restore" = unproven ]; then
+        finish unproven "the enrolled fingerprints could not be proven, so matching is refused this boot ($state)"
+    elif [ "$matching" = blocked ]; then
+        finish blocked "a match could not save its state ($state)"
+    elif [ "$sensor_attach" = attached ] && { [ "$previous" = ready ] ||
+         { [ "$touchid" = ready ] && { [ "$restore" = restored ] || [ "$restore" = empty ]; } &&
+           { [ "$matching" = usable ] || [ "$matching" = unverified ]; }; }; }; then
+        finish ready "$state"
+    elif [ "$sensor_attach" = not-ready ]; then
+        finish not-ready "the sensor did not come online ($state)"
+    fi
+    [ $((SECONDS - start)) -lt "$WAIT" ] || finish not-ready "timed out ($state)"
+    sleep "$STEP"
+done

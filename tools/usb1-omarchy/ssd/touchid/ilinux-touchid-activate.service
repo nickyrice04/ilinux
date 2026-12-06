@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: MIT
+# Touch ID starts on the first open of /dev/sep-bio: the driver brings the sensor up and restores
+# the enrolled fingerprints then. This opens it once, when the driver publishes it, and records
+# whether Touch ID can enrol and match in /run/ilinux-touchid/status (ilinux-touchid status shows
+# it). fprintd starts after it, so fprintd never holds the node while this runs.
+[Unit]
+Description=Activate Touch ID (iLinux)
+Documentation=file:///usr/local/share/doc/ilinux/touchid.md
+ConditionPathExists=/etc/ilinux/touchid-on
+ConditionPathExists=/dev/sep-bio
+# The driver writes Linux's keybag record before it publishes a usable node.
+ConditionPathExists=/var/lib/aurora-sep-keybag.bin
+After=ilinux-touchid-load.service
+Before=fprintd.service
+
+[Service]
+Type=oneshot
+# fprintd pulls this in at each of its starts; once this boot's node has a result, those go on.
+ExecCondition=/usr/local/lib/ilinux/touchid-activate --needed
+ExecStart=/usr/local/lib/ilinux/touchid-activate
+TimeoutStartSec=60
