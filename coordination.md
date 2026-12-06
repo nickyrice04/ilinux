@@ -1,5 +1,12 @@
 # Coordination: agents working in this workspace
 
+### M1 — v9.1 sitting preflight, December 5
+
+M1 owns the two USB sends for the v9.1 sitting. The owner reported USB
+ready before the image was available. The next attempt starts with the
+read-only EFI copy on Macintosh HD and a fresh controller-ready cue.
+Handoff in native/boot/26b131-v9.1-update.md.
+
 ### M5 — Suspend plan, and a read-only sleep check for the v9.1 sitting, December 5
 
 Offline; nothing has run on the Mac. Plan: `native/power/j716c-suspend-plan.md`.

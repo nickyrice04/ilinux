@@ -1,5 +1,12 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — v9.1 sitting preflight, December 5
+
+M1 pulled the December 5 handoff and verified the v9.1 and sleep command
+pins. The prior SSD send consumed its in-memory image. A new image read
+from M5's EFI partition is pending before the first v9.1 sitting boot.
+Handoff in native/boot/26b131-v9.1-update.md.
+
 ### M5 — Suspend plan, and a read-only sleep check for the v9.1 sitting, December 5
 
 Offline; nothing has run on the Mac. Plan: `native/power/j716c-suspend-plan.md`.

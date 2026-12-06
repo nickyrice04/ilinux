@@ -1,5 +1,12 @@
 # Progress Log
 
+### M1 — v9.1 sitting preflight, December 5
+
+M1 fast-forwarded to b4fa237. The v9.1 suite passed eight methods with
+two private fixtures skipped, sleep passed 14 and storage passed seven.
+The copy page and both synthetic one-shot send paths passed.
+Handoff in native/boot/26b131-v9.1-update.md.
+
 ### M5 — Suspend plan, and a read-only sleep check for the v9.1 sitting, December 5
 
 Offline; nothing has run on the Mac. Plan: `native/power/j716c-suspend-plan.md`.

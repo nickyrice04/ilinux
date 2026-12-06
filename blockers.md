@@ -1,5 +1,12 @@
 # Blockers
 
+### M1 — v9.1 sitting preflight, December 5
+
+The v9.1 sitting needs a live verified Stage 2 image from the installed
+EFI partition. The initial USB-ready cue arrived before image intake.
+The owner has the Macintosh HD read-only copy instructions.
+Handoff in native/boot/26b131-v9.1-update.md.
+
 ### M5 — Suspend plan, and a read-only sleep check for the v9.1 sitting, December 5
 
 Offline; nothing has run on the Mac. Plan: `native/power/j716c-suspend-plan.md`.

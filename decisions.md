@@ -1,5 +1,12 @@
 # Decisions Log
 
+### M1 — v9.1 sitting preflight, December 5
+
+Use the installed Stage 2 for both USB-assisted boots during the v9.1
+sitting. Give each its own sender receipt and controller-ready cue.
+The standalone Stage 1 visit follows the v9.1 checks.
+Handoff in native/boot/26b131-v9.1-update.md.
+
 ### M5 — Suspend plan, and a read-only sleep check for the v9.1 sitting, December 5
 
 Offline; nothing has run on the Mac. Plan: `native/power/j716c-suspend-plan.md`.
