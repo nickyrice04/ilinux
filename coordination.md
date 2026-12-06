@@ -1,5 +1,12 @@
 # Coordination: agents working in this workspace
 
+### M1 — v9.1 runtime and LAN checks, December 5
+
+The v9.1 post-boot checks ran via temporary SSH, then access was closed.
+The next speaker stage requires owner approval. Standalone Stage 1
+enrollment and boot remain pending.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — post-update v9.1 SSD handoff, December 5
 
 M1 consumed the post-update USB sender receipt. Once installed Omarchy

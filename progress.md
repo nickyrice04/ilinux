@@ -1,5 +1,12 @@
 # Progress Log
 
+### M1 — v9.1 runtime and LAN checks, December 5
+
+V9.1 Ethernet reached 681.37 Mbps receive and 404.25 Mbps transmit at
+four streams. The speaker guard now sees the lease while muted. The
+saved storage probe measured 2.05 flushes per synced write.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — post-update v9.1 SSD handoff, December 5
 
 The post-update Stage 2 handoff returned at 1.366 seconds. The sender

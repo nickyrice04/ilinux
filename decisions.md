@@ -1,5 +1,12 @@
 # Decisions Log
 
+### M1 — v9.1 runtime and LAN checks, December 5
+
+Treat the wired and wireless results as direct LAN measurements on the
+same Wi-Fi-connected M1. Use speaker protection status as preflight
+evidence before any separately approved playback stage.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — post-update v9.1 SSD handoff, December 5
 
 Treat USB readback and vector acknowledgement as handoff evidence.
