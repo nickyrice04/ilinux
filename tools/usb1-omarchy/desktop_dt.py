@@ -489,6 +489,19 @@ def transform_v9_ssd(source, hdmi=True):
     return data, report
 
 
+def transform_v92_ssd(source, variant):
+    """(tree, report): v9.1's SSD tree with a v9.2 variant added, by the same code the v9.2 update
+    runs on the Mac (tools/usb1-omarchy/ssd/update-v9.2/make_tree.py), so kits and updates agree."""
+    v91_data, v91_report = transform_v9_ssd(source, hdmi=False)
+    maker = load("usb1_omarchy_v92_tree", "tools/usb1-omarchy/ssd/update-v9.2/make_tree.py")
+    data = maker.made(fdt, v91_data, variant)
+    report = dict(v91_report)
+    report.update({"schema": "ilinux-j716c-desktop-dt-v9.2-ssd", "variant": variant, "bytes": len(data),
+                   "sha256": hashlib.sha256(data).hexdigest(), "v91_tree_sha256": v91_report["sha256"],
+                   "v9.2": maker.make(fdt, v91_data, variant)[1]})
+    return data, report
+
+
 def prepare(output, graphics="accelerated"):
     output = output.resolve()
     require(output.parent == ROOT / "build" and not output.exists(), "choose a new directory directly under build/")

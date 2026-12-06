@@ -15,7 +15,10 @@ enables for the first time; rows naming kit v9 describe what
 [kit v9](../native/boot/26b131-usb1-omarchy-kit-v9.md) adds. The panel, brightness, HDMI,
 keyboard-light, speaker, SSD and USB-C rows also include the
 [v9 SSD sitting](../native/boot/26b131-v9-ssd-m1-2026-12-03-result.md) and what the
-[v9.1 update](../native/boot/26b131-v9.1-update.md) changes.
+[v9.1 update](../native/boot/26b131-v9.1-update.md) changes. Rows updated on December 6 include
+the [December 5 v9.1 sitting](../native/boot/26b131-v9.1-update.md#december-5-sitting-results)
+(display, keyboard light, USB-C, Wi-Fi, speakers, sleep, SSD) and point at the
+[next sitting's plan](../native/boot/26b131-next-sitting-plan.md).
 
 The spreadsheet is [`j716c-component-status.csv`](j716c-component-status.csv). GitHub shows it
 as a searchable table, and Numbers or Excel open it directly. It has one row for each major

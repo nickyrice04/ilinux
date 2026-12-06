@@ -1,5 +1,35 @@
 # Progress Log
 
+### M5 — v9.2 (HDMI fix, SD reader), the next sitting, Touch ID and speaker voicing, December 6
+
+Offline; nothing has run on the Mac. Plan: `native/boot/26b131-next-sitting-plan.md`.
+- **Next sitting:**
+  - the Recovery visit and the first boot without M1;
+  - every port and device not yet tried: USB-C displays, hotplug, Bluetooth, audio, camera,
+    trackpad, lid, battery, idle power and the sleep self-test;
+  - then v9.2 and the speaker A/B with macOS;
+  - Touch ID last, only if its controls pass.
+- **v9.2** (`tools/usb1-omarchy/ssd/update-v9.2/`, `native/boot/26b131-v9.2-update.md`) changes the
+  device tree only, made on the Mac from v9.1's. It has three variants, each with its own paste
+  line, and a revert line:
+  - **hdmi:** the December 5 logs, copied off the EFI partition and kept private, show the cause.
+    The HDMI port's PHY driver refused v9's PHY with -22: a fixed DP PHY needs a 0x2c400-byte core
+    bank, and v9 kept the combo PHY's 0x2c000. The first external display engine waited for the
+    PHY, and the USB-C port controllers waited for the engine. v9.2's hdmi tree is kit v9's wiring
+    with that size fixed.
+  - **sd:** the GL9755 reader on port 1 of the Wi-Fi's PCIe controller, from macOS's device tree.
+  - **all:** both. 12 tests; `desktop_dt.transform_v92_ssd` builds the same trees for kits.
+- **Touch ID** (`native/boot/26b131-touchid-update.md`): a staged procedure.
+  - Controls first, on macOS: Time Machine, the FileVault key and a DFU rehearsal with M1.
+  - Then stages, with macOS checkpoints and read-only evidence snapshots (`touchid-evidence`).
+  - Recommended as the sitting's last item. 24 tests; VM job 105 run 7.
+- **Speakers** (`research/j716c-speaker-voicing-study.md`): macOS lifts the bass at low volume and
+  limits it as the volume rises. The December 5 rattle most likely came from the lab clamp placed
+  after the voicing. A capped voicing profile (`tools/usb1-omarchy/speaker/voicing/`, VM job 106)
+  and a matched A/B test plan follow from it.
+- **Owner, December 6:** copied the EFI logs, and plans a fresh Time Machine backup of macOS before
+  the sitting, keeping the older backups.
+
 ### M1 — M5 speakers sound fine in macOS, December 5
 
 The owner reported normal sound from the M5's built-in speakers in macOS.

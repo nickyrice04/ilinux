@@ -1,0 +1,226 @@
+#!/bin/bash
+# SPDX-License-Identifier: MIT
+# Update the system installed on the internal SSD from v9.1 to a v9.2 device tree. Run it on that
+# system through a one-paste line (it downloads this script from a pinned commit and checks its
+# SHA-256), or as:
+#   sudo bash apply-update <commit> <variant>   save this boot's logs, then install that v9.2 tree
+#   sudo bash apply-update --revert             put v9.1's tree back
+#
+# v9.2 (native/boot/26b131-v9.2-update.md) changes only the device tree, which is made here from
+# the installed v9.1 tree by make_tree.py: the trees themselves stay private, because the
+# community tree they come from carries another unit's data. Variants:
+#   sd    the SD card reader, on port 1 of the PCIe controller that also carries Wi-Fi
+#   hdmi  the HDMI port: kit v9's wiring, with the HDMI port's PHY given its whole core register
+#         bank (v9's was too small, so its driver refused it and the display and USB-C waited)
+#   all   both
+# v9.1's tree stays beside its place with .v9.1 appended, so a later run can make another variant
+# from it and --revert can put it back. This boot's logs go to the account's home and to the EFI
+# partition (ilinux-logs/), where macOS can read them; partition and file-system IDs, MAC
+# addresses and serial numbers in them are blanked. The logs are still private: summarize them,
+# never commit them.
+set -euo pipefail
+export LC_ALL=C
+ACCOUNT=omarchy
+REPO=https://raw.githubusercontent.com/nickyrice04/ilinux
+EFI=/boot/efi
+RELEASE=7.3.0-1-51-ARCH
+TREE="$EFI/aurora/v9/t6050-j716c.dtb"
+TREE_V91=b138bbd6741a481a63c1c8275e82118d583ec35489ff78787e0f08b4335a6805  # v9.1's, as installed
+# variant|SHA-256 of its tree, made here from v9.1's
+VARIANTS=(
+    "sd|7bb6ab47cdff5145d25eff643a85f8302f44a4133de63efebd5c24c084c97692"
+    "hdmi|c9ac956fc4b081294fdc497a3357855c2dfd578c262393a4c1a001a4d6f05647"
+    "all|ede481089e744e9d63508285402ec8debe148cbdb3e63da4895eaf0bfe3c5938"
+)
+# Downloaded and checked, not installed: the tree maker and the reader and writer it uses.
+# name|repository path|SHA-256
+TOOLS=(
+    "make_tree.py|tools/usb1-omarchy/ssd/update-v9.2/make_tree.py|f0eacde2afbbd12b189001e9fa9fd2664c5ff6b389d2316156b1be6dd28ffe19"
+    "fdt_read.py|virtualization/jobs/096-j716c-community-kernel/fdt_read.py|97e897fdf12de19afa26a2303b0bcc7377cc28d1078577930f275eca1b590935"
+)
+
+stop() {
+    printf 'v9.2 update stopped: %s.\n' "$1" >&2
+    exit 1
+}
+
+digest() {
+    sha256sum "$1" | cut -d' ' -f1
+}
+
+# Partition and file-system IDs, MAC addresses and serial numbers out of the saved logs.
+blank_ids() {
+    sed -E -e 's/PARTUUID=[0-9A-Fa-f-]+/PARTUUID=<id>/g' \
+        -e 's/[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}/<id>/g' \
+        -e 's/([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}/<mac>/g' \
+        -e 's/(SerialNumber|[Ss]erial [Nn]umber|serial-number)[:=]? *[^ ,;]+/\1 <serial>/g'
+}
+
+prop() {  # prop NODE NAME DEFAULT: a device-tree property as text, or DEFAULT when the node has none
+    if [ -f "$1/$2" ]; then tr '\0' ' ' < "$1/$2" | sed 's/ *$//'; else printf '%s' "$3"; fi
+}
+
+variant_sum() {  # variant_sum NAME: its tree's pin, or nothing
+    local entry name sum
+    for entry in "${VARIANTS[@]}"; do
+        IFS='|' read -r name sum <<< "$entry"
+        [ "$name" = "$1" ] && { printf '%s' "$sum"; return; }
+    done
+    return 0
+}
+
+variant_of() {  # variant_of SHA256: the variant whose tree has it, or nothing
+    local entry name sum
+    for entry in "${VARIANTS[@]}"; do
+        IFS='|' read -r name sum <<< "$entry"
+        [ "$sum" = "$1" ] && { printf '%s' "$name"; return; }
+    done
+    return 0
+}
+
+checks() {
+    [ "$(id -u)" = 0 ] || stop 'run it with sudo'
+    [ "$(uname -r)" = "$RELEASE" ] || stop "this system runs $(uname -r), not $RELEASE"
+    [ -f /etc/ilinux/installed.json ] || stop 'this is not the system installed on the SSD'
+    [[ "$(findmnt -no SOURCE /)" == /dev/nvme* ]] && [ "$(findmnt -no FSTYPE /)" = btrfs ] ||
+        stop 'the root is not the SSD'
+    [ "$(findmnt -no FSTYPE "$EFI")" = vfat ] || stop "the EFI partition is not mounted at $EFI"
+    [ -f "$TREE" ] || stop 'the EFI partition has no v9 device tree'
+}
+
+# This boot's state, before anything changes: devices still waiting, the display, USB and PCIe.
+save_logs() {
+    local stamp home out node driver class file dev
+    stamp=$(date +%Y%m%d-%H%M%S)
+    home=$(getent passwd "$ACCOUNT" | cut -d: -f6)
+    [ -d "$home" ] || stop "the account $ACCOUNT has no home folder"
+    out="$home/ilinux-logs-$stamp"
+    mkdir -p "$out"
+    journalctl -k -b --no-pager -o short-monotonic > "$out/kernel.log" 2>&1 || true
+    mountpoint -q /sys/kernel/debug || mount -t debugfs debugfs /sys/kernel/debug 2>/dev/null || true
+    cat /sys/kernel/debug/devices_deferred > "$out/deferred.txt" 2>&1 || true
+    for node in /proc/device-tree/display-subsystem /proc/device-tree/soc@*/dcp@* /proc/device-tree/soc@*/phy@* \
+                /proc/device-tree/soc@*/mux@* /proc/device-tree/soc@*/usb@* /proc/device-tree/pcie@*/pci@*; do
+        [ -d "$node" ] || continue
+        printf '%s: %s; status %s; handoff %s\n' "${node#/proc/device-tree}" "$(prop "$node" compatible -)" \
+            "$(prop "$node" status okay)" "$(prop "$node" apple,rtkit-handoff -)"
+    done > "$out/device-tree.txt"
+    for driver in /sys/bus/platform/drivers/*; do
+        case "${driver##*/}" in
+            *apple*|*dcp*|*atc*|*dwc3*|*drm*|*phy*|*mux*|*typec*|*tps*|*xhci*|*pcie*|*dart*|*sdhci*)
+                printf '%s: %s\n' "${driver##*/}" \
+                    "$(ls "$driver" | grep -v -x -E 'bind|unbind|uevent|module' | tr '\n' ' ')" ;;
+        esac
+    done > "$out/drivers.txt"
+    {
+        echo "kernel: $(uname -r)"
+        echo "command line: $(cat /proc/cmdline)"
+        echo "device tree: $(digest "$TREE")"
+        for class in drm backlight leds typec mmc_host; do
+            echo "$class: $(ls "/sys/class/$class" 2>/dev/null | tr '\n' ' ')"
+        done
+        echo "usb: $(ls /sys/bus/usb/devices 2>/dev/null | tr '\n' ' ')"
+        for dev in /sys/bus/pci/devices/*; do
+            [ -e "$dev/vendor" ] || continue
+            driver=$(readlink "$dev/driver" 2>/dev/null || true)
+            echo "pci ${dev##*/} $(cat "$dev/vendor"):$(cat "$dev/device") class $(cat "$dev/class") driver ${driver##*/}"
+        done
+        ip -br link 2>&1 || true
+        echo "modules: $(cut -d' ' -f1 /proc/modules | sort | tr '\n' ' ')"
+    } > "$out/state.txt" 2>&1
+    # The report keeps its details in $HOME/ilinux-hw-report.txt: here, the logs folder.
+    HOME="$out" /usr/local/bin/ilinux-hw-report > "$out/hw-report.txt" 2>&1 || true
+    for file in "$out"/*; do
+        blank_ids < "$file" > "$file.blank" && mv "$file.blank" "$file"
+    done
+    chown -R "$ACCOUNT": "$out"
+    mkdir -p "$EFI/ilinux-logs/$stamp"
+    cp "$out"/* "$EFI/ilinux-logs/$stamp/"
+    sync
+    printf 'Logs of this boot: %s and EFI partition ilinux-logs/%s\n' "$out" "$stamp"
+}
+
+fetch() {  # fetch PATH OUT SHA256: a repository file from the commit, checked against its pin
+    curl -q -fsS --proto '=https' --max-time 60 -o "$2" "$REPO/$COMMIT/$1" ||
+        stop "could not download $1; nothing was replaced"
+    [ "$(digest "$2")" = "$3" ] || stop "$1 differs from its pin; nothing was replaced"
+}
+
+update() {
+    local variant="$2" want source current entry name path sum
+    COMMIT="$1"  # global, for fetch
+    [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || stop 'give the full commit that holds v9.2'
+    want=$(variant_sum "$variant")
+    [ -n "$want" ] || stop "unknown variant '$variant'"
+    checks
+    current=$(digest "$TREE")
+    # v9.1's tree is the source: the installed one, or the copy kept by an earlier v9.2 run.
+    if [ "$current" = "$TREE_V91" ]; then
+        source="$TREE"
+    elif [ -n "$(variant_of "$current")" ] && [ -f "$TREE.v9.1" ] && [ "$(digest "$TREE.v9.1")" = "$TREE_V91" ]; then
+        source="$TREE.v9.1"
+    else
+        stop "the EFI partition's device tree is neither v9.1's nor a v9.2 tree with its v9.1 copy; nothing was replaced"
+    fi
+    save_logs
+    WORK=$(mktemp -d)
+    trap 'rm -rf "$WORK"' EXIT  # WORK is global: the trap runs after update() returns
+    for entry in "${TOOLS[@]}"; do
+        IFS='|' read -r name path sum <<< "$entry"
+        fetch "$path" "$WORK/$name" "$sum"
+    done
+    python3 -I -B "$WORK/make_tree.py" "$WORK/fdt_read.py" "$source" "$WORK/tree" "$variant" ||
+        stop "could not make v9.2's $variant device tree; nothing was replaced"
+    [ "$(digest "$WORK/tree")" = "$want" ] || stop "the made device tree is not v9.2's $variant tree; nothing was replaced"
+    if [ "$source" = "$TREE" ] && [ ! -e "$TREE.v9.1" ]; then
+        cp "$TREE" "$TREE.v9.1"
+        sync
+        [ "$(digest "$TREE.v9.1")" = "$TREE_V91" ] || stop "the v9.1 copy did not keep its bytes; nothing was replaced"
+    fi
+    cp "$WORK/tree" "$TREE"
+    sync
+    [ "$(digest "$TREE")" = "$want" ] || stop "$TREE did not keep its new bytes; paste the revert line"
+    printf 'installed %s (v9.2 %s)\n' "$TREE" "$variant"
+    printf '{"update": "v9.2", "variant": "%s", "commit": "%s", "installed": "%s"}\n' "$variant" "$COMMIT" \
+        "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > /etc/ilinux/update-v9.2.json
+    echo "v9.2 ($variant) is installed. It takes effect at the next start: restart the usual way. After it:"
+    case "$variant" in sd|all) cat <<'EOF'
+  ls /sys/class/mmc_host                       mmc0 when the SD reader's driver started
+  journalctl -k -b | grep -i -E 'sdhci|mmc|pci@1,0|0000:02:'
+                                               the port's link and the reader's driver
+  an SD card, if you have one                  lsblk shows mmcblk0; it mounts, reads and writes
+  Wi-Fi                                        still connects (it shares the PCIe controller)
+EOF
+    esac
+    case "$variant" in hdmi|all) cat <<'EOF'
+  ilinux-hw-report, F1 / F2                    the internal display still runs on the Apple
+                                               display driver, with brightness keys
+  Ethernet or a USB stick                      USB-C still works
+  ls /sys/class/drm                            a card...-HDMI-A-1 connector
+  an HDMI display, plugged in                  a picture; hyprctl monitors lists it
+  journalctl -k -b | grep -i -E '38b000000|dp-phy|hdmi|dp2hdmi'
+                                               the HDMI port's PHY and the display driver
+If brightness or USB stop working, the HDMI part is waiting on something again: revert.
+EOF
+    esac
+    cat <<'EOF'
+To go back to v9.1, paste the line in tools/usb1-omarchy/ssd/update-v9.2/revert-command.txt. If
+the system does not start, native/boot/26b131-v9.2-update.md has a macOS command that puts v9.1's
+device tree back on the EFI partition.
+EOF
+}
+
+revert() {
+    checks
+    [ -f "$TREE.v9.1" ] && [ "$(digest "$TREE.v9.1")" = "$TREE_V91" ] || stop 'there is no v9.1 copy to restore'
+    cp "$TREE.v9.1" "$TREE"
+    sync
+    [ "$(digest "$TREE")" = "$TREE_V91" ] || stop "$TREE did not take v9.1's bytes"
+    rm -f /etc/ilinux/update-v9.2.json
+    echo "v9.1's device tree is back. Restart the usual way."
+}
+
+case "${1:-}" in
+    --revert) [ "$#" = 1 ] || stop 'usage: apply-update <commit> <variant> | --revert'; revert ;;
+    *) [ "$#" = 2 ] || stop 'usage: apply-update <commit> <variant> | --revert'; update "$1" "$2" ;;
+esac
