@@ -1,5 +1,11 @@
 # Progress Log
 
+### M1 — v9.1 quiet and cutout speaker stages passed, December 5
+
+The quiet lease released about five seconds after playback. The cutout
+lease was gone at the first post-stop check, 14 ms into polling.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 silent speaker stages passed, December 5
 
 Speaker tuning and silent wiring passed on the M5. The supervisor

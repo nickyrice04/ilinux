@@ -1,5 +1,11 @@
 # Decisions Log
 
+### M1 — v9.1 quiet and cutout speaker stages passed, December 5
+
+Use the already-qualified quiet and cutout results to gate the standard
+four-step ladder. Run it only with the owner listening.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 silent speaker stages passed, December 5
 
 Proceed with the guarded quiet signal once the owner is listening.

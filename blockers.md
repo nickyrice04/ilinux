@@ -1,5 +1,11 @@
 # Blockers
 
+### M1 — v9.1 quiet and cutout speaker stages passed, December 5
+
+The quiet and cutout stages passed. The four-step ladder remains pending
+the owner's listening cue.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 silent speaker stages passed, December 5
 
 The silent speaker stages passed. The audible checks await confirmation

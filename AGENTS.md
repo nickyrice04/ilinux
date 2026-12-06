@@ -1,5 +1,11 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — v9.1 quiet and cutout speaker stages passed, December 5
+
+The v9.1 quiet and cutout speaker stages passed. The owner heard clean
+sound. The ladder awaits the owner's confirmation that they are listening.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 silent speaker stages passed, December 5
 
 The owner approved guarded v9.1 speaker qualification. Prepare, silent
