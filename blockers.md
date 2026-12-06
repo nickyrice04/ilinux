@@ -1,5 +1,11 @@
 # Blockers
 
+### M1 — initial v9.1 sitting SSD handoff confirmed, December 5
+
+The initial USB transfer is confirmed. The v9.1 update and next boot
+still require the owner's installed Omarchy console.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 sitting SSD image verified, December 5
 
 The image intake is complete. The first boot still requires the

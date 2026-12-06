@@ -1,5 +1,12 @@
 # Coordination: agents working in this workspace
 
+### M1 — initial v9.1 sitting SSD handoff confirmed, December 5
+
+M1 consumed the initial sender receipt and retains the verified image
+for the post-update boot. Next the owner runs the update in installed
+Omarchy and reports the result before rebooting.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 sitting SSD image verified, December 5
 
 The 3,899,697-byte installed SSD image is in M1 memory. The owner can

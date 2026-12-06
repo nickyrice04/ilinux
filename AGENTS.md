@@ -1,5 +1,11 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M1 — initial v9.1 sitting SSD handoff confirmed, December 5
+
+The first v9.1 sitting USB transfer passed full readback and the M5
+acknowledged the handoff. The pinned update command is available.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 sitting SSD image verified, December 5
 
 M1 accepted and verified the installed SSD boot image from Macintosh

@@ -1,5 +1,11 @@
 # Progress Log
 
+### M1 — initial v9.1 sitting SSD handoff confirmed, December 5
+
+Initial USB Stage 2 handoff returned at 1.349 seconds. The sender exited
+0 and the pinned update copy page served the exact command.
+Evidence in native/boot/26b131-v9.1-update.md.
+
 ### M1 — v9.1 sitting SSD image verified, December 5
 
 The live EFI image passed the pinned Stage 2 and configuration checks.
