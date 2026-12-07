@@ -1,5 +1,36 @@
 # Decisions Log
 
+### M5 — The next sitting automated over SSH: M1's runbook and a sitting check, December 6
+
+Offline; nothing has run on the Mac. For M1: `native/boot/26b131-next-sitting-m1-runbook.md`.
+- **Owner, December 6:** asked that M1 be told the exact tests and automate them over SSH as much
+  as possible.
+  - Time Machine finished on December 6, after the owner copied the whole EFI partition into
+    `build/`. The backup disk holds four backups: October 13, November 13, November 30 and December 6.
+- **The runbook** puts the sitting in order, each step with who acts, the command, the expected
+  events, the pass criteria and the stop rules:
+  1. the Recovery visit and the first start without M1;
+  2. the baseline;
+  3. 14 port and device tests, then the suspend self-test;
+  4. v9.2 `hdmi`, then `all`;
+  5. the speaker A/B;
+  6. Touch ID last.
+  - **SSH:** M1's temporary key-only SSH. Either re-arm it at each start or, preferably, one arm
+    that survives the sitting's restarts and ends by itself at a deadline. Wi-Fi carries it; the
+    Ethernet adapter is a test device.
+  - **Restarts:** they land in macOS, and the owner picks the Lab at the startup options.
+- **`tools/usb1-omarchy/ssd/sitting-check/ilinux-sitting-check`:** read-only, fetched on the M5 by
+  the pinned `fetch-command.txt`.
+  - `baseline`: the boot in one screen.
+  - `watch`: each plug, unplug, key, lid and charger event. It compares Hyprland's mode with the
+    monitor's preferred mode and names Bluetooth devices by kind only.
+  - `v92 sd|hdmi|all`: exit 3 means revert now, for v9's display-or-USB failure.
+  - `mic` and `camera`: measured. Nothing is kept except the owner's own recording, on the M5.
+  - 21 tests. VM job 107 ran every subcommand in the kit v9 root against a real kernel's `/sys`.
+    Run 1 caught `runuser` writing a login record for each account command, so the tool now
+    drops privileges without PAM; run 2 passed.
+- **Still open before Touch ID:** C1's one-file restore, then C2 and C3.
+
 ### M5 — v9.2 (HDMI fix, SD reader), the next sitting, Touch ID and speaker voicing, December 6
 
 Offline; nothing has run on the Mac. Plan: `native/boot/26b131-next-sitting-plan.md`.

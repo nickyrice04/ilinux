@@ -19,6 +19,9 @@ Prepared December 6, 2026, offline. Nothing in this plan has run yet.
 - Touch ID comes last, and only if its checklist passes.
 - HDMI and the SD card reader come with a small update, [v9.2](26b131-v9.2-update.md), built and
   tested offline. The December 5 logs found the HDMI failure: one register size.
+- **M1 runs the checks over SSH** ([M1's runbook](26b131-next-sitting-m1-runbook.md), December 6).
+  Your hands do only what needs hands: Recovery, the power button, cables, the lid, listening,
+  looking and fingers. M1 asks for one action at a time and confirms it from the Mac's own events.
 
 ## Why the Lab didn't start Linux without M1
 
@@ -119,16 +122,16 @@ sitting, as the last item, only after the standalone boot works and its controls
 
 ### 5. What needs an update first (v9.2)
 
-[v9.2](26b131-v9.2-update.md) is built and tested offline, not pushed. It has three variants, one
-pasted line each: `hdmi`, `sd` and `all`. Run `hdmi` first, check, then `all`.
+[v9.2](26b131-v9.2-update.md) is built, tested offline and pushed (its lines pin `7793b3d`). It has
+three variants, one pasted line each: `hdmi`, `sd` and `all`. Run `hdmi` first, check, then `all`.
 
-- **HDMI, second attempt.** The v9.1 update saved this boot's logs on December 5 while v9's HDMI
-  wiring was still in place, so they show why the display driver didn't start.
-  - The likely approach: drive HDMI from one of the two external display processors that the USB-C
-    ports don't use, instead of sharing the one they do. The ATC3 PHY runs in DisplayPort mode,
-    with its crossbar and the DP-to-HDMI converter's power and hot-plug lines.
-  - The logs decide this.
-  - It's revertible like v9.1.
+- **HDMI, second attempt.** The v9.1 update saved v9's boot logs on December 5, and they show why
+  the display driver didn't start:
+  - the HDMI port's PHY driver needs that PHY's core register bank to be at least 0x2c400 bytes, and
+    v9 kept a USB-C PHY's 0x2c000;
+  - the display waited for the PHY, and USB-C waited for the display.
+  - The `hdmi` tree is kit v9's wiring with that one size fixed. It's revertible like v9.1, and the
+    revert line works over Wi-Fi.
 - **SD card reader.** macOS shows a Genesys GL9755 (`pci17a0,9755`) on internal PCIe port 1, and
   the installed kernel has its driver (`sdhci-pci`).
   - No community T6050 tree describes that port. It needs a port node of our own: the port's
@@ -147,12 +150,16 @@ pasted line each: `hdmi`, `sd` and `all`. Run `hdmi` first, check, then `all`.
 
 ## Before the sitting (offline)
 
-1. Copy the saved logs off the EFI partition (below) so the second HDMI attempt is designed from
-   them.
-2. Push v9.2 and render its paste lines.
-3. Run the Touch ID controls on macOS: the backup, the recovery key and the DFU rehearsal with M1
-   (C1 to C3), then decide on C4.
-4. Package the speaker profile for the Mac.
+1. ~~Copy the saved logs off the EFI partition~~: done December 6. The second HDMI attempt was
+   designed from them.
+2. ~~Push v9.2 and render its paste lines~~: done December 6 (`7793b3d`, `f4f4dbb`).
+3. Run the Touch ID controls on macOS (C1 to C3), then decide on C4.
+   - C1's backup is done: Time Machine finished on December 6, and the backup disk keeps the October 13,
+     November 13 and November 30 backups too. Restoring one file from it is still to do.
+   - C2 (the recovery key) and C3 (the DFU rehearsal with M1) are still to do.
+4. The speaker profile: M1 applies stage A over SSH from `make_voicing_profile.py`, boot-local as on
+   December 5, so nothing needs packaging. The excerpt (your choice) and its offline renders are
+   still needed for the listening part.
 
 ### Copy the saved logs
 

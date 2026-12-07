@@ -1,0 +1,1038 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Automated checks for the next J716c sitting, made for M1 to run over SSH.
+
+The order and the pass criteria are in native/boot/26b131-next-sitting-m1-runbook.md. Run it on the
+system installed on the SSD, as root (sudo stays password-free there):
+
+  sudo -n python3 -I -B ilinux-sitting-check baseline              what this boot has, one screen
+  sudo -n python3 -I -B ilinux-sitting-check watch --minutes 60 --label ports
+                                                                    record each plug, unplug, key and
+                                                                    lid event while the owner acts
+  sudo -n python3 -I -B ilinux-sitting-check v92 hdmi              after a v9.2 restart: keep or revert
+  sudo -n python3 -I -B ilinux-sitting-check mic --seconds 10      record the default microphone
+  sudo -n python3 -I -B ilinux-sitting-check camera --seconds 5    stream the camera; no picture kept
+
+It changes nothing: it never writes under /sys or /proc, loads no module, starts no sleep and
+changes no setting. Its writes are new report folders in the account's home and on the EFI
+partition (ilinux-logs/), and mic's recording in the account's home. Partition and file-system IDs,
+MAC addresses, serial numbers and the host name are left out or blanked, and Bluetooth devices are
+named by kind only. The reports are still private: summarize them, never commit them.
+
+Exit status: 0 every check passed; 2 a check failed (the summary says which); 3 (v92 only) revert
+now; 1 the tool could not run.
+"""
+import argparse
+import array
+import fcntl
+import hashlib
+import json
+import math
+import os
+import pwd
+import re
+import signal
+import subprocess
+import sys
+import time
+import wave
+from pathlib import Path
+
+ACCOUNT = "omarchy"
+EFI = "/boot/efi"
+TREE = "aurora/v9/t6050-j716c.dtb"
+TREES = {
+    "07da659cc8320b5598cc10ca5164905d4c02a00ff8b1fbeb1eb410d00372f8b1": "v9",
+    "b138bbd6741a481a63c1c8275e82118d583ec35489ff78787e0f08b4335a6805": "v9.1",
+    "7bb6ab47cdff5145d25eff643a85f8302f44a4133de63efebd5c24c084c97692": "v9.2-sd",
+    "c9ac956fc4b081294fdc497a3357855c2dfd578c262393a4c1a001a4d6f05647": "v9.2-hdmi",
+    "ede481089e744e9d63508285402ec8debe148cbdb3e63da4895eaf0bfe3c5938": "v9.2-all",
+}
+# Never read, not even by a glob: per-unit data, the boot loader's log partition, the speaker
+# system's private state and every serial number or unique ID file.
+FORBIDDEN = ("/proc/device-tree/serial-number", "/sys/firmware/devicetree/base/serial-number",
+             "/proc/mtd", "/dev/mtd", "/var/lib/aurora-speaker-upgrade", "/var/lib/speakerguardd",
+             "/etc/speakerguardd", "serial_number", "/serial", "unique_id")
+HDMI_PHY = "38b000000.phy"
+SD_PCI = "0000:02:00.0"
+SD_ID = ("0x17a0", "0x9755")
+SVIDS = {"ff01": "DisplayPort", "8087": "Thunderbolt", "05ac": "Apple"}
+SMC_INPUT = "Apple SMC power/lid events"
+SW_LID = 0
+INTERVAL = 2.0
+ENV = {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "LC_ALL": "C"}
+WAITING = re.compile(r"dcp|phy|usb|typec|tps|atc|dwc3|xhci|pcie|pci|mmc|sdhci|hdmi|display", re.I)
+V92_LOG = re.compile(r"38b000000|dp-phy|hdmi|dp2hdmi|dcp|sdhci|mmc\d|0000:02:|pcie|apple-drm|appledrm", re.I)
+CAMERA_SIZE = (160, 90)
+SQUARES = [i * i for i in range(256)]
+
+
+def blank(text):
+    """Partition and file-system IDs, MAC addresses and serial numbers out, as apply-update does."""
+    text = re.sub(r"PARTUUID=[0-9A-Fa-f-]+", "PARTUUID=<id>", text)
+    text = re.sub(r"[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}", "<id>", text)
+    text = re.sub(r"([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}", "<mac>", text)
+    text = re.sub(r"(SerialNumber|[Ss]erial [Nn]umber|serial-number|serial_number|\"serial\")[:=]? *[^ ,;\n]+",
+                  r"\1 <serial>", text)
+    return re.sub(r"(Uniq=)\S+", r"\1<id>", text)
+
+
+def eviocgsw(length):
+    """The evdev request that reads the switches' state (EVIOCGSW): it reads, it changes nothing."""
+    return (2 << 30) | (length << 16) | (ord("E") << 8) | 0x1B
+
+
+class System:
+    """Reads under ROOT (/ on the Mac, a fixture in the tests) and runs read-only commands."""
+
+    def __init__(self, root="/", commands=None, switches=None):
+        self.root = Path(root)
+        self.commands = commands  # None: run them; a dict: their outputs, for the tests
+        self.switch_states = switches  # None: ask the kernel; a dict: event node -> bits
+        self.aliases = {}
+        self.errors = []
+
+    def path(self, name):
+        name = str(name)
+        if any(bad in name for bad in FORBIDDEN):
+            raise PermissionError(f"{name} is never read")
+        return self.root / name.lstrip("/")
+
+    def read(self, name, limit=1 << 16):
+        try:
+            with open(self.path(name), "rb") as handle:
+                return handle.read(limit)
+        except OSError:
+            return None
+
+    def text(self, name, default=None):
+        data = self.read(name)
+        if data is None:
+            return default
+        return data.decode("utf-8", "replace").replace("\0", " ").strip()
+
+    def exists(self, name):
+        return self.path(name).exists()
+
+    def listdir(self, name):
+        try:
+            return sorted(n for n in os.listdir(self.path(name)) if not any(b in n for b in FORBIDDEN))
+        except OSError:
+            return []
+
+    def glob(self, pattern):
+        found = []
+        for match in self.root.glob(pattern.lstrip("/")):
+            name = "/" + str(match.relative_to(self.root))
+            if not any(bad in name for bad in FORBIDDEN):
+                found.append(name)
+        return sorted(found)
+
+    def link(self, name):
+        try:
+            return os.readlink(self.path(name))
+        except OSError:
+            return None
+
+    def as_account(self):
+        """How to run a command in the desktop account's session (its PipeWire, Hyprland and so on),
+        as subprocess arguments, or None. Root drops to the account directly (setgid, setuid) with
+        no PAM session: no login record and no journal lines per poll."""
+        try:
+            user = pwd.getpwnam(ACCOUNT)
+        except KeyError:
+            return None
+        runtime = f"/run/user/{user.pw_uid}"
+        env = {"XDG_RUNTIME_DIR": runtime, "HOME": user.pw_dir, "PATH": "/usr/bin:/bin", "LC_ALL": "C"}
+        try:
+            sessions = [p for p in Path(runtime, "hypr").iterdir() if p.is_dir()]
+        except OSError:
+            sessions = []
+        if sessions:
+            env["HYPRLAND_INSTANCE_SIGNATURE"] = max(sessions, key=lambda p: p.stat().st_mtime).name
+        if os.geteuid() == 0:
+            return {"env": env, "user": user.pw_uid, "group": user.pw_gid,
+                    "extra_groups": os.getgrouplist(ACCOUNT, user.pw_gid), "cwd": "/"}
+        if os.geteuid() == user.pw_uid:
+            return {"env": env}
+        return None
+
+    def run(self, key, argv, timeout=10, account=False):
+        if self.commands is not None:
+            return self.commands.get(key)
+        options = {"env": ENV}
+        if account:
+            options = self.as_account()
+            if options is None:
+                return None
+        try:
+            done = subprocess.run(argv, capture_output=True, text=True, timeout=timeout, check=False, **options)
+        except (OSError, subprocess.SubprocessError):
+            return None
+        return done.stdout or None
+
+    def capture(self, key, argv, timeout):
+        """A command's raw output (the camera's frames); None in the tests unless given as hex."""
+        if self.commands is not None:
+            value = self.commands.get(key)
+            return bytes.fromhex(value) if value else None
+        try:
+            done = subprocess.run(argv, capture_output=True, timeout=timeout, check=False, env=ENV)
+        except (OSError, subprocess.SubprocessError):
+            return None
+        return done.stdout or None
+
+    def switches(self, node):
+        if self.switch_states is not None:
+            return self.switch_states.get(node)
+        try:
+            fd = os.open(self.path(node), os.O_RDONLY | os.O_NONBLOCK)
+        except OSError:
+            return None
+        try:
+            state = bytearray(8)
+            fcntl.ioctl(fd, eviocgsw(len(state)), state, True)
+            return int.from_bytes(state, "little")
+        except OSError:
+            return None
+        finally:
+            os.close(fd)
+
+    def alias(self, secret, kind):
+        """A name for a device that says what it is, not who it belongs to."""
+        if secret not in self.aliases:
+            number = sum(1 for name in self.aliases.values() if name.startswith(kind + " ")) + 1
+            self.aliases[secret] = f"{kind} {number}"
+        return self.aliases[secret]
+
+
+def last(path):
+    return path.rstrip("/").rsplit("/", 1)[-1] if path else None
+
+
+def bracket(text):
+    """'host [device]' -> 'device', as the Type-C class shows the role in use."""
+    if not text:
+        return text
+    match = re.search(r"\[([^\]]+)\]", text)
+    return match.group(1) if match else text
+
+
+def parse_input_devices(text):
+    devices = []
+    for chunk in text.strip().split("\n\n"):
+        device = {}
+        for line in chunk.splitlines():
+            if line.startswith("N: Name="):
+                device["name"] = line[len("N: Name="):].strip().strip('"')
+            elif line.startswith("H: Handlers="):
+                device["handlers"] = line[len("H: Handlers="):].split()
+            elif line.startswith("B: "):
+                key, _, value = line[3:].partition("=")
+                device[key] = value.split()
+        if device:
+            devices.append(device)
+    return devices
+
+
+def has_bit(words, bit):
+    """An /proc/bus/input/devices bitmap: hex longs (64 bits here), most significant first."""
+    if not words:
+        return False
+    words = list(reversed(words))
+    index, offset = divmod(bit, 64)
+    return index < len(words) and (int(words[index], 16) >> offset) & 1 == 1
+
+
+def number(text):
+    try:
+        return int(text)
+    except (TypeError, ValueError):
+        return None
+
+
+# What can change while the owner plugs things in. Each source returns {key: {field: value}};
+# fields starting with "~" are shown but never compared. None means "could not ask".
+
+def drm_state(system):
+    state = {}
+    for connector in system.glob("/sys/class/drm/card[0-9]*-*"):
+        modes = (system.text(f"{connector}/modes") or "").split()
+        state[last(connector)] = {"status": system.text(f"{connector}/status"),
+                                  "enabled": system.text(f"{connector}/enabled"),
+                                  "~mode": modes[0] if modes else None, "~modes": len(modes)}
+    return state
+
+
+def monitor_state(system):
+    out = system.run("hyprctl-monitors", ["hyprctl", "-j", "monitors", "all"], account=True)
+    try:
+        monitors = json.loads(out) if out else None
+    except ValueError:
+        monitors = None
+    if not isinstance(monitors, list):
+        return None
+    state = {}
+    for monitor in monitors:
+        modes = monitor.get("availableModes") or []
+        disabled = bool(monitor.get("disabled"))
+        mode = f"{monitor.get('width')}x{monitor.get('height')}@{float(monitor.get('refreshRate') or 0):.2f}Hz"
+        state[str(monitor.get("name", "?"))] = {
+            "mode": None if disabled else mode, "disabled": disabled,
+            "~maker": monitor.get("make"), "~model": monitor.get("model"),
+            "~preferred": modes[0] if modes else None, "~scale": monitor.get("scale")}
+    return state
+
+
+def typec_state(system):
+    state = {}
+    for port in system.glob("/sys/class/typec/port[0-9]"):
+        name = last(port)
+        partner = f"/sys/class/typec/{name}-partner"
+        modes = set()
+        for alt in system.glob(f"{partner}/{name}-partner.*"):
+            svid = (system.text(f"{alt}/svid") or "?").lower()
+            modes.add(SVIDS.get(svid, svid) + (" active" if system.text(f"{alt}/active") == "yes" else ""))
+        for alt in system.glob(f"{port}/{name}.*"):
+            if system.text(f"{alt}/active") == "yes":
+                svid = (system.text(f"{alt}/svid") or "?").lower()
+                modes.add(f"port {SVIDS.get(svid, svid)} on")
+        state[name] = {"partner": system.exists(partner),
+                       "data_role": bracket(system.text(f"{port}/data_role")),
+                       "power_role": bracket(system.text(f"{port}/power_role")),
+                       "modes": ", ".join(sorted(modes)) or None,
+                       "~orientation": system.text(f"{port}/orientation"),
+                       "~partner_type": system.text(f"{partner}/type") if system.exists(partner) else None}
+    return state
+
+
+def usb_state(system):
+    state = {}
+    for device in system.glob("/sys/bus/usb/devices/*"):
+        name = last(device)
+        if ":" in name:
+            continue
+        state[name] = {"id": f"{system.text(f'{device}/idVendor')}:{system.text(f'{device}/idProduct')}",
+                       "~product": system.text(f"{device}/product"),
+                       "~maker": system.text(f"{device}/manufacturer"),
+                       "~speed": system.text(f"{device}/speed")}
+    return state
+
+
+def net_state(system):
+    state = {}
+    for device in system.glob("/sys/class/net/*"):
+        name = last(device)
+        if name == "lo" or not system.exists(f"{device}/device"):
+            continue
+        wireless = system.exists(f"{device}/wireless") or system.exists(f"{device}/phy80211")
+        state[name] = {"kind": "wifi" if wireless else "wired",
+                       "operstate": system.text(f"{device}/operstate"),
+                       "carrier": system.text(f"{device}/carrier"),
+                       "~speed": system.text(f"{device}/speed"),
+                       "~driver": last(system.link(f"{device}/device/driver"))}
+    return state
+
+
+def block_state(system):
+    state = {}
+    for device in system.glob("/sys/class/block/*"):
+        name = last(device)
+        if re.match(r"(loop|ram|zram|dm-|nvme|md)", name):
+            continue
+        sectors = number(system.text(f"{device}/size")) or 0
+        state[name] = {"size_gb": round(sectors * 512 / 1e9, 1), "ro": system.text(f"{device}/ro"),
+                       "~removable": system.text(f"{device}/removable"),
+                       "~bus": "usb" if "/usb" in (system.link(device) or "") else
+                               "mmc" if "mmc" in (system.link(device) or "") else None}
+    return state
+
+
+def power_state(system):
+    state = {}
+    for supply in system.glob("/sys/class/power_supply/*"):
+        state[last(supply)] = {
+            "type": system.text(f"{supply}/type"), "online": system.text(f"{supply}/online"),
+            "status": system.text(f"{supply}/status"), "~capacity": system.text(f"{supply}/capacity"),
+            "~usb_type": bracket(system.text(f"{supply}/usb_type")),
+            "~current_now": system.text(f"{supply}/current_now"),
+            "~voltage_now": system.text(f"{supply}/voltage_now"), "~power_now": system.text(f"{supply}/power_now")}
+    return state
+
+
+def lid_state(system):
+    devices = parse_input_devices(system.text("/proc/bus/input/devices", "") or "")
+    smc = next((d for d in devices if d.get("name") == SMC_INPUT), None)
+    if smc is None:
+        return {}
+    event = next((h for h in smc.get("handlers", []) if h.startswith("event")), None)
+    bits = system.switches(f"/dev/input/{event}") if event else None
+    return {"lid": {"switch": has_bit(smc.get("SW"), SW_LID),
+                    "closed": None if bits is None else bool((bits >> SW_LID) & 1)}}
+
+
+def light_state(system):
+    state = {}
+    for device in system.glob("/sys/class/backlight/*") + system.glob("/sys/class/leds/*kbd_backlight*"):
+        state[last(device)] = {"brightness": system.text(f"{device}/brightness"),
+                               "~max": system.text(f"{device}/max_brightness")}
+    return state
+
+
+def audio_state(system):
+    """None unless both lists answer: a half answer would read as devices coming and going."""
+    state = {}
+    for kind in ("sink", "source"):
+        default = (system.run(f"pactl-default-{kind}", ["pactl", f"get-default-{kind}"], account=True) or "").strip()
+        out = system.run(f"pactl-{kind}s", ["pactl", "-f", "json", "list", f"{kind}s"], account=True)
+        try:
+            items = json.loads(out) if out else None
+        except ValueError:
+            items = None
+        if not isinstance(items, list):
+            return None
+        for item in items:
+            name = str(item.get("name", "?"))
+            if kind == "source" and name.endswith(".monitor"):
+                continue
+            ports = {str(p.get("name")): p.get("availability") for p in item.get("ports") or []}
+            volume = next((c.get("value_percent") for c in (item.get("volume") or {}).values()
+                           if isinstance(c, dict)), None)
+            state[f"{kind} {name}"] = {"default": name == default, "active_port": item.get("active_port"),
+                                       "mute": item.get("mute"), "volume": volume,
+                                       "ports": "; ".join(f"{k}: {v}" for k, v in sorted(ports.items())) or None,
+                                       "~description": item.get("description")}
+    return state
+
+
+def bluetooth_state(system):
+    controllers = system.glob("/sys/class/bluetooth/hci[0-9]")
+    if not controllers:
+        return {}
+    show = system.run("bluetoothctl-show", ["bluetoothctl", "show"], timeout=5) or ""
+    paired = system.run("bluetoothctl-paired", ["bluetoothctl", "devices", "Paired"], timeout=5) or ""
+    connected = system.run("bluetoothctl-connected", ["bluetoothctl", "devices", "Connected"], timeout=5) or ""
+    powered = re.search(r"Powered:\s*(\w+)", show)
+    state = {"controller": {"count": len(controllers), "powered": powered.group(1) if powered else None,
+                            "~paired": len(re.findall(r"^Device ", paired, re.M))}}
+    for match in re.finditer(r"^Device ((?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2})", connected, re.M):
+        info = system.run("bluetoothctl-info", ["bluetoothctl", "info", match.group(1)], timeout=5) or ""
+        icon = re.search(r"Icon:\s*(\S+)", info)
+        state[system.alias(match.group(1), icon.group(1) if icon else "device")] = {"connected": True}
+    return state
+
+
+def mmc_state(system):
+    state = {}
+    for host in system.glob("/sys/class/mmc_host/mmc[0-9]*"):
+        name = last(host)
+        state[name] = {"card": any(n.startswith(name + ":") for n in system.listdir(host)),
+                       "~device": last(system.link(f"{host}/device"))}
+    return state
+
+
+def thunderbolt_state(system):
+    state = {}
+    for device in system.glob("/sys/bus/thunderbolt/devices/*"):
+        state[last(device)] = {"authorized": system.text(f"{device}/authorized"),
+                               "~vendor": system.text(f"{device}/vendor_name"),
+                               "~device": system.text(f"{device}/device_name")}
+    return state
+
+
+SOURCES = (("display", drm_state), ("monitor", monitor_state), ("usb-c", typec_state), ("usb", usb_state),
+           ("network", net_state), ("disk", block_state), ("power", power_state), ("lid", lid_state),
+           ("light", light_state), ("audio", audio_state), ("bluetooth", bluetooth_state), ("sd", mmc_state),
+           ("thunderbolt", thunderbolt_state))
+
+
+def snapshot(system):
+    shot = {}
+    for name, source in SOURCES:
+        try:
+            shot[name] = source(system)
+        except Exception as error:  # one failing source must not hide the others
+            shot[name] = None
+            system.errors.append(f"{name}: {error!r}")
+    return shot
+
+
+def diff(old, new):
+    """Changes between two snapshots, as (source, key, kind, changes, now)."""
+    events = []
+    for source in new:
+        before, after = old.get(source), new.get(source)
+        if before is None or after is None:
+            continue
+        for key in sorted(set(before) | set(after)):
+            if key not in before:
+                events.append((source, key, "added", {}, after[key]))
+            elif key not in after:
+                events.append((source, key, "removed", {}, before[key]))
+            else:
+                changes = {field: (before[key].get(field), after[key].get(field))
+                           for field in sorted(set(before[key]) | set(after[key]))
+                           if not field.startswith("~") and before[key].get(field) != after[key].get(field)}
+                if changes:
+                    events.append((source, key, "changed", changes, after[key]))
+    return events
+
+
+def fields(state):
+    return ", ".join(f"{k.lstrip('~')} {v}" for k, v in state.items() if v not in (None, "", False))
+
+
+def describe(event):
+    source, key, kind, changes, now = event
+    if kind == "added":
+        return f"{source} {key}: added ({fields(now)})"
+    if kind == "removed":
+        return f"{source} {key}: removed (was {fields(now)})"
+    moved = "; ".join(f"{field} {a} -> {b}" for field, (a, b) in changes.items())
+    extra = fields({k: v for k, v in now.items() if k.startswith("~")})
+    return f"{source} {key}: {moved}" + (f" ({extra})" if extra else "")
+
+
+# Facts about this boot.
+
+def tree_name(system):
+    data = system.read(f"{EFI}/{TREE}", limit=1 << 20)
+    return TREES.get(hashlib.sha256(data).hexdigest(), "another tree") if data else "not found"
+
+
+def display_driver(system):
+    found = None
+    for card in system.glob("/sys/class/drm/card[0-9]"):
+        driver = last(system.link(f"{card}/device/driver"))
+        if driver and re.match(r"(apple|dcp)", driver):
+            return driver
+        found = found or driver
+    return found
+
+
+def root_mount(system):
+    for line in (system.text("/proc/self/mounts", "") or "").splitlines():
+        parts = line.split()
+        if len(parts) > 3 and parts[1] == "/":
+            subvol = next((o for o in parts[3].split(",") if o.startswith("subvol=")), "")
+            return {"device": parts[0], "type": parts[2], "subvol": subvol[len("subvol="):] or None}
+    return {}
+
+
+def wifi_connected(system):
+    out = system.run("nmcli", ["nmcli", "-t", "-f", "DEVICE,TYPE,STATE", "device"]) or ""
+    states = [line.split(":")[2] for line in out.splitlines() if line.count(":") >= 2 and line.split(":")[1] == "wifi"]
+    return states[0] if states else None
+
+
+def health(system):
+    failed = (system.run("failed", ["systemctl", "--failed", "--no-legend", "--plain"]) or "").splitlines()
+    deferred_text = system.text("/sys/kernel/debug/devices_deferred")
+    warnings = (system.run("warnings", ["journalctl", "-k", "-b", "-p", "warning", "--no-pager", "-o", "cat"])
+                or "").splitlines()
+    return {"failed_units": [line.split()[0] for line in failed if line.strip()],
+            "deferred": None if deferred_text is None else [l for l in deferred_text.splitlines() if l.strip()],
+            "kernel_warnings": len(warnings), "kernel_warning_tail": warnings[-30:]}
+
+
+def boot_facts(system):
+    chosen = "/proc/device-tree/chosen"
+    record = system.text("/etc/ilinux/update-v9.2.json")
+    return {"kernel": system.text("/proc/sys/kernel/osrelease"), "tree": tree_name(system),
+            "root": root_mount(system), "cpus_online": system.text("/sys/devices/system/cpu/online"),
+            "uptime_s": (system.text("/proc/uptime") or "0").split()[0],
+            "records": system.listdir("/etc/ilinux"), "v9_2_record": record,
+            "loader_properties": [n for n in system.listdir(chosen) if n.startswith(("aurora,", "aura,", "j716c,"))],
+            "cmdline": system.text("/proc/cmdline")}
+
+
+def sd_reader(system):
+    device = f"/sys/bus/pci/devices/{SD_PCI}"
+    present = (system.text(f"{device}/vendor"), system.text(f"{device}/device")) == SD_ID
+    hosts = [h for h in system.glob("/sys/class/mmc_host/mmc[0-9]*") if last(system.link(f"{h}/device")) == SD_PCI]
+    return {"pci": present, "driver": last(system.link(f"{device}/driver")) if present else None,
+            "host": last(hosts[0]) if hosts else None,
+            "card": bool(hosts) and any(n.startswith(last(hosts[0]) + ":") for n in system.listdir(hosts[0]))}
+
+
+def row(rows, label, state, detail):
+    rows.append((label, state, detail))
+
+
+def baseline(system):
+    shot = snapshot(system)
+    boot, checks = boot_facts(system), health(system)
+    devices = parse_input_devices(system.text("/proc/bus/input/devices", "") or "")
+    names = [d.get("name", "") for d in devices]
+    rows = []
+    tree = boot["tree"]
+    row(rows, "Device tree", "INFO", tree)
+    root = boot["root"]
+    row(rows, "Root", "OK" if root.get("type") == "btrfs" else "FAIL",
+        f"{root.get('type')} on {root.get('device')} (subvolume {root.get('subvol')})")
+    row(rows, "Loader", "INFO", ", ".join(boot["loader_properties"]) or "no loader properties in /chosen")
+    driver = display_driver(system)
+    connectors = ", ".join(f"{k.split('-', 1)[1]} {v['status']}" for k, v in (shot["display"] or {}).items())
+    row(rows, "Display", "OK" if driver and re.match(r"(apple|dcp)", driver) else "FAIL",
+        f"{driver or 'no display driver'}; connectors: {connectors or 'none'}")
+    lights = shot["light"] or {}
+    backlight = [k for k in lights if "kbd" not in k]
+    row(rows, "Panel backlight", "OK" if backlight else "FAIL",
+        f"{backlight[0]} {lights[backlight[0]]['brightness']}/{lights[backlight[0]]['~max']}" if backlight else "none")
+    keyboard_light = [k for k in lights if "kbd" in k]
+    row(rows, "Keyboard light", "OK" if keyboard_light else "FAIL", keyboard_light[0] if keyboard_light else "none")
+    usb = shot["usb"] or {}
+    hosts = [k for k in usb if k.startswith("usb")]
+    row(rows, "USB", "OK" if hosts else "FAIL", f"{len(hosts)} host buses, {len(usb) - len(hosts)} devices")
+    ports = shot["usb-c"] or {}
+    row(rows, "USB-C ports", "OK" if ports else "FAIL",
+        "; ".join(f"{k}: {'partner' if v['partner'] else 'empty'}, data {v['data_role']}, power {v['power_role']}"
+                  + (f", {v['modes']}" if v["modes"] else "") for k, v in ports.items()) or "no Type-C ports")
+    wired = {k: v for k, v in (shot["network"] or {}).items() if v["kind"] == "wired"}
+    row(rows, "Ethernet", "INFO", "; ".join(f"{k} carrier {v['carrier']}, {v['~speed']} Mb/s ({v['~driver']})"
+                                            for k, v in wired.items()) or "no wired adapter plugged in")
+    wifi = wifi_connected(system)
+    row(rows, "Wi-Fi", "OK" if wifi == "connected" else "FAIL", wifi or "no Wi-Fi device")
+    bluetooth = (shot["bluetooth"] or {}).get("controller")
+    row(rows, "Bluetooth", "FAIL" if not bluetooth else "OK" if bluetooth["powered"] == "yes" else "INFO",
+        f"{bluetooth['count']} controller(s), powered {bluetooth['powered']}, {bluetooth['~paired']} paired"
+        if bluetooth else "no controller")
+    cards = re.findall(r"^\s*\d+ \[([^\]]+)\]", system.text("/proc/asound/cards", "") or "", re.M)
+    audio = shot["audio"] or {}
+    default = next((f"{k.split(' ', 1)[1]} (port {v['active_port']}, volume {v['volume']})"
+                    for k, v in audio.items() if k.startswith("sink ") and v["default"]), "no default output")
+    row(rows, "Sound", "OK" if cards else "FAIL", f"{len(cards)} card(s): {', '.join(c.strip() for c in cards)}; "
+                                                 f"default output {default}")
+    cameras = [system.text(f"{v}/name") for v in system.glob("/sys/class/video4linux/video*")]
+    row(rows, "Camera", "OK" if cameras else "FAIL", ", ".join(sorted(set(c for c in cameras if c))) or "no video device")
+    row(rows, "Keyboard", "OK" if any(re.search(r"keyboard", n, re.I) for n in names) else "FAIL",
+        ", ".join(n for n in names if re.search(r"keyboard", n, re.I)) or "none")
+    row(rows, "Trackpad", "OK" if any(re.search(r"trackpad|touchpad|multi-touch|touch", n, re.I) for n in names) else "FAIL",
+        ", ".join(n for n in names if re.search(r"trackpad|touchpad|multi-touch|touch", n, re.I)) or "none")
+    lid = (shot["lid"] or {}).get("lid")
+    row(rows, "Lid switch", "OK" if lid and lid["switch"] else "FAIL",
+        ("closed" if lid["closed"] else "open" if lid["closed"] is False else "state unreadable (run with sudo)")
+        if lid else f"no '{SMC_INPUT}' device")
+    supplies = shot["power"] or {}
+    battery = next((v for v in supplies.values() if v["type"] == "Battery"), None)
+    sources = ", ".join(f"{k} {'online' if v['online'] == '1' else 'offline'}"
+                        for k, v in supplies.items() if v["type"] != "Battery")
+    row(rows, "Battery", "OK" if battery else "FAIL",
+        (f"{battery['~capacity']}% {battery['status']}" if battery else "no battery device") + f"; {sources or 'no chargers'}")
+    reader = sd_reader(system)
+    if tree in ("v9.2-sd", "v9.2-all"):
+        row(rows, "SD reader", "OK" if reader["pci"] and reader["host"] else "FAIL",
+            f"PCI {SD_PCI} {'present' if reader['pci'] else 'missing'}, driver {reader['driver']}, "
+            f"host {reader['host']}, card {'in' if reader['card'] else 'none'}")
+    else:
+        row(rows, "SD reader", "INFO", f"not described by the {tree} tree")
+    hdmi = [k for k in (shot["display"] or {}) if "-HDMI-A-" in k]
+    if tree in ("v9.2-hdmi", "v9.2-all"):
+        row(rows, "HDMI", "OK" if hdmi else "FAIL", f"{hdmi[0]} {(shot['display'] or {})[hdmi[0]]['status']}"
+            if hdmi else "no HDMI connector")
+    else:
+        row(rows, "HDMI", "INFO", f"not wired in the {tree} tree")
+    row(rows, "Services", "OK" if not checks["failed_units"] else "FAIL",
+        ", ".join(checks["failed_units"]) or "no failed units")
+    if checks["deferred"] is None:
+        row(rows, "Waiting drivers", "INFO", "unreadable (needs sudo and debugfs)")
+    else:
+        row(rows, "Waiting drivers", "OK" if not checks["deferred"] else "FAIL",
+            "; ".join(checks["deferred"][:6]) or "none")
+    row(rows, "Kernel warnings", "INFO", f"{checks['kernel_warnings']} this boot")
+    facts = {"boot": boot, "health": checks, "snapshot": shot, "sd_reader": reader, "input_devices": names,
+             "errors": system.errors}
+    return facts, rows, 2 if any(state == "FAIL" for _, state, _ in rows) else 0
+
+
+def v92(system, variant):
+    expected = f"v9.2-{variant}"
+    boot, checks = boot_facts(system), health(system)
+    shot = {}
+    for name, source in SOURCES:
+        if name in ("display", "usb-c", "usb", "network"):
+            try:
+                shot[name] = source(system) or {}
+            except Exception as error:  # a broken source reads as missing hardware, never as a crash
+                shot[name] = {}
+                system.errors.append(f"{name}: {error!r}")
+    rows = []
+    row(rows, "Device tree", "OK" if boot["tree"] == expected else "FAIL", f"{boot['tree']} (expected {expected})")
+    driver = display_driver(system)
+    display = bool(driver and re.match(r"(apple|dcp)", driver))
+    row(rows, "Display driver", "OK" if display else "FAIL", driver or "none (boot framebuffer only)")
+    backlight = system.glob("/sys/class/backlight/*")
+    row(rows, "Brightness", "OK" if backlight else "FAIL", last(backlight[0]) if backlight else "no backlight device")
+    hosts = [k for k in shot["usb"] if k.startswith("usb")]
+    usb = bool(hosts)
+    row(rows, "USB", "OK" if usb else "FAIL", f"{len(hosts)} host buses, {len(shot['usb']) - len(hosts)} devices")
+    row(rows, "USB-C ports", "OK" if shot["usb-c"] else "FAIL", f"{len(shot['usb-c'])} Type-C ports")
+    wifi = [k for k, v in shot["network"].items() if v["kind"] == "wifi"]
+    row(rows, "Wi-Fi", "OK" if wifi else "FAIL", ", ".join(wifi) or "no wireless interface")
+    if variant in ("hdmi", "all"):
+        phy = last(system.link(f"/sys/bus/platform/devices/{HDMI_PHY}/driver"))
+        row(rows, "HDMI PHY", "OK" if phy else "FAIL", f"{HDMI_PHY} bound to {phy}" if phy else f"{HDMI_PHY} not bound")
+        hdmi = [k for k in shot["display"] if "-HDMI-A-" in k]
+        row(rows, "HDMI connector", "OK" if hdmi else "FAIL",
+            f"{hdmi[0]} {shot['display'][hdmi[0]]['status']}" if hdmi else "none")
+    if variant in ("sd", "all"):
+        reader = sd_reader(system)
+        row(rows, "SD reader", "OK" if reader["pci"] and reader["driver"] and reader["host"] else "FAIL",
+            f"PCI {SD_PCI} {'present' if reader['pci'] else 'missing'}, driver {reader['driver']}, host {reader['host']}, "
+            f"card {'in' if reader['card'] else 'none'}")
+    waiting = [line for line in checks["deferred"] or [] if WAITING.search(line)]
+    if checks["deferred"] is None:
+        row(rows, "Waiting drivers", "INFO", "unreadable (needs sudo and debugfs)")
+    else:
+        row(rows, "Waiting drivers", "OK" if not waiting else "FAIL", "; ".join(waiting[:6]) or "none")
+    log = system.run("kernel-log", ["journalctl", "-k", "-b", "--no-pager", "-o", "short-monotonic"]) or ""
+    lines = [re.sub(r"^(\[\s*[\d.]+\]) \S+ kernel: ", r"\1 ", l) for l in log.splitlines() if V92_LOG.search(l)]
+    failed = [label for label, state, _ in rows if state == "FAIL"]
+    if not display or not usb:
+        verdict, code = ("REVERT: the display driver or USB did not start, as with v9. Paste revert-command.txt "
+                         "over SSH (Wi-Fi works), then restart."), 3
+    elif failed:
+        verdict, code = f"CHECK: {', '.join(failed)} failed; the display and USB work. Report, then the owner decides.", 2
+    else:
+        verdict, code = "PASS: keep it." + (" Plug the HDMI display in next." if variant != "sd" else ""), 0
+    row(rows, "Verdict", "INFO", verdict)
+    facts = {"variant": variant, "boot": boot, "health": checks, "snapshot": shot, "kernel_lines": lines[-60:],
+             "verdict": verdict, "errors": system.errors}
+    return facts, rows, code
+
+
+def db(value):
+    return round(20 * math.log10(value), 1) if value > 0 else None
+
+
+def analyze_wav(path):
+    with wave.open(str(path), "rb") as recording:
+        channels, width, rate = recording.getnchannels(), recording.getsampwidth(), recording.getframerate()
+        data = recording.readframes(recording.getnframes())
+    if width != 2:
+        raise ValueError("expected 16-bit samples")
+    samples = array.array("h")
+    samples.frombytes(data[:len(data) - len(data) % 2])
+    if sys.byteorder == "big":
+        samples.byteswap()
+    lanes = []
+    for channel in range(channels):
+        lane = samples[channel::channels]
+        peak = max(map(abs, lane), default=0)
+        rms = math.sqrt(sum(s * s for s in lane) / len(lane)) if len(lane) else 0.0
+        lanes.append({"channel": channel, "peak_dbfs": db(peak / 32768), "rms_dbfs": db(rms / 32768),
+                      "clipped_samples": sum(1 for s in lane if s >= 32767 or s <= -32768)})
+    return {"rate": rate, "channels": channels, "seconds": round(len(samples) / max(channels, 1) / rate, 2) if rate else 0,
+            "lanes": lanes}
+
+
+def mic(system, seconds, home, stamp, analyze=None):
+    rows = []
+    source = (system.run("pactl-default-source", ["pactl", "get-default-source"], account=True) or "").strip()
+    path = analyze
+    if path is None:
+        path = f"{home}/ilinux-mic-{stamp}.wav"
+        options = None if system.commands is not None else system.as_account()
+        if options is None:
+            row(rows, "Recording", "FAIL", "could not reach the desktop account's sound session")
+            return {"source": source}, rows, 2
+        try:
+            process = subprocess.Popen(["pw-record", "--rate", "48000", "--channels", "2", "--format", "s16", path],
+                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **options)
+        except OSError as error:
+            row(rows, "Recording", "FAIL", f"pw-record did not start: {error}")
+            return {"source": source}, rows, 2
+        time.sleep(seconds)
+        process.send_signal(signal.SIGINT)
+        try:
+            process.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            process.kill()
+    try:
+        result = analyze_wav(path)
+    except (OSError, EOFError, ValueError, wave.Error) as error:
+        row(rows, "Recording", "FAIL", f"no usable recording: {error}")
+        return {"source": source, "file": path}, rows, 2
+    peak = max((l["peak_dbfs"] for l in result["lanes"] if l["peak_dbfs"] is not None), default=None)
+    clipped = sum(l["clipped_samples"] for l in result["lanes"])
+    row(rows, "Source", "INFO", source or "unknown default source")
+    row(rows, "Recording", "OK" if result["seconds"] >= seconds * 0.8 else "FAIL",
+        f"{result['seconds']} s, {result['channels']} channels at {result['rate']} Hz: {path}")
+    for lane in result["lanes"]:
+        row(rows, f"Channel {lane['channel']}", "INFO",
+            f"peak {lane['peak_dbfs']} dBFS, RMS {lane['rms_dbfs']} dBFS, {lane['clipped_samples']} clipped samples")
+    row(rows, "Signal", "OK" if peak is not None and peak > -45 else "FAIL",
+        "speech or sound reached the microphone" if peak is not None and peak > -45 else "near silence: muted or wrong source")
+    row(rows, "Clipping", "OK" if clipped == 0 else "FAIL", f"{clipped} clipped samples")
+    code = 2 if any(state == "FAIL" for _, state, _ in rows) else 0
+    return {"source": source, "file": path, "result": result}, rows, code
+
+
+def frame_stats(raw, width, height):
+    size = width * height
+    step = size * 3 // 2
+    count = len(raw) // step
+    if count == 0:
+        return {"frames": 0}
+
+    def spread(data):
+        n = len(data)
+        mean = sum(data) / n
+        return math.sqrt(max(sum(map(SQUARES.__getitem__, data)) / n - mean * mean, 0.0))
+
+    luma, luma_spread, blue, red, motion = [], [], [], [], []
+    previous = None
+    for index in range(count):
+        frame = raw[index * step:(index + 1) * step]
+        y, u, v = frame[:size], frame[size:size + size // 4], frame[size + size // 4:step]
+        luma.append(sum(y) / size)
+        luma_spread.append(spread(y))
+        blue.append(spread(u))
+        red.append(spread(v))
+        if previous is not None:
+            motion.append(sum(abs(a - b) for a, b in zip(y, previous)) / size)
+        previous = y
+
+    def mean(values):
+        return round(sum(values) / len(values), 2) if values else None
+
+    return {"frames": count, "luma_mean": mean(luma), "luma_spread": mean(luma_spread),
+            "chroma_spread_u": mean(blue), "chroma_spread_v": mean(red), "frame_to_frame": mean(motion)}
+
+
+def camera(system, seconds):
+    rows = []
+    devices = [(last(v), system.text(f"{v}/name")) for v in system.glob("/sys/class/video4linux/video*")]
+    if not devices:
+        row(rows, "Camera", "FAIL", "no video device")
+        return {"devices": []}, rows, 2
+    node, name = devices[0]
+    width, height = CAMERA_SIZE
+    raw = system.capture("camera", ["ffmpeg", "-hide_banner", "-loglevel", "error", "-f", "v4l2", "-i", f"/dev/{node}",
+                                    "-t", str(seconds), "-vf", f"scale={width}:{height}", "-pix_fmt", "yuv420p",
+                                    "-f", "rawvideo", "pipe:1"], timeout=seconds + 30)
+    stats = frame_stats(raw or b"", width, height)
+    fps = round(stats["frames"] / seconds, 1) if seconds else 0
+    row(rows, "Device", "INFO", f"/dev/{node} ({name})")
+    row(rows, "Stream", "OK" if stats["frames"] else "FAIL",
+        f"{stats['frames']} frames in {seconds} s, about {fps} fps" if stats["frames"] else "no frames (ffmpeg failed or busy)")
+    if stats["frames"]:
+        row(rows, "Frame rate", "OK" if fps >= 20 else "FAIL", f"{fps} fps")
+        row(rows, "Picture", "INFO", f"brightness {stats['luma_mean']}/255, detail {stats['luma_spread']}, "
+                                     f"colour spread U {stats['chroma_spread_u']} V {stats['chroma_spread_v']}, "
+                                     f"frame-to-frame change {stats['frame_to_frame']} (noise; point it at a still scene)")
+    return {"devices": devices, "stats": stats, "fps": fps}, rows, 2 if any(s == "FAIL" for _, s, _ in rows) else 0
+
+
+def render(title, stamp, rows, extra=()):
+    out = [f"iLinux sitting check: {title}, {stamp} UTC", ""]
+    out += [f"  {label:<16} {state:<5} {detail}" for label, state, detail in rows]
+    out += list(extra)
+    return blank("\n".join(out) + "\n")
+
+
+def targets(args, stamp, name):
+    """Where the reports go: two new folders, or those given for the tests."""
+    if args.save_dir:
+        return [(os.path.join(d, f"sitting-{name}-{stamp}"), None) for d in args.save_dir]
+    if os.geteuid() != 0:
+        return []
+    found = []
+    try:
+        account = pwd.getpwnam(ACCOUNT)
+        found.append((os.path.join(account.pw_dir, f"ilinux-logs-{stamp}-sitting-{name}"), account))
+    except KeyError:
+        pass
+    with open("/proc/self/mounts", encoding="utf-8") as mounts:
+        if any(line.split()[1:3] == [EFI, "vfat"] for line in mounts if len(line.split()) > 2):
+            found.append((os.path.join(EFI, "ilinux-logs", f"{stamp}-sitting-{name}"), None))
+    return found
+
+
+def make_folders(folders):
+    made = []
+    for folder, account in folders:
+        os.makedirs(folder)
+        if account:
+            os.chown(folder, account.pw_uid, account.pw_gid)
+        made.append((folder, account))
+    return made
+
+
+def write(folders, name, content):
+    """Each file is new: nothing is ever overwritten."""
+    for folder, account in folders:
+        path = os.path.join(folder, name)
+        with open(path, "x", encoding="utf-8") as handle:
+            handle.write(content)
+        if account:
+            os.chown(path, account.pw_uid, account.pw_gid)
+
+
+def save(args, stamp, name, text, facts):
+    if args.no_save:
+        return []
+    folders = targets(args, stamp, name)
+    if not folders:
+        print("Not saved: run it with sudo to save the report.")
+        return []
+    folders = make_folders(folders)
+    write(folders, "report.txt", text)
+    write(folders, "facts.json", blank(json.dumps(facts, indent=1, sort_keys=True, default=str)))
+    os.sync()
+    print("Report: " + " and ".join(f"{folder}/report.txt" for folder, _ in folders))
+    print("It is private: summarize it, never commit it.")
+    return [folder for folder, _ in folders]
+
+
+class Stop:
+    """TERM or INT ends a watch cleanly; HUP (a dropped SSH session) does not."""
+
+    def __init__(self):
+        self.requested = False
+
+    def __call__(self, signum, frame):
+        self.requested = True
+
+
+def watch(system, args, stamp, sleep=time.sleep, clock=time.time, before_tick=None, ticks=None):
+    label = args.label
+    stop = Stop()
+    saved = {}
+    if threading_main():
+        for signum, handler in ((signal.SIGTERM, stop), (signal.SIGINT, stop), (signal.SIGHUP, signal.SIG_IGN)):
+            saved[signum] = signal.signal(signum, handler)
+    try:
+        return watching(system, args, stamp, label, stop, sleep, clock, before_tick, ticks)
+    finally:
+        for signum, handler in saved.items():
+            signal.signal(signum, handler)
+
+
+def watching(system, args, stamp, label, stop, sleep, clock, before_tick, ticks):
+    folders = [] if args.no_save else make_folders(targets(args, stamp, f"watch-{label}"))
+    timeline = []
+    if folders:
+        write(folders, "timeline.jsonl", "")
+    start = clock()
+    first = previous = snapshot(system)
+    print(f"Watching ({label}) for up to {args.minutes:g} minutes, every {args.interval:g} s. Starting state:", flush=True)
+    for source, state in first.items():
+        if state:
+            print(blank(f"  {source}: " + "; ".join(f"{k} ({fields(v)})" for k, v in state.items())[:600]), flush=True)
+    if folders:
+        print("Timeline: " + " and ".join(f"{f}/timeline.jsonl" for f, _ in folders), flush=True)
+    tick = 0
+    while not stop.requested and clock() - start < args.minutes * 60 and (ticks is None or tick < ticks):
+        sleep(args.interval)
+        tick += 1
+        if before_tick:
+            before_tick(tick)
+        current = snapshot(system)
+        for event in diff(previous, current):
+            elapsed = round(clock() - start, 1)
+            line = blank(f"{time.strftime('%H:%M:%S', time.gmtime(clock()))} +{elapsed:>7.1f}s  {describe(event)}")
+            print(line, flush=True)
+            entry = {"t": elapsed, "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(clock())),
+                     "source": event[0], "key": event[1], "kind": event[2],
+                     "changes": {k: list(v) for k, v in event[3].items()}, "now": event[4], "line": line}
+            timeline.append(entry)
+            for folder, _ in folders:
+                with open(os.path.join(folder, "timeline.jsonl"), "a", encoding="utf-8") as handle:
+                    handle.write(blank(json.dumps(entry, sort_keys=True, default=str)) + "\n")
+        previous = current
+    counts = {}
+    for entry in timeline:
+        counts[entry["source"]] = counts.get(entry["source"], 0) + 1
+    rows = [("Duration", "INFO", f"{round(clock() - start)} s, {tick} polls"),
+            ("Events", "INFO", ", ".join(f"{k} {v}" for k, v in sorted(counts.items())) or "none")]
+    text = render(f"watch {label}", stamp, rows, ["", "Events:"] + [f"  {e['line']}" for e in timeline])
+    print(text, flush=True)
+    if folders:
+        write(folders, "report.txt", text)
+        write(folders, "facts.json", blank(json.dumps({"label": label, "first": first, "last": previous,
+                                                        "events": timeline, "errors": system.errors},
+                                                       indent=1, sort_keys=True, default=str)))
+        os.sync()
+        print("Report: " + " and ".join(f"{f}/report.txt" for f, _ in folders))
+        print("It is private: summarize it, never commit it.")
+    return timeline
+
+
+def threading_main():
+    import threading
+    return threading.current_thread() is threading.main_thread()
+
+
+def account_home(system):
+    if system.root != Path("/"):
+        return f"/home/{ACCOUNT}"
+    try:
+        return pwd.getpwnam(ACCOUNT).pw_dir
+    except KeyError:
+        return "/tmp"
+
+
+def main(argv=None):
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--no-save", action="store_true", help="print only; save no report")
+    common.add_argument("--root", default="/", help=argparse.SUPPRESS)
+    common.add_argument("--commands", help=argparse.SUPPRESS)
+    common.add_argument("--switches", help=argparse.SUPPRESS)
+    common.add_argument("--save-dir", action="append", help=argparse.SUPPRESS)
+    common.add_argument("--stamp", help=argparse.SUPPRESS)
+    parser = argparse.ArgumentParser(description="Automated checks for the next J716c sitting "
+                                                 "(native/boot/26b131-next-sitting-m1-runbook.md).")
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("baseline", parents=[common], help="what this boot has, one screen")
+    watching = sub.add_parser("watch", parents=[common], help="record plug, unplug, key and lid events")
+    watching.add_argument("--minutes", type=float, default=30.0)
+    watching.add_argument("--interval", type=float, default=INTERVAL)
+    watching.add_argument("--label", default="ports")
+    update = sub.add_parser("v92", parents=[common], help="after a v9.2 restart: keep or revert")
+    update.add_argument("variant", choices=("sd", "hdmi", "all"))
+    recording = sub.add_parser("mic", parents=[common], help="record the default microphone")
+    recording.add_argument("--seconds", type=int, default=10)
+    recording.add_argument("--analyze", help=argparse.SUPPRESS)
+    streaming = sub.add_parser("camera", parents=[common], help="stream the camera; no picture is kept")
+    streaming.add_argument("--seconds", type=int, default=5)
+    args = parser.parse_args(argv)
+    if args.command == "watch":
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,23}", args.label):
+            parser.error("--label takes lowercase letters, digits and dashes (up to 24)")
+        if not 0 < args.minutes <= 240 or not 0.5 <= args.interval <= 60:
+            parser.error("--minutes takes up to 240, --interval 0.5 to 60")
+    if args.command in ("mic", "camera") and not 1 <= args.seconds <= 60:
+        parser.error("--seconds takes 1 to 60")
+    commands = json.loads(Path(args.commands).read_text(encoding="utf-8")) if args.commands else None
+    switches = json.loads(Path(args.switches).read_text(encoding="utf-8")) if args.switches else None
+    system = System(args.root, commands, switches)
+    stamp = args.stamp or time.strftime("%Y%m%d-%H%M%S", time.gmtime())
+    if args.command == "watch":
+        watch(system, args, stamp)
+        return 0
+    if args.command == "baseline":
+        facts, rows, code = baseline(system)
+        name, title = "baseline", "baseline"
+    elif args.command == "v92":
+        facts, rows, code = v92(system, args.variant)
+        name, title = f"v92-{args.variant}", f"v9.2 {args.variant}"
+    elif args.command == "mic":
+        facts, rows, code = mic(system, args.seconds, account_home(system), stamp, args.analyze)
+        name, title = "mic", "microphone"
+    else:
+        facts, rows, code = camera(system, args.seconds)
+        name, title = "camera", "camera"
+    failed = [label for label, state, _ in rows if state == "FAIL"]
+    text = render(title, stamp, rows, ["", f"{len(rows) - len(failed)} of {len(rows)} rows not failed"
+                                       + (f"; failed: {', '.join(failed)}" if failed else "")])
+    print(text, end="")
+    save(args, stamp, name, text, {"stamp": stamp, "command": args.command, "rows": rows, "facts": facts})
+    return code
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        sys.exit(1)
