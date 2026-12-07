@@ -78,9 +78,9 @@ library only. It is read-only:
 Its reports go to `~/ilinux-logs-<UTC>-sitting-<name>/` and to
 `/boot/efi/ilinux-logs/<UTC>-sitting-<name>/`.
 
-**Fetch it once per boot.** Paste the line in `fetch-command.txt` (same folder) over SSH. It
-downloads the tool from its pinned commit, checks the SHA-256 and puts it at
-`~/ilinux-sitting-check`. Then run:
+**Fetch it once.** Paste the line in `fetch-command.txt` (same folder) over SSH. It downloads the
+tool from its pinned commit (`15a750c`), checks the SHA-256 and puts it at `~/ilinux-sitting-check`,
+where it stays across restarts. Fetch again only if the pinned line changes. Then run:
 
 ```bash
 sudo -n python3 -I -B ~/ilinux-sitting-check <subcommand>
@@ -208,7 +208,7 @@ Run `hdmi` first, then `all`, as the [v9.2 update](26b131-v9.2-update.md) says.
 1. Paste the line in `tools/usb1-omarchy/ssd/update-v9.2/update-hdmi-command.txt` over SSH. It
    saves this boot's logs first. It should end with `v9.2 (hdmi) is installed.`
 2. Restart into the Lab and wait for SSH.
-3. Fetch the tool, then `v92 hdmi`:
+3. Run `v92 hdmi`:
    - **exit 0, PASS:** go on.
    - **exit 3, REVERT** (no display driver or no USB, as with v9):
      - the `v92` report is already saved, with the waiting drivers and the kernel lines;
