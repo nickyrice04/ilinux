@@ -74,7 +74,35 @@ def stage_ssd_stage1(job, inputs):
     return job, inputs
 
 
-def stage(out, collector, ram2=False, usb1_quiet=False, usb1_trace=False, usb1_v8=False, ssd_stage1=False):
+def stage_v10_stage2(job, inputs):
+    """Aura 1.0.0b20 for v10: its pinned source (the same Rust lock and crate closure as 1.0.0b19),
+    Aurora's packaged aura.bin for comparison, and the variant script with this board's display row."""
+    job, inputs = stage_usb1_v8(job, inputs)
+    for name in ("usb1-v8.sh", "aura-source.json"):
+        (job / name).unlink()
+    (inputs / "aura-1.0.0b19-b226aae1-clang.bin").unlink()
+    for name in list(inputs.iterdir()):
+        if name.name.startswith("aura-b226aae1"):
+            name.unlink()
+    source = json.loads((ROOT / GUEST / "aura-b20-source.json").read_text())["sources"][0]
+    if source["name"] != "aura" or source["revision"] != "faaeed17ca249a81b1a377b64afef770c19c7b6b":
+        raise ValueError("Unexpected v10 source record")
+    (job / "aura-source.json").write_text(json.dumps({"sources": [source]}) + "\n")
+    v10 = BUILD / "v10-inputs"
+    archive = v10 / "aura-src" / source["filename"]
+    if hashlib.sha256(archive.read_bytes()).hexdigest() != source["sha256"]:
+        raise ValueError("Aura 1.0.0b20 archive differs from its pin")
+    shutil.copyfile(archive, inputs / source["filename"])
+    package = v10 / "extract/aura-b20/usr/lib/aurora-boot/aura.bin"
+    if len(package.read_bytes()) != 3899392:
+        raise ValueError("Unexpected packaged aura.bin")
+    shutil.copyfile(package, inputs / "aura-1.0.0b20-package.bin")
+    copy(GUEST / "v10-stage2.sh", job / "v10-stage2.sh")
+    return job, inputs
+
+
+def stage(out, collector, ram2=False, usb1_quiet=False, usb1_trace=False, usb1_v8=False, ssd_stage1=False,
+          v10_stage2=False):
     job = out / "job"
     job.mkdir(mode=0o700)
     inputs = out / "inputs"
@@ -102,6 +130,8 @@ def stage(out, collector, ram2=False, usb1_quiet=False, usb1_trace=False, usb1_v
     copy(compiler / "inputs.json", job / "inputs.json")
     copy(GUEST / "run.sh", job / "run.sh")
     (job / "run.sh").chmod(0o700)
+    if v10_stage2:
+        return stage_v10_stage2(job, inputs)
     if usb1_v8:
         return stage_usb1_v8(job, inputs)
     if ssd_stage1:
@@ -147,7 +177,8 @@ def stage(out, collector, ram2=False, usb1_quiet=False, usb1_trace=False, usb1_v
     return job, inputs
 
 
-def run(name, collector, ram2=False, usb1_quiet=False, usb1_trace=False, usb1_v8=False, ssd_stage1=False):
+def run(name, collector, ram2=False, usb1_quiet=False, usb1_trace=False, usb1_v8=False, ssd_stage1=False,
+        v10_stage2=False):
     out = BUILD / name
     runner = load(JOBS / "098-j716c-omarchy-root/run-host.py")
     owner = f"codex-j716c-ram1-{os.getpid()}"
@@ -160,7 +191,7 @@ def run(name, collector, ram2=False, usb1_quiet=False, usb1_trace=False, usb1_v8
         if subprocess.run(["/usr/bin/pgrep", "-x", "vzrun"], stdout=subprocess.DEVNULL).returncode != 1:
             raise RuntimeError("Retained VM must be idle")
         out.mkdir(mode=0o700)
-        job, inputs = stage(out, collector, ram2, usb1_quiet, usb1_trace, usb1_v8, ssd_stage1)
+        job, inputs = stage(out, collector, ram2, usb1_quiet, usb1_trace, usb1_v8, ssd_stage1, v10_stage2)
         vm = runner.VM
         command = [
             "/usr/bin/caffeinate", "-i", str(vm / "bin/vzrun"), "--cpus", "6", "--mem", "16", "--no-net",
@@ -178,7 +209,8 @@ def run(name, collector, ram2=False, usb1_quiet=False, usb1_trace=False, usb1_v8
             if path.is_symlink() or not path.is_dir():
                 raise ValueError(f"Required build share absent: {tag}")
             command.extend(("--share", f"{path}:{tag}" + ("" if tag == "job" else ":ro")))
-        vm_status = runner.launch(command, out / "console.log", 2400 if usb1_v8 or ssd_stage1 else 900)
+        vm_status = runner.launch(command, out / "console.log",
+                                  3600 if v10_stage2 else 2400 if usb1_v8 or ssd_stage1 else 900)
         result = job / "out/guest-exit.txt"
         receipt = job / "out/candidate.json"
         success = vm_status == 0 and result.is_file() and result.read_text() == "0\n" and receipt.is_file()
@@ -198,16 +230,19 @@ def main():
     modes.add_argument("--usb1-v8", action="store_true", help="Build the Aura 1.0.0b19 Stage 2 of kit v8")
     modes.add_argument("--ssd-stage1", action="store_true",
                        help="Build the Aura 1.0.0b19 lab Stage 1 boot object for the SSD install")
+    modes.add_argument("--v10-stage2", action="store_true",
+                       help="Build the Aura 1.0.0b20 Stage 2 of v10, with this board's display row")
     args = parser.parse_args()
     if re.fullmatch(r"j716c-inline-candidate-[A-Za-z0-9-]{1,48}", args.run_name) is None:
         parser.error("Choose a fresh j716c-inline-candidate-* directory")
-    usb1 = args.usb1_quiet or args.usb1_trace or args.usb1_v8 or args.ssd_stage1
+    usb1 = args.usb1_quiet or args.usb1_trace or args.usb1_v8 or args.ssd_stage1 or args.v10_stage2
     if usb1 and args.collector is not None:
         parser.error("The USB1 comparison reuses the pinned Linux payload")
     if not usb1 and (args.collector is None or args.collector.is_symlink() or
                                 not args.collector.resolve().is_relative_to(BUILD.resolve())):
         parser.error("Use a locally built collector in build/")
-    run(args.run_name, args.collector, args.ram2, args.usb1_quiet, args.usb1_trace, args.usb1_v8, args.ssd_stage1)
+    run(args.run_name, args.collector, args.ram2, args.usb1_quiet, args.usb1_trace, args.usb1_v8, args.ssd_stage1,
+        args.v10_stage2)
 
 
 if __name__ == "__main__":

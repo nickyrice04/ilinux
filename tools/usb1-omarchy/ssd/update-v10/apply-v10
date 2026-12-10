@@ -1,0 +1,549 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""iLinux v10 for the system installed on the J716c's SSD: Aura b20, linux-aurora
+7.3.0.aurora1-58, and a device tree with HDMI, USB-C displays and the SD reader wired upstream's
+way (native/boot/26b131-v10-catch-up-plan.md). Run prepare on that system through the one-paste
+line (prepare-command.txt), which downloads this script from a pinned commit and checks its SHA-256:
+
+  sudo python3 -I -B apply-v10 prepare COMMIT   install v10 beside v9 and arm one trial start
+
+prepare also installs this script as ilinux-v10, so the rest needs no download:
+
+  sudo ilinux-v10 check            in the trial: what came up; KEEP, CHECK or BACK
+  sudo ilinux-v10 commit           in the trial: v10 becomes the default
+  sudo ilinux-v10 try VARIANT      arm another trial: j716s or j714s (--quiet: no Aura log)
+  sudo ilinux-v10 revert           v9 becomes the default again
+  sudo ilinux-v10 logs             back on v9 after a failed trial: its logs
+  sudo ilinux-v10 status           what is installed, armed and running
+
+The trial is Aura's aura-try, which our Stage 1 (b19) has:
+- prepare leaves v9 the default and writes to the EFI partition:
+  - aurora/v10/: the kernel, both device-tree variants and an initramfs;
+  - aurora/stage2-v10-VARIANT.bin (Aura's log on the panel) and -quiet.bin (without it): the b20
+    Stage 2 builds macOS staged (stage-from-macos), each with a boot= line for aurora/v10/ and
+    this system's own boot arguments;
+  - aura-try, armed with the j716s file.
+- At the next start Stage 1 marks aura-try spent before it loads that file, so v10 starts once.
+  Aura's trial watchdog resets a start that hangs before Linux; one that reaches Linux but shows
+  nothing is ended with the power button. Either way the start after it is v9.
+- commit, in the trial, copies the trial's Stage 2 over aurora/stage2.bin. v9's stays as
+  aurora/stage2.bin.v9, for revert and for macOS's fallback (stage-from-macos --fallback).
+
+The kernel's modules are unpacked beside v9's from the pinned package, as the kit did. The package
+isn't installed: pacman would run Aurora's hooks, which rewrite the EFI partition for another boot
+chain.
+
+Logs go to the account's home and to the EFI partition (ilinux-logs/), with partition IDs, MAC
+addresses and serial numbers blanked. They are still private: summarize them, never commit them.
+"""
+import argparse
+import gzip
+import hashlib
+import importlib.machinery
+import importlib.util
+import json
+import os
+from pathlib import Path
+import pwd
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+
+ACCOUNT = "omarchy"
+REPO = "https://raw.githubusercontent.com/nickyrice04/ilinux"
+EFI = "/boot/efi"
+STAGE2 = "aurora/stage2.bin"
+STAGE2_V9 = "aurora/stage2.bin.v9"
+V9_STAGE2 = (3899392, "17a03caf6d8f59b25f3fa7fd36e36e8a83abe63f4fac7e6a4d3717904995903e")  # Aura b19, kit v8
+STAGED = {  # macOS stages these (stage-from-macos): our Aura 1.0.0b20 builds with the 26B131 display row
+    "log": ("aurora/staged/aura-b20-v10-log.bin", 3899392,
+            "9212c5b3e78e7d9ce3899f69226fdf30e03cc8818155b4746ce7e9a18adc2f58"),
+    "quiet": ("aurora/staged/aura-b20-v10.bin", 3899392,
+              "e214d29d55785954776fa59843502c88261259d1843768a28000d5f59cfa5b99"),
+}
+RELEASE = "7.3.0-1-58-ARCH"
+KERNEL = {
+    "url": "https://github.com/aurora-silicon/alarm-aurora/releases/download/testing-20261210.1/"
+           "linux-aurora-7.3.0.aurora1-58-aarch64.pkg.tar.xz",
+    "bytes": 41540372,
+    "sha256": "e3032a3b4e3da5fd3c04e7428a4bc63b9f57670220cf767a3212e6316f3591d9",
+}
+TOOLS = {  # fetched from this repository at COMMIT and checked, not installed: name -> (path, sha256)
+    "make_tree.py": ("tools/usb1-omarchy/ssd/update-v10/make_tree.py",
+                     "82d6e1d89565a29df80607574dcd5977c237f3c80bb9fe11e25183d8099ec532"),
+    "fdt_read.py": ("virtualization/jobs/096-j716c-community-kernel/fdt_read.py",
+                    "97e897fdf12de19afa26a2303b0bcc7377cc28d1078577930f275eca1b590935"),
+    # Its initramfs builder: the SSD install doesn't keep the installer itself.
+    "ilinux-ssd-install": ("tools/usb1-omarchy/ssd/ilinux-ssd-install",
+                           "37d19ad1dccfb83dae31a0f9e7a4f1ad05b571b4cdad7e8051309b7b2547f56f"),
+}
+VARIANTS = ("j716s", "j714s")
+V10 = "aurora/v10"
+TRIAL = "aura-try"
+RECORD = "/etc/ilinux/update-v10.json"
+INSTALLED = "/usr/local/lib/ilinux/apply-v10"
+COMMAND = "/usr/local/bin/ilinux-v10"
+WRAPPER = f"#!/bin/sh\n# Written by apply-v10 prepare.\nexec /usr/bin/python3 -I -B {INSTALLED} \"$@\"\n"
+MODULES = f"/usr/lib/modules/{RELEASE}"
+SOURCE_TREE = MODULES + "/dtbs/t6050-j716c.dtb"
+EFI_FREE = 128 << 20
+ROOT_FREE = 1 << 30
+LINE = re.compile(rb"\Aboot=([0-9a-f-]{36});aurora/v9/Image\.gz;aurora/v9/t6050-j716c\.dtb;aurora/v9/initramfs\.cpio\.gz\n"
+                  rb"chosen\.bootargs=([ -~]+)\n\Z")
+TRIAL_NAME = re.compile(r"aurora/stage2-v10-(j716s|j714s)(-quiet)?\.bin")
+BLANKS = ((re.compile(r"PARTUUID=[0-9A-Fa-f-]+"), "PARTUUID=<id>"),
+          (re.compile(r"[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}"), "<id>"),
+          (re.compile(r"([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}"), "<mac>"),
+          (re.compile(r"(SerialNumber|[Ss]erial [Nn]umber|serial-number)[:=]? *[^ ,;]+"), r"\1 <serial>"))
+
+
+class Stop(Exception):
+    pass
+
+
+def require(condition, message):
+    if not condition:
+        raise Stop(message)
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def now():
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+class System:
+    """Everything that touches the system, under ROOT: / on the Mac, a sandbox in the tests."""
+
+    def __init__(self, root="/", fetch=None, initramfs=None, uname=None, run=None):
+        self.root = Path(root)
+        self.live = self.root == Path("/")
+        self.fetch_override, self.initramfs_override, self.run_override = fetch, initramfs, run
+        self.uname = uname or os.uname().release
+
+    def p(self, path):
+        return self.root / str(path).lstrip("/")
+
+    def efi(self, relative=""):
+        return self.p(EFI) / relative
+
+    def read(self, path):
+        """PATH's bytes, or None. A str is a path on the system; a Path is already resolved (efi())."""
+        try:
+            return (path if isinstance(path, Path) else self.p(path)).read_bytes()
+        except OSError:
+            return None
+
+    def text(self, path):
+        data = self.read(path)
+        return None if data is None else data.rstrip(b"\0\n").decode("utf-8", "replace")
+
+    def fetch(self, url, limit):
+        if self.fetch_override:
+            return self.fetch_override(url)
+        return curl(url, limit)
+
+    def run(self, *argv):
+        """A command's output; what it printed when it failed. Never raises."""
+        if self.run_override:
+            return self.run_override(argv)
+        try:
+            done = subprocess.run(argv, capture_output=True, text=True, errors="replace", timeout=120, check=False)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            return f"({argv[0]}: {error})\n"
+        return done.stdout if done.returncode == 0 else done.stdout + done.stderr
+
+    def build_initramfs(self, installer):
+        if self.initramfs_override:
+            return self.initramfs_override(self.root, RELEASE)
+        return load(installer, "ilinux_ssd_install").build_initramfs(self.root, RELEASE)
+
+
+def load(path, name):
+    loader = importlib.machinery.SourceFileLoader(name, str(path))
+    spec = importlib.util.spec_from_loader(name, loader)
+    module = importlib.util.module_from_spec(spec)
+    loader.exec_module(module)
+    return module
+
+
+def offline(package, tools, fallback):
+    """A fetch that answers from local copies (a Mac without internet, a VM test); still checked."""
+    def fetch(url):
+        if package and url == KERNEL["url"]:
+            return Path(package).read_bytes()
+        for name, (path, _) in TOOLS.items():
+            if tools and url.endswith("/" + path):
+                return (Path(tools) / name).read_bytes()
+        return fallback(url) if fallback else curl(url, KERNEL["bytes"] + 1)
+    return fetch
+
+
+def curl(url, limit):
+    with tempfile.TemporaryDirectory() as work:
+        target = os.path.join(work, "download")
+        done = subprocess.run(["curl", "-q", "-fsSL", "--proto", "=https", "--max-time", "600",
+                               "--max-filesize", str(limit), "-o", target, url], check=False)
+        require(done.returncode == 0, "could not download " + url)
+        return Path(target).read_bytes()
+
+
+def write_new(path, data):
+    """Write PATH through a temporary file and a rename, synced, so a power loss leaves old or new."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + ".tmp")
+    with open(temporary, "wb") as handle:
+        handle.write(data)
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.replace(temporary, path)
+
+
+def put(path, data):
+    write_new(path, data)
+    require(path.read_bytes() == data, "the EFI partition did not keep " + path.name)
+
+
+def checks(system):
+    """The system installed on the SSD, with its EFI partition mounted where the kit put it."""
+    require(system.read("/etc/ilinux/installed.json") is not None, "this is not the system installed on the SSD")
+    if not system.live:
+        return
+    require(os.geteuid() == 0, "run it with sudo")
+    require(system.run("findmnt", "-no", "FSTYPE", "/").strip() == "btrfs"
+            and system.run("findmnt", "-no", "SOURCE", "/").startswith("/dev/nvme"), "the root is not the SSD")
+    require(system.run("findmnt", "-no", "FSTYPE", EFI).strip() == "vfat", f"the EFI partition is not mounted at {EFI}")
+
+
+def v9_stage2(system):
+    """v9's Stage 2: the kept copy, else the default one; it must be kit v8's b19 image."""
+    data = system.read(system.efi(STAGE2_V9)) or system.read(system.efi(STAGE2))
+    require(data is not None, "no Stage 2 on the EFI partition")
+    size, pin = V9_STAGE2
+    require(len(data) > size and digest(data[:size]) == pin, "the Stage 2 is not v9's")
+    require(LINE.match(data[size:]) is not None, "v9's Stage 2 lines are not the installer's")
+    return data
+
+
+def stage2_name(variant, quiet):
+    return f"aurora/stage2-v10-{variant}{'-quiet' if quiet else ''}.bin"
+
+
+def staged(system, quiet):
+    path, size, pin = STAGED["quiet" if quiet else "log"]
+    data = system.read(system.efi(path))
+    require(data is not None, f"{path} is missing on the EFI partition: run the macOS staging line first")
+    require(len(data) == size and digest(data) == pin, f"{path} is not the pinned b20 build")
+    return data
+
+
+def stage2_for(system, variant, quiet):
+    uuid, bootargs = LINE.match(v9_stage2(system)[V9_STAGE2[0]:]).groups()
+    lines = (f"boot={uuid.decode()};{V10}/Image.gz;{V10}/t6050-j716c-{variant}.dtb;{V10}/initramfs.cpio.gz\n"
+             f"chosen.bootargs={bootargs.decode()}\n").encode()
+    return staged(system, quiet) + lines
+
+
+def unpack_kernel(system, package):
+    """The package's usr/lib/modules/RELEASE/ beside the other kernels; nothing else from it."""
+    prefix = MODULES.lstrip("/") + "/"
+    final = system.p(MODULES)
+    if final.is_dir():
+        require(all((final / name).is_file() for name in ("vmlinuz", "modules.dep", "dtbs/t6050-j716c.dtb")),
+                f"{MODULES} exists but is incomplete")
+        return "kept"
+    require(shutil.disk_usage(final.parent).free > ROOT_FREE, "the root has less than 1 GiB free")
+    partial = final.with_name(f".{RELEASE}.partial")
+    if partial.exists():
+        shutil.rmtree(partial)
+    with tempfile.TemporaryDirectory() as work:
+        archive_path = Path(work) / "package.tar.xz"
+        archive_path.write_bytes(package)
+        with tarfile.open(archive_path, "r:xz") as archive:
+            members = [m for m in archive.getmembers() if m.name.startswith(prefix)]
+            require(members and all(".." not in m.name.split("/") and (m.isfile() or m.isdir()) for m in members),
+                    "unexpected kernel package")
+            for member in members:
+                target = partial / member.name[len(prefix):]
+                if member.isdir():
+                    target.mkdir(parents=True, exist_ok=True)
+                    continue
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with archive.extractfile(member) as source, open(target, "wb") as out:
+                    shutil.copyfileobj(source, out)
+                os.chmod(target, 0o644)
+    os.replace(partial, final)
+    return "unpacked"
+
+
+def arm(system, variant, quiet):
+    name = stage2_name(variant, quiet)
+    data = system.read(system.efi(name))
+    require(data is not None, name + " is missing: run prepare first")
+    require(data == stage2_for(system, variant, quiet), name + " is not what prepare wrote: run prepare again")
+    require(system.read(system.efi(STAGE2_V9)) is not None, "v9's Stage 2 copy is missing: run prepare again")
+    put(system.efi(TRIAL), f"armed\n{name}\n".encode())
+    return name
+
+
+def prepare(system, commit, variant="j716s", quiet=False):
+    require(re.fullmatch(r"[0-9a-f]{40}", commit), "give the full commit that holds this update")
+    require(variant in VARIANTS, "the variant is j716s or j714s")
+    checks(system)
+    v9 = v9_stage2(system)
+    default = system.read(system.efi(STAGE2))
+    require(default is not None and digest(default[:V9_STAGE2[0]]) == V9_STAGE2[1],
+            "v10 is the default, and prepare would rewrite the files it starts: run revert first")
+    for build in (False, True):
+        staged(system, build)
+    require(shutil.disk_usage(system.efi()).free > EFI_FREE, "the EFI partition has less than 128 MiB free")
+    package = system.fetch(KERNEL["url"], KERNEL["bytes"] + 1)
+    require(len(package) == KERNEL["bytes"] and digest(package) == KERNEL["sha256"], "the kernel package is not the pinned one")
+    work = Path(tempfile.mkdtemp(prefix="ilinux-v10-"))
+    try:
+        for name, (path, pin) in TOOLS.items():
+            data = system.fetch(f"{REPO}/{commit}/{path}", 1 << 20)
+            require(digest(data) == pin, f"{name} is not the pinned one")
+            (work / name).write_bytes(data)
+        kernel = unpack_kernel(system, package)
+        maker = load(work / "make_tree.py", "v10_make_tree")
+        fdt = maker.load_fdt(work / "fdt_read.py")
+        source = system.read(SOURCE_TREE)
+        require(source is not None, "the kernel's J716c tree is missing")
+        trees = {v: maker.made(fdt, source, v)[0] for v in VARIANTS}
+        initramfs, modules = system.build_initramfs(work / "ilinux-ssd-install")
+    finally:
+        shutil.rmtree(work)
+    vmlinuz = system.read(MODULES + "/vmlinuz")
+    require(vmlinuz is not None, "the kernel image is missing")
+    files = {"Image.gz": gzip.compress(vmlinuz, compresslevel=9, mtime=0), "initramfs.cpio.gz": initramfs}
+    files.update({f"t6050-j716c-{v}.dtb": data for v, data in trees.items()})
+    for name, data in files.items():
+        put(system.efi(V10) / name, data)
+    stage2 = {stage2_name(v, q): stage2_for(system, v, q) for v in VARIANTS for q in (False, True)}
+    for name, data in stage2.items():
+        put(system.efi(name), data)
+    if system.read(system.efi(STAGE2_V9)) is None:
+        put(system.efi(STAGE2_V9), v9)
+    armed = arm(system, variant, quiet)
+    tool = Path(__file__).read_bytes()
+    for path, data in ((INSTALLED, tool), (COMMAND, WRAPPER.encode())):
+        write_new(system.p(path), data)
+        os.chmod(system.p(path), 0o755)
+    record = {"update": "v10", "commit": commit, "kernel": RELEASE, "kernel_files": kernel, "prepared": now(),
+              "tool": digest(tool),
+              "initramfs_modules": [os.path.basename(m) for m in modules], "armed": armed, "state": "armed",
+              "files": {name: digest(data) for name, data in files.items()},
+              "stage2_files": {name: digest(data) for name, data in stage2.items()}}
+    write_new(system.p(RECORD), (json.dumps(record, indent=1) + "\n").encode())
+    os.sync()
+    return record
+
+
+def trial(system):
+    """The Stage 2 this start is a trial of (Stage 1 puts it in chosen/aurora,trial), or None."""
+    return system.text("/proc/device-tree/chosen/aurora,trial")
+
+
+def update_record(system, **changes):
+    record = json.loads(system.read(RECORD) or b"{}")
+    record.update(changes)
+    write_new(system.p(RECORD), (json.dumps(record, indent=1) + "\n").encode())
+
+
+def commit_v10(system):
+    checks(system)
+    running = trial(system)
+    match = TRIAL_NAME.fullmatch(running or "")
+    require(match is not None, "this start is not a v10 trial: arm one with prepare or try, then restart")
+    require(system.uname == RELEASE, f"this start runs {system.uname}, not {RELEASE}")
+    data = system.read(system.efi(running))
+    require(data is not None, running + " is gone")
+    require(data == stage2_for(system, match.group(1), bool(match.group(2))), running + " changed since this start")
+    require(system.read(system.efi(STAGE2_V9)) is not None, "v9's Stage 2 copy is missing: run prepare again")
+    put(system.efi(STAGE2), data)
+    marker = system.read(system.efi(TRIAL))
+    if marker is not None and not marker.startswith(b"armed\n"):
+        os.remove(system.efi(TRIAL))
+    update_record(system, state="committed", committed=running, committed_at=now())
+    os.sync()
+    return running
+
+
+def revert(system):
+    checks(system)
+    data = system.read(system.efi(STAGE2_V9))
+    require(data is not None, f"there is no v9 copy ({STAGE2_V9}) to go back to")
+    v9_stage2(system)
+    put(system.efi(STAGE2), data)
+    if system.read(system.efi(TRIAL)) is not None:
+        os.remove(system.efi(TRIAL))
+    update_record(system, state="reverted", reverted_at=now())
+    os.sync()
+
+
+def check(system):
+    """[(label, state, detail)] and a verdict for this start."""
+    def glob(pattern):
+        return sorted("/" + str(p.relative_to(system.root)) for p in system.root.glob(pattern.lstrip("/")))
+
+    def driver(path):
+        try:
+            return os.path.basename(os.readlink(system.p(path)))
+        except OSError:
+            return None
+
+    running = trial(system)
+    rows = [("Start", "INFO", f"trial of {running}" if running else "the default Stage 2"),
+            ("Kernel", "OK" if system.uname == RELEASE else "FAIL", system.uname)]
+    if system.uname != RELEASE:
+        return rows, "NOT V10: this start runs v9's kernel. prepare or try arms a v10 trial."
+    cards = [driver(card + "/device/driver") for card in glob("/sys/class/drm/card[0-9]")]
+    display = any(name and name.startswith(("apple", "dcp")) for name in cards)
+    rows.append(("Display driver", "OK" if display else "FAIL", ", ".join(name for name in cards if name) or "none"))
+    connectors = [f"{os.path.basename(c).split('-', 1)[1]} {system.text(c + '/status') or '?'}"
+                  for c in glob("/sys/class/drm/card[0-9]-*")]
+    rows.append(("Connectors", "INFO", ", ".join(connectors) or "none"))
+    lights = [os.path.basename(b) for b in glob("/sys/class/backlight/*")]
+    rows.append(("Backlight", "INFO", ", ".join(lights) or "none"))
+    usb = glob("/sys/bus/usb/devices/usb*")
+    rows.append(("USB", "OK" if usb else "FAIL", f"{len(usb)} host buses"))
+    wifi = [n for n in glob("/sys/class/net/*") if system.p(n + "/wireless").exists() or system.p(n + "/phy80211").exists()]
+    rows.append(("Wi-Fi", "OK" if wifi else "FAIL", ", ".join(os.path.basename(n) for n in wifi) or "none"))
+    hdmi = [os.path.basename(c) for c in glob("/sys/class/drm/card[0-9]-HDMI-A-*")]
+    rows.append(("HDMI connector", "OK" if hdmi else "FAIL", ", ".join(hdmi) or "none"))
+    phy = driver("/sys/bus/platform/devices/38b000000.phy/driver")
+    rows.append(("HDMI PHY", "OK" if phy else "FAIL", phy or "no driver"))
+    routes = glob("/proc/device-tree/soc@200000000/dcp@*/typec-routes/route@*")
+    rows.append(("USB-C routes", "OK" if routes else "FAIL", f"{len(routes)} written by Aura"))
+    readers = [(os.path.basename(d), driver(d + "/driver")) for d in glob("/sys/bus/pci/devices/*")
+               if (system.text(d + "/class") or "").startswith("0x0805")]
+    rows.append(("SD reader", "OK" if any(name for _, name in readers) else "FAIL",
+                 ", ".join(f"{d} {name or 'no driver'}" for d, name in readers) or "not on PCIe"))
+    deferred = (system.text("/sys/kernel/debug/devices_deferred") or "").strip()
+    rows.append(("Waiting drivers", "INFO", "; ".join(deferred.splitlines()[:6]) or "none"))
+    if not display or not usb or not wifi:
+        verdict = ("BACK: the display, USB or Wi-Fi didn't start. Hold the power button; the next start is v9."
+                   if running else "BACK: the display, USB or Wi-Fi didn't start. Run revert, then restart.")
+    elif any(state == "FAIL" for _, state, _ in rows):
+        verdict = ("CHECK: the basics work; report the FAIL rows. commit keeps v10, a restart gives v9."
+                   if running else "CHECK: the basics work; report the FAIL rows.")
+    else:
+        verdict = "KEEP: run commit to make v10 the default." if running else "KEEP: v10 is the default and works."
+    return rows, verdict
+
+
+def blank(text):
+    for pattern, replacement in BLANKS:
+        text = pattern.sub(replacement, text)
+    return text
+
+
+def save_logs(system, tag, previous=False, report=None):
+    """This start's logs (or the previous start's) to the home folder and the EFI partition."""
+    boot = "-1" if previous else "0"
+    logs = {"kernel.log": system.run("journalctl", "-k", "-b", boot, "--no-pager", "-o", "short-monotonic"),
+            "warnings.log": system.run("journalctl", "-b", boot, "-p", "warning", "--no-pager", "-o", "short-monotonic")}
+    if not previous:
+        state = [f"kernel: {system.uname}", f"command line: {system.text('/proc/cmdline')}",
+                 f"trial: {trial(system)}", f"modules: {system.run('lsmod')}", system.run("ip", "-br", "link")]
+        for node in sorted(system.root.glob("proc/device-tree/soc@*/*")):
+            if node.name.split("@")[0] in ("dcp", "phy", "mux", "usb", "dart") or node.name.startswith("display"):
+                status = system.text(str(node.relative_to(system.root)) + "/status") or "okay"
+                state.append(f"/{node.relative_to(system.root / 'proc/device-tree')}: {status}")
+        logs["state.txt"] = "\n".join(state) + "\n"
+    if report:
+        logs["report.txt"] = report
+    stamp = time.strftime("%Y%m%d-%H%M%S", time.gmtime()) + "-" + tag
+    folder = system.efi(f"ilinux-logs/{stamp}")
+    for name, text in logs.items():
+        put(folder / name, blank(text).encode())
+    if system.live:
+        account = pwd.getpwnam(ACCOUNT)
+        home = Path(account.pw_dir) / f"ilinux-logs-{stamp}"
+        home.mkdir(exist_ok=True)
+        for name in logs:
+            shutil.copyfile(folder / name, home / name)
+            os.chown(home / name, account.pw_uid, account.pw_gid)
+        os.chown(home, account.pw_uid, account.pw_gid)
+    os.sync()
+    return f"EFI partition ilinux-logs/{stamp}"
+
+
+def status(system):
+    record = json.loads(system.read(RECORD) or b"{}")
+    marker = system.read(system.efi(TRIAL))
+    current = system.read(system.efi(STAGE2))
+    size, pin = V9_STAGE2
+    default = "none" if current is None else "v9" if digest(current[:size]) == pin else "v10"
+    return {"default": default, "this_start": trial(system) or "the default Stage 2", "kernel": system.uname,
+            "aura_try": marker.decode("utf-8", "replace").split("\n")[:2] if marker else None,
+            "staged": {name: system.efi(path).exists() for name, (path, _, _) in STAGED.items()},
+            "v9_copy": system.efi(STAGE2_V9).exists(), "record": record}
+
+
+def main(argv=None, system=None):
+    parser = argparse.ArgumentParser(description="iLinux v10: prepare a trial, check it, commit or revert.")
+    sub = parser.add_subparsers(dest="command", required=True)
+    ready = sub.add_parser("prepare", help="install v10 beside v9 and arm one trial start")
+    ready.add_argument("commit")
+    ready.add_argument("--package", help="the kernel package as a local file; still checked against its pin")
+    ready.add_argument("--tools", help="a folder with this update's tools; still checked against their pins")
+    again = sub.add_parser("try", help="arm another trial start")
+    again.add_argument("variant", choices=VARIANTS)
+    for command in (ready, again):
+        command.add_argument("--quiet", action="store_true", help="the Stage 2 that keeps Aura's log off the panel")
+    for name in ("check", "commit", "revert", "logs", "status"):
+        sub.add_parser(name)
+    args = parser.parse_args(argv)
+    system = system or System()
+    if getattr(args, "package", None) or getattr(args, "tools", None):
+        system.fetch_override = offline(args.package, args.tools, system.fetch_override)
+    try:
+        if args.command == "prepare":
+            record = prepare(system, args.commit, "j716s", args.quiet)
+            print(f"v10 is installed beside v9, and one trial start is armed ({record['armed']}).")
+            print("v9 stays the default. Restart into iLinux Boot Lab: v10 starts once.")
+            print("If it hangs or shows nothing, hold the power button: the next start is v9.")
+            print("In v10, open a terminal and run: sudo ilinux-v10 check")
+        elif args.command == "try":
+            checks(system)
+            print(f"One trial start is armed ({arm(system, args.variant, args.quiet)}). Restart into iLinux Boot Lab.")
+        elif args.command == "check":
+            checks(system)
+            if system.live and not os.path.ismount("/sys/kernel/debug"):
+                system.run("mount", "-t", "debugfs", "debugfs", "/sys/kernel/debug")
+            rows, verdict = check(system)
+            lines = [f"  {label:<16} {state:<5} {detail}" for label, state, detail in rows] + [verdict]
+            print("\n".join(lines))
+            if system.uname == RELEASE:
+                print("Logs: " + save_logs(system, "v10", report="\n".join(lines) + "\n"))
+        elif args.command == "commit":
+            print(f"v10 is the default now ({commit_v10(system)}). v9's Stage 2 stays as {STAGE2_V9}.")
+        elif args.command == "revert":
+            revert(system)
+            print("v9 is the default again, and no trial is armed. Restart.")
+        elif args.command == "logs":
+            checks(system)
+            print("Logs of the previous start: " + save_logs(system, "previous", previous=True))
+        else:
+            checks(system)
+            print(json.dumps(status(system), indent=1))
+    except Stop as stop:
+        print(f"v10 stopped: {stop}.", file=sys.stderr)
+        try:
+            print(f"The default Stage 2 is {status(system)['default']}.", file=sys.stderr)
+        except (OSError, ValueError):
+            pass
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

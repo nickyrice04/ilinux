@@ -12,6 +12,8 @@ elif [[ -f "$J/usb1-v8.sh" ]]; then
     W=/var/tmp/ilinux-j716c-v8
 elif [[ -f "$J/ssd-stage1.sh" ]]; then
     W=/var/tmp/ilinux-j716c-ssd-stage1
+elif [[ -f "$J/v10-stage2.sh" ]]; then
+    W=/var/tmp/ilinux-j716c-v10
 fi
 P=$J/tree/kernel/experiments/j716c-inline-candidate
 mkdir -p "$O"
@@ -80,6 +82,10 @@ if [[ -f "$J/usb1-v8.sh" ]]; then
 fi
 if [[ -f "$J/ssd-stage1.sh" ]]; then
     bash "$J/ssd-stage1.sh" "$W/source/aura-b226aae125ac8ada2a227a786d1c57aeb9ac99f4" "$W" "$O" "$J"
+    exit 0
+fi
+if [[ -f "$J/v10-stage2.sh" ]]; then
+    bash "$J/v10-stage2.sh" "$W/source/aura-faaeed17ca249a81b1a377b64afef770c19c7b6b" "$W" "$O" "$J"
     exit 0
 fi
 L=$W/source/aura-9da61857f9d9262bd64c023fbc1b18315b12d0af

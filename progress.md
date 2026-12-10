@@ -1,5 +1,44 @@
 # Progress Log
 
+### M5 — v10 catch-up ready as a one-time trial, and a Claude Code agent in Omarchy, December 10
+
+Offline and VM work; nothing ran on the Mac. See `native/boot/26b131-v10-catch-up-plan.md` and
+`native/boot/26b131-linux-agent.md`.
+- **Owner, December 10:**
+  - In the paused sitting, HDMI and USB-C displays didn't work as intended. The logs aren't copied
+    yet.
+  - The Recovery visit is done: the M5 starts Linux from the SSD without M1.
+  - The owner wants an agent in Omarchy to help with the tests.
+- **v10:**
+  - our Aura 1.0.0b20 build with the 26B131 display row;
+  - linux-aurora 7.3.0.aurora1-58;
+  - a J716c tree with HDMI, USB-C display routes and the SD reader wired upstream's way, following
+    the J716s, #5491 and #2291. Its two variants are `j716s` (HDMI on dcpext1), which goes first,
+    and `j714s` (dcpext0).
+
+  The likely v9.2 causes are fixed: the reserved hot-plug and PERST pins, the PHY enabled by us, the
+  fixed Type-C routes, and the missing SD register bank and power states.
+- **Install, all in `tools/usb1-omarchy/ssd/update-v10/`:**
+  - **macOS:** `stage-from-macos` stages the b20 builds on the EFI partition.
+  - **Linux:** the line in `prepare-command.txt` installs v10 beside v9 and arms **one** trial
+    start, through Aura's `aura-try`. Stage 1 spends the marker before loading, so the start after
+    the trial is v9 whatever happens.
+  - **In the trial:** `sudo ilinux-v10 check`, then `sudo ilinux-v10 commit`.
+  - **Back to v9:** `sudo ilinux-v10 revert`, or `stage-from-macos --fallback` in macOS.
+    `stage-from-macos --logs` copies the logs for the macOS agent.
+- **Tests:**
+  - 26 offline, one of which runs once the prepare line exists;
+  - VM job 108: prepare and the rest inside the kit v9 root, on a real FAT partition with 4 KiB
+    sectors, with the real package and the real initramfs builder.
+- **M1 isn't needed for v10.** M1's runbook still covers the sitting tests if the Linux agent
+  can't run.
+- **Linux agent:**
+  - The setup is in `native/boot/26b131-linux-agent.md`.
+  - Claude Code on 16 KiB pages is unconfirmed. Its bundled ripgrep is known to fail, so
+    `USE_BUILTIN_RIPGREP=0` is set.
+  - The agent asks before each command, and doesn't commit or push.
+- **Touch ID** waits for its kit to be re-pinned to kernel -58.
+
 ### M5 — Research check: M5 upstream, Omarchy updates, an AI workspace and Eyelinux, December 10
 
 Offline research; nothing ran on the Mac. See `research/omarchy-m5-upstream-check-2026-12-10.md`.

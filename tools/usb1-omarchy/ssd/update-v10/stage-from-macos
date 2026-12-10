@@ -1,0 +1,79 @@
+#!/bin/bash
+# SPDX-License-Identifier: MIT
+# iLinux v10, the macOS side (native/boot/26b131-v10-catch-up-plan.md). Run it in macOS Terminal on
+# the M5 itself; it asks for the Mac password to mount the EFI partition, and unmounts it at the end.
+#
+#   bash stage-from-macos              put the Aura b20 Stage 2 builds in aurora/staged/ for apply-v10
+#   bash stage-from-macos --fallback   make v9 the default again and remove any trial marker, for a
+#                                      Mac that doesn't start v10
+#   bash stage-from-macos --logs       copy the logs Linux saved there (ilinux-logs/) into this
+#                                      checkout's private build folder; the partition is mounted
+#                                      read-only for this
+#
+# The builds come from this checkout's private build folder (the offline VM's job output) and must
+# match their pins. cp -X leaves macOS's extended attributes behind, so no ._ files land on the FAT
+# partition. Nothing else on the EFI partition changes.
+set -euo pipefail
+REPO=${REPO:-"$HOME/Documents/iLinux/ilinux-publish"}
+OUT="$REPO/build/j716c-inline-candidate-v10-stage2-v1/job/out"
+BUILDS=("v10-v10-stage2.bin|aura-b20-v10.bin|e214d29d55785954776fa59843502c88261259d1843768a28000d5f59cfa5b99"
+        "v10-v10-log-stage2.bin|aura-b20-v10-log.bin|9212c5b3e78e7d9ce3899f69226fdf30e03cc8818155b4746ce7e9a18adc2f58")
+V9_BYTES=3899392
+V9_SHA256=17a03caf6d8f59b25f3fa7fd36e36e8a83abe63f4fac7e6a4d3717904995903e
+ESP_BYTES=2147483648
+
+stop() { printf '%s\n' "$1 Stop here." >&2; exit 1; }
+sha() { shasum -a 256 "$1" | cut -d' ' -f1; }
+mode=stage
+case "${1:-}" in
+    "") ;;
+    --fallback) mode=fallback ;;
+    --logs) mode=logs ;;
+    *) stop "usage: bash stage-from-macos [--fallback | --logs]." ;;
+esac
+if [ "$mode" = stage ]; then
+    for entry in "${BUILDS[@]}"; do
+        IFS='|' read -r file _ pin <<< "$entry"
+        [ -f "$OUT/$file" ] && [ "$(sha "$OUT/$file")" = "$pin" ] || stop "$OUT/$file is missing or not the pinned build."
+    done
+fi
+d=$(diskutil list internal | awk '$2=="EFI" && $3=="EFI" {print $NF}')
+[ -n "$d" ] && [ "$(diskutil info -plist "$d" 2>/dev/null | plutil -extract TotalSize raw -o - - 2>/dev/null)" = "$ESP_BYTES" ] ||
+    stop "The 2 GiB EFI partition was not found."
+m=$(mktemp -d)
+if [ "$mode" = logs ]; then
+    sudo diskutil mount readOnly -mountPoint "$m" "$d" >/dev/null || stop "Could not mount the EFI partition."
+else
+    sudo diskutil mount -mountPoint "$m" "$d" >/dev/null || stop "Could not mount the EFI partition."
+fi
+trap 'sync; sudo diskutil unmount "$d" >/dev/null || true; rmdir "$m" 2>/dev/null || true' EXIT
+if [ "$mode" = logs ]; then
+    [ -d "$m/ilinux-logs" ] || stop "The EFI partition has no ilinux-logs folder."
+    o="$REPO/build/m5-efi-logs-$(date +%Y%m%d-%H%M%S)"
+    mkdir -p -m 700 "$o"
+    sudo cp -R "$m/ilinux-logs/." "$o/"
+    sudo chown -R "$(id -u):$(id -g)" "$o"
+    chmod -R go-rwx "$o"
+    echo "Copied the Linux logs to $o (private: summarize them, never commit them)."
+    exit 0
+fi
+if [ "$mode" = fallback ]; then
+    copy="$m/aurora/stage2.bin.v9"
+    [ -f "$copy" ] && [ "$(head -c "$V9_BYTES" "$copy" | shasum -a 256 | cut -d' ' -f1)" = "$V9_SHA256" ] ||
+        stop "There is no v9 Stage 2 copy (aurora/stage2.bin.v9) to go back to."
+    sudo cp -X "$copy" "$m/aurora/stage2.bin.tmp"
+    sudo mv "$m/aurora/stage2.bin.tmp" "$m/aurora/stage2.bin"
+    sudo rm -f "$m/aura-try"
+    [ "$(sha "$m/aurora/stage2.bin")" = "$(sha "$copy")" ] || stop "The copy did not keep its bytes."
+    echo "v9 is the default again, and no trial is armed. Restart into iLinux Boot Lab."
+    exit 0
+fi
+sudo mkdir -p "$m/aurora/staged"
+for entry in "${BUILDS[@]}"; do
+    IFS='|' read -r file name pin <<< "$entry"
+    sudo cp -X "$OUT/$file" "$m/aurora/staged/$name.tmp"
+    sudo mv "$m/aurora/staged/$name.tmp" "$m/aurora/staged/$name"
+    [ "$(sha "$m/aurora/staged/$name")" = "$pin" ] || stop "aurora/staged/$name did not keep its bytes."
+done
+echo "Staged on the EFI partition: aurora/staged/aura-b20-v10.bin and aura-b20-v10-log.bin."
+echo "Nothing else changed. Next, in Linux: the v10 prepare line (prepare-command.txt)."

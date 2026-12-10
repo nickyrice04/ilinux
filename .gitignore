@@ -50,3 +50,6 @@ virtualization/app/*.app/
 *.mlpackage/
 *.mlmodelc/
 weight.bin
+
+# Claude Code's per-checkout settings (the Linux agent's ripgrep switch and deny rules)
+.claude/settings.local.json
