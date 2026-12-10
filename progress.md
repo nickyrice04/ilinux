@@ -20,9 +20,9 @@ Offline and VM work; nothing ran on the Mac. See `native/boot/26b131-v10-catch-u
   fixed Type-C routes, and the missing SD register bank and power states.
 - **Install, all in `tools/usb1-omarchy/ssd/update-v10/`:**
   - **macOS:** `stage-from-macos` stages the b20 builds on the EFI partition.
-  - **Linux:** the line in `prepare-command.txt` installs v10 beside v9 and arms **one** trial
-    start, through Aura's `aura-try`. Stage 1 spends the marker before loading, so the start after
-    the trial is v9 whatever happens.
+  - **Linux:** the line in `prepare-command.txt` (pinned to `3d101f5`) installs v10 beside v9 and
+    arms **one** trial start, through Aura's `aura-try`. Stage 1 spends the marker before
+    loading, so the start after the trial is v9 whatever happens.
   - **In the trial:** `sudo ilinux-v10 check`, then `sudo ilinux-v10 commit`.
   - **Back to v9:** `sudo ilinux-v10 revert`, or `stage-from-macos --fallback` in macOS.
     `stage-from-macos --logs` copies the logs for the macOS agent.

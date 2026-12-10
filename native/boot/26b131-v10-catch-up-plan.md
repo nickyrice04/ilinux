@@ -64,7 +64,7 @@ has it, which we checked in the b19 source:
 | --- | --- | --- |
 | 1 | Owner, macOS | `bash ~/Documents/iLinux/ilinux-publish/tools/usb1-omarchy/ssd/update-v10/stage-from-macos` (asks for the Mac password) |
 | 2 | Owner | Restart, hold the power button, choose iLinux Boot Lab: v9 starts |
-| 3 | v9 | Paste the line in `prepare-command.txt` (written once v10 is pushed). It downloads the 41.5 MB kernel package and takes a few minutes |
+| 3 | v9 | Paste the line in `tools/usb1-omarchy/ssd/update-v10/prepare-command.txt` (pinned to `3d101f5`). It downloads the 41.5 MB kernel package and takes a few minutes |
 | 4 | Owner | Restart into iLinux Boot Lab: **v10 starts once**, with Aura's log on the panel |
 | 5a | v10 trial | Desktop came up: `sudo ilinux-v10 check`. **KEEP** means `sudo ilinux-v10 commit`. **CHECK** means report the FAIL rows, then decide: commit, or `try` the other variant |
 | 5b | Owner | Hang or black screen: hold the power button 10 s, start again into iLinux Boot Lab (v9), then `sudo ilinux-v10 logs` |
