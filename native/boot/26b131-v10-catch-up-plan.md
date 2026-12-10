@@ -69,6 +69,7 @@ has it, which we checked in the b19 source:
 | 5a | v10 trial | Desktop came up: `sudo ilinux-v10 check`. **KEEP** means `sudo ilinux-v10 commit`. **CHECK** means report the FAIL rows, then decide: commit, or `try` the other variant |
 | 5b | Owner | Hang or black screen: hold the power button 10 s, start again into iLinux Boot Lab (v9), then `sudo ilinux-v10 logs` |
 | 6 | v10 | HDMI: plug a display into the HDMI port, then `sudo ilinux-v10 check` again. If it stays dark, `sudo ilinux-v10 try j714s` and restart (step 4) |
+| 6b | v10 | USB-C displays: the same dock and monitor in each USB-C port in turn, about 30 s each. v9.1 gave a picture through two ports but not the left one away from MagSafe (Likely `port2`) |
 | 7 | Owner, macOS | Any time: `bash .../stage-from-macos --logs` copies the logs to `build/` for the macOS agent |
 
 **If Linux stops starting after a commit:** in macOS, run
@@ -81,9 +82,22 @@ A Claude Code agent in Omarchy can drive steps 3 to 6 with the owner:
 ## Why
 
 - **The trigger:** in the paused sitting, HDMI and USB-C displays didn't work as intended (the owner,
-  Dec 10). The logs aren't copied yet.
-- **The cause, Likely:** v9.2 differs from the designs that made both work upstream on the J716s, the
-  16-inch M5 Pro, as of Dec 10:
+  Dec 10). The sitting check's logs, copied Dec 10, show it ran on **v9.1**: v9.2 was never applied.
+  - **HDMI:** v9.1 has no HDMI wiring, so nothing could light.
+  - **USB-C displays, through a dock:**
+    - a picture through `port3` (a 1080p monitor) and `port1` (a 4K TV at 30 Hz);
+    - none through `port2`, although the dock's USB and Ethernet worked there.
+
+    The run names place `port3` on the right and `port1` beside MagSafe (**Likely**). v9.1 has the
+    community tree's fixed routes, which cover only some ports.
+  - **Everything else passed:**
+    - the baseline's 22 rows;
+    - Ethernet hot-plug at 1 Gb/s;
+    - a USB drive on all three ports.
+
+    The charging run ended early, with no report.
+- **The cause, Likely:** our display wiring differs from the designs that made both work upstream on
+  the J716s, the 16-inch M5 Pro, as of Dec 10:
   - upstream's boot loader is Aura b20, and its tree pattern is newer;
   - our Stage 2 is Aura b19, and our tree pattern is older.
 - **The same update also brings fixes merged Dec 5-6** (section 4). The owner asked for fixes that need
@@ -209,11 +223,8 @@ It agrees with ours on port 1's registers, interrupt 1531, stream 1 and pcIO out
 
 ## 6. Open
 
-- The logs from the paused sitting:
-  - which v9.2 line ran;
-  - what the screen and USB did.
-
-  `stage-from-macos --logs` copies them.
+- Which physical port each `usb-c portN` is. The Dec 7 runs suggest `port3` is on the right and
+  `port1` is beside MagSafe (**Likely**). Step 6b records the mapping.
 - Which engine owns HDMI on J716c: dcpext1 is **Likely**. Variant j714s covers dcpext0.
 - That Aura b20 starts from our b19 Stage 1 is **Likely**: b20's notes keep the b19 pairing rules.
   Only the trial shows it, and a failed trial costs a restart.

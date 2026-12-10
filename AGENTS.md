@@ -5,8 +5,11 @@
 Offline and VM work; nothing ran on the Mac. See `native/boot/26b131-v10-catch-up-plan.md` and
 `native/boot/26b131-linux-agent.md`.
 - **Owner, December 10:**
-  - In the paused sitting, HDMI and USB-C displays didn't work as intended. The logs aren't copied
-    yet.
+  - In the paused sitting, HDMI and USB-C displays didn't work as intended. The logs, copied Dec
+    10, show it ran on v9.1 (v9.2 was never applied):
+    - HDMI isn't wired in v9.1;
+    - a USB-C display lit through two ports (`port3` and `port1`) but not `port2`;
+    - Ethernet and a USB drive worked on every port.
   - The Recovery visit is done: the M5 starts Linux from the SSD without M1.
   - The owner wants an agent in Omarchy to help with the tests.
 - **v10:**
