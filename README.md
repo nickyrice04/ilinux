@@ -61,6 +61,22 @@ under Phase 4. Today only the macOS baselines and the VM track have numbers.
 Native Linux has none yet, because it runs on one core with no frequency
 scaling and no GPU. Those restrictions exist to test liveness, not speed.
 
+### The end state
+
+The owner set it on December 10, 2026; it will be refined. Details are in
+[`research/omarchy-m5-upstream-check-2026-12-10.md`](research/omarchy-m5-upstream-check-2026-12-10.md).
+
+- **Daily use at parity.** Omarchy on the internal SSD is the everyday system, and it matches macOS
+  on this Mac in performance, usability and efficiency.
+- **Updates that keep everything.** New Omarchy releases and upstream M5 fixes arrive with an update
+  and a restart, and the owner's changes survive them.
+- **An AI workspace in the system.** Seymour, the owner's local AI harness, works with Claude Code,
+  Codex and a local Qwen model. The model runs on our own inference engine, built for this Mac's GPU
+  from what macOS does (MLX, Metal and the M5's neural accelerators) and from other fast engines.
+- **The name Eyelinux.**
+- **The boot: Apple logo, then an Eyelinux/Seymour animation, then the Omarchy desktop,** with no
+  scrolling text in between.
+
 The path from here is in `roadmap.md`, Phase 3: a USB link into Linux for
 logs and SSH, then input (the keyboard and trackpad speak Apple's MTP protocol
 over DockChannel), then all cores with idle and frequency control, then
