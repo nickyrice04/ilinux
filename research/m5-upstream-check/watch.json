@@ -1,0 +1,144 @@
+{
+  "about": "Repositories whose changes can matter for Omarchy on the J716c (MacBook Pro 16-inch, M5 Max, T6050). Read by tools/upstream-check/check_upstream.py. Edit freely: add a repo with one line saying why it is watched.",
+  "repos": [
+    {
+      "repo": "omacom/omarchy",
+      "why": "Omarchy itself: releases, update and migration scripts, Plymouth theme"
+    },
+    {
+      "repo": "omacom/linux-aurora",
+      "why": "Omarchy's Aurora kernel for Apple Silicon Macs"
+    },
+    {
+      "repo": "omacom/omarchy-mac-pkgs",
+      "why": "Omarchy's Mac package recipes (kernel, firmware, Mac-only services)"
+    },
+    {
+      "repo": "omacom/omarchy-mac-installer",
+      "why": "Omarchy's macOS-side installer and Recovery steps"
+    },
+    {
+      "repo": "omacom/omarchy-iso",
+      "why": "Omarchy's installer images"
+    },
+    {
+      "repo": "aurora-silicon/aura",
+      "why": "Aura: the Stage 1 and Stage 2 boot objects we run (1.0.0b19)"
+    },
+    {
+      "repo": "aurora-silicon/linux",
+      "why": "The community kernel our 7.3.0-1-51 comes from"
+    },
+    {
+      "repo": "aurora-silicon/mesa",
+      "why": "The Apple GPU driver (OpenGL, Vulkan)"
+    },
+    {
+      "repo": "aurora-silicon/alarm-aurora",
+      "why": "Aurora's Arch Linux ARM packages (our testing-20261202.3 repo)"
+    },
+    {
+      "repo": "aurora-silicon/aurora-installer",
+      "why": "Aurora's installer"
+    },
+    {
+      "repo": "aurora-silicon/aurora-distributions",
+      "why": "Aurora's distribution builds"
+    },
+    {
+      "repo": "aurora-silicon/m1n1",
+      "why": "Aurora's m1n1 fork"
+    },
+    {
+      "repo": "AsahiLinux/linux",
+      "why": "Asahi Linux kernel: drivers that later reach M3 to M5 stacks"
+    },
+    {
+      "repo": "AsahiLinux/m1n1",
+      "why": "Asahi's m1n1 boot loader"
+    },
+    {
+      "repo": "betizzel/omarchy-m5",
+      "why": "Another Omarchy-on-M5 effort"
+    },
+    {
+      "repo": "cameroncooper/aura",
+      "why": "Fork of Aura with M5 work"
+    },
+    {
+      "repo": "cameroncooper/linux",
+      "why": "Kernel fork with M5 work"
+    },
+    {
+      "repo": "chriskearney/siliconforest-linux",
+      "why": "Another M5 kernel effort"
+    },
+    {
+      "repo": "GravityLinux/linux",
+      "why": "Another Apple Silicon kernel effort"
+    },
+    {
+      "repo": "antiapplefox/m5-linux",
+      "why": "M5 Linux notes and patches"
+    },
+    {
+      "repo": "Sowyu/m5-azahi",
+      "why": "M5 Asahi-style effort"
+    },
+    {
+      "repo": "rolotrealanis98/m5pro-linux",
+      "why": "M5 Pro Linux notes"
+    }
+  ],
+  "keywords": [
+    "t6050",
+    "t6040",
+    "j716",
+    "j714",
+    "\\bm5\\b",
+    "m5 ?max",
+    "m5 ?pro",
+    "\\bsleep\\b",
+    "suspend",
+    "s2idle",
+    "\\bs2r\\b",
+    "hdmi",
+    "\\bdcp\\b",
+    "displayport",
+    "dp-?alt",
+    "dp-?phy",
+    "\\btypec\\b",
+    "type-c",
+    "\\batc\\d?\\b",
+    "speaker",
+    "macaudio",
+    "tas2",
+    "headphone",
+    "camera",
+    "\\bisp\\b",
+    "touch ?id",
+    "\\bsep\\b",
+    "fingerprint",
+    "brcmfmac",
+    "wi-?fi",
+    "bluetooth",
+    "battery",
+    "idle power",
+    "\\bdcs\\b",
+    "honeykrisp",
+    "plymouth",
+    "splash",
+    "kbd_backlight",
+    "keyboard backlight",
+    "trackpad",
+    "\\bmtp\\b",
+    "sdhci",
+    "gl9755",
+    "sd card",
+    "\\bane\\b",
+    "\\bavd\\b",
+    "\\bave\\b",
+    "thermal",
+    "\\bfans?\\b"
+  ]
+}

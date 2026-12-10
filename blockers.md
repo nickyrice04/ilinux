@@ -1,5 +1,46 @@
 # Blockers
 
+### M5 — Research check: M5 upstream, Omarchy updates, an AI workspace and Eyelinux, December 10
+
+Offline research; nothing ran on the Mac. See `research/omarchy-m5-upstream-check-2026-12-10.md`.
+- **Owner, December 10.** The sitting is paused. The owner asked:
+  - how close daily use of Omarchy on the M5 is;
+  - how to take Omarchy's and upstream's M5 fixes with an update and a restart, without losing
+    changes;
+  - about an OS-level AI workspace: Seymour with Claude Code, Codex and a local Qwen;
+  - about the name Eyelinux and a boot animation.
+- **Estimate (a judgment):** about 85% of macOS's performance, 60% of its usability and 30% of its
+  efficiency.
+- **Upstream is ahead.** Since our Dec 2 kernel, Aurora has:
+  - J716c deep sleep in the tree, with a lid policy;
+  - ProMotion paced modes;
+  - AVD decoding and HDR, on J716s;
+  - the G17 power and speed batch;
+  - an HDMI dtsi with a 0x2d000 core bank, which J716c doesn't include;
+  - J716c SD in aurora-silicon/linux#2291.
+
+  Omarchy officially supports M1 to M3 only. M5 Pro and Max are Aurora-community work.
+- **Don't run `omarchy update` or `omarchy reinstall` on the M5.**
+  - The update would replace the J716 audio stack with Omarchy's, which has no J716 profile. It
+    would also run the 4.0-dev to 4.6.1 migrations with no snapshot.
+  - Reinstall would add `omarchy-mac-boot`, which rewrites the EFI partition for a U-Boot and Limine
+    chain.
+  - The proposed update layer comes first: a local `[ilinux]` repository, an `ilinux-boot` hook that
+    re-applies the J716c tree changes, package holds, Omarchy hooks and snapper.
+- **Before any sleep work after the next sitting,** check v9.2 against:
+  - aurora-silicon/linux#5543, which reverts the J714s HDMI description because it refused deep sleep;
+  - #2291, the J716c SD reader;
+  - aura#671: b20 withholds deep sleep on M4 and M5 raw-Stage-1 boots.
+
+  The HDMI test itself is unchanged.
+- **`tools/upstream-check/check_upstream.py`:** a read-only `gh api` report on 22 watched
+  repositories since the last check:
+  - releases and commits, marked by keyword;
+  - issues too, with `--issues`.
+
+  `--save` keeps the report in `research/m5-upstream-check/reports/` and moves the baseline. 5 tests.
+  The first report covers Dec 1 to 10.
+
 ### M5 — The next sitting automated over SSH: M1's runbook and a sitting check, December 6
 
 Offline; nothing has run on the Mac. For M1: `native/boot/26b131-next-sitting-m1-runbook.md`.
