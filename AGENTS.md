@@ -1,5 +1,31 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M5 — Why v9 broke after the v10 trial: Omarchy's module cleanup; a one-time repair start, December 11
+
+Found offline; nothing ran on the Mac. See `tools/usb1-omarchy/ssd/repair-modules/README.md`.
+- **Symptom (owner):** since the v10 trial, every v9 start is slow and reaches the desktop with no
+  keyboard, trackpad or keyboard light, and no app opens.
+- **The boot files are fine.** The owner's video `IMG_2835` shows the failing start loading v9's
+  own device tree (`b138bbd6…`) and initramfs (`700e3870…`), with "aura-try: marker is spent".
+- **The cause, confirmed in the kit v9 image:** `kernel-modules-hook` 0.1.7 enables
+  `linux-modules-cleanup.service`. At every start it moves each `/usr/lib/modules/<release>` that is
+  neither the running kernel's nor owned by pacman into `/usr/lib/modules/.old/`, which is kept for
+  4 weeks. Pacman owns neither of our kernels: kit v9's `-51` folder came with the session copy,
+  and v10's `-58` was unpacked by `prepare`.
+  - The v10 trial start moved `-51` away.
+  - The next v9 start ran with only its initramfs modules, and moved `-58` away.
+- **The repair:** one v9 start whose initramfs, after mounting the root:
+  - moves both folders back from `.old`;
+  - masks the service and removes its `basic.target` link;
+  - logs what it did.
+
+  It uses the root's own `mv`, `ln` and `rm` through the root's loader and never stops the start.
+  `repair-from-macos` stages it and arms it once through `aura-try`. The repair initramfs is v9's
+  plus one line and `repair.sh` (`c450bff7…`, deterministic). VM job 110 tests it.
+- **For v10:** `prepare` must mask the service before arming a trial, and `check` needs GPU and CPU
+  rows. v10's own sluggish start is still unexplained. After the repair, `ilinux-boot-logs 5`
+  reaches the trial start.
+
 ### M5 — First v10 trial: a sluggish start that crashed, then a slow v9 start; logs collector, December 11
 
 - **The owner's account.**

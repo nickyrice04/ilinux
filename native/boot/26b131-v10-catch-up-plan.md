@@ -47,6 +47,29 @@ December 10, 2026. Nothing has run on the Mac yet: the installer is tested offli
 - **The Recovery visit is done** (owner, Dec 10): the M5 starts Linux from the SSD without M1, so v10
   needs no M1.
 
+## The first trial, December 11: what went wrong
+
+- **The trial worked as designed:** v10 started once and wasn't committed.
+- **The v10 start was sluggish and then froze.** The cause is not known yet.
+- **Every v9 start after it had no keyboard, trackpad, GPU or keyboard light.** The cause is
+  confirmed: Omarchy's `linux-modules-cleanup.service` moves the module folder of any kernel that
+  isn't running and that pacman doesn't own into `/usr/lib/modules/.old/`. Both our kernels are
+  unpacked, so the v10 start moved v9's modules away, and the next v9 start moved v10's.
+- **The fix:** a one-time repair start (`tools/usb1-omarchy/ssd/repair-modules/`) moves both back
+  and masks the service.
+
+**Revision 2 must change:**
+- `prepare` masks `linux-modules-cleanup.service` and refuses to arm a trial while either kernel's
+  modules are missing.
+- `check` gains:
+  - a CPU row: all 18 online, which catches the CTXR single-CPU fault Aurora users hit on -53;
+  - a GPU row: `aurora` bound to the render node;
+  - a row confirming both kernels' modules are in place.
+
+  A start missing any of these says BACK.
+- Whatever the trial start's own journal shows. `ilinux-boot-logs 5`, run after the repair, reaches
+  it.
+
 ## The trial, step by step
 
 v10 goes in beside v9 and starts **once**, as a trial, through Aura's `aura-try`. Our b19 Stage 1

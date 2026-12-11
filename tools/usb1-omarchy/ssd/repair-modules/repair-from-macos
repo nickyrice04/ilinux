@@ -1,0 +1,82 @@
+#!/bin/bash
+# SPDX-License-Identifier: MIT
+# The repair start, macOS side (README.md in this folder). Run it in macOS Terminal on the M5; it
+# asks for the Mac password to mount the EFI partition, and unmounts it at the end.
+#
+#   bash repair-from-macos           stage the repair initramfs and arm ONE repair start
+#   bash repair-from-macos --undo    remove that marker again, before the start uses it
+#
+# The repair start is v9 exactly (its Stage 2, kernel and device tree), with v9's initramfs plus
+# one step: it moves both kernels' module folders back from /usr/lib/modules/.old and masks
+# linux-modules-cleanup.service, then starts systemd as usual. It runs once, through Aura's
+# aura-try marker: the start after it is the default v9 again, whatever happens.
+set -euo pipefail
+REPO=${REPO:-"$HOME/Documents/iLinux/ilinux-publish"}
+IMAGE="$REPO/build/repair-modules/repair-initramfs.cpio.gz"
+IMAGE_SHA256=c450bff7dc98c934fa1a90fe9caa005e6c65300d4f41e3ceea34b738cd593f9f
+V9_INITRAMFS_SHA256=700e3870c0de71fa43188aab142c2b4442a2791f2104885f97eef585394400be
+V9_BYTES=3899392
+V9_SHA256=17a03caf6d8f59b25f3fa7fd36e36e8a83abe63f4fac7e6a4d3717904995903e
+ESP_BYTES=2147483648
+MARKER=$'armed\naurora/stage2-repair.bin\n'
+
+stop() { printf '%s\n' "$1 Stop here." >&2; exit 1; }
+sha() { shasum -a 256 "$1" | cut -d' ' -f1; }
+mode=arm
+case "${1:-}" in
+    "") ;;
+    --undo) mode=undo ;;
+    *) stop "usage: bash repair-from-macos [--undo]." ;;
+esac
+if [ "$mode" = arm ]; then
+    [ -f "$IMAGE" ] && [ "$(sha "$IMAGE")" = "$IMAGE_SHA256" ] ||
+        stop "$IMAGE is missing or not the pinned build (make_repair_initramfs.py makes it)."
+fi
+d=$(diskutil list internal | awk '$2=="EFI" && $3=="EFI" {print $NF}')
+[ -n "$d" ] && [ "$(diskutil info -plist "$d" 2>/dev/null | plutil -extract TotalSize raw -o - - 2>/dev/null)" = "$ESP_BYTES" ] ||
+    stop "The 2 GiB EFI partition was not found."
+m=$(mktemp -d)
+tmp=$(mktemp -d)
+sudo diskutil mount -mountPoint "$m" "$d" >/dev/null || stop "Could not mount the EFI partition."
+trap 'sync; sudo diskutil unmount "$d" >/dev/null || true; rmdir "$m" 2>/dev/null || true; rm -rf "$tmp"' EXIT
+
+if [ "$mode" = undo ]; then
+    if [ -f "$m/aura-try" ] && [ "$(cat "$m/aura-try")" = "${MARKER%$'\n'}" ]; then
+        sudo rm -f "$m/aura-try"
+        echo "The repair start is no longer armed. The next start is the default."
+    else
+        echo "No armed repair start to remove. Nothing changed."
+    fi
+    exit 0
+fi
+
+# Only on the state the repair was made for: v9 the default, with the initramfs it was built from.
+[ "$(head -c "$V9_BYTES" "$m/aurora/stage2.bin" | shasum -a 256 | cut -d' ' -f1)" = "$V9_SHA256" ] ||
+    stop "The default start is not v9's Stage 2."
+[ "$(sha "$m/aurora/v9/initramfs.cpio.gz")" = "$V9_INITRAMFS_SHA256" ] ||
+    stop "v9's initramfs is not the one the repair was made from."
+# The repair Stage 2: v9's own, with only the initramfs in its boot= line changed.
+python3 -I -B - "$m/aurora/stage2.bin" "$tmp/stage2-repair.bin" "$V9_BYTES" <<'PY' || stop "v9's Stage 2 lines are not the installer's."
+import re, sys
+data = open(sys.argv[1], "rb").read()
+size = int(sys.argv[3])
+line = re.fullmatch(rb"(boot=[0-9a-f-]{36};aurora/v9/Image\.gz;aurora/v9/t6050-j716c\.dtb;)aurora/v9/initramfs\.cpio\.gz"
+                    rb"(\nchosen\.bootargs=[ -~]+\n)", data[size:])
+if not line:
+    sys.exit(1)
+open(sys.argv[2], "wb").write(data[:size] + line.group(1) + b"aurora/repair/initramfs.cpio.gz" + line.group(2))
+PY
+printf '%s' "$MARKER" > "$tmp/aura-try"
+sudo mkdir -p "$m/aurora/repair"
+sudo cp -X "$IMAGE" "$m/aurora/repair/initramfs.cpio.gz.tmp"
+sudo mv "$m/aurora/repair/initramfs.cpio.gz.tmp" "$m/aurora/repair/initramfs.cpio.gz"
+[ "$(sha "$m/aurora/repair/initramfs.cpio.gz")" = "$IMAGE_SHA256" ] || stop "The repair initramfs did not keep its bytes."
+sudo cp -X "$tmp/stage2-repair.bin" "$m/aurora/stage2-repair.bin.tmp"
+sudo mv "$m/aurora/stage2-repair.bin.tmp" "$m/aurora/stage2-repair.bin"
+cmp -s "$tmp/stage2-repair.bin" "$m/aurora/stage2-repair.bin" || stop "The repair Stage 2 did not keep its bytes."
+# The marker last, once everything it names is in place.
+sudo cp -X "$tmp/aura-try" "$m/aura-try.tmp"
+sudo mv "$m/aura-try.tmp" "$m/aura-try"
+cmp -s "$tmp/aura-try" "$m/aura-try" || stop "The marker did not keep its bytes."
+echo "One repair start is armed (aurora/stage2-repair.bin). v9 stays the default."
+echo "Restart into iLinux Boot Lab. During the start a line 'ilinux initramfs: repair: ...' shows what it did."
