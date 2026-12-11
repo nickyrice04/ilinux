@@ -7,13 +7,14 @@
 #   bash repair-from-macos --undo    remove that marker again, before the start uses it
 #
 # The repair start is v9 exactly (its Stage 2, kernel and device tree), with v9's initramfs plus
-# one step: it moves both kernels' module folders back from /usr/lib/modules/.old and masks
-# linux-modules-cleanup.service, then starts systemd as usual. It runs once, through Aura's
+# one step before systemd starts: put v9's module folder back (from .old, or from the copy the
+# repair image carries), mask linux-modules-cleanup.service, and leave a log with the last starts'
+# journals on the EFI partition (stage-from-macos --logs copies it). It runs once, through Aura's
 # aura-try marker: the start after it is the default v9 again, whatever happens.
 set -euo pipefail
 REPO=${REPO:-"$HOME/Documents/iLinux/ilinux-publish"}
 IMAGE="$REPO/build/repair-modules/repair-initramfs.cpio.gz"
-IMAGE_SHA256=c450bff7dc98c934fa1a90fe9caa005e6c65300d4f41e3ceea34b738cd593f9f
+IMAGE_SHA256=89c5ec95d4d9a6a25877101ffdee4b1f0939c8be0b01c8d94e03208267c0fe93
 V9_INITRAMFS_SHA256=700e3870c0de71fa43188aab142c2b4442a2791f2104885f97eef585394400be
 V9_BYTES=3899392
 V9_SHA256=17a03caf6d8f59b25f3fa7fd36e36e8a83abe63f4fac7e6a4d3717904995903e
@@ -50,6 +51,8 @@ if [ "$mode" = undo ]; then
     exit 0
 fi
 
+# What the last start did with the marker, before anything changes.
+if [ -f "$m/aura-try" ]; then echo "Trial marker before: $(head -c 200 "$m/aura-try" | tr '\n' ' ')"; else echo "Trial marker before: none"; fi
 # Only on the state the repair was made for: v9 the default, with the initramfs it was built from.
 [ "$(head -c "$V9_BYTES" "$m/aurora/stage2.bin" | shasum -a 256 | cut -d' ' -f1)" = "$V9_SHA256" ] ||
     stop "The default start is not v9's Stage 2."
@@ -79,4 +82,5 @@ sudo cp -X "$tmp/aura-try" "$m/aura-try.tmp"
 sudo mv "$m/aura-try.tmp" "$m/aura-try"
 cmp -s "$tmp/aura-try" "$m/aura-try" || stop "The marker did not keep its bytes."
 echo "One repair start is armed (aurora/stage2-repair.bin). v9 stays the default."
-echo "Restart into iLinux Boot Lab. During the start a line 'ilinux initramfs: repair: ...' shows what it did."
+echo "Restart into iLinux Boot Lab. The repair start shows two lines, 'ilinux initramfs: repair: ...'; it can"
+echo "take a minute (it copies v9's 2,020 module files and saves the logs)."

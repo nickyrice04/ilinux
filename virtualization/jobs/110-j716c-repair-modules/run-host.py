@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Run the repair start's script and check the repair initramfs in the network-isolated ARM64 build VM.
+"""Check the repair start in the network-isolated ARM64 build VM, with a FAT EFI disk and the VM's journal.
 
     run-host.py <new run name: j716c-repair-vm-*>
 
-Inputs: job 104's kit v9 root (read-only share, checked against its recorded digest), repair.sh,
-v9's SSD initramfs (from the owner's Dec 6 EFI partition copy) and the repair initramfs made from
-it, each checked against its pin and copied into the job, which stays under build/.
+Inputs, each checked against its pin: job 104's kit v9 root (read-only share), repair.sh, v9's SSD
+initramfs (from the owner's Dec 6 EFI partition copy) and the repair initramfs made from it, copied
+into the job, which stays under build/. The EFI disk is a new blank 512 MiB file.
 """
 
 import argparse
@@ -31,7 +31,7 @@ TOOL = ROOT / 'tools/usb1-omarchy/ssd/repair-modules/repair.sh'
 V9_INITRAMFS = (BUILD / 'm5-efi-copy-20261206-162359/aurora/v9/initramfs.cpio.gz',
                 '700e3870c0de71fa43188aab142c2b4442a2791f2104885f97eef585394400be')
 REPAIR_INITRAMFS = (BUILD / 'repair-modules/repair-initramfs.cpio.gz',
-                    'c450bff7dc98c934fa1a90fe9caa005e6c65300d4f41e3ceea34b738cd593f9f')
+                    '89c5ec95d4d9a6a25877101ffdee4b1f0939c8be0b01c8d94e03208267c0fe93')
 
 
 def sha256(path):
@@ -95,10 +95,13 @@ def main():
                 raise RuntimeError(f'{name} is not the pinned file')
             shutil.copyfile(source, job / name)
         (job / 'artifacts.sha256').write_text(f'{digest}  /mnt/v9root/omarchy-v9.cpio.zst\n')
+        esp = out / 'esp.img'
+        with esp.open('xb') as disk:
+            disk.truncate(512 << 20)
         command = ['/usr/bin/caffeinate', '-i', str(VM / 'bin/vzrun'), '--cpus', '8',
                    '--mem', '48', '--no-net', '--kernel', str(VM / 'images/alarm/Image-7.1.6-vzrun2-pkg'),
                    '--cmdline', 'console=hvc0 root=/dev/vda rootflags=subvol=@ rw rootwait quiet loglevel=3',
-                   '--disk', str(VM / 'images/alarm/root-btrfs.img'),
+                   '--disk', str(VM / 'images/alarm/root-btrfs.img'), '--disk', str(esp),
                    '--share', f'{job}:job', '--share', f'{ROOT_RUN}:v9root:ro']
         vm_exit = launch(command, out / 'console.log', 1500)
         guest = job / 'out/exit.txt'

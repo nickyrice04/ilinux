@@ -1,5 +1,38 @@
 # Blockers
 
+### M5 — Repair v2: the modules were already deleted; the repair now brings v9's own, December 11
+
+Offline and VM work. See `tools/usb1-omarchy/ssd/repair-modules/README.md`.
+- **Owner:** the first repair start ran ("a successful response"), but the next start had the same
+  faults.
+- **Why: correcting the note below.** `.old` is **not** kept for 4 weeks. The service's tmpfiles
+  line, `R! /usr/lib/modules/.old/* - - - 4w`, empties `.old` at every start: this systemd (v262)
+  applies an `R` line's age only under `--clean`, and at boot tmpfiles runs `--remove --boot`. So:
+  - the v9 start after the trial deleted v9's moved modules;
+  - the next start deleted v10's;
+  - the first repair found nothing to move back. It did mask the service.
+- **Repair v2** carries v9's module folder itself: `/restore/7.3.0-1-51-ARCH`, the kit root image's
+  folder (job 104, `a4aeeb4c…`), which is what the SSD install copied. Its Wi-Fi module matches the
+  kit's pin. The repair:
+  - copies it into place under a temporary name, then renames;
+  - masks the service again;
+  - writes a log to the EFI partition (`ilinux-logs/<UTC>-repair/`): what it did, the module
+    folders, the last six starts' journals (the v10 trial among them) and the end of pacman's log,
+    with IDs blanked.
+
+  The image is 59 MB and deterministic (`89c5ec95…`). The macOS line also prints the trial marker
+  before re-arming.
+- **VM job 110 caught two faults** that the Mac would have hit:
+  - unpacked on macOS's case-insensitive disk, the copy lost 4 modules whose names differ only in
+    case (`xt_DSCP.ko` and `xt_dscp.ko`). The builder now reads the image's zstd stream;
+  - the root's `journalctl` needs `/usr/lib/systemd/libsystemd-shared-262-1.so`.
+
+  - the initramfs has no `umount`; the repair now uses the root's.
+
+  The test now runs the repair inside the unpacked repair image, as on the Mac. Run 7 passed
+  22 checks.
+- **v10's modules** aren't restored: revision 2 unpacks them again, after masking the service.
+
 ### M5 — Why v9 broke after the v10 trial: Omarchy's module cleanup; a one-time repair start, December 11
 
 Found offline; nothing ran on the Mac. See `tools/usb1-omarchy/ssd/repair-modules/README.md`.
