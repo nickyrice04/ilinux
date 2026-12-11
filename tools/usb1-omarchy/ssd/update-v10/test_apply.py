@@ -302,8 +302,21 @@ class Trial(Sandbox):
 
 
 class Check(Sandbox):
-    def fake_boot(self, display=True, hdmi=True, sd=True, desktop="card2", online="0-17", gpu=True):
+    def fake_boot(self, display=True, hdmi=True, sd=True, desktop="card2", online="0-17", gpu=True, roles=3,
+                  handoff=None):
         r = self.root
+        for n in range(roles):  # kernel -58's dwc3-apple: a role switch per port, no host until a plug
+            (r / f"sys/class/usb_role/{n}.usb-role-switch").mkdir(parents=True)
+            (r / f"sys/class/typec/port{n}").mkdir(parents=True)
+            (r / f"sys/class/typec/port{n}-partner").mkdir(parents=True, exist_ok=True)
+        if handoff:
+            (r / "proc/device-tree/chosen").mkdir(parents=True, exist_ok=True)
+            (r / "proc/device-tree/chosen/asahi,t6050-dcp-handoff").write_bytes(handoff.encode() + b"\0")
+        for engine in ("dcp@2b2e00000", "dcp@392e00000"):
+            (r / f"proc/device-tree/soc@200000000/{engine}").mkdir(parents=True, exist_ok=True)
+            (r / f"proc/device-tree/soc@200000000/{engine}/compatible").write_bytes(b"apple,t6050-dcpext\0apple,dcpext\0")
+        (r / "proc/device-tree/soc@200000000/dcp@48ae00000").mkdir(parents=True, exist_ok=True)
+        (r / "proc/device-tree/soc@200000000/dcp@48ae00000/compatible").write_bytes(b"apple,t6050-dcp\0apple,dcp\0")
         for card, name in (("card0", "simple-framebuffer"), ("card2", "apple-drm" if display else None)):
             (r / f"sys/class/drm/{card}/device").mkdir(parents=True)
             if name:
@@ -324,7 +337,6 @@ class Check(Sandbox):
         unit = r / "etc/systemd/system/linux-modules-cleanup.service"
         if not unit.is_symlink():
             os.symlink("/dev/null", unit)
-        (r / "sys/bus/usb/devices/usb1").mkdir(parents=True)
         (r / "sys/class/net/wlan0/wireless").mkdir(parents=True)
         if hdmi:
             (r / "sys/class/drm/card2-HDMI-A-1").mkdir(parents=True)
@@ -352,6 +364,26 @@ class Check(Sandbox):
         rows, verdict = apply.check(self.system(apply.RELEASE))
         self.assertTrue(verdict.startswith("BACK"), rows)
         self.assertIn(("Desktop on", "FAIL", "card0 simple-framebuffer"), rows)
+
+    def test_usb_without_a_plug_is_its_role_switches(self):
+        self.fake_boot()
+        rows, verdict = apply.check(self.system(apply.RELEASE))
+        self.assertTrue(verdict.startswith("KEEP"), rows)
+        usb = [row for row in rows if row[0] == "USB"][0]
+        self.assertEqual(usb[:2], ("USB", "OK"))
+        self.assertIn("3 role switches, 3 USB-C ports, 0 host buses", usb[2])
+        self.assertIn(("External engines", "INFO", "2 enabled: dcp@2b2e00000, dcp@392e00000"), rows)
+
+    def test_no_usb_role_switch_says_back(self):
+        self.fake_boot(roles=0)
+        rows, verdict = apply.check(self.system(apply.RELEASE))
+        self.assertTrue(verdict.startswith("BACK"))
+
+    def test_a_refused_handoff_is_a_fail_row(self):
+        self.fake_boot(display=False, handoff="refused")
+        rows, verdict = apply.check(self.system(apply.RELEASE))
+        self.assertIn(("Display hand-off", "FAIL", "refused"), rows)
+        self.assertTrue(verdict.startswith("BACK"))
 
     def test_one_cpu_says_back(self):
         self.fake_boot(online="0")

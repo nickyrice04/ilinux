@@ -1,5 +1,30 @@
 # Blockers
 
+### M5 — v10 revision 3: why the second trial fell back to the boot framebuffer, December 11
+
+Offline and VM work; nothing new has run on the Mac. See `native/boot/26b131-v10-catch-up-plan.md`,
+"The second trial (revision 2)".
+- **The second trial (Omarchy agent's notes, `check` log `20261211-170410-v10`):**
+  - the owner: "screen seemed normal". `check` said BACK;
+  - Aura refused the whole display hand-off (`/chosen/asahi,t6050-dcp-handoff = "refused"`), so
+    the desktop ran on `simpledrm` after the display guard's 20 s;
+  - CPUs, GPU, Wi-Fi, SD reader, v9's modules and the masked cleanup were fine.
+- **Cause, confirmed in Aura b20's source:**
+  - our tree takes Aura's prewired path (upstream's J716c layout);
+  - that path refuses everything if the display subsystem's `iommus` lists the display DART of an
+    engine the tree doesn't enable (`t6050_check_ext_scanout`). Revision 2 disabled the engines
+    but left their DARTs in that list;
+  - Aura's per-engine check (`dcp6_check_iommus`) also wants each engine's DARTs disabled.
+- **USB was a false FAIL in `check`.** Kernel -58's `dwc3-apple` starts a USB host only when
+  something is plugged in. Both trials had nothing plugged in, and three role switches were
+  registered.
+- **Revision 3:**
+  - the tree leaves each external engine, its mailbox and both DARTs disabled, and the display
+    subsystem lists only the internal stream, as upstream's J716s does;
+  - `check` adds Display hand-off and External engines rows, and judges USB by role switches;
+  - the saved state adds the hand-off result and DART and mailbox statuses.
+- **Tests:** offline 34 (the prepare-line pin test waits for the new commit); VM job 108 run 6.
+
 ### M5 — v10 revision 2: why the trial was sluggish, and the fix, December 11
 
 Offline and VM work; nothing has run on the Mac. See

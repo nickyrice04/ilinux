@@ -41,6 +41,14 @@ Revision 2, after the first trial (December 11; native/boot/26b131-v10-catch-up-
   driver, so the desktop never starts on the boot framebuffer (simpledrm);
 - check reads the CPUs, the GPU, and the display device the desktop actually runs on.
 
+Revision 3, after the second trial (December 11): Aura refused the whole display hand-off. This
+tree takes Aura's prewired path, which refuses it if the display subsystem lists the display DART
+of an engine the tree doesn't enable, and Aura's per-engine check wants each engine's DARTs
+disabled. make_tree.py now leaves the engines' mailboxes and DARTs disabled too, and the display
+subsystem only the internal display's stream, as upstream's J716s tree does. check reads Aura's
+hand-off result, and judges USB by its role switches: this kernel's dwc3-apple starts a USB host
+only when something is plugged in, so no host bus is normal on an empty port.
+
 Logs go to the account's home and to the EFI partition (ilinux-logs/), with partition IDs, MAC
 addresses and serial numbers blanked. They are still private: summarize them, never commit them.
 """
@@ -82,7 +90,7 @@ KERNEL = {
 }
 TOOLS = {  # fetched from this repository at COMMIT and checked, not installed: name -> (path, sha256)
     "make_tree.py": ("tools/usb1-omarchy/ssd/update-v10/make_tree.py",
-                     "4ae42747a5bc4fbd549592d8c1cc70f2818d12ad426899d6f996f397be9b677b"),
+                     "bf40f5d23c078fa2d3405c16c915f631a1e7b4a7a07740fb8ddc5504736e29e1"),
     "fdt_read.py": ("virtualization/jobs/096-j716c-community-kernel/fdt_read.py",
                     "97e897fdf12de19afa26a2303b0bcc7377cc28d1078577930f275eca1b590935"),
     # Its initramfs builder: the SSD install doesn't keep the installer itself.
@@ -481,6 +489,12 @@ def check(system):
             ("Kernel", "OK" if system.uname == RELEASE else "FAIL", system.uname)]
     if system.uname != RELEASE:
         return rows, "NOT V10: this start runs v9's kernel. prepare or try arms a v10 trial."
+    handoff = system.text("/proc/device-tree/chosen/asahi,t6050-dcp-handoff")
+    rows.append(("Display hand-off", "FAIL" if handoff == "refused" else "INFO", handoff or "not refused by Aura"))
+    engines = [os.path.basename(e) for e in glob("/proc/device-tree/soc@200000000/dcp@*")
+               if "dcpext" in (system.text(e + "/compatible") or "")
+               and (system.text(e + "/status") or "okay") in ("okay", "ok")]
+    rows.append(("External engines", "INFO", f"{len(engines)} enabled: " + (", ".join(engines) or "none")))
     online, present = cpu_count(system, "online"), cpu_count(system, "present")
     cpus = online > 0 and online == present
     rows.append(("CPUs", "OK" if cpus else "FAIL", f"{online} of {present} online"))
@@ -504,8 +518,13 @@ def check(system):
     rows.append(("Connectors", "INFO", ", ".join(connectors) or "none"))
     lights = [os.path.basename(b) for b in glob("/sys/class/backlight/*")]
     rows.append(("Backlight", "INFO", ", ".join(lights) or "none"))
-    usb = glob("/sys/bus/usb/devices/usb*")
-    rows.append(("USB", "OK" if usb else "FAIL", f"{len(usb)} host buses"))
+    # dwc3-apple starts a controller's host only when its port has something plugged in
+    roles = glob("/sys/class/usb_role/*")
+    ports = [p for p in glob("/sys/class/typec/port*") if re.fullmatch(r"port\d+", os.path.basename(p))]
+    buses = glob("/sys/bus/usb/devices/usb*")
+    usb = bool(roles or buses)
+    rows.append(("USB", "OK" if usb else "FAIL", f"{len(roles)} role switches, {len(ports)} USB-C ports, "
+                 f"{len(buses)} host buses (one appears when something is plugged in)"))
     wifi = [n for n in glob("/sys/class/net/*") if system.p(n + "/wireless").exists() or system.p(n + "/phy80211").exists()]
     rows.append(("Wi-Fi", "OK" if wifi else "FAIL", ", ".join(os.path.basename(n) for n in wifi) or "none"))
     hdmi = [os.path.basename(c) for c in glob("/sys/class/drm/card[0-9]-HDMI-A-*")]
@@ -551,8 +570,14 @@ def save_logs(system, tag, previous=False, report=None):
     if not previous:
         state = [f"kernel: {system.uname}", f"command line: {system.text('/proc/cmdline')}",
                  f"trial: {trial(system)}", f"modules: {system.run('lsmod')}", system.run("ip", "-br", "link")]
+        state.append("chosen/asahi,t6050-dcp-handoff: "
+                     + (system.text("/proc/device-tree/chosen/asahi,t6050-dcp-handoff") or "absent"))
+        for node in sorted(system.root.glob("proc/device-tree/display-subsystem*")):
+            io = system.read(str(node.relative_to(system.root)) + "/iommus") or b""
+            state.append(f"/{node.name}: {system.text(str(node.relative_to(system.root)) + '/status') or 'okay'}, "
+                         f"{len(io) // 8} iommus entries")
         for node in sorted(system.root.glob("proc/device-tree/soc@*/*")):
-            if node.name.split("@")[0] in ("dcp", "phy", "mux", "usb", "dart") or node.name.startswith("display"):
+            if node.name.split("@")[0] in ("dcp", "phy", "mux", "usb", "dart", "iommu", "mailbox") or node.name.startswith("display"):
                 status = system.text(str(node.relative_to(system.root)) + "/status") or "okay"
                 state.append(f"/{node.relative_to(system.root / 'proc/device-tree')}: {status}")
         logs["state.txt"] = "\n".join(state) + "\n"

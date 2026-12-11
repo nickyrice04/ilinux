@@ -90,9 +90,10 @@ class Tree(unittest.TestCase):
             self.assertNotIn("status", after[tool.SSD])  # the SSD stays on: the system lives on it
 
     def test_only_the_planned_nodes_change(self):
+        parts, subsystem = self.engine_parts()
         planned = {tool.PCIE0, tool.DART_APCIE1, tool.ATC3_PHY, tool.ATC3_XBAR, tool.USB_DRD3, tool.PINCTRL_AOP,
                    tool.PINCTRL_AP, tool.SMC_PCIO, tool.SOC + "/smc@28c600000/rtc", *tool.ENGINES.values(),
-                   *tool.POWER_STATES.values()}
+                   *tool.POWER_STATES.values(), subsystem, *(q for three in parts.values() for q in three)}
         planned |= {p for p, props in self.before.items() if "apple,thunderbolt-drom" in props}
         for variant, (data, _) in self.made.items():
             after = nodes(data)
@@ -144,13 +145,32 @@ class Tree(unittest.TestCase):
             handles = {cells(p["phandle"])[0] for p in after.values() if "phandle" in p}
             self.assertTrue(all(cells(p["remote-endpoint"])[0] in handles for p in after.values() if "remote-endpoint" in p))
 
+    def engine_parts(self):
+        """Each external engine's mailbox, DART and display DART paths, and the display subsystem."""
+        handles = {struct.unpack(">I", props["phandle"][:4])[0]: p for p, props in self.before.items() if "phandle" in props}
+        parts = {}
+        for path in tool.ENGINES.values():
+            mbox = struct.unpack(">I", self.before[path]["mboxes"][:4])[0]
+            dart = struct.unpack(">I", self.before[path]["iommus"][:4])[0]
+            pio = struct.unpack(">I", self.before[path + "/piodma"]["iommus"][:4])[0]
+            parts[path] = (handles[mbox], handles[dart], handles[pio])
+        return parts, "/display-subsystem"
+
     def test_external_engines_are_left_to_aura(self):
-        """Upstream's J716s and J714s pattern: Aura b20 enables each engine as it hands it over."""
+        """Upstream's J716s and J714s pattern: Aura b20 enables each engine, its mailbox and its DARTs
+        as it hands it over, and appends its display DART to the display subsystem."""
+        parts, subsystem = self.engine_parts()
+        source_io = self.before[subsystem]["iommus"]
+        self.assertEqual(len(source_io), 4 * (2 + 2 * len(tool.ENGINES)))
         for variant, (data, _) in self.made.items():
             after = nodes(data)
-            for path in tool.ENGINES.values():
-                self.assertEqual(self.before[path].get("status", b"okay\0"), b"okay\0")
-                self.assertEqual(after[path]["status"], b"disabled\0", (variant, path))
+            for path, (mbox, dart, pio) in parts.items():
+                for q in (path, mbox, dart, pio):
+                    self.assertEqual(self.before[q].get("status", b"okay\0"), b"okay\0", q)
+                    self.assertEqual(after[q]["status"], b"disabled\0", (variant, q))
+            self.assertEqual(after[subsystem]["iommus"], source_io[:8], variant)  # the internal stream only
+            self.assertEqual({k: v for k, v in after[subsystem].items() if k != "iommus"},
+                             {k: v for k, v in self.before[subsystem].items() if k != "iommus"})
 
     def test_sd_follows_2291(self):
         for variant, (data, _) in self.made.items():

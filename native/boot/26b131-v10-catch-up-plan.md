@@ -1,6 +1,6 @@
 # v10: catching up with upstream, so HDMI, USB-C displays and the rest work
 
-December 10, 2026; revision 2 on December 11, after the first trial.
+December 10, 2026; revisions 2 and 3 on December 11, after the first and second trials.
 
 ## Progress (December 10)
 
@@ -91,6 +91,45 @@ December 10, 2026; revision 2 on December 11, after the first trial.
 - **Tests:** 31 offline tests (the stale prepare line excepted until it is re-pinned) and VM job
   108 run 5, 71 checks, all pass.
 
+## The second trial (revision 2), December 11: what went wrong
+
+From the notes of the agent in Omarchy and `sudo ilinux-v10 check` (`ilinux-logs/20261211-170410-v10`):
+- **The owner:** "screen seemed normal". The internal keyboard and trackpad worked.
+- **`check` said BACK:** no accelerated display driver, and the desktop ran on the boot framebuffer
+  (`simpledrm`). The display guard waited its 20 s, then let the desktop start. CPUs (18 of 18),
+  GPU, Wi-Fi and the SD reader were fine, v9's modules were present and the cleanup was masked.
+- **Aura refused the whole display hand-off** (`/chosen/asahi,t6050-dcp-handoff = "refused"`),
+  the internal display's included. The live tree showed every display engine still disabled.
+- **Why (confirmed in Aura b20's source):**
+  - our tree takes Aura's *prewired* path, the one for upstream's J716c tree;
+  - in that path the display subsystem's `iommus` may list, after the internal display's
+    stream, only display DARTs of engines the tree **enables** (`t6050_check_ext_scanout`);
+  - revision 2 disabled the four engines but left their display DARTs in that list, so Aura
+    refused everything;
+  - Aura's per-engine check (`dcp6_check_iommus`) also wants each engine's DARTs **disabled**.
+    Revision 2 left them enabled, so the engines would have stayed with iBoot anyway.
+- **USB was not a fault.** Kernel -58's `dwc3-apple` starts a USB host only when something is
+  plugged in, so no host bus on empty ports is normal. Both trials had nothing plugged in, and
+  three role switches were registered. `check`'s USB row was wrong for -58.
+
+**Revision 3 (built, December 11):**
+- **The tree** now matches upstream's J716s in all three points:
+  - each external engine, its mailbox and both its DARTs disabled;
+  - the display subsystem's `iommus` only the internal display's stream;
+  - Aura enables each part and appends each engine's display DART as it hands the engine over.
+
+  Nothing else in the tree references those DARTs or mailboxes. An engine Aura can't hand over
+  (for instance one iBoot didn't start) stays disabled: its port has no display, and nothing waits
+  for it.
+- **`check`:**
+  - a **Display hand-off** row, from Aura's result;
+  - an **External engines** row listing the ones enabled;
+  - **USB** judged by the role switches and USB-C ports;
+  - the saved state adds the hand-off result, the display subsystem's `iommus` count, and every
+    DART and mailbox status.
+- **Tests:** the tree tests cover the mailboxes, the DARTs and the trimmed list. The `check`
+  tests cover a start with nothing plugged in, no role switch, and a refused hand-off.
+
 ## The trial, step by step
 
 v10 goes in beside v9 and starts **once**, as a trial, through Aura's `aura-try`. Our b19 Stage 1
@@ -108,7 +147,7 @@ has it, which we checked in the b19 source:
 | --- | --- | --- |
 | 1 | Owner, macOS | `bash ~/Documents/iLinux/ilinux-publish/tools/usb1-omarchy/ssd/update-v10/stage-from-macos` (asks for the Mac password) |
 | 2 | Owner | Restart, hold the power button, choose iLinux Boot Lab: v9 starts |
-| 3 | v9 | Paste the line in `tools/usb1-omarchy/ssd/update-v10/prepare-command.txt` (pinned to revision 2's commit). It downloads the 41.5 MB kernel package and takes a few minutes |
+| 3 | v9 | Paste the line in `tools/usb1-omarchy/ssd/update-v10/prepare-command.txt` (pinned to revision 3's commit). It downloads the 41.5 MB kernel package and takes a few minutes |
 | 4 | Owner | Restart into iLinux Boot Lab: **v10 starts once**, with Aura's log on the panel |
 | 5a | v10 trial | Desktop came up: `sudo ilinux-v10 check`. **KEEP** means `sudo ilinux-v10 commit`. **CHECK** means report the FAIL rows, then decide whether to commit |
 | 5b | Owner | Hang or black screen: hold the power button 10 s, start again into iLinux Boot Lab (v9), then `sudo ilinux-v10 logs` |
@@ -287,8 +326,10 @@ It agrees with ours on port 1's registers, interrupt 1531, stream 1 and pcIO out
   `port1` is beside MagSafe (**Likely**). The "Displays and ports" test records the mapping.
 - Which engine owns HDMI on J716c: dcpext1 is **Likely**: Aura b20 names it for the J716s, the
   other 16-inch M5. If HDMI stays dark, the trial's logs show whether Aura handed it over.
-- That Aura b20 hands over all four engines on this M5 Max as on the J716s is **Likely**. An engine
-  it can't hand over stays disabled: that port has no display, and nothing waits for it.
+- That Aura b20 hands over all four engines on this M5 Max as on the J716s is **Likely**. Each
+  needs iBoot to have started it (`running` in the ADT). An engine it can't hand over stays
+  disabled: that port has no display, and nothing waits for it. `check`'s External engines row
+  shows which ones it took.
 - That Aura b20 starts from our b19 Stage 1 is **Likely**: b20's notes keep the b19 pairing rules.
   Only the trial shows it, and a failed trial costs a restart.
 - Whether the -58 tree changes anything our Wi-Fi, speaker or thermal pieces depend on. `check`

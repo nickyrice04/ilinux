@@ -25,12 +25,14 @@ Every variant carries:
   - port 1 of the Wi-Fi's controller, with its PHY-shared bank;
   - PERST# pin 81 opened, SMC pcIO output 3 for power;
   - the reader's DART and its three power states on, with the GL9755 under the port.
-- The four external display engines disabled, as in upstream's J716s and J714s trees. Aura b20
-  enables each engine it hands over, writes its USB-C routes from the ADT and, for the HDMI engine
-  (hot-plug pin, no typec-routes), enables the ATC3 PHY and crossbar. Engines the tree enables
-  itself, the J716c's legacy pattern, Aura leaves alone: in the first v10 trial (December 11) that
-  left the HDMI engine waiting for a PHY nobody enabled, and the display driver 10 s behind the
-  desktop.
+- The four external display engines left to Aura b20, as in upstream's J716s and J714s trees:
+  each engine, its mailbox and its two DARTs disabled, and the display subsystem's iommus only the
+  internal display's stream. Aura enables each engine it hands over, writes its USB-C routes from
+  the ADT and, for the HDMI engine (hot-plug pin, no typec-routes), enables the ATC3 PHY and
+  crossbar. Engines the tree enables itself, the J716c's legacy pattern, Aura leaves alone: in the
+  first v10 trial (December 11) that left the HDMI engine waiting for a PHY nobody enabled. In the
+  second, with only the engines disabled, the display subsystem still listed their DARTs, and Aura
+  refused the whole hand-off.
 
 VARIANT picks HDMI's display engine (ADT dp-switch-ufp-endpoint, crossbar state 2*ufp+port):
   j716s  dcpext1, state 2, as on the 16-inch M5 Pro. The USB-C engines are dcpext0, 2 and 3.
@@ -105,7 +107,7 @@ POWER_STATES = {"fab6-soc": SOC + "/power-management@280900000/power-controller@
                 "apcie-sys-gp": SOC + "/power-management@280900000/power-controller@148"}
 
 RESULTS = {  # variant -> sha256 of the made tree, from the pinned source
-    "j716s": "4a78b99eb0efe234b84f6ee2ac2ddf2a13d522da006ecfa41c44537d762bce5d",
+    "j716s": "e885adebf1f90e582e59ad07ec315e3e3cc618ad35d675d7fb607601ebd0f8c0",
 }
 
 
@@ -336,10 +338,38 @@ def sd(tree):
 
 
 def engines_for_aura(tree):
-    """Every external engine disabled, for Aura b20 to enable as it hands each one over."""
+    """Every external engine left for Aura b20 to hand over, as upstream's J716s and J714s trees do.
+
+    - The engine, its mailbox and both its DARTs (the engine's, SID 23, and its piodma's display
+      DART, SID 16) disabled. Aura enables each as it hands the engine over; its DART check
+      (dcp6_check_iommus) requires the DARTs disabled.
+    - The display subsystem's iommus only the internal display's scanout stream. This tree takes
+      Aura's prewired path, which refuses the whole hand-off, the internal display's included, if
+      an entry after the first is not an enabled engine's display DART (t6050_check_ext_scanout).
+      Aura appends each engine's display DART as it hands the engine over.
+    """
+    by_handle = {cells(n.props["phandle"])[0]: p for p, n in tree.nodes.items() if "phandle" in n.props}
+    display_darts = set()
     for path in ENGINES.values():
-        require(tree.nodes[path].props.get("status", OKAY) == OKAY, "the J716c tree no longer enables " + path)
-        tree.nodes[path].props["status"] = DISABLED
+        node = tree.nodes[path]
+        require(node.props.get("status", OKAY) == OKAY, "the J716c tree no longer enables " + path)
+        piodma = [c for c in node.children if c.name == "piodma"]
+        mbox, dart, pio = (cells(node.props.get("mboxes")), cells(node.props.get("iommus")),
+                           cells(piodma[0].props.get("iommus")) if len(piodma) == 1 else None)
+        require(mbox and len(mbox) == 1 and dart and len(dart) == 2 and dart[1] == 23 and pio and len(pio) == 2
+                and pio[1] == 16, path + ": not one mailbox, one SID 23 DART and a SID 16 piodma DART")
+        parts = [by_handle.get(mbox[0]), by_handle.get(dart[0]), by_handle.get(pio[0])]
+        require(all(parts) and all(tree.nodes[q].props.get("status", OKAY) == OKAY for q in parts),
+                path + ": its mailbox or DARTs are missing or not enabled")
+        for q in (path, *parts):
+            tree.nodes[q].props["status"] = DISABLED
+        display_darts.add(pio[0])
+    subsystems = [q for q in tree.nodes if "apple,display-subsystem" in tree.compatible(q)]
+    require(len(subsystems) == 1, "expected one display subsystem")
+    io = cells(tree.nodes[subsystems[0]].props.get("iommus"))
+    require(io and len(io) == 2 + 2 * len(ENGINES) and not any(io[1::2]) and io[0] not in display_darts
+            and set(io[2::2]) == display_darts, "the display subsystem doesn't list the internal DART, then the engines'")
+    tree.nodes[subsystems[0]].props["iommus"] = u32s(*io[:2])
 
 
 def make(fdt, data, variant):
