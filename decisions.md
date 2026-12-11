@@ -19,10 +19,15 @@
   at 16:23 EST. macOS then started normally. The owner's checkpoint-B checks all pass: Touch ID,
   the Passwords app, the fingerprint list, and FileVault On. As far as found, nobody has reported
   this re-approval before.
-- **Next:** one Linux start with Touch ID on and no enrolment, then macOS: does the re-approval come
-  back? The Lab's re-signed policy counts as a policy change, after which the first keybag use
-  rewrites one kind-4 record (#1190). If macOS asks every time, Touch ID isn't fit for daily use as
-  it is. The task is in `native/boot/linux-agent-next.md`.
+- **The round trip** (logs `m5-efi-logs-20261211-174533`, checkpoint 004 PASS): one Linux start with
+  Touch ID on and no enrolment.
+  - The enclave wrote nothing: no root write, no session write, no rewrite. The policy-change
+    rewrite of #1190 didn't come.
+  - Only the same unexplained delete as at stage B, of no pre-existing record.
+  - The next macOS start went straight to the desktop, and no boot policy has been re-signed
+    since 16:23. So the re-approval was a one-time effect of creating the key store.
+- **Next:** stage C (one finger, three matches, a restart), then checkpoint D in macOS. The task is
+  in `native/boot/linux-agent-next.md`.
 - **New channel:** the owner can't paste between macOS and Linux. The macOS agent puts the Linux
   agent's next task in `native/boot/linux-agent-next.md` and pushes it; the Linux agent reads it
   when the owner says "check your next task", and answers through its EFI-partition notes.

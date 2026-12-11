@@ -13,45 +13,57 @@ each command as usual: show it, and say what it changes.
 
 ---
 
-## Task 2026-12-11-touchid-round-trip: one Linux start with Touch ID on, no enrolment
+## Task 2026-12-11-touchid-stage-c: one finger, three matches, one restart
 
-**Why.** Stage B of [26b131-touchid-update.md](26b131-touchid-update.md) passed in Linux:
-checkpoint 003 shows one rewrite of a pre-existing kind-4 record inside the key-store creation
-window, two shared root writes, and nothing refused or failed. But the next macOS start went to
-recovery, asked for an admin password, and re-signed the boot policies of macOS and of iLinux Boot
-Lab. Afterwards the owner checked macOS: Touch ID, saved passwords, the fingerprint list and
-FileVault are all fine.
+**Where things stand.** The round trip (task `2026-12-11-touchid-round-trip`, checkpoint 004 PASS)
+wrote nothing to the shared state. The next macOS start went straight to the desktop, with no
+recovery screen, and no boot policy has been re-signed since stage B. So that re-approval was a
+one-time effect of creating Linux's key store. This is stage C of
+[26b131-touchid-update.md](26b131-touchid-update.md).
 
-The Lab's new signature counts as a boot-policy change to the Secure Enclave. The first Touch ID
-use after a policy change rewrites one kind-4 record again (aurora-silicon/linux#1190). This
-round trip tells whether macOS then asks again. If it does every time, Touch ID isn't fit for
-daily use as it is.
+The driver allows matching in the same start as the enrolment: a completed enrolment saves its
+records and marks the fingerprints restored (`sbio.rs`). The kernel line "matching unavailable
+this boot … template state is unproven" at the start is expected while no finger is enrolled.
 
-**Do (Touch ID activated by itself at this start; the owner does nothing for it):**
-1. `sudo ilinux-touchid status`. Expected: turned on yes, driver loaded yes, activation ready;
-   touchid ready, restore empty, matching unverified or usable, xart_guard 1, refusals 0,
-   failures 0.
-2. `sudo ilinux-touchid evidence policy-check`. Quote the verdict line, the "enclave requests"
-   line and the "Linux's own xART records" line.
-3. The driver's own lines for this start:
-   ```bash
-   journalctl -k -b --no-pager -o cat | grep -E 'xART guard|policy|sks: |Touch ID|matching unavailable|restore (master|owner|user)'
-   ```
-   Report them, with record IDs blanked. Look in particular for:
-   - "allowed one rewrite of kind-4 record … for a boot policy change" (expected);
-   - any "refused to rewrite" (not expected).
-4. Write your notes to the EFI partition (guide section 5) with all of the above.
-5. Tell the owner the physical steps:
-   - shut down (not restart) and start macOS (Macintosh HD);
-   - note whether the recovery screen that asks for an admin password comes back. If it does,
-     typing the admin password there is fine; it re-signs the boot policies as it did before;
-   - then, in macOS, run `stage-from-macos --logs` and tell the macOS agent what macOS did.
+**The sensor is the power button.** The owner rests the finger on it lightly and lifts it. They
+never press it.
+
+**Do, one step at a time, on the owner's go:**
+1. `sudo ilinux-touchid status`. Expected: touchid ready, restore empty, xart_guard 1, refusals 0.
+2. Enrol one finger, as the account and without sudo:
+   - run `fprintd-enroll`, which takes the right index finger;
+   - the owner places and lifts that finger until it prints `enroll-completed`.
+
+   If the owner wants another finger, use `fprintd-enroll -f <finger>` with fprintd's finger name.
+3. `sudo ilinux-touchid evidence after-enrol`. Quote the verdict and the "enclave requests" line.
+4. `fprintd-verify` three times, the owner touching the enrolled finger each time. Quote each
+   result. Then run `sudo ilinux-touchid evidence after-matches`.
+   - Expected: about 2 shared root writes per match, Linux's own session writes, and no rewrite
+     of a record Linux did not create.
+5. Write your notes (guide section 5). Then the owner restarts:
+   - restart, hold the power button until the startup options appear, and choose iLinux Boot Lab;
+   - afterwards, continue with `cd ~/ilinux && ~/.local/bin/claude -c`.
+6. After the restart:
+   - `sudo ilinux-touchid status`. Expected: restore restored, touchid ready.
+   - `sudo ilinux-touchid evidence after-restart`. Expected: reads only.
+   - `fprintd-verify` once, then `sudo ilinux-touchid evidence after-restart-match`.
+7. Write your notes. Then tell the owner the next steps, for checkpoint D:
+   - shut down and start macOS;
+   - check Touch ID, the Passwords app, the fingerprint list and FileVault, and note whether the
+     recovery screen comes back;
+   - in macOS, run `stage-from-macos --logs`.
+
+**Stop rule.** Stop at any of these:
+- any checkpoint STOP;
+- `restore unproven` or `refused`;
+- `matching blocked`;
+- more than 5 failed matches. Touch ID then locks; a password login on a text console re-arms it.
+
+On a stop, ask the owner, then run `sudo ilinux-touchid off`, write your notes, and have the owner
+restart.
 
 **Don't:**
-- enrol, verify or delete fingerprints (`fprintd-enroll`, `fprintd-verify`, `fprintd-delete`);
-- run `ilinux-touchid on` or `off`;
+- run `ilinux-touchid on`;
 - run `aurora-xart`, or anything that opens `/dev/sep-pnon`;
-- change `xart_guard`.
-
-If step 1 or 2 says STOP, failed, refused or blocked, do nothing more for Touch ID. Write your
-notes and tell the owner.
+- change `xart_guard`;
+- delete the fingerprint (`fprintd-delete`) unless the owner asks.
