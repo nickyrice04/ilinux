@@ -1,0 +1,255 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""iLinux desktop add-ons for the system on the J716c's SSD: a Displays menu and the built-in microphones.
+
+Run it as the desktop account, not with sudo, through the one-paste line in install-command.txt (which
+downloads this script from a pinned commit and checks its SHA-256):
+
+  python3 -I -B install-desktop COMMIT        install: its files come from COMMIT, each checked
+  python3 -I -B install-desktop --undo        take everything out again
+  python3 -I -B install-desktop --from DIR    install from a checkout (the tests)
+
+Everything goes in the account's home, so an Omarchy update keeps it and touches none of it:
+  ~/.local/bin/ilinux-displays                            Setup > Displays: extend right, left, above,
+                                                          below; mirror; external or built-in only; auto
+  ~/.config/omarchy/extensions/omarchy-menu.jsonc         a marked block of menu rows (Omarchy's own
+                                                          extension file; nothing else in it changes)
+  ~/.local/share/ilinux/audio/mic-j716.json               the microphones' graph
+  ~/.config/wireplumber/wireplumber.conf.d/60-ilinux-j716-mic.conf
+  ~/.local/share/ilinux/desktop.json                      what was installed
+It then restarts WirePlumber, so the "MacBook Pro Microphone" source appears (sound pauses for a
+moment). The menu block is written only if the file, with it, still parses the way Omarchy's menu
+parses it and keeps every row it had.
+"""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+REPO = "https://raw.githubusercontent.com/nickyrice04/ilinux"
+FILES = {  # name -> (path in the repository, sha256)
+    "ilinux-displays": ("tools/usb1-omarchy/desktop/ilinux-displays",
+                        "19693a884994bd6cbee4bf071ac786c8375d3e3140e42463782f103fd0bac6ad"),
+    "mic-j716.json": ("tools/usb1-omarchy/desktop/mic-j716.json",
+                      "5402cbe8d926c486375f7ad04c7cd91560a2e82b823c882fa5e918f3c0c331ea"),
+    "60-ilinux-j716-mic.conf": ("tools/usb1-omarchy/desktop/60-ilinux-j716-mic.conf",
+                                "0fae19eb51f7c06846707ac335b02e836a334a2da553edfe9c879da6475c33a3"),
+}
+LIMITER = Path("/usr/lib/lv2/lsp-plugins.lv2/manifest.ttl")  # the graph's limiter (asahi-audio's J714 uses it)
+CARD = Path("/proc/asound/AppleJ716HPAI")  # this Mac's microphone card
+BEGIN = "  // iLinux: begin (install-desktop wrote these rows; 'install-desktop --undo' removes them)\n"
+END = "  // iLinux: end\n"
+BIN = '"$HOME/.local/bin/ilinux-displays"'
+TOGGLES = "$HOME/.local/state/omarchy/toggles/hypr"
+
+
+def layout_check(layout):
+    return f"grep -qx -- '-- iLinux displays: {layout}' \"{TOGGLES}/ilinux-displays.lua\""
+
+
+MENU = {  # Omarchy menu rows: "setup.displays" appears under Setup
+    "setup.displays": {"icon": "\U000f0379", "label": "Displays",
+                       "description": "Extend left, right, above or below; mirror; one display only"},
+    "setup.displays.right": {"icon": "\U000f0054", "label": "Extend to the right",
+                             "action": f"{BIN} extend right", "checked": layout_check("right")},
+    "setup.displays.left": {"icon": "\U000f004d", "label": "Extend to the left",
+                            "action": f"{BIN} extend left", "checked": layout_check("left")},
+    "setup.displays.above": {"icon": "\U000f005d", "label": "Extend above",
+                             "action": f"{BIN} extend above", "checked": layout_check("above")},
+    "setup.displays.below": {"icon": "\U000f0045", "label": "Extend below",
+                             "action": f"{BIN} extend below", "checked": layout_check("below")},
+    "setup.displays.mirror": {"icon": "\U000f037a", "label": "Mirror the built-in display",
+                              "action": f"{BIN} mirror", "when": "omarchy-hw-external-monitors",
+                              "checked": f'[ -e "{TOGGLES}/internal-monitor-mirror.lua" ]'},
+    "setup.displays.external": {"icon": "\U000f0379", "label": "External display only",
+                                "action": f"{BIN} external-only", "when": "omarchy-hw-external-monitors",
+                                "checked": f'[ -e "{TOGGLES}/internal-monitor-disable.lua" ]'},
+    "setup.displays.builtin": {"icon": "\U000f0322", "label": "Built-in display only",
+                               "action": f"{BIN} builtin-only", "checked": layout_check("builtin-only")},
+    "setup.displays.auto": {"icon": "\U000f006a", "label": "Automatic (each new display to the right)",
+                            "action": f"{BIN} auto", "checked": f"{BIN} is auto"},
+}
+
+
+class Stop(Exception):
+    pass
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+class Home:
+    def __init__(self, home):
+        self.home = Path(home)
+        self.bin = self.home / ".local/bin/ilinux-displays"
+        self.menu = self.home / ".config/omarchy/extensions/omarchy-menu.jsonc"
+        self.audio = self.home / ".local/share/ilinux/audio/mic-j716.json"
+        self.rule = self.home / ".config/wireplumber/wireplumber.conf.d/60-ilinux-j716-mic.conf"
+        self.record = self.home / ".local/share/ilinux/desktop.json"
+        self.layout = self.home / ".local/state/omarchy/toggles/hypr/ilinux-displays.lua"
+        self.installer = self.home / ".local/share/ilinux/install-desktop"
+
+
+def write(path, data, mode=0o644):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.write_bytes(data)
+    os.chmod(temporary, mode)
+    os.replace(temporary, path)
+
+
+def omarchy_parse(raw):
+    """The rows Omarchy's menu reads from a JSONC file, the way MenuModel.js stripJsonc and
+    parseMenuJsonc read it: whole-line // comments and trailing commas dropped, then JSON. Raises
+    ValueError where the menu would silently drop the whole file."""
+    stripped = re.sub(r"^\s*//[^\n]*(\n|$)", "", raw, flags=re.M)
+    stripped = re.sub(r",(\s*[}\]])", r"\1", stripped)
+    if not stripped.strip():
+        return {}
+    parsed = json.loads(stripped)
+    if not isinstance(parsed, dict):
+        raise ValueError("not an object")
+    return parsed["items"] if isinstance(parsed.get("items"), dict) else parsed
+
+
+def without_block(text):
+    if BEGIN not in text:
+        return text
+    head, _, rest = text.partition(BEGIN)
+    if END not in rest:
+        raise Stop("the menu file has iLinux's begin line but not its end line: fix it by hand")
+    return head + rest.partition(END)[2]
+
+
+def with_block(text):
+    """`text` (iLinux's block already taken out) with the block after its opening brace."""
+    lines = text.splitlines(keepends=True)
+    opening = next((i for i, line in enumerate(lines) if line.strip() == "{"), None)
+    if opening is None:
+        raise Stop("the menu file has no line that is only '{': add the rows by hand (see the README)")
+    block = BEGIN + "".join(f"  {json.dumps(k, ensure_ascii=False)}: {json.dumps(v, ensure_ascii=False)},\n"
+                            for k, v in MENU.items()) + END
+    return "".join(lines[:opening + 1]) + block + "".join(lines[opening + 1:])
+
+
+def edit_menu(home, install):
+    """Add or remove iLinux's block. Returns True if the file was created for it."""
+    created = not home.menu.exists()
+    original = home.menu.read_text() if home.menu.exists() else "{\n}\n"
+    base = without_block(original)
+    try:
+        before = omarchy_parse(base)
+    except ValueError as error:
+        raise Stop(f"Omarchy's menu would not read {home.menu} as it is ({error}): it was left alone")
+    if any(k in before for k in MENU):
+        raise Stop("the menu file already has its own setup.displays rows: it was left alone")
+    new = with_block(base) if install else base
+    after = omarchy_parse(new)
+    expected = dict(before, **MENU) if install else before
+    if after != expected:
+        raise Stop("the edited menu file would not read as intended: it was left alone")
+    if new != original or created:
+        write(home.menu, new.encode())
+    return created
+
+
+def fetch(url):
+    done = subprocess.run(["curl", "-q", "-fsS", "--proto", "=https", "--max-time", "60",
+                           "--max-filesize", "1000000", url], capture_output=True)
+    if done.returncode:
+        raise Stop(f"download failed: {url}: {done.stderr.decode(errors='replace').strip()}")
+    return done.stdout
+
+
+def files_from(commit=None, folder=None):
+    found = {}
+    for name, (path, pin) in FILES.items():
+        data = (Path(folder) / name).read_bytes() if folder else fetch(f"{REPO}/{commit}/{path}")
+        if digest(data) != pin:
+            raise Stop(f"{name} is not the pinned file")
+        found[name] = data
+    return found
+
+
+def restart_wireplumber():
+    if shutil.which("systemctl"):
+        subprocess.run(["systemctl", "--user", "restart", "wireplumber.service"], capture_output=True)
+
+
+def require_system():
+    """This Mac's microphone card and the graph's limiter: without the limiter the graph would not
+    load, and the rule hides the raw source."""
+    if not CARD.exists():
+        raise Stop(f"no {CARD.name} sound card: this is for the MacBook Pro 16-inch M5 Max (J716c)")
+    if not LIMITER.exists():
+        raise Stop("the LSP plugins (lsp-plugins-lv2) the microphone graph's limiter needs are missing")
+
+
+def install(home, files, source, restart=True):
+    require_system()
+    created = edit_menu(home, install=True)  # first: it refuses rather than half-install
+    write(home.bin, files["ilinux-displays"], 0o755)
+    write(home.audio, files["mic-j716.json"])
+    rule = files["60-ilinux-j716-mic.conf"].decode().replace("@FILTER@", str(home.audio))
+    if '"' in str(home.audio) or "@FILTER@" in rule:
+        raise Stop("unexpected path for the microphone graph")
+    write(home.rule, rule.encode())
+    write(home.installer, Path(__file__).read_bytes(), 0o755)  # for --undo, offline
+    previous = json.loads(home.record.read_text()) if home.record.exists() else {}
+    record = {"installed": source, "files": {str(p): digest(p.read_bytes()) for p in (home.bin, home.audio, home.rule)},
+              "menu": str(home.menu), "menu_created": created or bool(previous.get("menu_created"))}
+    write(home.record, (json.dumps(record, indent=1) + "\n").encode())
+    if restart:
+        restart_wireplumber()
+    return record
+
+
+def undo(home, restart=True):
+    record = json.loads(home.record.read_text()) if home.record.exists() else {}
+    if home.layout.exists() and home.bin.exists():
+        subprocess.run([sys.executable, "-I", "-B", str(home.bin), "auto"], capture_output=True)
+    home.layout.unlink(missing_ok=True)
+    if home.menu.exists():
+        edit_menu(home, install=False)
+        if record.get("menu_created") and home.menu.read_text() == "{\n}\n":
+            home.menu.unlink()
+    for path in (home.bin, home.audio, home.rule, home.record, home.installer):
+        path.unlink(missing_ok=True)
+    if restart:
+        restart_wireplumber()
+
+
+def main(argv):
+    try:
+        if os.geteuid() == 0:
+            raise Stop("run it as the desktop account, without sudo: it writes only in your home")
+        home = Home(os.environ.get("HOME", ""))
+        if not home.home.is_dir() or str(home.home) in ("", "/"):
+            raise Stop("HOME is not a home folder")
+        if argv == ["--undo"]:
+            undo(home)
+            print("The iLinux desktop add-ons are out: the Displays rows, the layout and the microphone graph.")
+        elif len(argv) == 2 and argv[0] == "--from":
+            install(home, files_from(folder=argv[1]), f"folder {argv[1]}")
+            print("Installed from the folder.")
+        elif len(argv) == 1 and re.fullmatch(r"[0-9a-f]{40}", argv[0]):
+            install(home, files_from(commit=argv[0]), f"commit {argv[0]}")
+            print("Installed. Omarchy menu (Super + Space) > Setup > Displays; the microphone is "
+                  "\"MacBook Pro Microphone\".\nTo take it out: python3 -I -B ~/.local/share/ilinux/install-desktop --undo")
+        else:
+            print(__doc__.split("\n\n")[1], file=sys.stderr)
+            return 2
+    except Stop as error:
+        print(f"install-desktop stopped: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

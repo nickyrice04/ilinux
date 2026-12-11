@@ -34,7 +34,7 @@ make_spec.loader.exec_module(make)
 PRIVATE = ("PRIVATESERIAL", "MONSERIAL123", "aa:bb:cc:dd:ee:ff", "11:22:33:44:55:66", "11111111-2222",
            "Owner's Headphones", "UNIQUEID42", "BOOTSERIAL")
 TREE_BYTES = {"v9.1": b"fixture tree v9.1", "v9.2-sd": b"fixture tree sd", "v9.2-hdmi": b"fixture tree hdmi",
-              "v9.2-all": b"fixture tree all"}
+              "v9.2-all": b"fixture tree all", "v10": b"fixture tree v10"}
 
 INPUT_DEVICES = """\
 I: Bus=0019 Vendor=0000 Product=0000 Version=0000
@@ -130,8 +130,13 @@ class Fixture:
             "sys/class/power_supply/macsmc-ac/online": "0\n",
             "sys/class/video4linux/video0/name": "apple-isp\n",
             "sys/kernel/debug/devices_deferred": "",
-            f"boot/efi/{check.TREE}": TREE_BYTES[tree],
+            f"boot/efi/{check.TREE_V10 if tree == 'v10' else check.TREE}": TREE_BYTES[tree],
         }
+        if tree == "v10":  # kernel -58: no USB host until a plug, a role switch per controller
+            self.files["proc/sys/kernel/osrelease"] = check.V10_KERNEL + "\n"
+            for name in ("usb1", "1-0:1.0"):
+                for key in [k for k in self.files if k.startswith(f"sys/bus/usb/devices/{name}/")]:
+                    del self.files[key]
         for port in ("port0", "port1", "port2"):
             self.files[f"sys/class/typec/{port}/data_role"] = "[host] device\n"
             self.files[f"sys/class/typec/{port}/power_role"] = "[source] sink\n"
@@ -244,6 +249,26 @@ class Baseline(Base):
         _, rows, code = check.baseline(system)
         self.assertEqual(self.labels(rows)["Display"][0], "FAIL")
         self.assertEqual(code, 2)
+
+    def test_a_healthy_v10_boot_passes_without_a_usb_host(self):
+        system = self.system("v10")
+        for n in range(3):
+            (self.fixture.root / f"sys/class/usb_role/{n}.usb-role-switch").mkdir(parents=True)
+        self.fixture.hdmi()
+        self.fixture.sd()
+        _, rows, code = check.baseline(system)
+        table = self.labels(rows)
+        self.assertEqual(table["Device tree"], ("INFO", "v10"))
+        self.assertEqual(table["USB"][0], "OK")
+        self.assertIn("0 host buses, 0 devices, 3 role switches", table["USB"][1])
+        self.assertEqual(table["HDMI"][0], "OK")
+        self.assertEqual(table["SD reader"][0], "OK")
+        self.assertEqual(code, 0)
+
+    def test_v10_without_role_switches_fails_usb(self):
+        system = self.system("v10")
+        _, rows, _ = check.baseline(system)
+        self.assertEqual(self.labels(rows)["USB"], ("FAIL", "0 host buses, 0 devices"))
 
     def test_v92_trees_expect_their_hardware(self):
         system = self.system("v9.2-all")

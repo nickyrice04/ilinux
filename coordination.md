@@ -1,5 +1,40 @@
 # Coordination: agents working in this workspace
 
+### M5 — v10 is the default; desktop add-ons for displays and microphones, December 11
+
+**The third trial (revision 3) passed, and the owner committed v10.** Details in
+`native/boot/26b131-v10-catch-up-plan.md`, "The third trial".
+- **Works:**
+  - HDMI at 4K60;
+  - USB-C displays on all three ports through an Anker hub, at 4K30;
+  - USB storage on every port, and the camera.
+- **Not working:**
+  - no picture through the owner's Ethernet adapter;
+  - the microphones near-silent;
+  - speakers still locked (staged unlock not yet run on the SSD install);
+  - Touch ID, whose kit is pinned to -51.
+- **Owner:** displays only extended, with no mirroring or choice of side.
+
+**Built, offline and in the VM; nothing installed on the Mac yet:**
+- **`tools/usb1-omarchy/desktop/`:**
+  - `ilinux-displays`, Omarchy menu Setup > Displays: extend right, left, above or below; mirror;
+    external or built-in only; automatic. It works through one Lua file in Omarchy's toggle folder,
+    and through Omarchy's own mirror and laptop-display toggles;
+  - the J716 microphone graph, `mic-j716.json`: asahi-audio's J616 graph with the J714's limiter,
+    and a WirePlumber software-DSP rule for `hw:AppleJ716HPAI,0`;
+  - `install-desktop`: user-level, no sudo, `--undo`, and a pinned one-paste line.
+- **`ilinux-sitting-check`:** reads v10's tree (`aurora/v10/t6050-j716c-j716s.dtb`, pin `e885adeb`),
+  judges USB by role switches on -58, and expects SD and HDMI on v10.
+- **Tests:**
+  - offline: desktop 20, sitting-check 23;
+  - VM job 111 (`111-j716c-mic-graph`) run 1 passed 8 of 8: the installer, the rule building the
+    filter, the default source, the hidden raw device, and the gain (+26.83 dB measured and
+    expected: +36.1 dB less the 0.343 default volume) and limiter (peak exactly 0.891 x 0.343).
+
+**Next:**
+- **Speakers:** the staged unlock under v10. The -58 driver keeps -51's lease interface.
+- **Touch ID:** the DFU rehearsal, then the kit reworked for -58's `apple-sep`.
+
 ### M5 — v10 revision 3: why the second trial fell back to the boot framebuffer, December 11
 
 Offline and VM work; nothing new has run on the Mac. See `native/boot/26b131-v10-catch-up-plan.md`,

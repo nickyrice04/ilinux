@@ -91,6 +91,49 @@ December 10, 2026; revisions 2 and 3 on December 11, after the first and second 
 - **Tests:** 31 offline tests (the stale prepare line excepted until it is re-pinned) and VM job
   108 run 5, 71 checks, all pass.
 
+## The third trial (revision 3), December 11: v10 is the default
+
+From the Omarchy agent's notes and the sitting logs (`ilinux-logs/20261211-172745-v10` and after):
+- **`check` said KEEP.**
+  - Aura published the display hand-off and enabled all four external engines, with 9 USB-C
+    routes.
+  - The HDMI PHY was bound, the desktop ran on `apple-drm` with the GPU, and all 18 CPUs were up.
+  - The owner committed: **v10 is now the default start.** v9's Stage 2 stays as
+    `aurora/stage2.bin.v9`.
+- **Device tests:**
+
+  | Test | Result |
+  | --- | --- |
+  | HDMI | 3840x2160 at 60 Hz on a TCL TV |
+  | USB-C displays, Anker hub | A picture on all three ports, 3840x2160 at 30 Hz |
+  | USB-C displays, Ethernet adapter | No picture on any port: DP reported connected, then `AFK service DCPDP13Service admission failed: -19` on a replug. Its Ethernet ran at 1 Gb/s |
+  | USB storage | LaCie Rugged Mini on all three ports, UAS at 5 Gb/s. Through the Ethernet adapter's hub it never appeared; the owner sees the same on macOS, so it is the adapter |
+  | Camera | 150 frames in 5 s |
+  | Microphone | Near silence: −59 dBFS peaks while talking. asahi-audio has no J716 graph, so only the raw source reaches the desktop |
+  | Speakers | Not run. All ten units are still masked on the SSD install: the staged unlock was never run there |
+  | Touch ID | Not run. Its kit is pinned to kernel -51 |
+
+- **Owner:** the displays "worked for the most part", but every display only extended, with no
+  choice of mirroring or of side.
+- **Open:**
+  - whether macOS gets 60 Hz through the Anker hub;
+  - whether the Ethernet adapter gives a picture on macOS.
+
+**Next** (decided December 11):
+1. **Desktop add-ons** (`tools/usb1-omarchy/desktop/`): a Displays menu (Setup > Displays: extend
+   right, left, above or below, mirror, one display only, automatic) and the J716 microphone graph.
+   `ilinux-sitting-check` learns v10's tree and USB.
+2. **Speakers**, next sitting: the staged unlock on the SSD install. Kernel -58 keeps -51's lease
+   and unlock interface, and only adds restoring volumes after sleep.
+   - `prepare` fetches about 26 MB of Apple's tuning;
+   - then the silent checks, the unlock and the ladder;
+   - then the capped voicing profile and the matched comparison with macOS.
+3. **Touch ID**, last. It needs the DFU rehearsal (C3), and a rework of the kit for kernel -58:
+   - its `apple-sep` now reads the factory calibration from the iBoot System Container itself;
+   - it adds lockout and finger-quality states;
+   - Aurora's Dec 10 snapshot adds `aurora-sep-host-state`, `aurora-sep-luks` and `aurora-sep-sk`,
+     and `aurora-sep` 1-32.
+
 ## The second trial (revision 2), December 11: what went wrong
 
 From the notes of the agent in Omarchy and `sudo ilinux-v10 check` (`ilinux-logs/20261211-170410-v10`):

@@ -41,12 +41,15 @@ from pathlib import Path
 ACCOUNT = "omarchy"
 EFI = "/boot/efi"
 TREE = "aurora/v9/t6050-j716c.dtb"
+TREE_V10 = "aurora/v10/t6050-j716c-j716s.dtb"  # what kernel 7.3.0-1-58 (v10) starts with
+V10_KERNEL = "7.3.0-1-58-ARCH"
 TREES = {
     "07da659cc8320b5598cc10ca5164905d4c02a00ff8b1fbeb1eb410d00372f8b1": "v9",
     "b138bbd6741a481a63c1c8275e82118d583ec35489ff78787e0f08b4335a6805": "v9.1",
     "7bb6ab47cdff5145d25eff643a85f8302f44a4133de63efebd5c24c084c97692": "v9.2-sd",
     "c9ac956fc4b081294fdc497a3357855c2dfd578c262393a4c1a001a4d6f05647": "v9.2-hdmi",
     "ede481089e744e9d63508285402ec8debe148cbdb3e63da4895eaf0bfe3c5938": "v9.2-all",
+    "e885adebf1f90e582e59ad07ec315e3e3cc618ad35d675d7fb607601ebd0f8c0": "v10",  # revision 3, make_tree.py
 }
 # Never read, not even by a glob: per-unit data, the boot loader's log partition, the speaker
 # system's private state and every serial number or unique ID file.
@@ -496,7 +499,8 @@ def describe(event):
 # Facts about this boot.
 
 def tree_name(system):
-    data = system.read(f"{EFI}/{TREE}", limit=1 << 20)
+    v10 = (system.text("/proc/sys/kernel/osrelease") or "").strip() == V10_KERNEL
+    data = system.read(f"{EFI}/{TREE_V10 if v10 else TREE}", limit=1 << 20)
     return TREES.get(hashlib.sha256(data).hexdigest(), "another tree") if data else "not found"
 
 
@@ -583,7 +587,11 @@ def baseline(system):
     row(rows, "Keyboard light", "OK" if keyboard_light else "FAIL", keyboard_light[0] if keyboard_light else "none")
     usb = shot["usb"] or {}
     hosts = [k for k in usb if k.startswith("usb")]
-    row(rows, "USB", "OK" if hosts else "FAIL", f"{len(hosts)} host buses, {len(usb) - len(hosts)} devices")
+    # v10's kernel (dwc3-apple) starts a port's USB host only when something is plugged in: its
+    # role switches show the controllers are there
+    roles = system.glob("/sys/class/usb_role/*")
+    row(rows, "USB", "OK" if hosts or roles else "FAIL", f"{len(hosts)} host buses, {len(usb) - len(hosts)} devices"
+        + (f", {len(roles)} role switches (a host appears when something is plugged in)" if roles else ""))
     ports = shot["usb-c"] or {}
     row(rows, "USB-C ports", "OK" if ports else "FAIL",
         "; ".join(f"{k}: {'partner' if v['partner'] else 'empty'}, data {v['data_role']}, power {v['power_role']}"
@@ -620,14 +628,14 @@ def baseline(system):
     row(rows, "Battery", "OK" if battery else "FAIL",
         (f"{battery['~capacity']}% {battery['status']}" if battery else "no battery device") + f"; {sources or 'no chargers'}")
     reader = sd_reader(system)
-    if tree in ("v9.2-sd", "v9.2-all"):
+    if tree in ("v9.2-sd", "v9.2-all", "v10"):
         row(rows, "SD reader", "OK" if reader["pci"] and reader["host"] else "FAIL",
             f"PCI {SD_PCI} {'present' if reader['pci'] else 'missing'}, driver {reader['driver']}, "
             f"host {reader['host']}, card {'in' if reader['card'] else 'none'}")
     else:
         row(rows, "SD reader", "INFO", f"not described by the {tree} tree")
     hdmi = [k for k in (shot["display"] or {}) if "-HDMI-A-" in k]
-    if tree in ("v9.2-hdmi", "v9.2-all"):
+    if tree in ("v9.2-hdmi", "v9.2-all", "v10"):
         row(rows, "HDMI", "OK" if hdmi else "FAIL", f"{hdmi[0]} {(shot['display'] or {})[hdmi[0]]['status']}"
             if hdmi else "no HDMI connector")
     else:

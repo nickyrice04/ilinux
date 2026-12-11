@@ -100,6 +100,10 @@ applies in full. For this machine in particular:
 
   Read `sudo ilinux-v10 status` before and after each. Nothing else writes to `/boot/efi`, except
   the logs these commands save.
+- **The desktop add-ons** (`tools/usb1-omarchy/desktop/README.md`): the line in
+  `tools/usb1-omarchy/desktop/install-command.txt` runs as the account, without sudo, and writes
+  only in the home folder (the Displays menu and the microphone graph). It restarts WirePlumber.
+  `python3 -I -B ~/.local/share/ilinux/install-desktop --undo` takes it out.
 - **The device tests** after a commit are in the v10 plan, under "Device tests after the commit".
   `ilinux-sitting-check` and `ilinux-speaker-test status` only read and record. Play sound only
   after `status` shows the speaker engine loaded and granted as on v9, and at low volume.

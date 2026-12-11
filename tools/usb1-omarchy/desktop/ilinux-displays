@@ -1,0 +1,216 @@
+#!/usr/bin/python3 -IB
+# SPDX-License-Identifier: MIT
+"""iLinux Displays: where the external displays go, from Omarchy's menu (Setup > Displays).
+
+  ilinux-displays extend right|left|above|below   every external display on that side of the built-in one
+  ilinux-displays mirror                          the external display shows the built-in one
+  ilinux-displays external-only                   the built-in display off while an external one is on
+  ilinux-displays builtin-only                    every external display off
+  ilinux-displays auto                            Omarchy's default: each display to the right
+  ilinux-displays status                          what is connected, and the layout set
+  ilinux-displays is LAYOUT                       exit 0 if LAYOUT (right, left, above, below, mirror,
+                                                  external-only, builtin-only, auto) is set
+
+The layout is one Lua file in Omarchy's toggle folder, ~/.local/state/omarchy/toggles/hypr/
+ilinux-displays.lua, which Omarchy loads after ~/.config/hypr/monitors.lua: one hl.monitor() rule per
+external connector (HDMI and every USB-C port), so a display lands on the chosen side whichever port
+it is plugged into. A display that is on keeps its current mode and scale. Mirror and external-only
+are Omarchy's own toggles (Trigger > Hardware): its watcher turns the built-in display back on when
+the external one is unplugged. Every choice applies at once (hyprctl reload) and stays after a
+restart. auto removes the file.
+"""
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+
+HOME = Path(os.environ.get("HOME", "/nonexistent"))
+TOGGLES = HOME / ".local/state/omarchy/toggles/hypr"
+LAYOUT = TOGGLES / "ilinux-displays.lua"
+MIRROR, DISABLE = "internal-monitor-mirror", "internal-monitor-disable"  # Omarchy's toggle names
+DRM = Path(os.environ.get("ILINUX_DRM_PATH", "/sys/class/drm"))
+SIDES = {"right": "auto-right", "left": "auto-left", "above": "auto-up", "below": "auto-down"}
+LAYOUTS = (*SIDES, "mirror", "external-only", "builtin-only", "auto")
+HEADER = "-- iLinux displays: "
+NAME = re.compile(r"[A-Za-z0-9._-]+")  # written into Lua: a plain connector name only
+BUILT_IN = re.compile(r"(eDP|LVDS|DSI)-")
+EXTERNAL = re.compile(r"card\d+-((?:HDMI-A|DP)-\d+)")
+ICON = "\U000f0379"  # the monitor glyph Omarchy's own display rows use
+
+
+class Stop(Exception):
+    pass
+
+
+def run(*command, check=True):
+    done = subprocess.run(command, capture_output=True, text=True)
+    if check and done.returncode:
+        raise Stop(f"{command[0]} failed: {(done.stderr or done.stdout).strip()}")
+    return done.stdout
+
+
+def monitors():
+    """hyprctl's monitors, disabled ones included: name -> its JSON object."""
+    if not shutil.which("hyprctl"):
+        raise Stop("hyprctl is not here: run this inside the Hyprland session")
+    try:
+        found = json.loads(run("hyprctl", "monitors", "all", "-j"))
+    except json.JSONDecodeError as error:
+        raise Stop(f"hyprctl's monitor list is not JSON: {error}")
+    return {m["name"]: m for m in found if isinstance(m, dict) and NAME.fullmatch(str(m.get("name", "")))}
+
+
+def connectors():
+    """Every external connector this Mac has, plugged in or not (DP-1 ... DP-9, HDMI-A-1)."""
+    names = set()
+    if DRM.is_dir():
+        for entry in DRM.iterdir():
+            match = EXTERNAL.fullmatch(entry.name)
+            if match:
+                names.add(match.group(1))
+    return names
+
+
+def key(name):
+    kind, _, number = name.rpartition("-")
+    return kind, int(number) if number.isdigit() else 0
+
+
+def rule(name, live, **fields):
+    """An hl.monitor() line for `name`. A display that is on and not mirroring keeps its mode and scale."""
+    assert NAME.fullmatch(name)
+    monitor = live.get(name)
+    if monitor and not monitor.get("disabled") and str(monitor.get("mirrorOf", "none")) in ("none", ""):
+        mode = f"{int(monitor['width'])}x{int(monitor['height'])}@{float(monitor['refreshRate']):.2f}"
+        scale = f"{float(monitor['scale']):g}"
+    else:
+        mode, scale = '"preferred"', '"auto"'
+    if mode[0] != '"':
+        mode = f'"{mode}"'
+    parts = [f'output = "{name}"']
+    if fields.get("disabled"):
+        parts.append("disabled = true")
+    else:
+        parts += [f"mode = {mode}", f'position = "{fields["position"]}"', f"scale = {scale}"]
+    return "hl.monitor({ " + ", ".join(parts) + " })"
+
+
+def write_layout(layout, lines):
+    TOGGLES.mkdir(parents=True, exist_ok=True)
+    text = (f"{HEADER}{layout}\n-- Written by ilinux-displays (Omarchy menu: Setup > Displays). "
+            "'ilinux-displays auto' removes it.\n" + "".join(line + "\n" for line in lines))
+    temporary = LAYOUT.with_name(LAYOUT.name + ".tmp")
+    temporary.write_text(text)
+    os.replace(temporary, LAYOUT)
+
+
+def omarchy_toggle_off(name):
+    """Omarchy's own toggle off (its file removed), as omarchy-hyprland-toggle NAME off does."""
+    (TOGGLES / f"{name}.lua").unlink(missing_ok=True)
+
+
+def notify(text):
+    if shutil.which("omarchy-notification-send"):
+        run("omarchy-notification-send", "-g", ICON, text, check=False)
+    print(text)
+
+
+def current():
+    if (TOGGLES / f"{MIRROR}.lua").exists():
+        return "mirror"
+    if (TOGGLES / f"{DISABLE}.lua").exists():
+        return "external-only"
+    try:
+        first = LAYOUT.read_text().splitlines()[0]
+    except (OSError, IndexError):
+        return "auto"
+    layout = first[len(HEADER):] if first.startswith(HEADER) else ""
+    return layout if layout in LAYOUTS else "auto"
+
+
+def externals(live):
+    names = connectors() | {n for n in live if not BUILT_IN.match(n)}
+    return sorted((n for n in names if NAME.fullmatch(n) and not BUILT_IN.match(n)), key=key)
+
+
+def apply(layout):
+    live = monitors()
+    built_in = next((n for n in live if BUILT_IN.match(n)), None)
+    connected = [n for n in live if not BUILT_IN.match(n)]
+    if layout in SIDES:
+        lines = [rule(n, live, position=SIDES[layout]) for n in externals(live)]
+        for name in (MIRROR, DISABLE):
+            omarchy_toggle_off(name)
+        write_layout(layout, lines)
+        run("hyprctl", "reload")
+        side = {"right": "to the right of", "left": "to the left of", "above": "above", "below": "below"}[layout]
+        notify(f"External displays go {side} the built-in one")
+    elif layout == "builtin-only":
+        if not built_in:
+            raise Stop("no built-in display found: turning the external ones off would leave none")
+        lines = [rule(n, live, disabled=True) for n in externals(live)]
+        for name in (MIRROR, DISABLE):
+            omarchy_toggle_off(name)
+        write_layout(layout, lines)
+        run("hyprctl", "reload")
+        notify("External displays off; the built-in display only")
+    elif layout in ("mirror", "external-only"):
+        if not connected:
+            raise Stop("no external display is connected" + (" to mirror to" if layout == "mirror" else
+                                                             ": the built-in display stays on"))
+        # Omarchy's commands look for an active external display: clear the other layouts first
+        LAYOUT.unlink(missing_ok=True)
+        for name in (MIRROR, DISABLE):
+            omarchy_toggle_off(name)
+        run("hyprctl", "reload")
+        command = (("omarchy-hyprland-monitor-internal-mirror", "on") if layout == "mirror" else
+                   ("omarchy-hyprland-monitor-internal", "off"))
+        if not shutil.which(command[0]):
+            raise Stop(f"{command[0]} is not here: this Omarchy has no such toggle")
+        # It writes its toggle, reloads and notifies; it refuses (and says why) without an active
+        # external display
+        if subprocess.run(command).returncode:
+            raise Stop("Omarchy kept the displays as they were (see its notification)")
+    elif layout == "auto":
+        LAYOUT.unlink(missing_ok=True)
+        for name in (MIRROR, DISABLE):
+            omarchy_toggle_off(name)
+        run("hyprctl", "reload")
+        notify("Displays back to automatic: each new display to the right")
+
+
+def status():
+    live = monitors()
+    print(f"layout: {current()}")
+    for name in sorted(live, key=key):
+        m = live[name]
+        state = ("off" if m.get("disabled") else
+                 f"mirrors {m['mirrorOf']}" if str(m.get("mirrorOf", "none")) not in ("none", "") else
+                 f"{m['width']}x{m['height']}@{float(m['refreshRate']):.2f} scale {float(m['scale']):g} at {m['x']},{m['y']}")
+        print(f"{name}: {state}")
+
+
+def main(argv):
+    try:
+        if len(argv) == 2 and argv[0] == "extend" and argv[1] in SIDES:
+            apply(argv[1])
+        elif len(argv) == 1 and argv[0] in ("mirror", "external-only", "builtin-only", "auto"):
+            apply(argv[0])
+        elif argv == ["status"]:
+            status()
+        elif len(argv) == 2 and argv[0] == "is" and argv[1] in LAYOUTS:
+            return 0 if current() == argv[1] else 1
+        else:
+            print(__doc__.split("\n\n")[1], file=sys.stderr)
+            return 2
+    except Stop as error:
+        notify(f"Displays: {error}")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
