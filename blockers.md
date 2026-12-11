@@ -1,5 +1,37 @@
 # Blockers
 
+### M5 — Speakers on for daily use; the Touch ID kit for v10; the software roadmap, December 11
+
+Nothing new has run on the Mac since the parity sitting.
+- **The speaker parity sitting** (Omarchy agent's notes, logs `m5-efi-logs-20261211-152152`):
+  - `ladder --full` passed, a minute at −6 dBFS at full volume, with no amplifier fault, and
+    `ilinux-speakers enable` is done: the speakers are on for daily use;
+  - the owner: music "sounds great at 100%", and the microphone with the speakers worked well;
+  - the restart (runbook step 11) and steps 12–17 are still to do at the next Linux start: the
+    status after the start, unity on the protection input, the volume keys, the microphone, and
+    removing the add-on microphone rule;
+  - a faint buzz when a new sound starts (likely the amplifiers powering up at the lease);
+  - a staged-tool bug: after `off`, `switchtest` can't restore the graph. Workaround
+    `speakerguardd-provision graph-user --switch-test-wait 0` and a PipeWire restart.
+- **The parity comparison** (`compare_parity.py` against Apple's chain): level within 0.2 dB on the
+  woofers and 0.5 dB on the tweeters at every volume. Narrow bands miss the ±0.5 dB mark: about
+  −2 dB around 2 kHz and 8 kHz on the tweeters, −0.6 dB from 500 Hz to 1.25 kHz on the woofers, and
+  +1 to +1.6 dB at 25–32 Hz on loud input. Whether the plugin or our reconstruction of Apple's graph
+  is off is open; Apple's own DSPGraph would settle it.
+- **The Touch ID kit for v10** (`tools/usb1-omarchy/ssd/touchid/`, procedure section 1.5): v10's
+  driver reads this Mac's Touch ID factory records itself from the iBoot System Container. The kit:
+  - drops the community's calibration tool;
+  - stops if a packaged calibration is installed, if the boot stage passed no volume group, or
+    if a one-time xART allowance is waiting;
+  - adds `aurora-sep-host-state` (repairs a short host-state store before its loader);
+  - handles the new `refused` restore state;
+  - is pinned to `7.3.0-1-58-ARCH`.
+
+  Its 23 tests pass, and VM job 105 passed (run 9) with v10's driver and the five packages.
+  Before the Touch ID sitting the owner still has the DFU rehearsal with the M1 (control C3).
+- **The software roadmap** (`research/software-roadmap-2026-12-11.md`): local AI inference first,
+  then Vulkan to Metal's level, gaming and macOS's efficiencies, with how and where for each.
+
 ### M5 — Speakers to macOS parity, and daily use: tools and runbook, December 11
 
 Offline and VM work; nothing new has run on the Mac. The runbook is

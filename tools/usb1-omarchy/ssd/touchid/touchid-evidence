@@ -11,6 +11,8 @@ nothing to the Secure Enclave. A checkpoint holds:
     shared root writes (op 0x01), session-record writes (0x06) and deletes (0x07), and the
     guard's refusals and one-time rewrites of records Linux did not create;
   - the guard's list of Linux's own records and its file of saved previous values;
+  - where the driver took the sensor's records from (since 7.3.0.aurora1-58: this Mac's own
+    factory records, read from the iBoot System Container);
   - a SHA-256 for every 4 KiB block of the iBoot System Container, so the next checkpoint can say
     which blocks changed, and whether they lie inside the gigalocker (.gl) extent.
 
@@ -44,7 +46,11 @@ DIAG = ("profile", "attach", "keystore", "keybag", "sensor", "sensor_attach", "t
 OPS = {"00": "root_read", "01": "root_write", "05": "session_read", "06": "session_write",
        "07": "session_delete"}
 COUNTED = ("root_write", "session_write", "session_delete", "root_read", "session_read", "other_op",
-           "failed_replies", "guard_refused", "guard_allowed_rewrite", "restored")
+           "failed_replies", "guard_refused", "guard_allowed_rewrite", "restored", "factory_used",
+           "factory_refused")
+# A one-time allowance for a boot-policy change (aurora-sep-policy-change). ilinux-touchid never
+# makes one, so one waiting is a reason to stop.
+ALLOW = "aurora-sep-xart-allow-once.bin"
 LABEL = re.compile(r"[a-z0-9][a-z0-9-]{0,39}")
 
 
@@ -87,6 +93,10 @@ def log_facts(text):
             counts["guard_allowed_rewrite"] += 1
         elif "Touch ID: restored" in line:
             counts["restored"] += 1
+        elif "sensor: " in line and "is not packaged; using this Mac's factory" in line:
+            counts["factory_used"] += 1
+        elif "sensor: " in line and "is not packaged and this Mac's factory" in line:
+            counts["factory_refused"] += 1
         m = re.search(r"APFS-resolved \.gl extent \(base 0x([0-9a-fA-F]+)\)", line)
         if m:
             facts["gl_base"] = int(m[1], 16)
@@ -147,6 +157,8 @@ def verdict(now, before, changed, extent):
             reasons.append("Touch ID failed this boot (diag touchid failed)")
         if d.get("restore") == "unproven":
             reasons.append("the enrolled fingerprints could not be proven (diag restore unproven)")
+        if d.get("restore") == "refused":
+            reasons.append("the enclave refused Linux's stored fingerprints (diag restore refused)")
         if d.get("matching") == "blocked":
             reasons.append("a match could not save its state (diag matching blocked)")
         for name in ("xart_guard_refusals", "xarm_failures"):
@@ -159,6 +171,10 @@ def verdict(now, before, changed, extent):
         reasons.append(f"the guard refused {delta['guard_refused']} request(s)")
     if delta["failed_replies"] > 0:
         reasons.append(f"{delta['failed_replies']} xART request(s) failed")
+    if delta["factory_refused"] > 0:
+        reasons.append("the driver could not use this Mac's factory records for the sensor")
+    if ALLOW in now.get("files", {}):
+        reasons.append(f"a one-time xART allowance ({ALLOW}) is waiting; ilinux-touchid never makes one")
     if delta["guard_allowed_rewrite"] > 1:
         reasons.append(f"{delta['guard_allowed_rewrite']} rewrites of records Linux did not create (at most 1 per boot is expected)")
     outside = [b for b in changed if extent is None or not extent[0] <= b * BLOCK < extent[1]]
@@ -195,6 +211,10 @@ def report(now, result):
     if f["guard_level"] is not None:
         lines.append(f"  guard at probe: level {f['guard_level']}, {f['records_at_probe']} session records, "
                      f"{f['linux_records_at_probe']} of them Linux's; gigalocker max revision {f['max_revision']}")
+    counts = f["counts"]
+    if counts["factory_used"] or counts["factory_refused"]:
+        lines.append(f"  sensor records this boot: this Mac's factory records used {counts['factory_used']} time(s), "
+                     f"refused {counts['factory_refused']}")
     owned = now["files"].get("aurora-sep-xart-owned.bin", {}).get("bytes", 0) // 32
     lines.append(f"  Linux's own xART records listed: {owned}; saved previous values: "
                  f"{now['files'].get('aurora-sep-xart-policy-previous.bin', {}).get('bytes', 0)} bytes")

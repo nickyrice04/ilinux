@@ -1,15 +1,17 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
-# Touch ID for the system installed on the internal SSD (J716c, kit v9 or v9.1, kernel 7.3.0-1-51-ARCH).
+# Touch ID for the system installed on the internal SSD (J716c), v10 (kernel 7.3.0-1-58-ARCH).
 #
-# The fingerprint sensor answers only to the Secure Enclave (SEP). The community kernel already
-# holds the SEP driver (apple_sep, whose T6050 profile names J716c). This adds what it needs:
-#   - the community's fingerprint stack from Aurora ALARM testing-20261202.3, the versions behind
-#     its M5 Pro (J714s) enrol, restart and match result: libfprint-aurora, fprintd-aurora and
-#     aurora-touchid-rearm, plus libgusb from Arch Linux ARM. Every download is checked against
-#     its pinned SHA-256;
-#   - the calibration tool from the community's aurora-sep package (only that file): on this Mac
-#     it rebuilds the sensor's calibration and root key from this Mac's own factory records;
+# The fingerprint sensor answers only to the Secure Enclave (SEP). The community kernel holds the
+# SEP driver (apple_sep, whose T6050 profile names J716c). Since 7.3.0.aurora1-58 the driver reads
+# this Mac's Touch ID factory records (calibration, signed root key, seal and trust bundle) itself,
+# read-only, from the iBoot System Container, so no calibration file is made or installed. This
+# adds what the driver needs around it:
+#   - the community's fingerprint stack: libfprint-aurora, fprintd-aurora and
+#     aurora-touchid-rearm from Aurora ALARM testing-20261202.3 (the same build recipes as
+#     testing-20261210.1, the kernel's release), libgusb from Arch Linux ARM, and
+#     aurora-sep-host-state from testing-20261210.1, which recovers the driver's host-state store
+#     if a power cut leaves it short. Every download is checked against its pinned SHA-256;
 #   - OpenSSL 4's libcrypto.so.4 from Arch Linux ARM's openssl 4.1.1 (only that file), in iLinux's
 #     own folder: libfprint-aurora is built against OpenSSL 4 and this system has OpenSSL 3.6,
 #     which stays as it is. Only fprintd loads it (its drop-in sets LD_LIBRARY_PATH);
@@ -19,7 +21,7 @@
 # Run it through the one-paste line in install-command.txt (which downloads this script from a
 # pinned commit and checks its SHA-256). It installs, then offers to turn Touch ID on. Afterwards:
 #   sudo ilinux-touchid on                     turn Touch ID on: asks first, backs up the iBoot
-#                                              System Container, sets up the calibration, loads
+#                                              System Container, loads the driver, activates
 #   ilinux-touchid status                      what the driver reports (reads only)
 #   sudo ilinux-touchid evidence LABEL         a read-only checkpoint of what Touch ID changed,
 #                                              with a PASS or STOP verdict (touchid-evidence)
@@ -31,11 +33,13 @@ set -euo pipefail
 export LC_ALL=C
 ACCOUNT=omarchy
 REPO=https://raw.githubusercontent.com/nickyrice04/ilinux
-RELEASE=7.3.0-1-51-ARCH
+RELEASE=7.3.0-1-58-ARCH
 MODULE=/usr/lib/modules/$RELEASE/kernel/drivers/soc/apple/apple-sep.ko
-MODULE_SHA256=ca6ab3969df5d1da1fb37fb8e8dc13cef06f7d16f362c0416cb90b7240df5861  # linux-aurora 7.3.0.aurora1-51
+MODULE_SHA256=baa05a259e68606f01d6723397c78ea8011d2caa04e88da202a1f68c3f176b4a  # linux-aurora 7.3.0.aurora1-58
 ISC=/dev/disk/by-partlabel/iBootSystemContainer
 DT=/proc/device-tree
+# Aura copies iBoot's volume group here; the driver opens only the container that holds it.
+PREBOOT=$DT/chosen/apfs-preboot-uuid
 EFI=/boot/efi
 STATE=/var/lib/ilinux-touchid
 RUN=/run/ilinux-touchid
@@ -44,10 +48,11 @@ RECORD=/etc/ilinux/touchid.json
 MODPROBE=/etc/modprobe.d/ilinux-touchid.conf
 PAM_LOGIN=/etc/pam.d/login
 TOUCHID_CONF=/etc/aurora/touchid.conf
-SETUP=/usr/local/lib/ilinux/touchid/aurora-touchid-setup
 OPENSSL4_DIR=/usr/local/lib/ilinux/touchid/openssl4
 NODE=/dev/sep-bio
 KEYBAG=/var/lib/aurora-sep-keybag.bin
+# A one-time allowance for a boot-policy change (aurora-sep-policy-change); this kit never makes one.
+ALLOW=/var/lib/aurora-sep-xart-allow-once.bin
 DRIVER=/sys/bus/platform/drivers/apple_sep
 LOADED=/sys/module/apple_sep
 FIRMWARE=/usr/lib/firmware
@@ -60,6 +65,7 @@ PAM_MARK='# iLinux: a password at a console login re-arms Touch ID after a locko
 PAM_LINE='-auth      optional     pam_aurora_touchid.so'
 # --- pins (tests replace this block) ---
 AURORA=https://github.com/aurora-silicon/alarm-aurora/releases/download/testing-20261202.3
+AURORA_NEW=https://github.com/aurora-silicon/alarm-aurora/releases/download/testing-20261210.1
 ALARM=http://mirror.archlinuxarm.org/aarch64/extra
 ALARM_CORE=http://mirror.archlinuxarm.org/aarch64/core
 # file|url|sha256|install (1) or only read (0)
@@ -68,24 +74,24 @@ PACKAGES=(
     "libfprint-aurora-1.94.100-11-aarch64.pkg.tar.xz|$AURORA/libfprint-aurora-1.94.100-11-aarch64.pkg.tar.xz|a3c91348cb01fa89f5dd30ec778071df7eb21dabbd3704d99fd576ebee2fb739|1"
     "fprintd-aurora-1.94.5-6-aarch64.pkg.tar.xz|$AURORA/fprintd-aurora-1.94.5-6-aarch64.pkg.tar.xz|ce6331be33ba0ee3da888ebaa3d95d87d1c9291fce4a765b8714187a4ac7122d|1"
     "aurora-touchid-rearm-1-8-aarch64.pkg.tar.xz|$AURORA/aurora-touchid-rearm-1-8-aarch64.pkg.tar.xz|45026308a6890b7e940ad10e377017a8dafc0605a9ea200b7aeddebb9e7a0c2a|1"
-    "aurora-sep-1-31-any.pkg.tar.xz|$AURORA/aurora-sep-1-31-any.pkg.tar.xz|bac48a971fb1ba5798613bf1a2d17bf7c178ee1a6e22d83df7c61abaf53ad3b9|0"
+    "aurora-sep-host-state-1-2-any.pkg.tar.xz|$AURORA_NEW/aurora-sep-host-state-1-2-any.pkg.tar.xz|7577fd57b49c37926e31ae73a040e7e9f47909080eb108381eebc5edf3c80c99|1"
     "openssl-4.1.1-1-aarch64.pkg.tar.xz|$ALARM_CORE/openssl-4.1.1-1-aarch64.pkg.tar.xz|2f201469046a709735bab331dffee38f0b60577a8cbd013e5c23311a1682dad6|0"
 )
-INSTALLED_PACKAGES=(libgusb libfprint-aurora fprintd-aurora aurora-touchid-rearm)
-SETUP_SHA256=7cbe764de13423e81b37c123ad81d4668783fe26e04155811ca6438a3b9fdea6  # usr/bin/aurora-touchid-setup in aurora-sep 1-31
+INSTALLED_PACKAGES=(libgusb libfprint-aurora fprintd-aurora aurora-touchid-rearm aurora-sep-host-state)
 OPENSSL4_SHA256=be8a8818af8b499aa2e3120cbce5a9fde362d6e56e2546aad5b5b63952fe3250  # usr/lib/libcrypto.so.4 in openssl 4.1.1-1
 # --- end of pins ---
 # This kit's files: target|mode|repository path|SHA-256 (filled by make_command.py --pin)
 FILES=(
     "/usr/local/bin/ilinux-touchid|0755|tools/usb1-omarchy/ssd/touchid/apply-touchid|SELF"
-    "/usr/local/lib/ilinux/touchid-evidence|0755|tools/usb1-omarchy/ssd/touchid/touchid-evidence|d36cb48000a128c31077eb7a82c28058f309d0805db71762867995d3b10ae4d4"
-    "/usr/local/lib/ilinux/touchid-activate|0755|tools/usb1-omarchy/ssd/touchid/touchid-activate|d00b798272752ea2ff4f93d58f6792c1ae2b52dd47b094fdbfa6c542eac961bd"
-    "/etc/systemd/system/ilinux-touchid-load.service|0644|tools/usb1-omarchy/ssd/touchid/ilinux-touchid-load.service|8671659d0d28a32945cc5d8235984c06f58291fcf570d516b07a22b5dcade83a"
+    "/usr/local/lib/ilinux/touchid-evidence|0755|tools/usb1-omarchy/ssd/touchid/touchid-evidence|bccde76a84e78380c4c4582c512417efd216e4ef75a6fd75fc60e5098b10a34e"
+    "/usr/local/lib/ilinux/touchid-activate|0755|tools/usb1-omarchy/ssd/touchid/touchid-activate|ff3c5d925910aee86d1b0eb4e0c9250205d5e38c97e9be0316c22fbb3fb45044"
+    "/etc/systemd/system/ilinux-touchid-load.service|0644|tools/usb1-omarchy/ssd/touchid/ilinux-touchid-load.service|42e473f0a46793249fd058ac570833936aa50541999827854583267c671ca4a6"
     "/etc/systemd/system/ilinux-touchid-activate.service|0644|tools/usb1-omarchy/ssd/touchid/ilinux-touchid-activate.service|1e136562e51707b6b145f9167283f35487f5f49c66fa8b5f7380c74f915330fe"
     "/etc/udev/rules.d/94-ilinux-touchid.rules|0644|tools/usb1-omarchy/ssd/touchid/94-ilinux-touchid.rules|f827492d671714e0f93c6b4fb2490050d8e46eb82ab1424f969710b12063b519"
     "/etc/systemd/system/fprintd.service.d/50-ilinux-touchid.conf|0644|tools/usb1-omarchy/ssd/touchid/fprintd-ilinux-touchid.conf|eebe6bb169eb867bad0f64203540820237029050ce025a96aababcb062e421ca"
+    "/etc/systemd/system/aurora-sep-host-state-repair.service.d/50-ilinux-touchid.conf|0644|tools/usb1-omarchy/ssd/touchid/host-state-repair-ilinux.conf|967831f241784fe1f900c0b055c640cf2a68694ac8f099bc89d8deeb69382069"
     "/etc/systemd/system/aurora-touchid-boot.service.d/50-ilinux-touchid.conf|0644|tools/usb1-omarchy/ssd/touchid/aurora-touchid-boot-ilinux.conf|b4dbd65d1c868f8a0864d4ff0648fc8f387c9c200a18eaf0db3104c57a52367c"
-    "/usr/local/share/doc/ilinux/touchid.md|0644|native/boot/26b131-touchid-update.md|1ee7a9c14f54fa2a30240ee8de76d78d4d1d6d71e8dfea13020b4f90f74e714f"
+    "/usr/local/share/doc/ilinux/touchid.md|0644|native/boot/26b131-touchid-update.md|bb6fccc20474cf66adac28bcd456fc5f503d379fb7a6a4c253a915da55ddfa31"
 )
 
 stop() {
@@ -112,13 +118,13 @@ sensor_node() {  # the fingerprint sensor's device-tree node
     return 1
 }
 
-firmware_names() {  # the sensor node's firmware files: the calibration, then the root key
+firmware_names() {  # the files the driver asks for first: the calibration, then the root key
     local node
     node=$(sensor_node) || return 1
     tr '\0' '\n' < "$node/firmware-name" | grep -E '^apple/[A-Za-z0-9._-]+\.bin$'
 }
 
-firmware_present() {  # firmware_present NAME: in a directory the kernel searches
+firmware_present() {  # firmware_present NAME: a packaged file, which the driver would use instead
     local dir
     for dir in "$FIRMWARE/updates" "$FIRMWARE"; do
         [ -s "$dir/$1" ] && return 0
@@ -131,6 +137,7 @@ is_on() {
 }
 
 checks() {
+    local name
     [ "$(id -u)" = 0 ] || stop 'run it with sudo'
     [ "$(uname -r)" = "$RELEASE" ] || stop "this system runs $(uname -r), not $RELEASE"
     [ -f /etc/ilinux/installed.json ] || stop 'this is not the system installed on the SSD'
@@ -139,10 +146,16 @@ checks() {
     has_compatible "$DT" apple,j716c || stop 'this is not the 16-inch MacBook Pro with M5 Max (J716c)'
     [ -f "$MODULE" ] || stop "the kernel has no Secure Enclave driver ($MODULE)"
     [ "$(digest "$MODULE")" = "$MODULE_SHA256" ] ||
-        stop 'the Secure Enclave driver is not the build this kit was checked with (linux-aurora 7.3.0.aurora1-51)'
+        stop 'the Secure Enclave driver is not the build this kit was checked with (linux-aurora 7.3.0.aurora1-58)'
     [ -b "$ISC" ] || stop "the iBoot System Container ($ISC) is missing"
     sensor_node > /dev/null || stop 'the device tree has no Touch ID sensor'
     [ "$(firmware_names | grep -c .)" = 2 ] || stop 'the sensor does not name its calibration and root key'
+    for name in $(firmware_names); do
+        firmware_present "$name" &&
+            stop "a packaged $name is installed; this kit expects the driver to read this Mac's own factory records"
+    done
+    [ -s "$PREBOOT" ] || stop "the boot stage did not pass the volume group ($PREBOOT), so the driver could not find this Mac's factory records"
+    [ -e "$ALLOW" ] && stop "a one-time xART allowance ($ALLOW) is waiting; this kit never makes one, so stop and look"
     command -v python3 > /dev/null || stop 'python3 is missing'
 }
 
@@ -230,15 +243,11 @@ install_kit() {
         fetch "$url" "$WORK/$file" "$sum" 20000000
         [ "$install" = 1 ] && pkgs+=("$WORK/$file")
     done
-    bsdtar -xOf "$WORK/aurora-sep-1-31-any.pkg.tar.xz" usr/bin/aurora-touchid-setup > "$WORK/aurora-touchid-setup" ||
-        stop 'the calibration tool is missing from aurora-sep; nothing was installed'
-    [ "$(digest "$WORK/aurora-touchid-setup")" = "$SETUP_SHA256" ] ||
-        stop 'the calibration tool differs from its pin; nothing was installed'
     bsdtar -xOf "$WORK/openssl-4.1.1-1-aarch64.pkg.tar.xz" usr/lib/libcrypto.so.4 > "$WORK/libcrypto.so.4" ||
         stop 'libcrypto.so.4 is missing from openssl 4.1.1; nothing was installed'
     [ "$(digest "$WORK/libcrypto.so.4")" = "$OPENSSL4_SHA256" ] ||
         stop 'libcrypto.so.4 differs from its pin; nothing was installed'
-    # Local files only, never the repositories: every dependency but libgusb is in the v9 root.
+    # Local files only, never the repositories: every dependency but libgusb is in the installed root.
     pacman -U --noconfirm --needed "${pkgs[@]}" || stop 'pacman could not install the packages'
     n=0
     for entry in "${FILES[@]}"; do
@@ -248,11 +257,9 @@ install_kit() {
         install -m "$mode" "$WORK/$n" "$target"
         printf 'installed %s\n' "$target"
     done
-    mkdir -p "${SETUP%/*}" "$OPENSSL4_DIR"
-    install -m 0755 "$WORK/aurora-touchid-setup" "$SETUP"
+    mkdir -p "$OPENSSL4_DIR"
     install -m 0755 "$WORK/libcrypto.so.4" "$OPENSSL4_DIR/libcrypto.so.4"
     install -d -m 0700 "$STATE"
-    install -m 0600 "$WORK/aurora-sep-1-31-any.pkg.tar.xz" "$STATE/aurora-sep-1-31-any.pkg.tar.xz"
     is_on || off_rule
     boot_setting
     systemctl daemon-reload
@@ -313,20 +320,15 @@ backup() {  # a read-only copy of the iBoot System Container, and of the driver'
     printf 'Backup: %s (%s). It is evidence, not an undo.\n' "$dir" "$(du -h "$dir/iboot-system-container.img.zst" | cut -f1)"
 }
 
-calibrate() {  # this Mac's calibration and root key, from its own factory records
-    local status name
-    install -d -m 0755 "$RUN"
-    echo "Setting up this Mac's Touch ID calibration..."
-    python3 -I -B "$SETUP" --json > "$RUN/setup.json" 2> "$RUN/setup.log" || true
-    status=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1])).get("status", ""))' "$RUN/setup.json" 2> /dev/null || true)
-    case "$status" in
-        ok|changed) ;;
-        *) sed 's/^/  /' "$RUN/setup.log" >&2
-           stop "this Mac's calibration could not be set up (${status:-no result}); Touch ID stays off" ;;
-    esac
-    for name in $(firmware_names); do
-        firmware_present "$name" || stop "$name is missing after the calibration setup; Touch ID stays off"
-    done
+factory_report() {  # where the driver took the sensor's records from, by its own log lines
+    local lines
+    lines=$(journalctl -k -b --no-pager -o cat 2> /dev/null |
+        grep -E "sensor: .*(not packaged|factory calibration|factory root key|cannot be used|unavailable)" || true)
+    if [ -n "$lines" ]; then
+        printf '%s\n' "$lines" | sed -E 's/^.*(sensor: )/  \1/' | sort -u
+    else
+        echo "  (the driver has not logged where it took the sensor's records from)"
+    fi
 }
 
 save_kernel_log() {  # the driver's kernel messages, IDs blanked, beside this boot's other logs
@@ -360,7 +362,6 @@ turn_on() {
     local answer status attempt
     checks
     installed || stop 'its packages are not installed: run the install line first'
-    [ -f "$SETUP" ] && [ "$(digest "$SETUP")" = "$SETUP_SHA256" ] || stop 'the calibration tool is missing or changed'
     [ -f "$OPENSSL4_DIR/libcrypto.so.4" ] && [ "$(digest "$OPENSSL4_DIR/libcrypto.so.4")" = "$OPENSSL4_SHA256" ] ||
         stop "fprintd's OpenSSL 4 library is missing or changed"
     if is_on; then
@@ -376,7 +377,6 @@ turn_on() {
         return 1
     fi
     backup
-    calibrate
     evidence before-on || stop "the checkpoint before turning it on did not pass (see above); Touch ID stays off"
     printf '%s\n' "# The owner turned on Touch ID on $(date -u +%Y-%m-%dT%H:%M:%SZ); 'ilinux-touchid off' removes this." > "$AGREED"
     on_rule
@@ -392,6 +392,8 @@ turn_on() {
     rm -f "$RUN/activated"
     systemctl start ilinux-touchid-activate.service || true
     status=$(cat "$RUN/status" 2> /dev/null || true)
+    echo "The sensor's records:"
+    factory_report
     if [ "$status" != ready ]; then
         give_up "it did not become ready (${status:-no result}: $(cat "$RUN/reason" 2> /dev/null || true))"
     fi
@@ -431,14 +433,13 @@ status_report() {  # reads files only; never opens /dev/sep-bio
         printf '  %-20s %s\n' "$name" "$(attribute "$name")"
     done
     for name in $(firmware_names 2> /dev/null); do
-        printf '  %-20s %s\n' "${name#apple/}" "$(firmware_present "$name" && echo present || echo missing)"
+        printf '  %-20s %s\n' "${name#apple/}" "$(firmware_present "$name" && echo packaged || echo "this Mac's factory record")"
     done
     last=$(ls "$STATE"/evidence/[0-9][0-9][0-9]-*.txt 2> /dev/null | tail -1 || true)
     printf 'last checkpoint: %s\n' "$( [ -n "$last" ] && head -1 "$last" || echo none)"
 }
 
 turn_off() {
-    local name
     [ "$(id -u)" = 0 ] || stop 'run it with sudo'
     if [ "${1:-}" = --delete-prints ]; then
         if [ -d "$LOADED" ] && command -v fprintd-delete > /dev/null; then
@@ -450,9 +451,6 @@ turn_off() {
     rm -f "$AGREED"
     off_rule
     pam_remove
-    for name in $(firmware_names 2> /dev/null); do
-        rm -f "$FIRMWARE/updates/$name" "$FIRMWARE/$name"
-    done
     # Linux's keybag, its other driver files and the backups stay: the community's driver must
     # find the same files again, and deleting them strands what the enclave holds for Linux.
     echo "Touch ID is off from the next start. The driver stays loaded until then."
@@ -464,14 +462,15 @@ remove_kit() {
     is_on && stop "turn Touch ID off first (sudo ilinux-touchid off), then restart"
     [ -d "$LOADED" ] && stop 'the driver is still loaded: restart first'
     systemctl disable ilinux-touchid-load.service 2> /dev/null || true
-    pacman -R --noconfirm aurora-touchid-rearm fprintd-aurora libfprint-aurora libgusb || stop 'pacman could not remove the packages'
+    pacman -R --noconfirm aurora-sep-host-state aurora-touchid-rearm fprintd-aurora libfprint-aurora libgusb ||
+        stop 'pacman could not remove the packages'
     for entry in "${FILES[@]}"; do
         IFS='|' read -r target mode path sum <<< "$entry"
         [ "$target" = "$SELF" ] && continue
         rm -f "$target"
     done
-    rm -f "$SETUP" "$RECORD" "$OPENSSL4_DIR/libcrypto.so.4"
-    rmdir "$OPENSSL4_DIR" "${SETUP%/*}" 2> /dev/null || true
+    rm -f "$RECORD" "$OPENSSL4_DIR/libcrypto.so.4"
+    rmdir "$OPENSSL4_DIR" "${OPENSSL4_DIR%/*}" 2> /dev/null || true
     systemctl daemon-reload
     udevadm control --reload
     rm -f "$SELF"

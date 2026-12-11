@@ -237,6 +237,9 @@ None of the Touch ID drivers references exclaves on 26.6.2. Touch ID here goes t
 - **For iLinux:** `apple/mesacal-j716c.bin` and `apple/msrk-j716c.bin` would carry identifiers the
   workspace rules forbid. Like the private device tree, they could only ever be made on the Mac and
   never committed.
+- **Since v10's kernel (December 11):** the driver (`7.3.0.aurora1-58`) reads and rebuilds these
+  records itself, in memory, when no file is installed, so no file is made at all
+  (`native/boot/26b131-touchid-update.md`, section 1.5).
 
 ### 3.4 The mailbox and the biometric endpoint
 

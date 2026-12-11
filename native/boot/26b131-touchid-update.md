@@ -1,6 +1,7 @@
 # Touch ID on the installed system (J716c): procedure, evidence and risk
 
-Prepared December 5–6, 2026, offline. **Nothing has run on the Mac.** The owner wants the
+Prepared December 5–6, 2026, offline; updated December 11 for v10 (kernel `7.3.0.aurora1-58`,
+section 1.5). **Nothing has run on the Mac.** The owner wants the
 fingerprint sensor working under Linux with Linux's own fingerprints, and wants the risk managed
 first. This document is the procedure:
 1. the evidence;
@@ -38,10 +39,11 @@ changes macOS's fingerprints, keybags or keychain.
 ### 1.1 The rules the driver enforces (Confirmed)
 
 Sources:
-- the installed driver, `apple-sep.ko` from `linux-aurora 7.3.0.aurora1-51`: strings, symbols and
+- the installed driver, `apple-sep.ko` from `linux-aurora 7.3.0.aurora1-58` (v10): strings and
   parameters;
-- the community source it comes from, aurora-silicon/linux at `dc8f6f7` (`xarm.rs`,
-  `xart_guard.rs`).
+- the community source it comes from, aurora-silicon/linux at `84734bd` (`xarm.rs`,
+  `xart_guard.rs`, `xart_store.rs`, `profile.rs`). The rules below are unchanged from the
+  `7.3.0.aurora1-51` build this procedure was first written for (`dc8f6f7`).
 
 **The protocol.** The SEP never touches the disk itself. It asks the running system to read or
 write records of the "gigalocker", a 6 MiB file in the iBoot System Container. The requests are:
@@ -130,6 +132,44 @@ Across a macOS start the block count includes macOS's own writes and is reported
 backs out on STOP. The reports go to the EFI partition's `ilinux-logs/touchid-evidence/`, with no
 identifiers, so they can be read from macOS.
 
+### 1.5 What changed with v10's driver (December 11)
+
+v10's driver (`7.3.0.aurora1-58`, source `84734bd`) differs from the December 2 build in five ways
+that matter here.
+- **It reads this Mac's Touch ID factory records itself.** The sensor needs its factory
+  calibration and, on this sensor, its signed root key. The driver first asks for the files the
+  device tree names. When none is installed, it reads the records from the Hardware volume of the
+  iBoot System Container, read only, and rebuilds them with this Mac's seal and trust bundle. The
+  enclave checks the signatures (`sensor_factory.rs`).
+  - It uses only the container whose Preboot volume holds the volume group that
+    `/chosen/apfs-preboot-uuid` names; Aura copies that from iBoot. Another Mac's container is
+    refused.
+  - So the kit no longer rebuilds or installs a calibration (the community's
+    `aurora-touchid-setup` is gone from it), and it stops if a packaged calibration or root key
+    is installed, because the driver would use that instead.
+  - The kernel log says which it used: `sensor: … is not packaged; using this Mac's factory
+    calibration from its iBoot System Container`. The checkpoints count those lines.
+- **The profile names this Mac.** `T6050/J714s, K116s, J716c`: warm attach (iBoot boots the SEP),
+  the sensor at `0x505108000`, and guard level 1 by default, as before.
+- **A host-state store.** The driver keeps Linux's host state (the identity bag, the records a password
+  re-arm provisions, and the match credentials' bookkeeping) in `/var/lib/aurora-sep-host-state.bin`. A power cut
+  during a write can leave it short, and the driver then refuses it, so Touch ID stays off until
+  it is repaired. The community's `aurora-sep-host-state` repairs a short store before the driver
+  loads, keeping a copy of the old file in `/var/lib/aurora-sep-quarantine`. The kit installs it
+  and runs it before its own loader, only while Touch ID is on.
+- **A new restore state, `refused`.** The enclave refused Linux's stored fingerprints, which then
+  have to be enrolled again. The activation reports it, and a checkpoint says STOP.
+- **Boot-policy requests through `/dev/sep-pnon`.** Root can now ask the enclave to create or
+  re-sign a volume group's boot policy. Each such request may rewrite existing kind-4 records,
+  inside its own window (`BootPolicyWindow`). The kit never uses `/dev/sep-pnon`. It also never
+  makes the one-time allowance file (`/var/lib/aurora-sep-xart-allow-once.bin`); the install
+  refuses to start while one is waiting, and a checkpoint that finds one says STOP.
+
+What stays the same:
+- the guard rules in 1.1;
+- the trace lines the checkpoints count;
+- the files the driver keeps under `/var/lib`, which the backup copies.
+
 ## 2. Controls before the sitting (on macOS)
 
 Each control should pass before stage B. None of them involves Linux.
@@ -216,8 +256,8 @@ the reports are also on the EFI partition.
 1. Paste the line from `tools/usb1-omarchy/ssd/touchid/install-command.txt`. It checks this Mac,
    the kernel and the driver's exact build. It then downloads and checks the packages, installs,
    and shows the warning. **Press Enter** to leave Touch ID off.
-   - Use the line rendered for the commit that holds this procedure. The December 5 line (commit
-     `980392e`) installs the kit without the checkpoints.
+   - Use the line rendered for the commit that holds this procedure. Lines from before December 11
+     are for kernel `-51` and refuse v10.
 2. `ilinux-touchid status` should show installed yes, turned on no, and driver loaded no.
 3. Run `sudo ilinux-touchid evidence installed`. Expected: **PASS**, driver not loaded, first
    checkpoint.
@@ -229,9 +269,9 @@ the reports are also on the EFI partition.
 
 1. Run `sudo ilinux-touchid on`. Read the warning and type `turn on touch id`. It then:
    - backs up the iBoot System Container, read only;
-   - rebuilds this Mac's calibration on the Mac;
    - takes checkpoint `before-on` (expected PASS, nothing changed since stage A);
-   - loads the driver and waits for Touch ID to come up;
+   - loads the driver and waits for Touch ID to come up. The driver reads this Mac's factory
+     records for the sensor itself, and the kit prints the driver's lines about them;
    - takes checkpoint `after-on`.
 2. **What `after-on` should show:**
    - 1 to 2 of Linux's own records listed;
@@ -239,6 +279,7 @@ the reports are also on the EFI partition.
    - at most 1 rewrite of a record Linux did not create;
    - nothing refused or failed;
    - every changed block inside the gigalocker;
+   - the sensor's records taken from this Mac's factory records, none refused;
    - Touch ID ready, with no fingerprints yet (`restore empty`).
 3. On STOP, or if Touch ID doesn't come up, the kit sets Touch ID off from the next start by
    itself.
@@ -325,12 +366,15 @@ VM:
 | `libfprint-aurora-1.94.100-11-aarch64.pkg.tar.xz` | Aurora ALARM testing-20261202.3 | 8,292,560 | `a3c91348…2fb739` |
 | `fprintd-aurora-1.94.5-6-aarch64.pkg.tar.xz` | same | 140,612 | `ce6331be…a7122d` |
 | `aurora-touchid-rearm-1-8-aarch64.pkg.tar.xz` | same | 17,256 | `45026308…a0c2a` |
-| `aurora-sep-1-31-any.pkg.tar.xz` (not installed) | same | 48,488 | `bac48a97…ad3b9` |
+| `aurora-sep-host-state-1-2-any.pkg.tar.xz` | Aurora ALARM testing-20261210.1 | 8,668 | `7577fd57…c80c99` |
 | `openssl-4.1.1-1-aarch64.pkg.tar.xz` (not installed) | Arch Linux ARM core | 6,030,884 | `2f201469…82dad6` |
 
-- **Only the calibration tool from `aurora-sep`** (`aurora-touchid-setup`, pinned). The rest of
-  that package would load the driver whenever fprintd starts and change PAM, power-button and
-  sleep settings.
+- **Nothing from `aurora-sep`.** v10's driver reads the factory records itself, so its calibration
+  tool isn't needed. The rest of that package would load the driver whenever fprintd starts and
+  change PAM, power-button and sleep settings.
+- **`aurora-sep-host-state`**, which repairs a short host-state store before the driver loads
+  (section 1.5). The other packages are the December 2 builds, which have the same build recipes
+  as the December 10 release.
 - **OpenSSL 4 for fprintd only.**
   - The community builds `libfprint-aurora` against OpenSSL 4 (`libcrypto.so.4`); this system has
     OpenSSL 3.6.5, so without OpenSSL 4 fprintd can't start. The November 30 builds link OpenSSL 4
@@ -339,7 +383,7 @@ VM:
     `/usr/local/lib/ilinux/touchid/openssl4/`. fprintd's drop-in points `LD_LIBRARY_PATH` there,
     so nothing else loads it.
   - The system OpenSSL is not changed.
-- **No repositories.** Every dependency except libgusb is already in the v9 root, so pacman
+- **No repositories.** Every dependency except libgusb is already in the installed root, so pacman
   installs local files only.
 - **iLinux's own files** (`tools/usb1-omarchy/ssd/touchid/`):
   - `ilinux-touchid`;
@@ -349,7 +393,8 @@ VM:
   - `ilinux-touchid-load.service`, which loads the driver at boot only while
     `/etc/ilinux/touchid-on` exists;
   - the activation unit and its udev rule;
-  - drop-ins for fprintd and for the re-arm package's boot unit.
+  - drop-ins for fprintd, for the re-arm package's boot unit, and for the host-state repair (which
+    then runs only while Touch ID is on, before the loader).
 - **`/etc/modprobe.d/ilinux-touchid.conf`.** While Touch ID is off it holds
   `install apple_sep /bin/false`, so nothing can load the driver. Once on, it holds
   `options apple_sep xart_guard=1 xarm_trace=1`.
@@ -359,7 +404,7 @@ VM:
 ### Turning it off and taking it out
 
 - **`sudo ilinux-touchid off`.** From the next start the driver doesn't load and modprobe refuses
-  it. The re-arm PAM line and the calibration files go.
+  it. The re-arm PAM line goes.
   - `--delete-prints` first deletes the fingerprints while the driver still runs.
   - Linux's key store and the driver's other files under `/var/lib` stay: deleting them strands
     what the SEP keeps for Linux.
@@ -373,18 +418,21 @@ VM:
 
 ### Checked so far (offline)
 
-- **`test_touchid.py`, 24 tests.** The real scripts run in a sandbox with fake system commands:
-  - install, a tampered download, and refusals before anything changes;
+- **`test_touchid.py`, 23 tests.** The real scripts run in a sandbox with fake system commands:
+  - install, a tampered download, and refusals before anything changes (another driver build, no
+    volume group from the boot stage, a packaged calibration, a waiting allowance);
   - the consent prompt, and declining it;
-  - backup, calibration, both checkpoints, load and activation;
+  - backup, both checkpoints, load, the factory-record lines and activation;
   - turning it off again after a failed activation or a write outside the gigalocker;
   - off and remove, an unexpected login stack, every activation state, and the evidence tool's
     PASS and STOP rules.
-- **VM job 105** (`virtualization/jobs/105-j716c-touchid/`), on a copy of the kit v9 root:
+- **VM job 105** (`virtualization/jobs/105-j716c-touchid/`), on a copy of the kit v9 root with v10's
+  kernel modules beside v9's:
   - signatures, one real package transaction, and every program resolving;
+  - the host-state repair on synthetic stores: a whole one untouched, a short one set aside;
   - libfprint starting under the private OpenSSL 4 library, with the system OpenSSL unchanged;
   - units, drop-ins and the udev rule verifying;
-  - modprobe refusing the driver while off and loading it with the guard once on;
+  - modprobe refusing v10's driver while off and loading it with the guard once on;
   - the evidence tool under the root's own Python.
 
 ### Not covered yet

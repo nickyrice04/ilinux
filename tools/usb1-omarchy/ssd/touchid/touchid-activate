@@ -81,6 +81,8 @@ while :; do
         finish failed "activation failed ($state)"
     elif [ "$restore" = unproven ]; then
         finish unproven "the enrolled fingerprints could not be proven, so matching is refused this boot ($state)"
+    elif [ "$restore" = refused ]; then
+        finish refused "the enclave refused the stored fingerprints; enrol them again ($state)"
     elif [ "$matching" = blocked ]; then
         finish blocked "a match could not save its state ($state)"
     elif [ "$sensor_attach" = attached ] && { [ "$previous" = ready ] ||

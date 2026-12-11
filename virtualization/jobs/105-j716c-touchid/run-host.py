@@ -62,7 +62,8 @@ def main():
     # The kit v9 root, Aurora's packaging key, and the Touch ID packages. Read-only in the guest.
     inputs = {'gfx': BUILD / 'j716c-31az-inputs',
               'v9root': BUILD / 'j716c-v9-speaker-root-v4/job/out',
-              'touchid': BUILD / 'j716c-touchid-inputs'}
+              'touchid': BUILD / 'j716c-touchid-inputs',
+              'kernel58': BUILD / 'v10-inputs/alarm-aurora-testing-20261210.1'}
     with ExitStack() as stack:
         for repo in (ROOT, SIBLING):
             for name in ('quiet', 'vm'):
@@ -78,7 +79,7 @@ def main():
             shutil.copyfile(HERE / file, job / file)
         (job / 'run.sh').chmod(0o755)
         paths = kit_paths()
-        if len(paths) != 9:
+        if len(paths) != 10:
             raise RuntimeError('unexpected FILES list in apply-touchid')
         for path in paths:
             target = job / 'kit' / path

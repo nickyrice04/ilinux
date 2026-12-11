@@ -1,11 +1,12 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
-# Install the Touch ID kit into a copy of the kit v9 root, in the network-isolated ARM64 build VM,
-# and check everything a VM can check: the packages' signatures, one real pacman transaction with
-# its install scripts, every new program and module resolving against this root, the kit's files
-# at their places, the units, the udev rule, modprobe's answer while Touch ID is off and once on,
-# the PAM module, and the calibration tool under this root's Python. The Secure Enclave and the
-# sensor exist only on the Mac, so no driver is loaded and nothing is enrolled here.
+# Install the Touch ID kit (v10: kernel 7.3.0-1-58-ARCH) into a copy of the kit v9 root with v10's
+# kernel modules beside v9's, as the Mac has them, in the network-isolated ARM64 build VM, and check
+# everything a VM can check: the packages' signatures, one real pacman transaction with its install
+# scripts, every new program and module resolving against this root, the kit's files at their
+# places, the units, the udev rule, modprobe's answer while Touch ID is off and once on, the PAM
+# module, the host-state repair on synthetic stores, and the evidence tool. The Secure Enclave and
+# the sensor exist only on the Mac, so no driver is loaded and nothing is enrolled here.
 set -euo pipefail
 export LC_ALL=C
 umask 022
@@ -13,13 +14,15 @@ J=/mnt/job
 G=/mnt/gfx
 B=/mnt/v9root
 T=/mnt/touchid
+N=/mnt/kernel58
+RELEASE=7.3.0-1-58-ARCH
 K=$J/kit
 O=$J/out
 mkdir -p "$O"
 exec > "$O/build.log" 2>&1
 trap 'rc=$?; printf "%s\n" "$rc" > "$O/exit.txt"' EXIT
 test "$(ls /sys/class/net)" = lo
-for share in gfx v9root touchid; do
+for share in gfx v9root touchid kernel58; do
     mkdir -p "/mnt/$share"
     mountpoint -q "/mnt/$share" || mount -t virtiofs "$share" "/mnt/$share" -o ro
     findmnt -n -o OPTIONS -M "/mnt/$share" | grep -Eq '(^|,)ro(,|$)'
@@ -56,10 +59,10 @@ A=$T/alarm-aurora-20261202.3
 install_packages=("$T/alarm-extra/libgusb-0.4.9-2-aarch64.pkg.tar.xz"
                   "$A/libfprint-aurora-1.94.100-11-aarch64.pkg.tar.xz"
                   "$A/fprintd-aurora-1.94.5-6-aarch64.pkg.tar.xz"
-                  "$A/aurora-touchid-rearm-1-8-aarch64.pkg.tar.xz")
-sep_package=$A/aurora-sep-1-31-any.pkg.tar.xz
+                  "$A/aurora-touchid-rearm-1-8-aarch64.pkg.tar.xz"
+                  "$T/alarm-aurora-20261210.1/aurora-sep-host-state-1-2-any.pkg.tar.xz")
 openssl_package=$T/alarm-core/openssl-4.1.1-1-aarch64.pkg.tar.xz
-for pkg in "${install_packages[@]}" "$sep_package" "$openssl_package"; do
+for pkg in "${install_packages[@]}" "$openssl_package"; do
     case "${pkg##*/}" in
         libgusb-*|openssl-*) verify_signature "$pkg" "$arch_signer" ;;
         *) verify_signature "$pkg" "$aurora_signer" ;;
@@ -70,14 +73,13 @@ test "$(wc -l < "$O/signatures.txt")" = 6
 # The kit's files, each against its pin in apply-touchid, as apply-touchid's install checks them.
 grep -E '^    "/[^"|]+\|[0-7]{4}\|[^"|]+\|([0-9a-f]{64}|SELF)"$' "$K/tools/usb1-omarchy/ssd/touchid/apply-touchid" |
     tr -d '"' | sed 's/^ *//' > "$W/files"
-test "$(wc -l < "$W/files")" = 9
+test "$(wc -l < "$W/files")" = 10
 while IFS='|' read -r target mode path sum; do
     [ "$sum" = SELF ] && continue
     test "$(sha256sum "$K/$path" | cut -d' ' -f1)" = "$sum"
 done < "$W/files"
-setup_pin=$(sed -n 's/^SETUP_SHA256=\([0-9a-f]\{64\}\).*/\1/p' "$K/tools/usb1-omarchy/ssd/touchid/apply-touchid")
-bsdtar -xOf "$sep_package" usr/bin/aurora-touchid-setup > "$W/aurora-touchid-setup"
-test "$(sha256sum "$W/aurora-touchid-setup" | cut -d' ' -f1)" = "$setup_pin"
+grep -q '^RELEASE=7.3.0-1-58-ARCH$' "$K/tools/usb1-omarchy/ssd/touchid/apply-touchid"
+! grep -q 'aurora-touchid-setup\|SETUP_SHA256' "$K/tools/usb1-omarchy/ssd/touchid/apply-touchid"
 module_pin=$(sed -n 's/^MODULE_SHA256=\([0-9a-f]\{64\}\).*/\1/p' "$K/tools/usb1-omarchy/ssd/touchid/apply-touchid")
 openssl_pin=$(sed -n 's/^OPENSSL4_SHA256=\([0-9a-f]\{64\}\).*/\1/p' "$K/tools/usb1-omarchy/ssd/touchid/apply-touchid")
 bsdtar -xOf "$openssl_package" usr/lib/libcrypto.so.4 > "$W/libcrypto.so.4"
@@ -86,7 +88,15 @@ test "$(sha256sum "$W/libcrypto.so.4" | cut -d' ' -f1)" = "$openssl_pin"
 printf '%s\n' EXTRACT_V9_ROOT
 bsdtar -xf "$B/omarchy-v9.cpio.zst" -C "$R" --no-xattrs --exclude='dev/*'
 test -d "$R/usr/lib" && test ! -L "$R/usr/lib"
-test "$(sha256sum "$R/usr/lib/modules/7.3.0-1-51-ARCH/kernel/drivers/soc/apple/apple-sep.ko" | cut -d' ' -f1)" = "$module_pin"
+# v10's kernel modules beside v9's, unpacked from the package as v10's prepare step unpacks them.
+bsdtar -xf "$N/linux-aurora-7.3.0.aurora1-58-aarch64.pkg.tar.xz" -C "$R" --no-xattrs "usr/lib/modules/$RELEASE"
+test -d "$R/usr/lib/modules/7.3.0-1-51-ARCH"
+test "$(sha256sum "$R/usr/lib/modules/$RELEASE/kernel/drivers/soc/apple/apple-sep.ko" | cut -d' ' -f1)" = "$module_pin"
+# This driver reads the sensor's records from the iBoot System Container when no file is packaged.
+strings "$R/usr/lib/modules/$RELEASE/kernel/drivers/soc/apple/apple-sep.ko" |
+    grep -E "using this Mac's factory (calibration|root key) from its iBoot System Container|apfs-preboot-uuid|aurora-sep-host-state.bin" |
+    sort -u > "$O/driver-factory-strings.txt"
+test "$(wc -l < "$O/driver-factory-strings.txt")" -ge 4
 grep -E '^LocalFileSigLevel' "$R/etc/pacman.conf" > "$O/root-local-file-siglevel.txt"
 P=(pacman --root "$R" --dbpath "$R/var/lib/pacman" --gpgdir "$W/keys"
    --config "$W/pacman.conf" --cachedir "$W/cache" --hookdir "$W/hooks" --logfile "$W/pacman.log")
@@ -98,10 +108,10 @@ P=(pacman --root "$R" --dbpath "$R/var/lib/pacman" --gpgdir "$W/keys"
 "${P[@]}" -Qq | sort > "$W/after-packages"
 test -z "$(comm -23 "$W/before-packages" "$W/after-packages")"  # nothing removed
 comm -13 "$W/before-packages" "$W/after-packages" > "$O/added-packages.txt"
-printf '%s\n' aurora-touchid-rearm fprintd-aurora libfprint-aurora libgusb > "$W/expected-added"
+printf '%s\n' aurora-sep-host-state aurora-touchid-rearm fprintd-aurora libfprint-aurora libgusb > "$W/expected-added"
 cmp "$W/expected-added" "$O/added-packages.txt"
-"${P[@]}" -Q libgusb libfprint-aurora fprintd-aurora aurora-touchid-rearm > "$O/installed-packages.txt"
-"${P[@]}" -Qk libgusb libfprint-aurora fprintd-aurora aurora-touchid-rearm > "$O/package-files-check.txt" 2>&1
+"${P[@]}" -Q libgusb libfprint-aurora fprintd-aurora aurora-touchid-rearm aurora-sep-host-state > "$O/installed-packages.txt"
+"${P[@]}" -Qk libgusb libfprint-aurora fprintd-aurora aurora-touchid-rearm aurora-sep-host-state > "$O/package-files-check.txt" 2>&1
 "${P[@]}" -Dk > "$O/dependency-check.txt" 2>&1 || true
 new_problems=$(comm -13 <(sort "$W/dependency-check-before") <(sort "$O/dependency-check.txt") |
     grep -v -i -E 'no database errors|missing dependenc(y|ies) *$|^[0-9]+ ' || true)
@@ -115,7 +125,6 @@ while IFS='|' read -r target mode path sum; do
     install -m "$mode" "$K/$path" "$R$target"
 done < "$W/files"
 mkdir -p "$R/usr/local/lib/ilinux/touchid/openssl4"
-install -m 0755 "$W/aurora-touchid-setup" "$R/usr/local/lib/ilinux/touchid/aurora-touchid-setup"
 install -m 0755 "$W/libcrypto.so.4" "$R/usr/local/lib/ilinux/touchid/openssl4/libcrypto.so.4"
 printf '%s\n' "# iLinux: Touch ID is off, so the Secure Enclave driver may not load. 'ilinux-touchid on' replaces this." \
     'install apple_sep /bin/false' > "$R/etc/modprobe.d/ilinux-touchid.conf"
@@ -177,9 +186,15 @@ grep -qx 'DeviceAllow=/dev/sep-bio rw' "$R/usr/lib/systemd/system/fprintd.servic
 chroot "$R" systemd-analyze verify --man=no /etc/systemd/system/ilinux-touchid-load.service \
     /etc/systemd/system/ilinux-touchid-activate.service > "$O/units-verify.txt" 2>&1 || {
     cat "$O/units-verify.txt"; exit 1; }
+# The host-state repair runs before iLinux's loader, only while Touch ID is on.
+chroot "$R" systemd-analyze verify --man=no aurora-sep-host-state-repair.service > "$O/repair-verify.txt" 2>&1 || {
+    cat "$O/repair-verify.txt"; exit 1; }
+grep -qx 'Before=ilinux-touchid-load.service' \
+    "$R/etc/systemd/system/aurora-sep-host-state-repair.service.d/50-ilinux-touchid.conf"
+grep -qx 'ExecStart=/usr/libexec/aurora-sep-host-state-repair' "$R/usr/lib/systemd/system/aurora-sep-host-state-repair.service"
 chroot "$R" systemd-delta --type=extended > "$O/systemd-delta.txt" 2>&1 || true
-grep -E 'fprintd.service|aurora-touchid-boot.service' "$O/systemd-delta.txt" > "$O/dropins.txt"
-grep -q '50-ilinux-touchid.conf' "$O/dropins.txt"
+grep -E 'fprintd.service|aurora-touchid-boot.service|aurora-sep-host-state-repair.service' "$O/systemd-delta.txt" > "$O/dropins.txt"
+test "$(grep -c '50-ilinux-touchid.conf' "$O/dropins.txt")" = 3
 # systemd-delta shows both drop-ins attached; their text, and fprintd parsed with them:
 cat "$R/etc/systemd/system/fprintd.service.d/50-ilinux-touchid.conf" \
     "$R/etc/systemd/system/aurora-touchid-boot.service.d/50-ilinux-touchid.conf" > "$O/units-with-dropins.txt"
@@ -193,15 +208,15 @@ chroot "$R" udevadm verify /etc/udev/rules.d/94-ilinux-touchid.rules > "$O/udev-
     cat "$O/udev-verify.txt"; exit 1; }
 
 # modprobe refuses the driver while Touch ID is off, and loads it with the guard once on.
-chroot "$R" depmod 7.3.0-1-51-ARCH
-chroot "$R" modprobe -n -v -S 7.3.0-1-51-ARCH apple_sep > "$O/modprobe-off.txt" 2>&1 || true
+chroot "$R" depmod "$RELEASE"
+chroot "$R" modprobe -n -v -S "$RELEASE" apple_sep > "$O/modprobe-off.txt" 2>&1 || true
 grep -Eqx 'install /bin/false *' "$O/modprobe-off.txt"
 cp "$R/etc/modprobe.d/ilinux-touchid.conf" "$W/off.conf"
 printf '%s\n' '# iLinux: the owner turned Touch ID on.' 'options apple_sep xart_guard=1 xarm_trace=1' > "$R/etc/modprobe.d/ilinux-touchid.conf"
-chroot "$R" modprobe -n -v -S 7.3.0-1-51-ARCH apple_sep > "$O/modprobe-on.txt" 2>&1
-grep -Eq '^insmod (/usr)?/lib/modules/7\.3\.0-1-51-ARCH/kernel/drivers/soc/apple/apple-sep\.ko +xart_guard=1 xarm_trace=1 *$' "$O/modprobe-on.txt"
+chroot "$R" modprobe -n -v -S "$RELEASE" apple_sep > "$O/modprobe-on.txt" 2>&1
+grep -Eq '^insmod (/usr)?/lib/modules/7\.3\.0-1-58-ARCH/kernel/drivers/soc/apple/apple-sep\.ko +xart_guard=1 xarm_trace=1 *$' "$O/modprobe-on.txt"
 cp "$W/off.conf" "$R/etc/modprobe.d/ilinux-touchid.conf"
-chroot "$R" modinfo -k 7.3.0-1-51-ARCH -p apple_sep > "$O/apple-sep-parameters.txt"
+chroot "$R" modinfo -k "$RELEASE" -p apple_sep > "$O/apple-sep-parameters.txt"
 grep -q '^xart_guard:' "$O/apple-sep-parameters.txt"
 grep -q '^xarm_trace:' "$O/apple-sep-parameters.txt"
 # Nothing else in this root loads the driver.
@@ -209,13 +224,31 @@ grep -rIl -E 'modprobe[^#]*apple[-_]sep|apple[-_]sep\.service' "$R/etc" "$R/usr/
     "$R/usr/lib/modprobe.d" 2>/dev/null | sed "s#^$R##" | sort > "$O/driver-loaders.txt" || true
 test "$(cat "$O/driver-loaders.txt")" = /etc/systemd/system/ilinux-touchid-load.service
 
-# The re-arm module and the stack apply-touchid edits; the calibration tool under this Python.
+# The re-arm module and the stack apply-touchid edits.
 test -f "$R/usr/lib/pam.d/aurora-touchid-rearm"
 cp "$R/etc/pam.d/login" "$O/pam-login-before.txt"
 grep -Ex 'auth +include +system-local-login' "$R/etc/pam.d/login"
 test "$(grep -E '^[[:space:]]*-?auth[[:space:]]' "$R/etc/pam.d/login" | tail -1 | tr -s ' ')" = 'auth include system-local-login'
-chroot "$R" python3 -I -B /usr/local/lib/ilinux/touchid/aurora-touchid-setup --help > "$O/setup-help.txt" 2>&1
-grep -q -- '--check' "$O/setup-help.txt"
+# The host-state repair under this root's Python, on synthetic stores: a whole store is left
+# untouched, an empty one is left to the driver, and a short one without a valid superblock is
+# copied aside and removed, so the driver starts a fresh store.
+mkdir -p "$R/tmp/host-state"
+repair() {  # repair FILE: run the repair on FILE, quarantine beside it
+    chroot "$R" /usr/bin/env AURORA_SEP_HOST_STATE="/tmp/host-state/$1" AURORA_SEP_QUARANTINE=/tmp/host-state/quarantine \
+        /usr/libexec/aurora-sep-host-state-repair >> "$O/host-state-repair.txt" 2>&1
+}
+head -c 2359296 /dev/zero > "$R/tmp/host-state/whole.bin"
+whole_sum=$(sha256sum "$R/tmp/host-state/whole.bin" | cut -d' ' -f1)
+repair whole.bin
+test "$(sha256sum "$R/tmp/host-state/whole.bin" | cut -d' ' -f1)" = "$whole_sum"
+: > "$R/tmp/host-state/empty.bin"
+repair empty.bin
+test -e "$R/tmp/host-state/empty.bin"
+printf 'not a store' > "$R/tmp/host-state/short.bin"
+repair short.bin || true
+test ! -e "$R/tmp/host-state/short.bin"
+test "$(find "$R/tmp/host-state/quarantine" -type f | wc -l)" = 1
+rm -rf "$R/tmp/host-state"
 chroot "$R" /bin/bash -n /usr/local/bin/ilinux-touchid
 chroot "$R" /bin/bash -n /usr/local/lib/ilinux/touchid-activate
 # The evidence tool under this root's Python, on a fake container and kernel log: two
@@ -229,7 +262,9 @@ E=(/usr/bin/env ILINUX_TOUCHID_ISC=/tmp/evidence-check/isc.img ILINUX_TOUCHID_DR
    ILINUX_TOUCHID_BOOT_ID=vm python3 -I -B /usr/local/lib/ilinux/touchid-evidence)
 chroot "$R" "${E[@]}" vm-before > "$O/evidence-check.txt" 2>&1
 printf '%s\n' 'x: xART: APFS-resolved .gl extent (base 0x8000); 170 slots, 12 live records, max revision 7, 0 malformed' \
-    'x: xarm: op 0x01 request_len 900 reply_status 0x00 reply_len 0' >> "$R/tmp/evidence-check/klog"
+    'x: xarm: op 0x01 request_len 900 reply_status 0x00 reply_len 0' \
+    "x: sensor: apple/mesacal-j716c.bin is not packaged; using this Mac's factory calibration from its iBoot System Container, rebuilt with its seal and trust bundle" \
+    >> "$R/tmp/evidence-check/klog"
 mkdir -p "$R/tmp/evidence-check/drivers/x.sep/diag"
 for kv in xart_guard=1 touchid=ready restore=empty matching=unverified xart_guard_refusals=0 xarm_failures=0; do
     printf '%s\n' "${kv#*=}" > "$R/tmp/evidence-check/drivers/x.sep/diag/${kv%%=*}"
@@ -238,6 +273,7 @@ printf X | dd of="$R/tmp/evidence-check/isc.img" bs=1 seek=40000 conv=notrunc 2>
 chroot "$R" "${E[@]}" vm-after >> "$O/evidence-check.txt" 2>&1
 grep -q "checkpoint 002 'vm-after' at .*: PASS" "$O/evidence-check.txt"
 grep -q "shared root writes 1" "$O/evidence-check.txt"
+grep -q "this Mac's factory records used 1 time(s), refused 0" "$O/evidence-check.txt"
 rm -rf "$R/tmp/evidence-check"
 grep -E '^#?require_password_after_boot' "$R/etc/aurora/touchid.conf" > "$O/rearm-setting.txt" || true
 find "$R/etc" \( -name '*.pacnew' -o -name '*.pacsave' \) | sed "s#^$R##" | sort > "$O/pacnew-files.txt"

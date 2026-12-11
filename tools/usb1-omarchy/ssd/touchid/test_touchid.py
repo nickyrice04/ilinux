@@ -28,7 +28,7 @@ ROOT = HERE.parents[3]
 SCRIPT = HERE / "apply-touchid"
 ACTIVATE = HERE / "touchid-activate"
 INPUTS = ROOT / "build/j716c-touchid-inputs"
-MODULE_COPY = ROOT / "build/touchid-study/kmod/usr/lib/modules/7.3.0-1-51-ARCH/kernel/drivers/soc/apple/apple-sep.ko"
+MODULE_COPY = ROOT / "build/touchid-study/kmod/usr/lib/modules/7.3.0-1-58-ARCH/kernel/drivers/soc/apple/apple-sep.ko"
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 LOGIN = ("#%PAM-1.0\n\nauth       requisite    pam_nologin.so\nauth       include      system-local-login\n"
          "account    include      system-local-login\nsession    include      system-local-login\n"
@@ -55,11 +55,13 @@ def sha(data):
 def pins(text):
     """{name: (url, sha256, install)} from apply-touchid's PACKAGES, with $AURORA and $ALARM expanded."""
     aurora = re.search(r"^AURORA=(\S+)$", text, re.M)[1]
+    aurora_new = re.search(r"^AURORA_NEW=(\S+)$", text, re.M)[1]
     alarm = re.search(r"^ALARM=(\S+)$", text, re.M)[1]
     core = re.search(r"^ALARM_CORE=(\S+)$", text, re.M)[1]
     found = {}
     for name, url, digest, install in re.findall(r'^    "([^"|]+)\|([^"|]+)\|([0-9a-f]{64})\|([01])"$', text, re.M):
-        found[name] = (url.replace("$AURORA", aurora).replace("$ALARM_CORE", core).replace("$ALARM", alarm), digest, install)
+        url = url.replace("$AURORA_NEW", aurora_new).replace("$AURORA", aurora)
+        found[name] = (url.replace("$ALARM_CORE", core).replace("$ALARM", alarm), digest, install)
     return found
 
 
@@ -75,7 +77,7 @@ class Package(unittest.TestCase):
         make = load_make_command()
         self.assertEqual(make.pinned(self.text), self.text, "run make_command.py --pin")
         found = make.entries(self.text)
-        self.assertEqual(len(found), 9)
+        self.assertEqual(len(found), 10)
         self.assertEqual(found[0][3], "SELF")
         for target, mode, path, digest in found[1:]:
             self.assertEqual(sha((ROOT / path).read_bytes()), digest, path)
@@ -98,16 +100,17 @@ class Package(unittest.TestCase):
             digest, path = line.split(maxsplit=1)
             listed[path.removeprefix("./")] = digest
         found = pins(self.text)
-        folders = {"/testing-20261202.3/": "alarm-aurora-20261202.3", "/aarch64/extra/": "alarm-extra",
-                   "/aarch64/core/": "alarm-core"}
+        folders = {"/testing-20261202.3/": "alarm-aurora-20261202.3", "/testing-20261210.1/": "alarm-aurora-20261210.1",
+                   "/aarch64/extra/": "alarm-extra", "/aarch64/core/": "alarm-core"}
         for name, (url, digest, install) in found.items():
             folder = [f for key, f in folders.items() if key in url]
             self.assertEqual(len(folder), 1, url)
             self.assertEqual(listed[f"{folder[0]}/{name}"], digest, name)
             self.assertIn(f"{folder[0]}/{name}.sig", listed)
             self.assertTrue(url.endswith("/" + name), url)
-        self.assertEqual({n for n, p in found.items() if p[2] == "0"},
-                         {"aurora-sep-1-31-any.pkg.tar.xz", "openssl-4.1.1-1-aarch64.pkg.tar.xz"})
+        self.assertEqual({n for n, p in found.items() if p[2] == "0"}, {"openssl-4.1.1-1-aarch64.pkg.tar.xz"})
+        self.assertIn("aurora-sep-host-state-1-2-any.pkg.tar.xz", found)
+        self.assertNotIn("aurora-sep-1-31-any.pkg.tar.xz", found)  # the driver reads the factory records itself
         self.assertEqual(len(found), 6)
 
     def test_the_openssl_library_pin_is_the_packaged_file(self):
@@ -117,14 +120,6 @@ class Package(unittest.TestCase):
         with tarfile.open(package) as tar:
             data = tar.extractfile("usr/lib/libcrypto.so.4").read()
         self.assertEqual(re.search(r"^OPENSSL4_SHA256=([0-9a-f]{64})", self.text, re.M)[1], sha(data))
-
-    def test_the_calibration_tool_pin_is_the_packaged_file(self):
-        package = INPUTS / "alarm-aurora-20261202.3/aurora-sep-1-31-any.pkg.tar.xz"
-        if not package.is_file():
-            self.skipTest("the downloaded packages are not on this machine")
-        with tarfile.open(package) as tar:
-            data = tar.extractfile("usr/bin/aurora-touchid-setup").read()
-        self.assertEqual(re.search(r"^SETUP_SHA256=([0-9a-f]{64})", self.text, re.M)[1], sha(data))
 
     def test_the_driver_pin_is_the_installed_kernels(self):
         if not MODULE_COPY.is_file():
@@ -138,6 +133,10 @@ class Package(unittest.TestCase):
         for unit in (load, activate, boot):
             self.assertIn("ConditionPathExists=/etc/ilinux/touchid-on\n", unit)
         self.assertIn("ExecStart=/usr/bin/modprobe apple_sep\n", load)
+        self.assertIn("Wants=aurora-sep-host-state-repair.service\n", load)
+        self.assertIn("After=local-fs.target aurora-sep-host-state-repair.service\n", load)
+        repair = (HERE / "host-state-repair-ilinux.conf").read_text()
+        self.assertIn("ConditionPathExists=/etc/ilinux/touchid-on\nBefore=ilinux-touchid-load.service\n", repair)
         self.assertIn("WantedBy=multi-user.target\n", load)
         self.assertIn("ExecCondition=/usr/local/lib/ilinux/touchid-activate --needed\n", activate)
         rule = (HERE / "94-ilinux-touchid.rules").read_text()
@@ -164,7 +163,7 @@ class Sandbox:
         self.pkgs = self.root / "fake-packages"
         self.bin = self.root / "bin"
         for path in ("proc/device-tree/soc@200000000/spi@505108000/fingerprint@0", "dev/disk/by-partlabel",
-                     "usr/lib/modules/7.3.0-1-51-ARCH/kernel/drivers/soc/apple", "usr/lib/firmware",
+                     "usr/lib/modules/7.3.0-1-58-ARCH/kernel/drivers/soc/apple", "usr/lib/firmware",
                      "etc/ilinux", "etc/pam.d", "etc/modprobe.d", "boot/efi", "var/lib", "fake-packages", "bin"):
             (self.root / path).mkdir(parents=True, exist_ok=True)
         dt = self.root / "proc/device-tree"
@@ -172,8 +171,10 @@ class Sandbox:
         sensor = dt / "soc@200000000/spi@505108000/fingerprint@0"
         (sensor / "compatible").write_bytes(b"apple,mesa-fingerprint\0")
         (sensor / "firmware-name").write_bytes(b"apple/mesacal-j716c.bin\0apple/msrk-j716c.bin\0")
+        (dt / "chosen").mkdir()
+        (dt / "chosen/apfs-preboot-uuid").write_bytes(b"made-up volume group\0")
         self.module = b"fake apple-sep.ko"
-        (self.root / "usr/lib/modules/7.3.0-1-51-ARCH/kernel/drivers/soc/apple/apple-sep.ko").write_bytes(self.module)
+        (self.root / "usr/lib/modules/7.3.0-1-58-ARCH/kernel/drivers/soc/apple/apple-sep.ko").write_bytes(self.module)
         (self.root / "dev/disk/by-partlabel/iBootSystemContainer").write_bytes(b"iSC" * 1000)
         (self.root / "etc/ilinux/installed.json").write_text("{}\n")
         (self.root / "etc/pam.d/login").write_text(LOGIN)
@@ -181,19 +182,13 @@ class Sandbox:
         (self.root / "proc/sys/kernel/random").mkdir(parents=True, exist_ok=True)
         (self.root / "proc/sys/kernel/random/boot_id").write_text("boot-1\n")
         (self.root / "klog.txt").write_text("")
-        self.setup_tool = self.fake_setup_tool()
         self.packages = {}
         for name in ("libgusb-0.4.9-2-aarch64.pkg.tar.xz", "libfprint-aurora-1.94.100-11-aarch64.pkg.tar.xz",
-                     "fprintd-aurora-1.94.5-6-aarch64.pkg.tar.xz", "aurora-touchid-rearm-1-8-aarch64.pkg.tar.xz"):
+                     "fprintd-aurora-1.94.5-6-aarch64.pkg.tar.xz", "aurora-touchid-rearm-1-8-aarch64.pkg.tar.xz",
+                     "aurora-sep-host-state-1-2-any.pkg.tar.xz"):
             data = ("fake package " + name).encode()
             (self.pkgs / name).write_bytes(data)
             self.packages[name] = (sha(data), "1")
-        sep = self.pkgs / "aurora-sep-1-31-any.pkg.tar.xz"
-        with tarfile.open(sep, "w:xz") as tar:
-            info = tarfile.TarInfo("usr/bin/aurora-touchid-setup")
-            info.size, info.mode = len(self.setup_tool), 0o755
-            tar.addfile(info, io.BytesIO(self.setup_tool))
-        self.packages[sep.name] = (sha(sep.read_bytes()), "0")
         self.libcrypto = b"fake libcrypto.so.4"
         openssl = self.pkgs / "openssl-4.1.1-1-aarch64.pkg.tar.xz"
         with tarfile.open(openssl, "w:xz") as tar:
@@ -203,22 +198,12 @@ class Sandbox:
         self.packages[openssl.name] = (sha(openssl.read_bytes()), "0")
         self.fakes()
 
-    def fake_setup_tool(self):
-        firmware = self.root / "usr/lib/firmware/apple"
-        return (
-            "import json, sys\nfrom pathlib import Path\n"
-            f"d = Path({str(firmware)!r}); d.mkdir(parents=True, exist_ok=True)\n"
-            "for name in ('mesacal-j716c.bin', 'msrk-j716c.bin'):\n"
-            "    (d / name).write_bytes(b'sealed record')\n"
-            "print(json.dumps({'status': 'changed'}))\n"
-        ).encode()
-
     def fakes(self):
         r = self.root
         diag = r / "sys/bus/platform/drivers/apple_sep/502600000.sep/diag"
         fakes = {
             "id": "echo 0",
-            "uname": "echo 7.3.0-1-51-ARCH",
+            "uname": "echo 7.3.0-1-58-ARCH",
             "findmnt": 'case "$1$2" in -noSOURCE) echo /dev/nvme0n1p4;; -noFSTYPE) [ "$3" = / ] && echo btrfs || echo vfat;; esac',
             "sha256sum": 'shasum -a 256 "$@"',
             "curl": ('out=""; while [ $# -gt 0 ]; do [ "$1" = -o ] && { out=$2; shift; }; url=$1; shift; done; '
@@ -250,6 +235,8 @@ class Sandbox:
                          '"apple_sep 502600000.sep: xarm: op 0x05 request_len 32 reply_status 0x00 reply_len 64" '
                          '"apple_sep 502600000.sep: xarm: op 0x06 request_len 96 reply_status 0x00 reply_len 0" '
                          '"apple_sep 502600000.sep: xarm: op 0x01 request_len 900 reply_status 0x00 reply_len 0" '
+                         '"apple_sep 502600000.sep: sensor: apple/mesacal-j716c.bin is not packaged; using this Mac\'s factory calibration from its iBoot System Container, rebuilt with its seal and trust bundle" '
+                         '"apple_sep 502600000.sep: sensor: apple/msrk-j716c.bin is not packaged; using this Mac\'s factory root key from its iBoot System Container, rebuilt with its seal and trust bundle" '
                          '>> "' + str(r) + '/klog.txt"; '
                          'printf "K" | dd of="' + str(r) + '/dev/disk/by-partlabel/iBootSystemContainer" bs=1 seek=10 conv=notrunc 2>/dev/null; '
                          'exit 0'),
@@ -271,8 +258,8 @@ class Sandbox:
         lines = ["# --- pins (tests replace this block) ---", "PACKAGES=("]
         for name, (digest, install) in self.packages.items():
             lines.append(f'    "{name}|https://fake.example/{name}|{digest}|{install}"')
-        lines += [")", "INSTALLED_PACKAGES=(libgusb libfprint-aurora fprintd-aurora aurora-touchid-rearm)",
-                  f"SETUP_SHA256={sha(self.setup_tool)}", f"OPENSSL4_SHA256={sha(self.libcrypto)}", ""]
+        lines += [")", "INSTALLED_PACKAGES=(libgusb libfprint-aurora fprintd-aurora aurora-touchid-rearm aurora-sep-host-state)",
+                  f"OPENSSL4_SHA256={sha(self.libcrypto)}", ""]
         text = text[:start] + "\n".join(lines) + text[end:]
         text = re.sub(r"^MODULE_SHA256=\S+", f"MODULE_SHA256={sha(self.module)}", text, flags=re.M)
         text = text.replace('[ -b "$ISC" ]', '[ -e "$ISC" ]')
@@ -312,7 +299,7 @@ class Run(unittest.TestCase):
             for target, mode, path, digest in make.entries(SCRIPT.read_text())[1:]:
                 self.assertEqual(sha((box.root / target.lstrip("/")).read_bytes()), digest, target)
             self.assertTrue(box.exists("/usr/local/bin/ilinux-touchid"))
-            self.assertEqual((box.root / "usr/local/lib/ilinux/touchid/aurora-touchid-setup").read_bytes(), box.setup_tool)
+            self.assertFalse(box.exists("/usr/local/lib/ilinux/touchid/aurora-touchid-setup"))
             self.assertEqual((box.root / "usr/local/lib/ilinux/touchid/openssl4/libcrypto.so.4").read_bytes(), box.libcrypto)
             self.assertNotIn("openssl-4.1.1", box.read("/pacman.log"))
             self.assertEqual(box.read("/etc/modprobe.d/ilinux-touchid.conf").splitlines()[-1], "install apple_sep /bin/false")
@@ -321,9 +308,9 @@ class Run(unittest.TestCase):
             self.assertIn(COMMIT, box.read("/etc/ilinux/touchid.json"))
             pacman = box.read("/pacman.log")
             self.assertIn("-U --noconfirm --needed", pacman)
-            for name in ("libgusb-", "libfprint-aurora-", "fprintd-aurora-", "aurora-touchid-rearm-"):
+            for name in ("libgusb-", "libfprint-aurora-", "fprintd-aurora-", "aurora-touchid-rearm-", "aurora-sep-host-state-"):
                 self.assertIn(name, pacman)
-            self.assertNotIn("aurora-sep-1-31", pacman)
+            self.assertNotIn("aurora-sep-1-", pacman)
             self.assertIn("enable ilinux-touchid-load.service", box.read("/systemctl.log"))
             self.assertIn("enable aurora-touchid-rearm.socket aurora-touchid-boot.service", box.read("/systemctl.log"))
             self.assertFalse(box.exists("/modprobe.log"))
@@ -360,15 +347,31 @@ class Run(unittest.TestCase):
             (box.root / "proc/device-tree/compatible").write_bytes(b"apple,j714s\0apple,t6050\0")
             self.assertIn("not the 16-inch MacBook Pro with M5 Max", box.run("install", COMMIT).stderr)
             (box.root / "proc/device-tree/compatible").write_bytes(b"apple,j716c\0apple,t6050\0")
-            (box.root / "usr/lib/modules/7.3.0-1-51-ARCH/kernel/drivers/soc/apple/apple-sep.ko").write_bytes(b"other build")
+            module = box.root / "usr/lib/modules/7.3.0-1-58-ARCH/kernel/drivers/soc/apple/apple-sep.ko"
+            module.write_bytes(b"other build")
             self.assertIn("not the build this kit was checked with", box.run("install", COMMIT).stderr)
+            module.write_bytes(box.module)
+            preboot = box.root / "proc/device-tree/chosen/apfs-preboot-uuid"
+            preboot.unlink()
+            self.assertIn("did not pass the volume group", box.run("install", COMMIT).stderr)
+            preboot.write_bytes(b"made-up volume group\0")
+            packaged = box.root / "usr/lib/firmware/apple/mesacal-j716c.bin"
+            packaged.parent.mkdir(parents=True)
+            packaged.write_bytes(b"someone else's file")
+            self.assertIn("expects the driver to read this Mac's own factory records", box.run("install", COMMIT).stderr)
+            packaged.unlink()
+            allow = box.root / "var/lib/aurora-sep-xart-allow-once.bin"
+            allow.write_bytes(b"AXGA")
+            self.assertIn("one-time xART allowance", box.run("install", COMMIT).stderr)
+            allow.unlink()
             self.assertFalse(box.exists("/pacman.log"))
+            self.assertEqual(box.run("install", COMMIT).returncode, 0)
 
     def install(self, box):
         proc = box.run("install", COMMIT)
         self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
 
-    def test_on_asks_backs_up_calibrates_loads_and_activates(self):
+    def test_on_asks_backs_up_loads_and_activates(self):
         with tempfile.TemporaryDirectory() as base:
             box = Sandbox(base)
             self.install(box)
@@ -392,7 +395,10 @@ class Run(unittest.TestCase):
             self.assertEqual(image.read_bytes(), b"iSC" * 1000)  # the fake zstd copies
             self.assertIn("iboot-system-container.img.zst", (backups[0] / "SHA256SUMS").read_text())
             for name in ("mesacal-j716c.bin", "msrk-j716c.bin"):
-                self.assertTrue(box.exists(f"/usr/lib/firmware/apple/{name}"))
+                self.assertFalse(box.exists(f"/usr/lib/firmware/apple/{name}"))  # the driver read the factory records
+            self.assertIn("using this Mac's factory calibration from its iBoot System Container", proc.stdout)
+            self.assertIn("using this Mac's factory root key from its iBoot System Container", proc.stdout)
+            self.assertIn("sensor records this boot: this Mac's factory records used 2 time(s), refused 0", proc.stdout)
             login = box.read("/etc/pam.d/login").splitlines()
             at = login.index("auth       include      system-local-login")
             self.assertTrue(login[at + 1].startswith("# iLinux: a password at a console login re-arms Touch ID"))
@@ -400,7 +406,8 @@ class Run(unittest.TestCase):
             self.assertEqual(box.read("/run/ilinux-touchid/status"), "ready\n")
             self.assertIn("apple_sep", box.read("/modprobe.log"))
             self.assertIn("try-restart fprintd.service", box.read("/systemctl.log"))
-            logs = list((box.root / "boot/efi/ilinux-logs").iterdir())
+            logs = sorted((box.root / "boot/efi/ilinux-logs").glob("touchid-*.log"))  # beside touchid-evidence/
+            self.assertEqual(len(logs), 1)
             saved = logs[0].read_text()
             self.assertIn("OS identity <id>", saved)
             self.assertNotIn("01234567-89ab", saved)
@@ -411,7 +418,7 @@ class Run(unittest.TestCase):
             self.assertEqual(status.returncode, 0, status.stderr)
             self.assertIn("turned on: yes", status.stdout)
             self.assertIn("T6050/J714s, K116s, J716c", status.stdout)
-            self.assertIn("mesacal-j716c.bin", status.stdout)
+            self.assertIn("mesacal-j716c.bin    this Mac's factory record", status.stdout)
             again = box.run("on", tty=True)
             self.assertIn("already on", again.stdout)
 
@@ -457,16 +464,16 @@ class Run(unittest.TestCase):
             self.assertFalse(box.exists("/etc/ilinux/touchid-on"))
             self.assertEqual(box.read("/etc/modprobe.d/ilinux-touchid.conf").splitlines()[-1], "install apple_sep /bin/false")
             self.assertEqual(box.read("/etc/pam.d/login"), LOGIN)
-            self.assertFalse(box.exists("/usr/lib/firmware/apple/msrk-j716c.bin"))
             self.assertTrue(box.exists("/var/lib/aurora-sep-keybag.bin"))  # Linux's key store stays
             self.assertIn("restart first", box.run("remove").stderr)  # the fake driver is still loaded
             (box.root / "sys/module/apple_sep").rmdir()
             proc = box.run("remove")
             self.assertEqual(proc.returncode, 0, proc.stderr)
-            self.assertIn("-R --noconfirm aurora-touchid-rearm fprintd-aurora libfprint-aurora libgusb", box.read("/pacman.log"))
+            self.assertIn("-R --noconfirm aurora-sep-host-state aurora-touchid-rearm fprintd-aurora libfprint-aurora libgusb",
+                          box.read("/pacman.log"))
             for target in ("/usr/local/bin/ilinux-touchid", "/etc/systemd/system/ilinux-touchid-load.service",
-                           "/usr/local/lib/ilinux/touchid/aurora-touchid-setup", "/etc/ilinux/touchid.json",
-                           "/usr/local/lib/ilinux/touchid/openssl4"):
+                           "/etc/systemd/system/aurora-sep-host-state-repair.service.d/50-ilinux-touchid.conf",
+                           "/etc/ilinux/touchid.json", "/usr/local/lib/ilinux/touchid"):
                 self.assertFalse(box.exists(target), target)
             self.assertEqual(box.read("/etc/modprobe.d/ilinux-touchid.conf").splitlines()[-1], "install apple_sep /bin/false")
 
@@ -567,6 +574,14 @@ class Evidence(unittest.TestCase):
             self.assertIn(reason, refused.stdout)
         self.driver(xart_guard="0")
         self.assertIn("the xART guard reads 0, not 1", self.run_evidence("level").stdout)
+        self.driver(restore="refused")
+        self.assertIn("the enclave refused Linux's stored fingerprints", self.run_evidence("refused").stdout)
+        self.driver()
+        self.log("apple_sep x.sep: sensor: calibration apple/mesacal-j716c.bin is not packaged and this Mac's factory "
+                 "calibration cannot be used (no seal); Touch ID is unavailable")
+        self.assertIn("could not use this Mac's factory records", self.run_evidence("factory").stdout)
+        (self.varlib / "aurora-sep-xart-allow-once.bin").write_bytes(b"AXGA")
+        self.assertIn("a one-time xART allowance", self.run_evidence("allowance").stdout)
 
     def test_changes_without_the_driver_stop_and_another_boot_only_reports(self):
         self.run_evidence("one")
@@ -611,6 +626,7 @@ class Activate(unittest.TestCase):
             (dict(self.READY, restore="empty", matching="usable"), 0, "ready"),
             (dict(self.READY, touchid="failed"), 1, "failed"),
             (dict(self.READY, restore="unproven"), 1, "unproven"),
+            (dict(self.READY, restore="refused"), 1, "refused"),
             (dict(self.READY, matching="blocked"), 1, "blocked"),
             (dict(self.READY, sensor_attach="not-ready", touchid="not-ready"), 1, "not-ready"),
             (dict(self.READY, sensor_attach="retrying", touchid="unknown"), 1, "not-ready"),  # times out

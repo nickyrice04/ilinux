@@ -44,6 +44,40 @@ python3 -I -B virtualization/jobs/105-j716c-touchid/run-host.py j716c-touchid-vm
      adds the re-arm line;
    - the calibration tool runs under the root's Python.
 
+## December 11: v10 (kernel `7.3.0-1-58-ARCH`)
+
+The kit now targets v10's driver, which reads this Mac's Touch ID factory records itself
+(`native/boot/26b131-touchid-update.md`, section 1.5). The job changed with it:
+- **A new share, `kernel58`:** Aurora's `linux-aurora 7.3.0.aurora1-58` package
+  (`build/v10-inputs/alarm-aurora-testing-20261210.1/`, pinned in `artifacts.sha256`). Its
+  modules are unpacked beside v9's, as v10's prepare step does on the Mac. The driver pin and
+  modprobe's answers are checked against them, and the driver's strings must include the
+  factory-record path.
+- **No calibration tool:** `aurora-sep` is no longer an input.
+- **One more package:** `aurora-sep-host-state` 1-2 from testing-20261210.1, with its signature.
+  The transaction must add exactly five packages. The repair unit, with the kit's drop-in, must
+  verify, and the repair runs under the root's Python on three synthetic stores: a whole one is
+  left untouched, an empty one is left alone, and a short one is set aside and removed.
+- **The evidence check** also reads a factory-record line.
+
+**Result, December 11.** Run 8 stopped in the launcher, which still expected nine kit files. **Run 9
+passed** (`build/j716c-touchid-vm-9`, `TOUCHID_KIT_CHECKS_PASSED`):
+- six signatures valid with the pinned signers;
+- the transaction adds exactly the five packages and removes nothing; no `.pacnew` file;
+- v10's driver matches its pin, and its strings carry the factory-record path, the
+  `/chosen/apfs-preboot-uuid` lookup and the host-state store;
+- modprobe answers `install /bin/false` while off, and once on `insmod …/7.3.0-1-58-ARCH/…/apple-sep.ko
+  xart_guard=1 xarm_trace=1`, after `ecc` and `ecdh_generic`;
+- the repair unit verifies, and the three drop-ins attach (fprintd, the re-arm boot unit, the
+  repair);
+- the repair left the whole store untouched and the empty one alone, and moved the short one to
+  the quarantine;
+- the evidence tool passes both checkpoints and counts the factory-record line;
+- the system OpenSSL is still 3.6.5-1, and libfprint starts under the private OpenSSL 4 (0 readers).
+
+As before, the chroot does not apply the packages' presets; the kit does not rely on them (its
+loader pulls the repair in).
+
 ## Result, December 5
 
 Five runs (`build/j716c-touchid-vm-1` to `-5`). Runs 3 and 4 stopped on harness mistakes:

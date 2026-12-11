@@ -1,7 +1,5 @@
 a4aeeb4c7a732c1c5b1d36d2d867e7f4558fc01ef8619886aa03d4f90b952a1f  /mnt/v9root/omarchy-v9.cpio.zst
 61958de67d68a099bb73075da94b244223d811a80e65edd512403a147734236d  /mnt/gfx/aurora-alarm.asc
-bac48a971fb1ba5798613bf1a2d17bf7c178ee1a6e22d83df7c61abaf53ad3b9  /mnt/touchid/alarm-aurora-20261202.3/aurora-sep-1-31-any.pkg.tar.xz
-4bd1c0858a88768f7df0fe25efabf7f6afd92f7dcee47c61af77d1d47e5eebc6  /mnt/touchid/alarm-aurora-20261202.3/aurora-sep-1-31-any.pkg.tar.xz.sig
 45026308a6890b7e940ad10e377017a8dafc0605a9ea200b7aeddebb9e7a0c2a  /mnt/touchid/alarm-aurora-20261202.3/aurora-touchid-rearm-1-8-aarch64.pkg.tar.xz
 2e9d66b0f2c4abdabe45f62abcb57bccff65762742d8774a8027349fb51bbe41  /mnt/touchid/alarm-aurora-20261202.3/aurora-touchid-rearm-1-8-aarch64.pkg.tar.xz.sig
 ce6331be33ba0ee3da888ebaa3d95d87d1c9291fce4a765b8714187a4ac7122d  /mnt/touchid/alarm-aurora-20261202.3/fprintd-aurora-1.94.5-6-aarch64.pkg.tar.xz
@@ -12,3 +10,6 @@ a3c91348cb01fa89f5dd30ec778071df7eb21dabbd3704d99fd576ebee2fb739  /mnt/touchid/a
 1de406512f66e4f83cfb6ac832243f359ea01cddfe9f4690c8003ac59c238334  /mnt/touchid/alarm-core/openssl-4.1.1-1-aarch64.pkg.tar.xz.sig
 43cb6f36edbdfe17567550cbe30122da49a128299996656687ad1e780ef99b07  /mnt/touchid/alarm-extra/libgusb-0.4.9-2-aarch64.pkg.tar.xz
 66eba9db2b62686e53024cfa6eb6ba3213bce93d1bb0e8af7c7f8e81fc24bc37  /mnt/touchid/alarm-extra/libgusb-0.4.9-2-aarch64.pkg.tar.xz.sig
+e3032a3b4e3da5fd3c04e7428a4bc63b9f57670220cf767a3212e6316f3591d9  /mnt/kernel58/linux-aurora-7.3.0.aurora1-58-aarch64.pkg.tar.xz
+7577fd57b49c37926e31ae73a040e7e9f47909080eb108381eebc5edf3c80c99  /mnt/touchid/alarm-aurora-20261210.1/aurora-sep-host-state-1-2-any.pkg.tar.xz
+71e90651b989b8cfff8381a848b6936c1836e0f80fbbb5e6ee3284f3077cbbda  /mnt/touchid/alarm-aurora-20261210.1/aurora-sep-host-state-1-2-any.pkg.tar.xz.sig
