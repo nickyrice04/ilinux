@@ -1,5 +1,32 @@
 # Blockers
 
+### M5 — Touch ID stages A and B ran; macOS re-approved its boot policies; a round trip next, December 11
+
+- **Stage A** (Omarchy agent, logs `m5-efi-logs-20261211-161144`): the v10 kit installed its five
+  packages with Touch ID off; both sensor records resolve to this Mac's factory records; checkpoint
+  001 PASS. The speaker runbook's last steps also ran: volume keys "sound like mac at 100%", the
+  microphone at −11.9 dBFS, the add-on microphone rule removed.
+- **Stage B** (the owner ran `sudo ilinux-touchid on`; logs `m5-efi-logs-20261211-163318`): checkpoint
+  003 PASS.
+  - The driver attached and provisioned Linux's identity keybag.
+  - The enclave wrote both shared roots, and rewrote one pre-existing kind-4 record inside the
+    key-store creation window (old value saved).
+  - One session delete, of no pre-existing record.
+  - Nothing refused or failed; 3 blocks changed, all inside the gigalocker; no Linux record listed.
+  - The sensor used this Mac's factory calibration and root key.
+- **Then macOS:** the next start went to recovery, asked for an admin password, and re-signed the
+  LocalPolicy of both volume groups (macOS: `img4`, `recovery.img4`; the Lab: those and `fuos.im4m`)
+  at 16:23 EST. macOS then started normally. The owner's checkpoint-B checks all pass: Touch ID,
+  the Passwords app, the fingerprint list, and FileVault On. As far as found, nobody has reported
+  this re-approval before.
+- **Next:** one Linux start with Touch ID on and no enrolment, then macOS: does the re-approval come
+  back? The Lab's re-signed policy counts as a policy change, after which the first keybag use
+  rewrites one kind-4 record (#1190). If macOS asks every time, Touch ID isn't fit for daily use as
+  it is. The task is in `native/boot/linux-agent-next.md`.
+- **New channel:** the owner can't paste between macOS and Linux. The macOS agent puts the Linux
+  agent's next task in `native/boot/linux-agent-next.md` and pushes it; the Linux agent reads it
+  when the owner says "check your next task", and answers through its EFI-partition notes.
+
 ### M5 — Speakers on for daily use; the Touch ID kit for v10; the software roadmap, December 11
 
 Nothing new has run on the Mac since the parity sitting.

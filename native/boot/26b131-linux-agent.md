@@ -89,6 +89,11 @@ cd ~/ilinux && ~/.local/bin/claude -c
 
 To get newer instructions after the macOS agent pushes them: `git -C ~/ilinux pull`.
 
+**The owner can't copy and paste between macOS and Linux.** So the macOS agent writes the Linux
+agent's next task to [linux-agent-next.md](linux-agent-next.md) and pushes it. When the owner says
+"check your next task", pull and follow that file. The Linux agent's answers go back through its
+notes on the EFI partition (section 5).
+
 ## 4. Brief for the agent
 
 You run in Omarchy on the M5's internal SSD, the system `ilinux-ssd-install` wrote. `AGENTS.md`
@@ -114,6 +119,14 @@ applies in full. For this machine in particular:
   - `ilinux-speaker-voicing` (sudo) bind-mounts a wrapped generator for this boot only; `revert` or
     a restart undoes it.
   - Stop at any rattle, buzz, pop or smell.
+- **Touch ID** follows [26b131-touchid-update.md](26b131-touchid-update.md) and the current task in
+  [linux-agent-next.md](linux-agent-next.md).
+  - Run the kit's install line (stage A) and its read-only commands (`status`, `evidence`) on the
+    owner's go.
+  - Never run `sudo ilinux-touchid on` yourself. The owner runs it in their own terminal and types
+    the consent phrase.
+  - Enrol, verify or delete fingerprints only when the current task says so and the owner agrees.
+  - Never change `xart_guard`, never run `aurora-xart`, and never open `/dev/sep-pnon`.
 - **The device tests** after a commit are in the v10 plan, under "Device tests after the commit".
   `ilinux-sitting-check` and `ilinux-speaker-test status` only read and record. Play sound only
   after `status` shows the speaker engine loaded and granted as on v9, and at low volume.
@@ -121,7 +134,7 @@ applies in full. For this machine in particular:
   - partitioning or formatting tools, `dd`, `efibootmgr`, or anything that touches the macOS
     partitions;
   - `omarchy update` or `omarchy reinstall`, `pacman -Syu`, `yay`;
-  - the Touch ID kit;
+  - Touch ID steps that aren't in the procedure or the current task;
   - anything that unmasks the speaker units, except `ilinux-speaker-test`'s own stages, run one at a
     time on the owner's cue as the speaker runbooks list them, and `ilinux-speakers enable` on the
     owner's go.
