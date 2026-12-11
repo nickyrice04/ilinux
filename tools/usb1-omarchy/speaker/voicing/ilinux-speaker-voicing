@@ -1,0 +1,311 @@
+#!/usr/bin/python3 -IB
+# SPDX-License-Identifier: MIT
+"""iLinux's capped voicing profile on the running J716c speaker graph, for this boot only.
+
+  sudo ilinux-speaker-voicing apply A    stage A: the slider's 100 % is macOS's 35 %, with a ceiling per lane
+  sudo ilinux-speaker-voicing revert     back to speakerguardd's own voicing
+  ilinux-speaker-voicing status          what the generator, the generated graph and the live sink carry
+
+How, as on December 5: a read-only bind mount over speakerguardd's generator
+(/usr/lib/speakerguardd-v2/gen.py) with a file that is the vendor's own, byte for byte, plus a
+wrapper that passes its speaker graph through make_voicing_profile.py. speakerguardd then generates
+the capped graph itself, each time it regenerates in this boot (a supervisor restart, a seat
+change, a wake), and refreshes the session as it always does. Nothing on disk changes, and a
+restart brings the vendor's generator back.
+
+apply A first generates into a scratch folder with speakerguardd's own self-check: the result must
+carry the profile, and its protect stage must equal the live graph's, byte for byte. Only then does
+it run speakerguardd-provision activate, which writes the live graph and restarts the session.
+Any failure undoes the bind and brings the vendor's graph back.
+
+It refuses:
+- a generator or profile tool other than the pinned ones (speakerguardd v2 1.0.0alpha.2-20);
+- without an armed speaker graph to compare with (ilinux-speaker-test prepare, switchtest, arm);
+- stages B and C: they need the ladder's -12 dBFS and -6 dBFS steps first.
+
+If the profile cannot take a graph (no voicing stage, or the protect stage would change), the
+wrapper fails the generation: speakerguardd then writes no graph and the kernel keeps the speakers
+locked. Ladder steps run on the vendor's voicing: revert before `ilinux-speaker-test ladder`.
+"""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+HERE = Path(__file__).resolve().parent
+VENDOR_SHA256 = "2cc558007aeb8487f9202d989413b65b2bfc05465c04465f41b9a22e7d0ba7da"  # gen.py, speakerguardd-v2 1.0.0alpha.2-20
+PROFILE_SHA256 = "c296294e44da2208685f9a3c7a404100cf8bc486660e62bc754dd73163d7347e"  # make_voicing_profile.py
+ALLOWED = ("A",)  # B and C wait for the ladder's -12 and -6 dBFS steps
+MACHINE = "j716"
+SINK = "sgv2.voicing.j716"
+TAG = re.compile(r'ilinux\.voicing\.profile\s*=\s*"([^"]*)"')
+WRAPPER = '''
+
+# ---- iLinux (ilinux-speaker-voicing; this boot only): the capped voicing profile, stage {stage}.
+# Everything above is speakerguardd's own generator, byte for byte. This wraps its speaker graph.
+def _ilinux_capped(vendor):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("ilinux_make_voicing_profile", {profile!r})
+    mvp = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mvp)
+
+    def pipewire_conf(*args, **kwargs):
+        # A graph the profile refuses fails the generation: no graph, the speakers stay locked.
+        return mvp.profile(vendor(*args, **kwargs), {stage!r})
+    return pipewire_conf
+
+
+pipewire_conf = _ilinux_capped(pipewire_conf)
+'''
+
+
+class Stop(Exception):
+    pass
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+class System:
+    """Paths and commands; the tests replace them."""
+
+    def __init__(self):
+        self.libexec = Path("/usr/lib/speakerguardd-v2")
+        self.vendor = self.libexec / "gen.py"
+        self.profile = HERE / "make_voicing_profile.py"
+        self.run_dir = Path("/run/ilinux-voicing")
+        self.graph = Path("/run/speakerguardd-graph")
+        self.state = Path("/var/lib/speakerguardd")
+        self.mountinfo = Path("/proc/self/mountinfo")
+        self.python = "/usr/bin/python3"
+
+    def run(self, *command, timeout=180):
+        try:
+            return subprocess.run(command, capture_output=True, text=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            return subprocess.CompletedProcess(command, 124, "", f"timed out after {timeout} s")
+
+    def is_root(self):
+        return os.geteuid() == 0
+
+    def as_user(self, *command):
+        """`command` against the invoking user's PipeWire (sudo keeps who that was)."""
+        uid, name = os.environ.get("SUDO_UID"), os.environ.get("SUDO_USER")
+        if self.is_root() and uid and name:
+            return self.run("runuser", "-u", name, "--", "env", f"XDG_RUNTIME_DIR=/run/user/{uid}", *command, timeout=30)
+        return self.run(*command, timeout=30)
+
+
+def bound(system):
+    """Whether something is mounted on the vendor's generator (field 5 of mountinfo is the mount point)."""
+    try:
+        lines = system.mountinfo.read_text().splitlines()
+    except OSError:
+        return False
+    return any(len(f) > 4 and f[4] == str(system.vendor) for f in (line.split() for line in lines))
+
+
+def generated(system):
+    path = system.graph / "pipewire" / f"sgv2-{MACHINE}.conf"
+    return path.read_text() if path.exists() else None
+
+
+def graph_active(system):
+    try:
+        return "result=pass" in (system.graph / "state").read_text().split()
+    except OSError:
+        return False
+
+
+def tag(text):
+    match = TAG.search(text or "")
+    return match.group(1) if match else None
+
+
+def wrapped(vendor_text, stage, profile_path):
+    return vendor_text + WRAPPER.format(stage=stage, profile=str(profile_path))
+
+
+def load_profile_tool(path):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("ilinux_make_voicing_profile", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def same_protect(mvp, vendor_text, capped_text):
+    """The text outside the voicing module is the vendor's, byte for byte, apart from the comment
+    lines the profile puts just before its module (as VM job 106 checks it)."""
+    before, _, after = mvp.split_voicing(vendor_text)
+    capped_before, _, capped_after = mvp.split_voicing(capped_text)
+    added = capped_before[len(before):]
+    return (capped_before.startswith(before) and capped_after == after
+            and all(not line.strip() or line.strip().startswith("#") for line in added.splitlines()))
+
+
+def write(path, data, mode=0o644):
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.write_bytes(data)
+    os.chmod(temporary, mode)
+    os.replace(temporary, path)
+
+
+def unbind(system):
+    if bound(system):
+        done = system.run("umount", str(system.vendor))
+        if done.returncode or bound(system):
+            raise Stop(f"could not unmount the wrapped generator: {done.stderr.strip()}")
+
+
+def activate(system):
+    done = system.run(system.python, "-I", str(system.libexec / "speakerguardd-provision"), "activate")
+    return done.returncode == 0, (done.stderr or done.stdout).strip()[-600:]
+
+
+def clear_run(system):
+    if system.run_dir.exists():
+        shutil.rmtree(system.run_dir)
+
+
+def apply(system, stage):
+    if not system.is_root():
+        raise Stop("run it with sudo: it mounts over speakerguardd's generator")
+    if stage not in ALLOWED:
+        raise Stop(f"stage {stage} needs the ladder's louder steps first; this sitting allows stage A only")
+    if bound(system):
+        raise Stop("a profile is already applied in this boot: run `sudo ilinux-speaker-voicing revert` first")
+    vendor_bytes = system.vendor.read_bytes()
+    if digest(vendor_bytes) != VENDOR_SHA256:
+        raise Stop(f"{system.vendor} is not the generator this was built for (speakerguardd v2 1.0.0alpha.2-20)")
+    profile_bytes = system.profile.read_bytes()
+    if digest(profile_bytes) != PROFILE_SHA256:
+        raise Stop(f"{system.profile} is not the pinned make_voicing_profile.py")
+    if not graph_active(system):
+        raise Stop("no armed speaker graph to compare with: run ilinux-speaker-test prepare, switchtest and arm first")
+    vendor_graph = generated(system)
+    if vendor_graph is None or tag(vendor_graph):
+        raise Stop("the live speaker graph is missing or already carries a profile")
+    clear_run(system)
+    system.run_dir.mkdir(mode=0o755, parents=True)
+    os.chmod(system.run_dir, 0o755)
+    profile_copy = system.run_dir / "make_voicing_profile.py"
+    write(profile_copy, profile_bytes)
+    text = wrapped(vendor_bytes.decode(), stage, profile_copy)
+    try:
+        compile(text, str(system.vendor), "exec")
+    except SyntaxError as error:
+        clear_run(system)
+        raise Stop(f"the wrapped generator does not compile: {error}")
+    write(system.run_dir / "gen.py", text.encode())
+    write(system.run_dir / f"vendor-sgv2-{MACHINE}.conf", vendor_graph.encode())
+    mvp = load_profile_tool(profile_copy)
+
+    def undo(why):
+        """Unbind, regenerate the vendor's graph (unchanged ones restart nothing), then stop."""
+        try:
+            unbind(system)
+        finally:
+            restored, detail = activate(system)
+            clear_run(system)
+        raise Stop(why + ("" if restored else f"; restoring the vendor's graph also failed: {detail}"))
+
+    for command in (("mount", "--bind", str(system.run_dir / "gen.py"), str(system.vendor)),
+                    ("mount", "-o", "remount,bind,ro", str(system.vendor))):
+        done = system.run(*command)
+        if done.returncode:
+            undo(f"{' '.join(command[:2])} failed: {done.stderr.strip()}")
+    scratch = system.run_dir / "scratch"
+    done = system.run(system.python, "-I", str(system.libexec / "speakerguardd-selfcheck"), "generate",
+                      "--state", str(system.state), "--pipewire-dir", str(scratch / "pipewire"),
+                      "--wireplumber-dir", str(scratch / "wireplumber"))
+    test = scratch / "pipewire" / f"sgv2-{MACHINE}.conf"
+    if done.returncode or not test.exists():
+        undo("the wrapped generator failed in a scratch folder: " + (done.stderr or done.stdout).strip()[-600:])
+    capped = test.read_text()
+    if not (tag(capped) or "").startswith(f"stage {stage}") or not same_protect(mvp, vendor_graph, capped):
+        undo("the scratch graph is not the vendor's with the profile on its voicing alone")
+    ok, detail = activate(system)
+    if not ok:
+        undo(f"activate failed: {detail}")
+    live = generated(system)
+    if live != capped:
+        undo("the live graph is not the one the scratch generation made")
+    record = {"stage": stage, "applied": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "profile": tag(capped),
+              "vendor_graph_sha256": digest(vendor_graph.encode()), "capped_graph_sha256": digest(capped.encode())}
+    write(system.run_dir / "state.json", (json.dumps(record, indent=1) + "\n").encode())
+    print(f"Stage {stage} is on for this boot: {tag(capped)}")
+    sink = live_tag(system)
+    print(f"Live sink {SINK}: {sink or 'not loaded yet (PipeWire may still be restarting); check with status'}")
+    return record
+
+
+def live_tag(system):
+    done = system.as_user("pw-dump")
+    if done.returncode:
+        return None
+    try:
+        objects = json.loads(done.stdout or "[]")
+    except ValueError:
+        return None
+    for o in objects:
+        props = (o.get("info") or {}).get("props") or {}
+        if o.get("type") == "PipeWire:Interface:Node" and props.get("node.name") == SINK:
+            return props.get("ilinux.voicing.profile") or "vendor (no profile)"
+    return None
+
+
+def revert(system):
+    if not system.is_root():
+        raise Stop("run it with sudo")
+    unbind(system)
+    clear_run(system)
+    if graph_active(system):
+        ok, detail = activate(system)
+        if not ok:
+            raise Stop(f"the generator is the vendor's again, but activate failed: {detail}")
+        if tag(generated(system)):
+            raise Stop("the live graph still carries a profile after activate")
+    print("The vendor's voicing is back" + (" and its graph regenerated." if graph_active(system) else
+                                             " (no speaker graph is armed in this boot)."))
+
+
+def status(system):
+    print(f"generator: {'wrapped (bind mount)' if bound(system) else 'the vendor' + chr(39) + 's'}")
+    try:
+        record = json.loads((system.run_dir / "state.json").read_text())
+        print(f"applied: stage {record['stage']} at {record['applied']}")
+    except (OSError, ValueError, KeyError):
+        print("applied: nothing in this boot")
+    graph = generated(system)
+    print(f"generated graph: {'none' if graph is None else tag(graph) or 'the vendor voicing'}"
+          f"{'' if graph_active(system) else ' (no armed graph)'}")
+    print(f"live sink: {live_tag(system) or 'not loaded'}")
+
+
+def main(argv):
+    system = System()
+    try:
+        if len(argv) == 2 and argv[0] == "apply":
+            apply(system, argv[1].upper())
+        elif argv == ["revert"]:
+            revert(system)
+        elif argv == ["status"]:
+            status(system)
+        else:
+            print(__doc__.split("\n\n")[1], file=sys.stderr)
+            return 2
+    except Stop as error:
+        print(f"ilinux-speaker-voicing stopped: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

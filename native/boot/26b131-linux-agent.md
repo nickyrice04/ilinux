@@ -104,6 +104,12 @@ applies in full. For this machine in particular:
   `tools/usb1-omarchy/desktop/install-command.txt` runs as the account, without sudo, and writes
   only in the home folder (the Displays menu and the microphone graph). It restarts WirePlumber.
   `python3 -I -B ~/.local/share/ilinux/install-desktop --undo` takes it out.
+- **The speaker sitting** follows [26b131-speaker-sitting-v10.md](26b131-speaker-sitting-v10.md).
+  - Ask the owner before `ilinux-speaker-test prepare`: it downloads about 26 MB of Apple's speaker
+    tuning.
+  - `ilinux-speaker-voicing` (sudo) bind-mounts a wrapped generator for this boot only; `revert` or
+    a restart undoes it.
+  - Stop at any rattle, buzz, pop or smell.
 - **The device tests** after a commit are in the v10 plan, under "Device tests after the commit".
   `ilinux-sitting-check` and `ilinux-speaker-test status` only read and record. Play sound only
   after `status` shows the speaker engine loaded and granted as on v9, and at low volume.
@@ -112,7 +118,8 @@ applies in full. For this machine in particular:
     partitions;
   - `omarchy update` or `omarchy reinstall`, `pacman -Syu`, `yay`;
   - the Touch ID kit;
-  - anything that unmasks the speaker units.
+  - anything that unmasks the speaker units, except `ilinux-speaker-test`'s own stages, run one at a
+    time on the owner's cue as [26b131-speaker-sitting-v10.md](26b131-speaker-sitting-v10.md) lists them.
 - **One step at a time.**
   - Show the owner each command and what it will change before running it.
   - After it runs, quote the verdict line (`KEEP`, `CHECK`, `BACK` or `NOT V10`) and any FAIL rows

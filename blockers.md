@@ -1,5 +1,38 @@
 # Blockers
 
+### M5 — Speaker sitting prepared for v10, December 11
+
+Offline and VM work; nothing has run on the Mac. The runbook for the agent in Omarchy is
+`native/boot/26b131-speaker-sitting-v10.md`.
+- **The speaker path works on v10 unchanged:**
+  - kernel -58's `snd-soc-macaudio` has -51's lease and unlock interface, plus a fix that restores
+    volumes after sleep;
+  - `snd-soc-tas2764` keeps its "Amp Fault Status" controls and hwmon temperatures, and `phram` is
+    still a module;
+  - Aura b20 still publishes `/chosen/asahi,speaker-id` and the `adt` phram node;
+  - speakerguardd is unchanged, and its gate gives the J716c its own voicing stage.
+- **New: `tools/usb1-omarchy/speaker/voicing/ilinux-speaker-voicing`** (`apply A`, `revert`,
+  `status`). It applies stage A for one boot, as on December 5:
+  - a read-only bind of a wrapped copy of speakerguardd's `gen.py` (pinned `2cc55800`): the vendor's
+    file plus a wrapper through `make_voicing_profile.profile()`;
+  - a scratch generation with speakerguardd's own self-check comes first; then `provision activate`;
+  - any failure unbinds and regenerates the vendor's graph;
+  - a graph it cannot cap fails the generator, so it fails closed.
+- **Tests:** offline, 9 new and 10 profile tests. VM job 112 (`112-j716c-speaker-voicing-bind`) run 1
+  passed 14 of 14 on the real generator: stage A exactly, the protect stage and the WirePlumber file
+  unchanged, fail-closed, unbind.
+- **Microphones:** speakerguardd builds its own J716 microphone graph (`sgv2-mic-j716`, Apple's
+  processing on this Mac's tuning) once `prepare` provisions it. Its design disables the raw node
+  the desktop add-on's graph attaches to, so there is one processed source either way. The runbook
+  records which one is active.
+- **The order in the sitting:**
+  1. the desktop add-ons, Displays and microphone;
+  2. the speakers' staged unlock: prepare (26 MB from Apple, with the owner's yes), switchtest, arm,
+     quiet, kill, ladder;
+  3. stage A, then listening with `ilinux-speaker-test on`;
+  4. optionally the macOS A/B with an excerpt the owner chooses;
+  5. off and revert.
+
 ### M5 — v10 is the default; desktop add-ons for displays and microphones, December 11
 
 **The third trial (revision 3) passed, and the owner committed v10.** Details in

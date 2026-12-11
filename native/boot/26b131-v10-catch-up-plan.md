@@ -123,7 +123,7 @@ From the Omarchy agent's notes and the sitting logs (`ilinux-logs/20261211-17274
 1. **Desktop add-ons** (`tools/usb1-omarchy/desktop/`): a Displays menu (Setup > Displays: extend
    right, left, above or below, mirror, one display only, automatic) and the J716 microphone graph.
    `ilinux-sitting-check` learns v10's tree and USB.
-2. **Speakers**, next sitting: the staged unlock on the SSD install. Kernel -58 keeps -51's lease
+2. **Speakers**, next sitting ([runbook](26b131-speaker-sitting-v10.md)): the staged unlock on the SSD install. Kernel -58 keeps -51's lease
    and unlock interface, and only adds restoring volumes after sleep.
    - `prepare` fetches about 26 MB of Apple's tuning;
    - then the silent checks, the unlock and the ladder;

@@ -49,8 +49,39 @@ Options:
 - `--bass-trim-db -3` adds a woofer low-shelf cut, as an A/B probe only.
 - `--s-cap`, `--woofer-ceiling-dbfs` and `--tweeter-ceiling-dbfs` override a stage's values.
 
-How the profile reaches a running system (a boot-local override, as December 5's capped generator
-did, or replacing the generated file and restarting the graph session) belongs to the sitting plan.
+## On a running system: `ilinux-speaker-voicing`
+
+```bash
+sudo python3 -I -B ilinux-speaker-voicing apply A   # stage A, for this boot only
+sudo python3 -I -B ilinux-speaker-voicing revert    # speakerguardd's own voicing again
+python3 -I -B ilinux-speaker-voicing status
+```
+
+As on December 5, a capped generator, for one boot:
+- `apply` bind-mounts, read-only, a wrapped copy of speakerguardd's generator over
+  `/usr/lib/speakerguardd-v2/gen.py`. The copy is the vendor's own file, byte for byte, plus a
+  wrapper that passes its speaker graph through `profile()`. speakerguardd then generates the
+  capped graph itself, every time it regenerates in that boot (a supervisor restart, a seat change,
+  a wake), and refreshes the session as it always does.
+- `apply` checks before it touches the live graph:
+  - the generator and this tool are the pinned versions;
+  - a speaker graph is armed;
+  - a scratch generation with speakerguardd's own self-check carries the profile, and its protect
+    stage is the live graph's, apart from the profile's comment.
+- Only then does it run `speakerguardd-provision activate`. Any failure unbinds and regenerates the
+  vendor's graph.
+- A graph the profile refuses (no voicing stage, or a changed protect stage) fails the generator:
+  speakerguardd writes no graph, and the kernel keeps the speakers locked.
+- Stage A only: B and C wait for the ladder's −12 and −6 dBFS steps.
+
+Tests:
+- `test_speaker_voicing.py`, offline, with a fake bind mount and generator.
+- VM job 112 (`virtualization/jobs/112-j716c-speaker-voicing-bind/`): a real read-only bind over the
+  real generator in the kit's root. This Mac's graph comes out exactly as `profile(..., "A")`; the
+  WirePlumber file is unchanged; a graph with no voicing stage fails the generator; the unbind
+  brings the vendor's output back.
+
+The sitting's steps: [`native/boot/26b131-speaker-sitting-v10.md`](../../../../native/boot/26b131-speaker-sitting-v10.md).
 
 ## Tests
 
