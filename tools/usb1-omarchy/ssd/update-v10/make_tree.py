@@ -25,11 +25,15 @@ Every variant carries:
   - port 1 of the Wi-Fi's controller, with its PHY-shared bank;
   - PERST# pin 81 opened, SMC pcIO output 3 for power;
   - the reader's DART and its three power states on, with the GL9755 under the port.
+- The four external display engines disabled, as in upstream's J716s and J714s trees. Aura b20
+  enables each engine it hands over, writes its USB-C routes from the ADT and, for the HDMI engine
+  (hot-plug pin, no typec-routes), enables the ATC3 PHY and crossbar. Engines the tree enables
+  itself, the J716c's legacy pattern, Aura leaves alone: in the first v10 trial (December 11) that
+  left the HDMI engine waiting for a PHY nobody enabled, and the display driver 10 s behind the
+  desktop.
 
 VARIANT picks HDMI's display engine (ADT dp-switch-ufp-endpoint, crossbar state 2*ufp+port):
   j716s  dcpext1, state 2, as on the 16-inch M5 Pro. The USB-C engines are dcpext0, 2 and 3.
-  j714s  dcpext0, state 0, a hybrid engine as on the 14-inch M5 Pro (HDMI first, then the
-         loader's USB-C routes). The USB-C engines are dcpext1, 2 and 3.
 """
 import hashlib
 import importlib.util
@@ -67,7 +71,7 @@ KEYBOARD_PWM = SOC + "/pwm@505040000"
 # Display engines by apple,dcp-index (1-4 are dcpext0-3; the ADT's dcpextN@ addresses agree)
 ENGINES = {"dcpext0": SOC + "/dcp@2b2e00000", "dcpext1": SOC + "/dcp@392e00000",
            "dcpext2": SOC + "/dcp@302e00000", "dcpext3": SOC + "/dcp@306e00000"}
-VARIANTS = {"j716s": ("dcpext1", 2), "j714s": ("dcpext0", 0)}
+VARIANTS = {"j716s": ("dcpext1", 2)}
 STATIC_ROUTE_PROPS = ("apple,typec-dptx-phys", "apple,typec-mux-indices", "phys", "phy-names", "mux-controls",
                       "mux-control-names", "apple,dptx-die")
 PD_PORTS = (SOC + "/spmi@28a188000/usb-pd@a/connector/ports", SOC + "/spmi@28a188000/usb-pd@c/connector/ports",
@@ -101,8 +105,7 @@ POWER_STATES = {"fab6-soc": SOC + "/power-management@280900000/power-controller@
                 "apcie-sys-gp": SOC + "/power-management@280900000/power-controller@148"}
 
 RESULTS = {  # variant -> sha256 of the made tree, from the pinned source
-    "j716s": "ac7274be009d2d628251795a246895b7fbdc7a1487f50fd00986718b52fb584d",
-    "j714s": "201ad0b2ffd11439fddc7404419048d3f8de7335e346a08119e6665d4f4202cd",
+    "j716s": "4a78b99eb0efe234b84f6ee2ac2ddf2a13d522da006ecfa41c44537d762bce5d",
 }
 
 
@@ -332,6 +335,13 @@ def sd(tree):
         "cd-inverted": b"", "wp-inverted": b""})
 
 
+def engines_for_aura(tree):
+    """Every external engine disabled, for Aura b20 to enable as it hands each one over."""
+    for path in ENGINES.values():
+        require(tree.nodes[path].props.get("status", OKAY) == OKAY, "the J716c tree no longer enables " + path)
+        tree.nodes[path].props["status"] = DISABLED
+
+
 def make(fdt, data, variant):
     """(tree bytes, report) for VARIANT, from the pinned -58 J716c tree DATA."""
     require(variant in VARIANTS, "unknown variant")
@@ -342,11 +352,12 @@ def make(fdt, data, variant):
     engine, state = VARIANTS[variant]
     hdmi(tree, engine, state)
     usb_c(tree, engine)
+    engines_for_aura(tree)
     sd(tree)
     out = tree.encode()
     again = Tree(fdt, out)  # the result parses back, with every phandle unique
     require(len(again.nodes) == len(tree.nodes), "the result does not round-trip")
-    report.update({"schema": "ilinux-j716c-v10-tree-v1", "variant": variant, "hdmi_engine": engine,
+    report.update({"schema": "ilinux-j716c-v10-tree-v2", "variant": variant, "hdmi_engine": engine,
                    "hdmi_crossbar_state": state, "source_sha256": SOURCE_SHA256, "bytes": len(out),
                    "sha256": hashlib.sha256(out).hexdigest(), "native_tested": False})
     return out, report

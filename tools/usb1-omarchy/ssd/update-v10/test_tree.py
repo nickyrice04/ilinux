@@ -55,7 +55,7 @@ class Constants(unittest.TestCase):
         self.assertEqual([b[0] for b in tool.HDMI_BANKS], ["core", "reset", "fabric", "axi2af", "lioa", "common-cfg"])
         self.assertEqual(tool.AOP_RESERVED[1], [0, 14, 15, 62, 78, 1, 80, 1, 82, 3])  # J716s's, pin 14 open
         self.assertEqual(tool.AP_RESERVED[1], [0, 80, 82, 24, 108, 26, 135, 1, 140, 81])  # #2291's, pin 81 open
-        self.assertEqual(tool.VARIANTS, {"j716s": ("dcpext1", 2), "j714s": ("dcpext0", 0)})
+        self.assertEqual(tool.VARIANTS, {"j716s": ("dcpext1", 2)})
 
 
 @unittest.skipUnless(SOURCE.exists(), "the packaged -58 tree is private and not here")
@@ -143,6 +143,14 @@ class Tree(unittest.TestCase):
                 self.assertIn(ports + "/port@0", after)  # USB data stays described
             handles = {cells(p["phandle"])[0] for p in after.values() if "phandle" in p}
             self.assertTrue(all(cells(p["remote-endpoint"])[0] in handles for p in after.values() if "remote-endpoint" in p))
+
+    def test_external_engines_are_left_to_aura(self):
+        """Upstream's J716s and J714s pattern: Aura b20 enables each engine as it hands it over."""
+        for variant, (data, _) in self.made.items():
+            after = nodes(data)
+            for path in tool.ENGINES.values():
+                self.assertEqual(self.before[path].get("status", b"okay\0"), b"okay\0")
+                self.assertEqual(after[path]["status"], b"disabled\0", (variant, path))
 
     def test_sd_follows_2291(self):
         for variant, (data, _) in self.made.items():

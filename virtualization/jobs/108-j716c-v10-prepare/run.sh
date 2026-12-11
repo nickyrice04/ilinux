@@ -67,10 +67,11 @@ timeout 1500 chroot "$R" /usr/bin/env -i PATH=/usr/bin:/usr/sbin LC_ALL=C /usr/b
 cp "$R/tmp/out/summary.txt" "$R/tmp/out/runs.txt" "$O/" 2>/dev/null || true
 echo "harness exit $rc"
 
-# The root outside /tmp, /run and the mounts gains only the new kernel's folder, the record and ilinux-v10.
+# The root outside /tmp, /run and the mounts gains only the new kernel's folder, the record, ilinux-v10,
+# the masked cleanup service (its basic.target link gone) and the display guard.
 (cd "$R" && find . -xdev \( -path ./proc -o -path ./sys -o -path ./dev -o -path ./run -o -path ./tmp \) -prune \
     -o -newer "$R/tmp/stamp" -print | sort) > "$O/newer-after.txt"
-grep -v -x -E '\./usr/lib/modules|\./usr/lib/modules/7\.3\.0-1-58-ARCH(/.*)?|\./etc/ilinux|\./etc/ilinux/update-v10\.json|\./usr/local/lib/ilinux|\./usr/local/lib/ilinux/apply-v10|\./usr/local/bin|\./usr/local/bin/ilinux-v10' \
+grep -v -x -E '\./usr/lib/modules|\./usr/lib/modules/7\.3\.0-1-58-ARCH(/.*)?|\./etc/ilinux|\./etc/ilinux/update-v10\.json|\./usr/local/lib/ilinux|\./usr/local/lib/ilinux/(apply-v10|wait-for-display)|\./usr/local/bin|\./usr/local/bin/ilinux-v10|\./etc/systemd/system|\./etc/systemd/system/linux-modules-cleanup\.service|\./etc/systemd/system/basic\.target\.wants|\./etc/systemd/system/sddm\.service\.d(/ilinux-wait-for-display\.conf)?' \
     "$O/newer-after.txt" > "$O/unexpected.txt" || true
 du -sh "$R/usr/lib/modules/7.3.0-1-58-ARCH" > "$O/kernel-folder-size.txt" || true
 (cd "$E" && find . -type f -exec ls -l {} + | sed -e 's/^[^ ]* *[^ ]* *[^ ]* *[^ ]* *//' | sort -k5) > "$O/efi-files.txt" || true

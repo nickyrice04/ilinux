@@ -11,14 +11,14 @@ prepare also installs this script as ilinux-v10, so the rest needs no download:
 
   sudo ilinux-v10 check            in the trial: what came up; KEEP, CHECK or BACK
   sudo ilinux-v10 commit           in the trial: v10 becomes the default
-  sudo ilinux-v10 try VARIANT      arm another trial: j716s or j714s (--quiet: no Aura log)
+  sudo ilinux-v10 try j716s        arm another trial (--quiet: no Aura log on the panel)
   sudo ilinux-v10 revert           v9 becomes the default again
   sudo ilinux-v10 logs             back on v9 after a failed trial: its logs
   sudo ilinux-v10 status           what is installed, armed and running
 
 The trial is Aura's aura-try, which our Stage 1 (b19) has:
 - prepare leaves v9 the default and writes to the EFI partition:
-  - aurora/v10/: the kernel, both device-tree variants and an initramfs;
+  - aurora/v10/: the kernel, the device tree and an initramfs;
   - aurora/stage2-v10-VARIANT.bin (Aura's log on the panel) and -quiet.bin (without it): the b20
     Stage 2 builds macOS staged (stage-from-macos), each with a boot= line for aurora/v10/ and
     this system's own boot arguments;
@@ -32,6 +32,14 @@ The trial is Aura's aura-try, which our Stage 1 (b19) has:
 The kernel's modules are unpacked beside v9's from the pinned package, as the kit did. The package
 isn't installed: pacman would run Aurora's hooks, which rewrite the EFI partition for another boot
 chain.
+
+Revision 2, after the first trial (December 11; native/boot/26b131-v10-catch-up-plan.md):
+- the tree leaves the four external display engines disabled for Aura b20 to hand over (make_tree.py);
+- prepare refuses while v9's modules are missing, and masks linux-modules-cleanup.service, which
+  moves the module folders of kernels pacman doesn't own (ours) and deletes them at the next start;
+- prepare installs a guard: the display manager waits (at most 20 s) for the accelerated display
+  driver, so the desktop never starts on the boot framebuffer (simpledrm);
+- check reads the CPUs, the GPU, and the display device the desktop actually runs on.
 
 Logs go to the account's home and to the EFI partition (ilinux-logs/), with partition IDs, MAC
 addresses and serial numbers blanked. They are still private: summarize them, never commit them.
@@ -74,27 +82,47 @@ KERNEL = {
 }
 TOOLS = {  # fetched from this repository at COMMIT and checked, not installed: name -> (path, sha256)
     "make_tree.py": ("tools/usb1-omarchy/ssd/update-v10/make_tree.py",
-                     "82d6e1d89565a29df80607574dcd5977c237f3c80bb9fe11e25183d8099ec532"),
+                     "4ae42747a5bc4fbd549592d8c1cc70f2818d12ad426899d6f996f397be9b677b"),
     "fdt_read.py": ("virtualization/jobs/096-j716c-community-kernel/fdt_read.py",
                     "97e897fdf12de19afa26a2303b0bcc7377cc28d1078577930f275eca1b590935"),
     # Its initramfs builder: the SSD install doesn't keep the installer itself.
     "ilinux-ssd-install": ("tools/usb1-omarchy/ssd/ilinux-ssd-install",
                            "37d19ad1dccfb83dae31a0f9e7a4f1ad05b571b4cdad7e8051309b7b2547f56f"),
 }
-VARIANTS = ("j716s", "j714s")
+VARIANTS = ("j716s",)
 V10 = "aurora/v10"
+STALE = ("aurora/stage2-v10-j714s.bin", "aurora/stage2-v10-j714s-quiet.bin", "aurora/v10/t6050-j716c-j714s.dtb")
 TRIAL = "aura-try"
 RECORD = "/etc/ilinux/update-v10.json"
 INSTALLED = "/usr/local/lib/ilinux/apply-v10"
 COMMAND = "/usr/local/bin/ilinux-v10"
 WRAPPER = f"#!/bin/sh\n# Written by apply-v10 prepare.\nexec /usr/bin/python3 -I -B {INSTALLED} \"$@\"\n"
 MODULES = f"/usr/lib/modules/{RELEASE}"
+V9_MODULES = "/usr/lib/modules/7.3.0-1-51-ARCH"
+CLEANUP_UNIT = "/etc/systemd/system/linux-modules-cleanup.service"
+CLEANUP_WANTS = "/etc/systemd/system/basic.target.wants/linux-modules-cleanup.service"
+GUARD = "/usr/local/lib/ilinux/wait-for-display"
+GUARD_DROPIN = "/etc/systemd/system/sddm.service.d/ilinux-wait-for-display.conf"
+GUARD_SCRIPT = """#!/bin/bash
+# Written by apply-v10 prepare (iLinux). Before the display manager starts, wait at most 20 s for the
+# accelerated display driver (apple-drm), so the desktop never starts on the boot framebuffer
+# (simpledrm). It always lets the display manager start.
+for ((i = 0; i < 100; i++)); do
+    for link in /sys/class/drm/card*/device/driver; do
+        [ "$(basename "$(readlink "$link" 2>/dev/null)")" = apple-drm ] && exit 0
+    done
+    sleep 0.2
+done
+echo "ilinux: no accelerated display driver after 20 s; starting the desktop anyway" >&2
+exit 0
+"""
+GUARD_CONF = "# Written by apply-v10 prepare (iLinux).\n[Service]\nExecStartPre=" + GUARD + "\n"
 SOURCE_TREE = MODULES + "/dtbs/t6050-j716c.dtb"
 EFI_FREE = 128 << 20
 ROOT_FREE = 1 << 30
 LINE = re.compile(rb"\Aboot=([0-9a-f-]{36});aurora/v9/Image\.gz;aurora/v9/t6050-j716c\.dtb;aurora/v9/initramfs\.cpio\.gz\n"
                   rb"chosen\.bootargs=([ -~]+)\n\Z")
-TRIAL_NAME = re.compile(r"aurora/stage2-v10-(j716s|j714s)(-quiet)?\.bin")
+TRIAL_NAME = re.compile(r"aurora/stage2-v10-(j716s)(-quiet)?\.bin")
 BLANKS = ((re.compile(r"PARTUUID=[0-9A-Fa-f-]+"), "PARTUUID=<id>"),
           (re.compile(r"[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}"), "<id>"),
           (re.compile(r"([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}"), "<mac>"),
@@ -292,10 +320,53 @@ def arm(system, variant, quiet):
     return name
 
 
+def protect(system):
+    """Both kernels' modules kept, and the desktop started on the accelerated display: what the first
+    trial lacked. Idempotent; each step is harmless for v9 too."""
+    unit, wants = system.p(CLEANUP_UNIT), system.p(CLEANUP_WANTS)
+    if not (unit.is_symlink() and os.readlink(unit) == "/dev/null"):
+        if unit.exists() or unit.is_symlink():
+            unit.unlink()
+        unit.parent.mkdir(parents=True, exist_ok=True)
+        os.symlink("/dev/null", unit)
+    if wants.exists() or wants.is_symlink():
+        wants.unlink()
+    for path, data, mode in ((GUARD, GUARD_SCRIPT, 0o755), (GUARD_DROPIN, GUARD_CONF, 0o644)):
+        write_new(system.p(path), data.encode())
+        os.chmod(system.p(path), mode)
+    return {"cleanup_masked": True, "display_guard": GUARD_DROPIN}
+
+
+def compositor_cards(system):
+    """The DRM cards the running Hyprland has open (cardN names)."""
+    cards = set()
+    for comm in system.root.glob("proc/[0-9]*/comm"):
+        try:
+            if comm.read_text().strip() != "Hyprland":
+                continue
+            for fd in (comm.parent / "fd").iterdir():
+                target = os.readlink(fd)
+                if target.startswith("/dev/dri/card"):
+                    cards.add(os.path.basename(target))
+        except OSError:
+            continue
+    return cards
+
+
+def cpu_count(system, name):
+    count = 0
+    for part in filter(None, (system.text(f"/sys/devices/system/cpu/{name}") or "").split(",")):
+        low, _, high = part.partition("-")
+        count += int(high or low) - int(low) + 1
+    return count
+
+
 def prepare(system, commit, variant="j716s", quiet=False):
     require(re.fullmatch(r"[0-9a-f]{40}", commit), "give the full commit that holds this update")
-    require(variant in VARIANTS, "the variant is j716s or j714s")
+    require(variant in VARIANTS, "the variant is j716s")
     checks(system)
+    require(system.p(V9_MODULES + "/modules.dep").is_file(),
+            "v9's kernel modules are missing (linux-modules-cleanup moved them?): run the repair start first")
     v9 = v9_stage2(system)
     default = system.read(system.efi(STAGE2))
     require(default is not None and digest(default[:V9_STAGE2[0]]) == V9_STAGE2[1],
@@ -329,8 +400,13 @@ def prepare(system, commit, variant="j716s", quiet=False):
     stage2 = {stage2_name(v, q): stage2_for(system, v, q) for v in VARIANTS for q in (False, True)}
     for name, data in stage2.items():
         put(system.efi(name), data)
+    # The first prepare's j714s variant, built with the tree that kept the engines enabled
+    for name in STALE:
+        if system.efi(name).exists():
+            system.efi(name).unlink()
     if system.read(system.efi(STAGE2_V9)) is None:
         put(system.efi(STAGE2_V9), v9)
+    protected = protect(system)
     armed = arm(system, variant, quiet)
     tool = Path(__file__).read_bytes()
     for path, data in ((INSTALLED, tool), (COMMAND, WRAPPER.encode())):
@@ -339,6 +415,7 @@ def prepare(system, commit, variant="j716s", quiet=False):
     record = {"update": "v10", "commit": commit, "kernel": RELEASE, "kernel_files": kernel, "prepared": now(),
               "tool": digest(tool),
               "initramfs_modules": [os.path.basename(m) for m in modules], "armed": armed, "state": "armed",
+              "protected": protected,
               "files": {name: digest(data) for name, data in files.items()},
               "stage2_files": {name: digest(data) for name, data in stage2.items()}}
     write_new(system.p(RECORD), (json.dumps(record, indent=1) + "\n").encode())
@@ -404,9 +481,24 @@ def check(system):
             ("Kernel", "OK" if system.uname == RELEASE else "FAIL", system.uname)]
     if system.uname != RELEASE:
         return rows, "NOT V10: this start runs v9's kernel. prepare or try arms a v10 trial."
-    cards = [driver(card + "/device/driver") for card in glob("/sys/class/drm/card[0-9]")]
-    display = any(name and name.startswith(("apple", "dcp")) for name in cards)
-    rows.append(("Display driver", "OK" if display else "FAIL", ", ".join(name for name in cards if name) or "none"))
+    online, present = cpu_count(system, "online"), cpu_count(system, "present")
+    cpus = online > 0 and online == present
+    rows.append(("CPUs", "OK" if cpus else "FAIL", f"{online} of {present} online"))
+    # A render node exists only once a driver bound the device; the GPU's is the apple,agx one
+    renders = {os.path.basename(node): (driver(node + "/device/driver"),
+                                        b"apple,agx" in (system.read(node + "/device/of_node/compatible") or b""))
+               for node in glob("/sys/class/drm/renderD*")}
+    gpu = any(agx for _, agx in renders.values())
+    rows.append(("GPU", "OK" if gpu else "FAIL",
+                 ", ".join(f"{node} {name or 'no driver'}" for node, (name, _) in renders.items()) or "no render node"))
+    cards = {os.path.basename(card): driver(card + "/device/driver") for card in glob("/sys/class/drm/card[0-9]")}
+    display = any(name and name.startswith(("apple", "dcp")) for name in cards.values())
+    rows.append(("Display driver", "OK" if display else "FAIL",
+                 ", ".join(f"{card} {name}" for card, name in cards.items() if name) or "none"))
+    used = compositor_cards(system)
+    on_display = any((cards.get(card) or "").startswith(("apple", "dcp")) for card in used)
+    rows.append(("Desktop on", "OK" if on_display else "FAIL" if used else "INFO",
+                 ", ".join(f"{card} {cards.get(card)}" for card in sorted(used)) or "no Hyprland running"))
     connectors = [f"{os.path.basename(c).split('-', 1)[1]} {system.text(c + '/status') or '?'}"
                   for c in glob("/sys/class/drm/card[0-9]-*")]
     rows.append(("Connectors", "INFO", ", ".join(connectors) or "none"))
@@ -428,9 +520,15 @@ def check(system):
                  ", ".join(f"{d} {name or 'no driver'}" for d, name in readers) or "not on PCIe"))
     deferred = (system.text("/sys/kernel/debug/devices_deferred") or "").strip()
     rows.append(("Waiting drivers", "INFO", "; ".join(deferred.splitlines()[:6]) or "none"))
-    if not display or not usb or not wifi:
-        verdict = ("BACK: the display, USB or Wi-Fi didn't start. Hold the power button; the next start is v9."
-                   if running else "BACK: the display, USB or Wi-Fi didn't start. Run revert, then restart.")
+    rows.append(("v9's modules", "OK" if system.p(V9_MODULES + "/modules.dep").is_file() else "FAIL", V9_MODULES))
+    unit = system.p(CLEANUP_UNIT)
+    masked = unit.is_symlink() and os.readlink(unit) == "/dev/null"
+    rows.append(("Module cleanup", "OK" if masked else "FAIL", "masked" if masked else "NOT masked: it would delete v9's modules"))
+    if not (display and usb and wifi and gpu and cpus) or (used and not on_display):
+        verdict = ("BACK: the display, the desktop's display device, the GPU, the CPUs, USB or Wi-Fi isn't right. "
+                   "Hold the power button; the next start is v9." if running else
+                   "BACK: the display, the desktop's display device, the GPU, the CPUs, USB or Wi-Fi isn't right. "
+                   "Run revert, then restart.")
     elif any(state == "FAIL" for _, state, _ in rows):
         verdict = ("CHECK: the basics work; report the FAIL rows. commit keeps v10, a restart gives v9."
                    if running else "CHECK: the basics work; report the FAIL rows.")
@@ -482,7 +580,11 @@ def status(system):
     current = system.read(system.efi(STAGE2))
     size, pin = V9_STAGE2
     default = "none" if current is None else "v9" if digest(current[:size]) == pin else "v10"
+    unit = system.p(CLEANUP_UNIT)
     return {"default": default, "this_start": trial(system) or "the default Stage 2", "kernel": system.uname,
+            "cleanup_masked": unit.is_symlink() and os.readlink(unit) == "/dev/null",
+            "display_guard": system.p(GUARD_DROPIN).exists(),
+            "v9_modules": system.p(V9_MODULES + "/modules.dep").is_file(),
             "aura_try": marker.decode("utf-8", "replace").split("\n")[:2] if marker else None,
             "staged": {name: system.efi(path).exists() for name, (path, _, _) in STAGED.items()},
             "v9_copy": system.efi(STAGE2_V9).exists(), "record": record}

@@ -100,6 +100,9 @@ applies in full. For this machine in particular:
 
   Read `sudo ilinux-v10 status` before and after each. Nothing else writes to `/boot/efi`, except
   the logs these commands save.
+- **The device tests** after a commit are in the v10 plan, under "Device tests after the commit".
+  `ilinux-sitting-check` and `ilinux-speaker-test status` only read and record. Play sound only
+  after `status` shows the speaker engine loaded and granted as on v9, and at low volume.
 - **Never:**
   - partitioning or formatting tools, `dd`, `efibootmgr`, or anything that touches the macOS
     partitions;

@@ -1,6 +1,6 @@
 # v10: catching up with upstream, so HDMI, USB-C displays and the rest work
 
-December 10, 2026. Nothing has run on the Mac yet: the installer is tested offline and in the VM.
+December 10, 2026; revision 2 on December 11, after the first trial.
 
 ## Progress (December 10)
 
@@ -15,10 +15,9 @@ December 10, 2026. Nothing has run on the Mac yet: the installer is tested offli
   b20's Rust lock is byte-identical to b19's, so the build needed no new crates. Run:
   `kernel/experiments/j716c-inline-candidate/run.py <name> --v10-stage2`
   (`v10-stage2.sh`, `aura-b20-source.json`).
-- **Tree: built.** `tools/usb1-omarchy/ssd/update-v10/make_tree.py` makes both variants from the
-  pinned `-58` J716c tree, and each result is pinned:
-  - `j716s`: HDMI on dcpext1;
-  - `j714s`: HDMI on dcpext0.
+- **Tree: built.** `tools/usb1-omarchy/ssd/update-v10/make_tree.py` makes the `j716s` variant
+  (HDMI on dcpext1) from the pinned `-58` J716c tree, and the result is pinned. Revision 2
+  dropped `j714s` (HDMI on dcpext0) and leaves the external engines to Aura.
 
   Each changes 19 nodes, adds 79 (76 power channels, the SD port and reader, and one empty route
   container) and removes 27 (the fixed USB-C routes and both their ends). 9 tests
@@ -50,25 +49,47 @@ December 10, 2026. Nothing has run on the Mac yet: the installer is tested offli
 ## The first trial, December 11: what went wrong
 
 - **The trial worked as designed:** v10 started once and wasn't committed.
-- **The v10 start was sluggish and then froze.** The cause is not known yet.
-- **Every v9 start after it had no keyboard, trackpad, GPU or keyboard light.** The cause is
-  confirmed: Omarchy's `linux-modules-cleanup.service` moves the module folder of any kernel that
-  isn't running and that pacman doesn't own into `/usr/lib/modules/.old/`. Both our kernels are
-  unpacked, so the v10 start moved v9's modules away, and the next v9 start moved v10's.
-- **The fix:** a one-time repair start (`tools/usb1-omarchy/ssd/repair-modules/`) moves both back
-  and masks the service.
+- **Why the v10 start was sluggish and then froze (confirmed** from the trial's own journal and
+  Aura b20's source):
+  - Our v10 tree kept the four external display engines enabled, as upstream's J716c tree does.
+    Aura b20 hands over only engines the tree leaves **disabled**: it enables each one, writes its
+    USB-C routes from Apple's hardware table, and for the HDMI engine switches on the HDMI PHY and
+    crossbar. Engines the tree enables itself it leaves alone (its comment: they "run this boot's
+    firmware"). Upstream's J716s and J714s trees leave them disabled.
+  - So the HDMI engine waited for a PHY nobody enabled (`Failed to get dp-phy: -517`, five
+    times) until the kernel's 10 s deferred-probe timeout. The display driver waited on it and
+    came up only at 12.8 s.
+  - The desktop had already started at about 3 s, on the boot framebuffer (`simpledrm`), with no
+    GPU acceleration. That is the sluggishness and the Claude app's "Hardware acceleration
+    disabled". The kernel itself stayed alive until the power button.
+  - Not the cause: the CPUs (all 18 up, the CTXR window enforced), the GPU firmware (loaded), the
+    Claude app (one package, no dependencies, nothing else upgraded).
+- **Why every v9 start after it broke (confirmed):** Omarchy's `linux-modules-cleanup.service`
+  moves the module folder of any kernel that isn't running and that pacman doesn't own into
+  `/usr/lib/modules/.old/`, and its tmpfiles line empties `.old` at the next start. Both our
+  kernels are unpacked, so v9's modules went at the first v9 start after the trial, and v10's at
+  the next. Repair v2 (`tools/usb1-omarchy/ssd/repair-modules/`) restored v9's and masked the
+  service; the owner confirmed Omarchy works normally again.
 
-**Revision 2 must change:**
-- `prepare` masks `linux-modules-cleanup.service` and refuses to arm a trial while either kernel's
-  modules are missing.
-- `check` gains:
-  - a CPU row: all 18 online, which catches the CTXR single-CPU fault Aurora users hit on -53;
-  - a GPU row: `aurora` bound to the render node;
-  - a row confirming both kernels' modules are in place.
-
-  A start missing any of these says BACK.
-- Whatever the trial start's own journal shows. `ilinux-boot-logs 5`, run after the repair, reaches
-  it.
+**Revision 2 (built, December 11):**
+- **The tree** (`make_tree.py`) sets the four external engines to `disabled`, as upstream's J716s
+  and J714s trees do, so Aura b20 hands each one over. Only the `j716s` variant (HDMI on
+  dcpext1) remains: Aura's own source names "J716s dcpext1" as the HDMI engine, and treats an
+  engine as HDMI only when it has the hot-plug pin and no USB-C routes, which the `j714s`
+  variant's engine had.
+- **`prepare`:**
+  - refuses while v9's modules are missing;
+  - masks `linux-modules-cleanup.service` and removes its `basic.target` link;
+  - installs a display guard: the display manager waits at most 20 s for the accelerated
+    display driver (`apple-drm`), so the desktop never starts on the boot framebuffer. On v9
+    the driver is already up, so the guard returns at once;
+  - removes the first prepare's `j714s` files from the EFI partition.
+- **`check`** adds rows for the CPUs (all present ones online), the GPU (a render node on the
+  `apple,agx` device), the display device the desktop actually runs on, v9's modules and the
+  masked cleanup. A start whose desktop runs on the boot framebuffer, or that lacks the GPU or a
+  CPU, says **BACK**.
+- **Tests:** 31 offline tests (the stale prepare line excepted until it is re-pinned) and VM job
+  108 run 5, 71 checks, all pass.
 
 ## The trial, step by step
 
@@ -87,13 +108,29 @@ has it, which we checked in the b19 source:
 | --- | --- | --- |
 | 1 | Owner, macOS | `bash ~/Documents/iLinux/ilinux-publish/tools/usb1-omarchy/ssd/update-v10/stage-from-macos` (asks for the Mac password) |
 | 2 | Owner | Restart, hold the power button, choose iLinux Boot Lab: v9 starts |
-| 3 | v9 | Paste the line in `tools/usb1-omarchy/ssd/update-v10/prepare-command.txt` (pinned to `3d101f5`). It downloads the 41.5 MB kernel package and takes a few minutes |
+| 3 | v9 | Paste the line in `tools/usb1-omarchy/ssd/update-v10/prepare-command.txt` (pinned to revision 2's commit). It downloads the 41.5 MB kernel package and takes a few minutes |
 | 4 | Owner | Restart into iLinux Boot Lab: **v10 starts once**, with Aura's log on the panel |
-| 5a | v10 trial | Desktop came up: `sudo ilinux-v10 check`. **KEEP** means `sudo ilinux-v10 commit`. **CHECK** means report the FAIL rows, then decide: commit, or `try` the other variant |
+| 5a | v10 trial | Desktop came up: `sudo ilinux-v10 check`. **KEEP** means `sudo ilinux-v10 commit`. **CHECK** means report the FAIL rows, then decide whether to commit |
 | 5b | Owner | Hang or black screen: hold the power button 10 s, start again into iLinux Boot Lab (v9), then `sudo ilinux-v10 logs` |
-| 6 | v10 | HDMI: plug a display into the HDMI port, then `sudo ilinux-v10 check` again. If it stays dark, `sudo ilinux-v10 try j714s` and restart (step 4) |
-| 6b | v10 | USB-C displays: the same dock and monitor in each USB-C port in turn, about 30 s each. v9.1 gave a picture through two ports but not the left one away from MagSafe (Likely `port2`) |
+| 6 | v10 | The device tests below |
 | 7 | Owner, macOS | Any time: `bash .../stage-from-macos --logs` copies the logs to `build/` for the macOS agent |
+
+### Device tests after the commit
+
+The agent in Omarchy (or the owner) runs these; the owner plugs, unplugs and listens. `SC` is
+`sudo python3 -I -B ~/ilinux/tools/usb1-omarchy/ssd/sitting-check/ilinux-sitting-check`, which
+only reads and records.
+
+| Test | Command, and the owner's part | Pass |
+| --- | --- | --- |
+| Baseline | `SC baseline` | Every row OK |
+| Displays and ports | `SC watch --minutes 15 --label v10-ports`. Meanwhile: a monitor in the HDMI port; then the dock and monitor in each USB-C port in turn, about 30 s each; then a USB stick in each port | A picture on HDMI and on all three USB-C ports (v9.1: two of three, none on HDMI) |
+| Speakers | `ilinux-speaker-test status` first. Only if it shows the engine loaded and granted, as on v9: a short sound at low volume | Clean sound; stop at any distortion |
+| Microphone | `SC mic --seconds 10` while the owner talks | A level that follows the voice |
+| Camera | `SC camera --seconds 5` | Frames arrive (no picture is kept) |
+| Touch ID | Not in this sitting: its kit is pinned to v9's kernel, and the DFU rehearsal is still open | — |
+
+Then `sudo ilinux-v10 logs` in v10 and `stage-from-macos --logs` in macOS bring the results back.
 
 **If Linux stops starting after a commit:** in macOS, run
 `bash ~/Documents/iLinux/ilinux-publish/tools/usb1-omarchy/ssd/update-v10/stage-from-macos --fallback`.
@@ -247,8 +284,11 @@ It agrees with ours on port 1's registers, interrupt 1531, stream 1 and pcIO out
 ## 6. Open
 
 - Which physical port each `usb-c portN` is. The Dec 7 runs suggest `port3` is on the right and
-  `port1` is beside MagSafe (**Likely**). Step 6b records the mapping.
-- Which engine owns HDMI on J716c: dcpext1 is **Likely**. Variant j714s covers dcpext0.
+  `port1` is beside MagSafe (**Likely**). The "Displays and ports" test records the mapping.
+- Which engine owns HDMI on J716c: dcpext1 is **Likely**: Aura b20 names it for the J716s, the
+  other 16-inch M5. If HDMI stays dark, the trial's logs show whether Aura handed it over.
+- That Aura b20 hands over all four engines on this M5 Max as on the J716s is **Likely**. An engine
+  it can't hand over stays disabled: that port has no display, and nothing waits for it.
 - That Aura b20 starts from our b19 Stage 1 is **Likely**: b20's notes keep the b19 pairing rules.
   Only the trial shows it, and a failed trial costs a restart.
 - Whether the -58 tree changes anything our Wi-Fi, speaker or thermal pieces depend on. `check`

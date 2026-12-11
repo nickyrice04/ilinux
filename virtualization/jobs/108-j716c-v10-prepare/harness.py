@@ -118,6 +118,13 @@ def check_prepared(v9, staged, armed):
     done = subprocess.run([str(command), "status"], capture_output=True, text=True)
     ok &= note("ilinux-v10 runs and refuses a root that isn't the SSD",
                done.returncode == 1 and "the root is not the SSD" in done.stderr, done.stderr.strip()[:160])
+    unit = Path(apply.CLEANUP_UNIT)
+    ok &= note("prepare masks linux-modules-cleanup.service", unit.is_symlink() and os.readlink(unit) == "/dev/null")
+    ok &= note("prepare drops its basic.target link", not os.path.lexists(apply.CLEANUP_WANTS))
+    guard = Path(apply.GUARD)
+    ok &= note("prepare installs the display guard", os.access(guard, os.X_OK) and Path(apply.GUARD_DROPIN).is_file())
+    done = subprocess.run(["bash", "-n", str(guard)], capture_output=True, text=True)
+    ok &= note("the guard passes bash -n", done.returncode == 0, done.stderr.strip())
     leftovers = [str(p) for p in EFI.rglob("*.tmp")]
     ok &= note("no temporary files left on the EFI partition", not leftovers, " ".join(leftovers))
     return ok
@@ -130,8 +137,8 @@ def main():
     code, out, err = run("prepare", COMMIT, "--package", str(PACKAGE), "--tools", str(TOOLS))
     if note("prepare", code == 0, err.strip()):
         check_prepared(v9, staged, "aurora/stage2-v10-j716s.bin")
-    code, out, err = run("try", "j714s", "--quiet")
-    note("try j714s --quiet", code == 0 and (EFI / apply.TRIAL).read_text() == "armed\naurora/stage2-v10-j714s-quiet.bin\n")
+    code, out, err = run("try", "j716s", "--quiet")
+    note("try j716s --quiet", code == 0 and (EFI / apply.TRIAL).read_text() == "armed\naurora/stage2-v10-j716s-quiet.bin\n")
     code, out, err = run("check")
     note("check on v9's kernel", code == 0 and "NOT V10" in out, out.strip()[-120:])
     code, out, err = run("commit")

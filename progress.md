@@ -1,5 +1,39 @@
 # Progress Log
 
+### M5 — v10 revision 2: why the trial was sluggish, and the fix, December 11
+
+Offline and VM work; nothing has run on the Mac. See
+`native/boot/26b131-v10-catch-up-plan.md`, "The first trial, December 11".
+- **Repair v2 worked.** Its log says v9's 2,020 module files were restored and the cleanup service
+  is masked. The owner: "Omarchy worked normally". No device tests were run in that start.
+- **The cause of the sluggish v10 start is confirmed** from the trial's journal and Aura b20's
+  source:
+  - our v10 tree kept the four external display engines enabled, as upstream's J716c tree does;
+  - Aura b20 hands over only engines the tree leaves disabled, as upstream's J716s and J714s
+    trees do. It skips enabled ones;
+  - so nobody enabled the HDMI PHY. The HDMI engine waited 10 s (`Failed to get dp-phy: -517`),
+    and the display driver came up at 12.8 s;
+  - the desktop had started at about 3 s on the boot framebuffer (`simpledrm`), without GPU
+    acceleration.
+
+  Not the cause: the CPUs (all 18 up), the GPU firmware, the Claude app.
+- **Revision 2:**
+  - **The tree:** the external engines are disabled, `j716s` only; the `j714s` variant is dropped.
+  - **`prepare`:**
+    - refuses while v9's modules are missing;
+    - masks `linux-modules-cleanup.service`;
+    - installs a display guard, so the display manager waits at most 20 s for `apple-drm`;
+    - removes the first prepare's `j714s` files.
+  - **`check`** gains rows for the CPUs, the GPU (render node on `apple,agx`), the display device
+    the desktop runs on, v9's modules and the masked cleanup. A desktop on `simpledrm` says BACK.
+- **Tests:**
+  - 31 offline tests pass. The prepare-line test fails until the line is re-pinned to the new
+    commit;
+  - VM job 108 run 5 passes 71 checks with the final script.
+- **The device tests the owner asked for** (USB-C displays per port, HDMI, speakers, microphone,
+  camera) are now a table in the plan, run with `ilinux-sitting-check` after a commit. Touch ID
+  is not in this sitting: its kit is pinned to v9's kernel, and the DFU rehearsal is still open.
+
 ### M5 — Repair v2: the modules were already deleted; the repair now brings v9's own, December 11
 
 Offline and VM work. See `tools/usb1-omarchy/ssd/repair-modules/README.md`.

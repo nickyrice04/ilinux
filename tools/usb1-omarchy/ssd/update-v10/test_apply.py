@@ -78,7 +78,11 @@ class Sandbox(unittest.TestCase):
             (self.efi / apply.STAGED[which][0]).write_bytes(data)
         (self.root / "etc/ilinux").mkdir(parents=True)
         (self.root / "etc/ilinux/installed.json").write_text("{}")
-        (self.root / "usr/lib/modules").mkdir(parents=True)
+        (self.root / "usr/lib/modules/7.3.0-1-51-ARCH").mkdir(parents=True)
+        (self.root / "usr/lib/modules/7.3.0-1-51-ARCH/modules.dep").write_text("")
+        (self.root / "etc/systemd/system/basic.target.wants").mkdir(parents=True)
+        os.symlink("/usr/lib/systemd/system/linux-modules-cleanup.service",
+                   self.root / "etc/systemd/system/basic.target.wants/linux-modules-cleanup.service")
         self.tree = TREE.read_bytes() if TREE.exists() else b"no tree"
         self.package = package(self.tree)
         apply.KERNEL = dict(ORIGINAL["KERNEL"], bytes=len(self.package), sha256=sha(self.package))
@@ -161,8 +165,12 @@ class Pins(unittest.TestCase):
 @unittest.skipUnless(TREE.exists(), "the packaged -58 tree is private and not here")
 class Trial(Sandbox):
     def test_prepare_arms_one_trial_and_keeps_v9(self):
+        for name in apply.STALE:  # the first prepare's j714s files
+            (self.efi / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.efi / name).write_bytes(b"old")
         code, out, err = self.run_main("prepare", COMMIT)
         self.assertEqual(code, 0, err)
+        self.assertFalse(any((self.efi / name).exists() for name in apply.STALE))
         self.assertEqual((self.efi / "aurora/stage2.bin").read_bytes(), self.v9)  # v9 stays the default
         self.assertEqual((self.efi / "aurora/stage2.bin.v9").read_bytes(), self.v9)
         self.assertEqual((self.efi / "aura-try").read_text(), "armed\naurora/stage2-v10-j716s.bin\n")
@@ -187,12 +195,27 @@ class Trial(Sandbox):
         record = json.loads((self.root / "etc/ilinux/update-v10.json").read_text())
         self.assertEqual((record["state"], record["armed"], record["kernel_files"]),
                          ("armed", "aurora/stage2-v10-j716s.bin", "unpacked"))
-        code, out, err = self.run_main("try", "j714s", "--quiet")
+        unit = self.root / "etc/systemd/system/linux-modules-cleanup.service"
+        self.assertEqual(os.readlink(unit), "/dev/null")
+        self.assertFalse(os.path.lexists(self.root / "etc/systemd/system/basic.target.wants/linux-modules-cleanup.service"))
+        guard = self.root / "usr/local/lib/ilinux/wait-for-display"
+        self.assertTrue(os.access(guard, os.X_OK) and "apple-drm" in guard.read_text())
+        self.assertIn("ExecStartPre=/usr/local/lib/ilinux/wait-for-display",
+                      (self.root / "etc/systemd/system/sddm.service.d/ilinux-wait-for-display.conf").read_text())
+        self.assertEqual(record["protected"]["cleanup_masked"], True)
+        code, out, err = self.run_main("try", "j716s", "--quiet")
         self.assertEqual(code, 0, err)
-        self.assertEqual((self.efi / "aura-try").read_text(), "armed\naurora/stage2-v10-j714s-quiet.bin\n")
+        self.assertEqual((self.efi / "aura-try").read_text(), "armed\naurora/stage2-v10-j716s-quiet.bin\n")
         code, out, err = self.run_main("prepare", COMMIT)  # again: the kernel is kept
         self.assertEqual(code, 0, err)
         self.assertEqual(json.loads((self.root / "etc/ilinux/update-v10.json").read_text())["kernel_files"], "kept")
+
+    def test_prepare_wants_v9_modules(self):
+        (self.root / "usr/lib/modules/7.3.0-1-51-ARCH/modules.dep").unlink()
+        code, _, err = self.run_main("prepare", COMMIT)
+        self.assertEqual(code, 1)
+        self.assertIn("run the repair start first", err)
+        self.assertFalse((self.efi / "aura-try").exists())
 
     def test_commit_only_in_the_trial_then_revert(self):
         self.assertEqual(self.run_main("prepare", COMMIT)[0], 0)
@@ -279,17 +302,32 @@ class Trial(Sandbox):
 
 
 class Check(Sandbox):
-    def fake_boot(self, display=True, hdmi=True, sd=True):
+    def fake_boot(self, display=True, hdmi=True, sd=True, desktop="card2", online="0-17", gpu=True):
         r = self.root
-        (r / "sys/class/drm/card0/device").mkdir(parents=True)
+        for card, name in (("card0", "simple-framebuffer"), ("card2", "apple-drm" if display else None)):
+            (r / f"sys/class/drm/{card}/device").mkdir(parents=True)
+            if name:
+                os.symlink(f"../../bus/platform/drivers/{name}", r / f"sys/class/drm/{card}/device/driver")
         if display:
-            os.symlink("../../bus/platform/drivers/apple-drm", r / "sys/class/drm/card0/device/driver")
-            (r / "sys/class/drm/card0-eDP-1").mkdir(parents=True)
-            (r / "sys/class/drm/card0-eDP-1/status").write_text("connected\n")
+            (r / "sys/class/drm/card2-eDP-1").mkdir(parents=True)
+            (r / "sys/class/drm/card2-eDP-1/status").write_text("connected\n")
+        if gpu:
+            (r / "sys/class/drm/renderD128/device/of_node").mkdir(parents=True)
+            (r / "sys/class/drm/renderD128/device/of_node/compatible").write_bytes(b"apple,agx-t6050\0apple,agx-g17c\0")
+            os.symlink("../../bus/platform/drivers/aurora", r / "sys/class/drm/renderD128/device/driver")
+        (r / "sys/devices/system/cpu").mkdir(parents=True)
+        (r / "sys/devices/system/cpu/online").write_text(online + "\n")
+        (r / "sys/devices/system/cpu/present").write_text("0-17\n")
+        (r / "proc/4242/fd").mkdir(parents=True)
+        (r / "proc/4242/comm").write_text("Hyprland\n")
+        os.symlink(f"/dev/dri/{desktop}", r / "proc/4242/fd/12")
+        unit = r / "etc/systemd/system/linux-modules-cleanup.service"
+        if not unit.is_symlink():
+            os.symlink("/dev/null", unit)
         (r / "sys/bus/usb/devices/usb1").mkdir(parents=True)
         (r / "sys/class/net/wlan0/wireless").mkdir(parents=True)
         if hdmi:
-            (r / "sys/class/drm/card0-HDMI-A-1").mkdir(parents=True)
+            (r / "sys/class/drm/card2-HDMI-A-1").mkdir(parents=True)
             (r / "sys/bus/platform/devices/38b000000.phy").mkdir(parents=True)
             os.symlink("../../drivers/apple-t6050-dp-phy", r / "sys/bus/platform/devices/38b000000.phy/driver")
         (r / "proc/device-tree/soc@200000000/dcp@2b2e00000/typec-routes/route@0").mkdir(parents=True)
@@ -308,6 +346,23 @@ class Check(Sandbox):
         logs = list((self.efi / "ilinux-logs").glob("*-v10"))
         self.assertEqual(len(logs), 1)
         self.assertEqual(sorted(p.name for p in logs[0].iterdir()), ["kernel.log", "report.txt", "state.txt", "warnings.log"])
+
+    def test_a_desktop_on_the_boot_framebuffer_says_back(self):
+        self.fake_boot(desktop="card0")
+        rows, verdict = apply.check(self.system(apply.RELEASE))
+        self.assertTrue(verdict.startswith("BACK"), rows)
+        self.assertIn(("Desktop on", "FAIL", "card0 simple-framebuffer"), rows)
+
+    def test_one_cpu_says_back(self):
+        self.fake_boot(online="0")
+        rows, verdict = apply.check(self.system(apply.RELEASE))
+        self.assertTrue(verdict.startswith("BACK"))
+        self.assertIn(("CPUs", "FAIL", "1 of 18 online"), rows)
+
+    def test_no_gpu_says_back(self):
+        self.fake_boot(gpu=False)
+        rows, verdict = apply.check(self.system(apply.RELEASE))
+        self.assertTrue(verdict.startswith("BACK"))
 
     def test_no_display_says_back(self):
         self.fake_boot(display=False)
