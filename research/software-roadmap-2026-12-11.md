@@ -40,8 +40,10 @@ Smaller hardware leftovers:
 - the AVD video-decoder firmware (missing, so video decodes on the CPU; aurora-silicon/avd-fw is
   MIT-licensed);
 - the ambient-light calibration (auto-brightness; per-Mac data read from macOS);
-- not tested under v10 yet: sleep with the lid closed (`mem_sleep` offers `s2idle` and `deep`), the
-  headphone jack, Bluetooth devices, SD cards and Thunderbolt devices;
+- sleep and the lid, which our overlay keeps off until the staged plan
+  (`native/power/j716c-suspend-plan.md`) is done; v10's kernel offers `s2idle` and `deep`;
+- not tested under v10 yet: wired headphones (passed on v9, December 3), Bluetooth devices, SD cards
+  and Thunderbolt devices;
 - the staged speaker tool's re-arm after `off`;
 - the boot splash, and the Eyelinux name.
 

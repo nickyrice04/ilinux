@@ -41,7 +41,10 @@
     USB, Wi-Fi, Ethernet, camera, speakers, microphone, Touch ID;
   - doesn't work: hardware video decode (AVD firmware missing) and the light sensor (calibration
     missing);
-  - never tested: sleep, the headphone jack, Bluetooth devices, SD cards, Thunderbolt devices.
+  - off on purpose: sleep and the lid (our overlay turns every sleep action off until the staged
+    plan in `native/power/j716c-suspend-plan.md` is done; its read-only check ran on December 7);
+  - wired headphones passed on December 3 (v9), not yet rechecked on v10;
+  - never tested: Bluetooth devices, SD cards, Thunderbolt devices.
 - **New channel:** the owner can't paste between macOS and Linux. The macOS agent puts the Linux
   agent's next task in `native/boot/linux-agent-next.md` and pushes it; the Linux agent reads it
   when the owner says "check your next task", and answers through its EFI-partition notes.
