@@ -1,0 +1,94 @@
+#!/bin/bash
+# SPDX-License-Identifier: MIT
+# ilinux-boot-logs: what the last few starts of the system installed on the SSD did, saved for the
+# macOS agent. Read-only apart from its own two folders: ~/ilinux-boot-logs-<UTC>/ in the desktop
+# account's home and ilinux-logs/<UTC>-boots/ on the EFI partition, which macOS copies with
+# tools/usb1-omarchy/ssd/update-v10/stage-from-macos --logs.
+#
+#   sudo bash ilinux-boot-logs [STARTS]    STARTS 1-9, default 3: this start and the two before it
+#
+# Per start: the kernel log, the warnings, the whole journal (compressed) and the timing line.
+# Once: the package list and the end of pacman's log (what changed, and when), the GPU and display
+# drivers, what is using the CPU now, the hardware report, and the Claude app's graphics lines.
+# Partition and boot IDs, MAC addresses, serial numbers, e-mail addresses and network names are
+# blanked. The logs are still private: summarize them, never commit them.
+set -uo pipefail
+export LC_ALL=C
+ACCOUNT=omarchy
+EFI=/boot/efi
+STARTS=${1:-3}
+[ "$(id -u)" = 0 ] || { echo "Run it with sudo." >&2; exit 1; }
+[[ "$STARTS" =~ ^[1-9]$ ]] || { echo "STARTS is a number from 1 to 9." >&2; exit 1; }
+home=$(getent passwd "$ACCOUNT" | cut -d: -f6)
+[ -d "$home" ] || { echo "The account $ACCOUNT has no home folder." >&2; exit 1; }
+stamp=$(date -u +%Y%m%d-%H%M%S)
+out="$home/ilinux-boot-logs-$stamp"
+mkdir -p "$out"
+
+blank() {
+    sed -E -e 's/PARTUUID=[0-9A-Fa-f-]+/PARTUUID=<id>/g' \
+        -e 's/[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}/<id>/g' \
+        -e 's/(^|[^0-9a-f])[0-9a-f]{32}([^0-9a-f]|$)/\1<id32>\2/g' \
+        -e 's/(^|[^0-9a-f])[0-9a-f]{32}([^0-9a-f]|$)/\1<id32>\2/g' \
+        -e 's/([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}/<mac>/g' \
+        -e 's/(SerialNumber|[Ss]erial [Nn]umber|serial-number)[:=]? *[^ ,;]+/\1 <serial>/g' \
+        -e 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/<email>/g' \
+        -e "s/(wireless network|[Ss][Ss][Ii][Dd])([ =:]+)[\"'][^\"']*[\"']/\1\2<ssid>/g"
+}
+run() {  # run FILE COMMAND...: the command's output, blanked, into FILE; never stops the script
+    local file=$1
+    shift
+    { timeout 120 "$@" 2>&1 || echo "(exit $?: $*)"; } | blank > "$out/$file"
+}
+have() { command -v "$1" >/dev/null 2>&1; }
+
+{
+    echo "ilinux-boot-logs $stamp UTC, this start runs $(uname -r)"
+    echo "== starts known to the journal (newest last)"
+    journalctl --list-boots --no-pager 2>&1 | tail -n 12
+} | blank > "$out/summary.txt"
+for ((i = 0; i < STARTS; i++)); do
+    b=$((-i))
+    run "start$i-kernel.log" journalctl -b "$b" -k -o short-monotonic --no-pager
+    run "start$i-warnings.log" journalctl -b "$b" -p warning -o short-monotonic --no-pager
+    { timeout 300 journalctl -b "$b" -o short-monotonic --no-pager 2>&1 || true; } | blank | gzip -9 > "$out/start$i-journal.log.gz"
+    {
+        echo "== start $i (journal -b $b)"
+        grep -m1 -o 'Linux version [^ ]*' "$out/start$i-kernel.log" || echo "no kernel log"
+        gzip -dc "$out/start$i-journal.log.gz" | grep -m1 -E 'systemd\[1\]: Startup finished in' ||
+            echo "the system never logged 'Startup finished' (it didn't reach its targets)"
+        echo "kernel lines $(wc -l < "$out/start$i-kernel.log"), warnings $(wc -l < "$out/start$i-warnings.log")"
+        echo "GPU or display trouble: $(grep -c -i -E 'aurora|asahi|agx|gpu|drm|dcp' "$out/start$i-warnings.log") warning lines"
+        gzip -dc "$out/start$i-journal.log.gz" | tail -n 1 | cut -c1-200 | sed 's/^/last line: /'
+    } >> "$out/summary.txt"
+done
+run timing.txt sh -c 'systemd-analyze; systemd-analyze blame --no-pager | head -n 40; systemd-analyze critical-chain --no-pager'
+run packages.txt pacman -Q
+run pacman-log.txt tail -n 600 /var/log/pacman.log
+run gpu.txt sh -c '
+    ls -l /dev/dri
+    for c in /sys/class/drm/card* /sys/class/drm/renderD*; do
+        [ -e "$c" ] || continue
+        echo "$c driver $(basename "$(readlink "$c/device/driver" 2>/dev/null)" 2>/dev/null)"
+    done
+    for c in /sys/class/drm/card*-*; do [ -e "$c/status" ] && echo "$c $(cat "$c/status")"; done
+    lsmod | grep -i -E "^(aurora|asahi|apple|appledrm|drm)" || true
+    if command -v eglinfo >/dev/null; then timeout 30 eglinfo -B 2>&1 | head -n 60; else echo "no eglinfo"; fi
+    if command -v vulkaninfo >/dev/null; then timeout 30 vulkaninfo --summary 2>&1 | head -n 60; else echo "no vulkaninfo"; fi'
+run load.txt sh -c 'uptime; free -h; ps -eo pid,comm,%cpu,%mem,etime --sort=-%cpu | head -n 30;
+    for f in /sys/devices/system/cpu/cpu*/cpufreq/scaling_cur_freq; do cat "$f"; done 2>/dev/null | sort -n | uniq -c'
+if [ -x /usr/local/bin/ilinux-hw-report ]; then
+    { HOME="$out" timeout 120 /usr/local/bin/ilinux-hw-report 2>&1 || true; } | blank > "$out/hw-report.txt"
+fi
+if [ -d "$home/.config/Claude/logs" ]; then
+    grep -h -i -E 'gpu|graphic|accelerat|crash|egl|gl_|vulkan|ozone|wayland' "$home"/.config/Claude/logs/*.log 2>/dev/null |
+        tail -n 300 | blank > "$out/claude-app-graphics.txt"
+fi
+chown -R "$ACCOUNT": "$out"
+target="$EFI/ilinux-logs/$stamp-boots"
+if [ "$(findmnt -no FSTYPE "$EFI" 2>/dev/null)" = vfat ]; then
+    mkdir -p "$target" && cp "$out"/* "$target"/ && sync && echo "Saved to the EFI partition: ilinux-logs/$stamp-boots"
+else
+    echo "The EFI partition is not mounted at $EFI: the logs are only in $out" >&2
+fi
+echo "Also in $out. In macOS, stage-from-macos --logs copies them for the macOS agent."

@@ -1,5 +1,44 @@
 # Blockers
 
+### M5 — First v10 trial: a sluggish start that crashed, then a slow v9 start; logs collector, December 11
+
+- **The owner's account.**
+  - The macOS staging line had not taken the first time. A read-only check said MISSING, and a
+    re-run staged both builds.
+  - In v9, the agent in the Claude app ran the prepare line, which worked: one trial armed, v9 the
+    default.
+  - The v10 trial start was "very slow and sluggish". The Claude app reported "Hardware acceleration
+    disabled … repeated graphics problems", and the system then seemed to crash.
+  - The next start was "incredibly slow". The owner went back to macOS.
+- **The EFI partition, read from macOS** (`stage-from-macos --logs` now prints it):
+  - the default start is v9, so v10 was not committed;
+  - the trial marker is spent, so v10 ran exactly once;
+  - v9's copy is kept.
+
+  The slow second start was therefore v9.
+- **No logs of either start reached the EFI partition.** `check` never ran in v10, and the agent's
+  notes end before the restart.
+- **Likely: no GPU acceleration in the v10 start.** Possible causes:
+  - v10 kept v9's Mesa (Dec 2) beside kernel -58, which Aurora released with the Dec 9 Mesa. The
+    GPU interface header changed only by additions between the two kernels, but it dropped a G17
+    note on the first `0x74000` bytes of a GPU address space;
+  - Aura b20's GPU bring-up.
+
+  The slow v9 start isn't explained yet: something in the root may have changed, for example
+  through the Claude app install.
+- **`ilinux-v10 check` has no GPU row**, so it could have said KEEP on an unaccelerated desktop. The
+  next v10 revision adds one.
+- **New:** `tools/usb1-omarchy/ssd/diag/ilinux-boot-logs`, a read-only collector. For the last
+  three starts it saves:
+  - the kernel log, the warnings, the whole journal and the timing;
+  - once: the packages, pacman's log, the GPU and display drivers, the load, the hardware report,
+    and the Claude app's graphics lines.
+
+  It blanks IDs, addresses and network names and copies everything to the EFI partition. VM job
+  109 tests it.
+- **Owner's wish, for later:** the Claude app replaces the terminal app as the main way to work in
+  Omarchy.
+
 ### M5 — v10 catch-up ready as a one-time trial, and a Claude Code agent in Omarchy, December 10
 
 Offline and VM work; nothing ran on the Mac. See `native/boot/26b131-v10-catch-up-plan.md` and

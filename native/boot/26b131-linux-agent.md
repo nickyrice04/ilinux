@@ -135,3 +135,20 @@ applies in full. For this machine in particular:
 - **In macOS, the owner runs**
   `bash ~/Documents/iLinux/ilinux-publish/tools/usb1-omarchy/ssd/update-v10/stage-from-macos --logs`.
   It copies everything into the checkout's private `build/` folder for the macOS agent.
+
+## 6. Collecting logs after a bad start
+
+When a start was slow, crashed or misbehaved, run this after restarting into v9 (the default). It
+saves the last three starts' logs and the system's state to the EFI partition:
+
+```bash
+( [ -d ~/ilinux/.git ] && git -C ~/ilinux pull --ff-only || git clone --depth 1 https://github.com/nickyrice04/ilinux.git ~/ilinux ) && sudo bash ~/ilinux/tools/usb1-omarchy/ssd/diag/ilinux-boot-logs
+```
+
+It reads only, and writes only its two folders, `~/ilinux-boot-logs-<UTC>/` and
+`ilinux-logs/<UTC>-boots/` on the EFI partition. In macOS,
+`bash ~/Documents/iLinux/ilinux-publish/tools/usb1-omarchy/ssd/update-v10/stage-from-macos --logs`
+copies them for the macOS agent.
+
+If the desktop is too slow to use, switch to a text console with Ctrl + Option + F2 (add Fn if the
+top row acts as media keys). Log in as `omarchy` and run the line there.

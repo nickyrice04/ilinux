@@ -48,6 +48,24 @@ else
 fi
 trap 'sync; sudo diskutil unmount "$d" >/dev/null || true; rmdir "$m" 2>/dev/null || true' EXIT
 if [ "$mode" = logs ]; then
+    # What the next start will be, read-only: the default Stage 2 and the trial marker.
+    s2="$m/aurora/stage2.bin"
+    state="neither v9 nor a v10 file (unknown)"
+    if [ "$(head -c "$V9_BYTES" "$s2" | shasum -a 256 | cut -d' ' -f1)" = "$V9_SHA256" ]; then
+        state="v9"
+    else
+        for f in "$m"/aurora/stage2-v10-*.bin; do
+            if [ -f "$f" ] && cmp -s "$s2" "$f"; then state="v10 (${f##*/}, committed)"; fi
+        done
+    fi
+    echo "Default start: $state"
+    if [ -f "$m/aura-try" ]; then
+        echo "Trial marker: $(head -c 200 "$m/aura-try" | tr '\n' ' ')"
+    else
+        echo "Trial marker: none"
+    fi
+    if [ -f "$m/aurora/stage2.bin.v9" ]; then echo "v9's copy: kept"; else echo "v9's copy: missing"; fi
+    echo "Logs saved there: $(ls "$m/ilinux-logs" 2>/dev/null | tail -8 | tr '\n' ' ' || true)"
     [ -d "$m/ilinux-logs" ] || stop "The EFI partition has no ilinux-logs folder."
     o="$REPO/build/m5-efi-logs-$(date +%Y%m%d-%H%M%S)"
     mkdir -p -m 700 "$o"
