@@ -1,5 +1,43 @@
 # AGENTS.md — Operating Instructions for Agents in This Workspace
 
+### M5 — Speakers to macOS parity, and daily use: tools and runbook, December 11
+
+Offline and VM work; nothing new has run on the Mac. The runbook is
+`native/boot/26b131-speaker-parity-sitting.md`.
+- **The speaker sitting (Omarchy agent's notes, logs `m5-efi-logs-20261211-141720`):**
+  - the add-ons installed, and the Displays menu worked. The owner suggests merging it with
+    Omarchy's "Monitors";
+  - prepare, switchtest, arm, quiet and kill passed;
+  - the ladder passed to −12 dBFS, but the owner muted the −12 step;
+  - stage A played music at 30 % and 100 % with no rattle;
+  - speakerguardd's own microphone (`sgv2.mic.j716`) took over after prepare and works: peaks −37
+    and −9 dBFS;
+  - the add-on's microphone graph recorded nothing ("2 of 2 PipeWire links failed to activate");
+  - a second unlock after `off` and `revert` in the same boot failed (the sink did not return).
+- **The scale:** speakerguardd's voicing sink takes the desktop's volume as macOS's scalar (cubic
+  `capture.volumes`, `max = 1.0`): Linux 50 % is macOS 50 %. But Omarchy's volume keys and audio
+  panel resolve a DSP sink down to the sink it feeds (`omarchy-audio-output-sink`), which with
+  speakerguardd is the protect stage's input. So the keys would attenuate after the voicing.
+- **New:**
+  - `tools/usb1-omarchy/speaker/parity/`: `parity_signals.py` (shared, deterministic),
+    `render_apple.py` (Apple's chain on macOS: done, private), `ilinux-speaker-parity` (the real
+    plugin on the Mac, in an isolated PipeWire with a device-less WirePlumber) and
+    `compare_parity.py` (third-octave bands and peaks, ±0.5 dB);
+  - `tools/usb1-omarchy/speaker/ilinux-speakers` (`enable`, `disable`, `status`): daily use. It
+    requires a log of `ladder --full` passing, provisioning, and no capped profile. It unmasks the
+    ten units, enables the five boot units, and installs a `/usr/local/bin/omarchy-audio-output-sink`
+    wrapper that stops at the voicing sink.
+- **Tests:** offline, parity 5 (numpy) and speakers 7 (45 in the speaker folder); VM job 113 run 2
+  passed 13 of 13 (every lane exact); VM job 114 run 3 passed 11 of 11 with the real systemctl on
+  the kit root's units.
+- **The sitting:** a fresh boot; prepare, switchtest, arm; the parity render; quiet, kill;
+  `ladder --full` unmuted; music at 30–100 %; off; `enable` on the owner's go; restart; unity on
+  the protect input, keys checked; the microphone; remove the add-on's microphone rule.
+- **Still open:**
+  - the add-on microphone's link failure, moot once speakerguardd's microphone runs at boot;
+  - merging Displays with Monitors;
+  - Touch ID: the DFU rehearsal, and the kit reworked for -58.
+
 ### M5 — Speaker sitting prepared for v10, December 11
 
 Offline and VM work; nothing has run on the Mac. The runbook for the agent in Omarchy is

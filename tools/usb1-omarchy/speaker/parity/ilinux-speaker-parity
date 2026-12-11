@@ -1,0 +1,300 @@
+#!/usr/bin/python3 -IB
+# SPDX-License-Identifier: MIT
+"""Render the speaker parity cases through speakerguardd's voicing plugin, silently, on the J716c.
+
+  ilinux-speaker-parity render [--graph FILE]    after `ilinux-speaker-test prepare` (no sudo)
+
+What it does: takes speakerguardd's voicing module from the generated speaker graph
+(/run/speakerguardd-graph/pipewire/sgv2-j716.conf: the vendor's, uncapped) and runs it in a PipeWire
+instance of its own, with a WirePlumber of its own that has every device monitor off: their own
+runtime, configuration and state folders and their own D-Bus, so nothing reaches a sound device or
+the desktop's saved volumes. Its output goes to a six-channel null sink. For each case (parity_signals.py: pink
+noise at two levels, five volumes) it sets the module's volume as the desktop does (the sink's
+cubic volume) and plays the case, records the six lanes, and writes
+~/ilinux-speaker-parity-<date>/<case>.wav with manifest.json. On macOS, compare_parity.py
+compares them with Apple's chain (render_apple.py).
+
+--graph FILE takes the voicing module from a file instead (the VM test's stand-in).
+"""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / "voicing"))
+import parity_signals as ps  # noqa: E402
+import make_voicing_profile as mvp  # noqa: E402
+
+GENERATED = Path("/run/speakerguardd-graph/pipewire/sgv2-j716.conf")
+SINK = "ilinux.parity.lanes"
+VOICING = "ilinux.parity.voicing"
+QUANTUM = 512
+
+CONTEXT = """context.properties = {
+    default.clock.rate = 48000
+    default.clock.allowed-rates = [ 48000 ]
+    default.clock.quantum = @Q@
+    default.clock.min-quantum = @Q@
+    default.clock.max-quantum = @Q@
+    core.daemon = true
+    core.name = pipewire-0
+    support.dbus = false
+    mem.allow-mlock = false
+    log.level = 2
+    context.data-loops = [
+        { loop.rt-prio = -1 loop.class = data.rt thread.name = data-loop.0 }
+        { loop.rt-prio = -1 loop.class = sgv2.speakers thread.name = sgv2-speakers }
+    ]
+}
+context.spa-libs = {
+    audio.convert.* = audioconvert/libspa-audioconvert
+    support.*       = support/libspa-support
+}
+context.modules = [
+    { name = libpipewire-module-protocol-native }
+    { name = libpipewire-module-access }
+    { name = libpipewire-module-metadata }
+    { name = libpipewire-module-client-node }
+    { name = libpipewire-module-adapter }
+    { name = libpipewire-module-link-factory }
+@MODULE@
+]
+context.objects = [
+    { factory = adapter
+        args = {
+            factory.name = support.null-audio-sink
+            node.name = "@SINK@"
+            media.class = "Audio/Sink"
+            audio.rate = 48000
+            audio.channels = 6
+            audio.position = [ AUX0 AUX1 AUX2 AUX3 AUX4 AUX5 ]
+            node.driver = true
+            priority.driver = 1000
+            monitor.channel-volumes = false
+            node.loop.name = "sgv2-speakers"
+        }
+    }
+]
+"""
+
+
+class Stop(Exception):
+    pass
+
+
+def isolate(module):
+    """The vendor's voicing module, renamed for this instance and aimed at its null sink."""
+    names = re.findall(r'node\.name\s*=\s*"([^"]+)"', module)
+    if len(names) != 2:
+        raise Stop(f"expected the voicing module's two node names, found {names}")
+    module = module.replace(f'"{names[0]}"', f'"{VOICING}"', 1).replace(f'"{names[1]}"', f'"{VOICING}.out"', 1)
+    module, count = re.subn(r'target\.object\s*=\s*"[^"]*"', f'target.object = "{SINK}"', module)
+    if count != 1:
+        raise Stop("expected one target.object in the voicing module")
+    return module
+
+
+NO_DEVICES = """# ilinux-speaker-parity: this WirePlumber links and configures ports only; it opens no device.
+wireplumber.profiles = {
+    main = {
+        monitor.alsa = disabled
+        monitor.alsa-midi = disabled
+        monitor.bluez = disabled
+        monitor.bluez-midi = disabled
+        monitor.v4l2 = disabled
+        monitor.libcamera = disabled
+    }
+}
+"""
+
+
+class PipeWire:
+    def __init__(self, module, folder):
+        self.dir = Path(tempfile.mkdtemp(prefix="ilinux-parity-"))
+        conf = CONTEXT.replace("@Q@", str(QUANTUM)).replace("@MODULE@", module).replace("@SINK@", SINK)
+        (self.dir / "pipewire.conf").write_text(conf)
+        wp_conf = self.dir / "config/wireplumber/wireplumber.conf.d"
+        wp_conf.mkdir(parents=True)
+        (wp_conf / "99-ilinux-parity-no-devices.conf").write_text(NO_DEVICES)
+        (self.dir / "state").mkdir()
+        self.env = {k: v for k, v in os.environ.items()
+                    if not k.startswith(("PIPEWIRE", "PULSE", "WIREPLUMBER", "DBUS_SESSION", "XDG_"))}
+        self.env.update(XDG_RUNTIME_DIR=str(self.dir), PIPEWIRE_RUNTIME_DIR=str(self.dir), PIPEWIRE_DEBUG="2",
+                        XDG_CONFIG_HOME=str(self.dir / "config"), XDG_STATE_HOME=str(self.dir / "state"))
+        self.log = open(folder / "pipewire.log", "w")
+        self.proc = subprocess.Popen(["pipewire", "-c", str(self.dir / "pipewire.conf")], env=self.env,
+                                     stdout=self.log, stderr=subprocess.STDOUT)
+        for _ in range(100):
+            if (self.dir / "pipewire-0").exists():
+                break
+            time.sleep(0.1)
+        else:
+            raise Stop("the isolated PipeWire did not start (see pipewire.log)")
+        self.wplog = open(folder / "wireplumber.log", "w")
+        self.wp = subprocess.Popen(["dbus-run-session", "--", "wireplumber"], env=dict(self.env, WIREPLUMBER_DEBUG="2"),
+                                   stdout=self.wplog, stderr=subprocess.STDOUT)
+        time.sleep(3.0)
+        if self.wp.poll() is not None:
+            raise Stop("the isolated WirePlumber stopped (see wireplumber.log)")
+
+    def run(self, *command, timeout=30):
+        return subprocess.run(command, env=self.env, capture_output=True, text=True, timeout=timeout)
+
+    def node_id(self, name):
+        for o in json.loads(self.run("pw-dump").stdout or "[]"):
+            if o.get("type") == "PipeWire:Interface:Node" and (o.get("info") or {}).get("props", {}).get("node.name") == name:
+                return o["id"]
+        return None
+
+    def ports(self, node, direction):
+        out = self.run("pw-link", "-o" if direction == "out" else "-i").stdout
+        return sorted(line.strip() for line in out.splitlines() if line.strip().startswith(node + ":"))
+
+    def link(self, out_port, in_port):
+        done = self.run("pw-link", out_port, in_port)
+        if done.returncode and "File exists" not in done.stderr:
+            raise Stop(f"pw-link {out_port} {in_port}: {done.stderr.strip()}")
+
+    def wait_ports(self, node, direction, count):
+        for _ in range(100):
+            found = self.ports(node, direction)
+            if len(found) >= count:
+                return found
+            time.sleep(0.1)
+        raise Stop(f"{node} has {len(self.ports(node, direction))} {direction} ports, not {count}")
+
+    def close(self):
+        self.wp.send_signal(signal.SIGTERM)
+        try:
+            self.wp.wait(10)
+        except subprocess.TimeoutExpired:
+            self.wp.kill()
+            self.wp.wait()
+        self.wplog.close()
+        self.proc.send_signal(signal.SIGTERM)
+        try:
+            self.proc.wait(10)
+        except subprocess.TimeoutExpired:
+            self.proc.kill()
+            self.proc.wait()
+        self.log.close()
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+
+def set_volume(pw, volume):
+    """The sink's volume exactly as the desktop sets it: wpctl's cubic slider."""
+    node = pw.node_id(VOICING)
+    if node is None:
+        raise Stop(f"{VOICING} is not in the isolated graph (see pipewire.log)")
+    done = pw.run("wpctl", "set-volume", str(node), f"{volume:.6f}")
+    if done.returncode:
+        raise Stop(f"wpctl set-volume: {done.stderr.strip()}")
+    time.sleep(0.3)
+
+
+def render_case(pw, folder, level, volume, name, source):
+    set_volume(pw, volume)
+    record = folder / f"{name}.wav"
+    # The null sink's monitor records the six lanes; WirePlumber links both streams from their targets
+    rec = subprocess.Popen(["pw-cat", "--record", "--target", SINK, "--format", "f32", "--rate", str(ps.RATE),
+                            "--channels", "6", "--channel-map", "AUX0,AUX1,AUX2,AUX3,AUX4,AUX5",
+                            "-P", "{ node.name = ilinux.parity.rec stream.capture.sink = true }", str(record)],
+                           env=pw.env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    try:
+        time.sleep(1.5)
+        play = subprocess.Popen(["pw-cat", "--playback", "--target", VOICING, "--format", "f32", "--rate", str(ps.RATE),
+                                 "--channels", "2", "-P", "{ node.name = ilinux.parity.play }", str(source)],
+                                env=pw.env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        play.wait(timeout=ps.SECONDS + 30)
+        time.sleep(1.0)
+        (folder / f"{name}.links.txt").write_text(pw.run("pw-link", "-l").stdout)
+    finally:
+        rec.send_signal(signal.SIGINT)
+        rec.wait(timeout=10)
+    lanes, rate = ps.read_wav(record)
+    if rate != ps.RATE or len(lanes) != 6:
+        raise Stop(f"{record}: {len(lanes)} lanes at {rate} Hz")
+    peaks = [max((abs(v) for v in lane), default=0.0) for lane in lanes]
+    return {"file": record.name, "level_dbfs": level, "volume": volume, "frames": len(lanes[0]),
+            "lane_peaks": [round(p, 6) for p in peaks], "sha256": hashlib.sha256(record.read_bytes()).hexdigest()}
+
+
+def render(argv):
+    graph = None
+    if argv[:1] == ["--graph"] and len(argv) == 2:
+        graph = Path(argv[1])
+    elif argv:
+        raise Stop("usage: ilinux-speaker-parity render [--graph FILE]")
+    if os.geteuid() == 0:
+        raise Stop("run it as the desktop account, without sudo")
+    if graph:
+        module = graph.read_text()
+        source = str(graph)
+    else:
+        if not GENERATED.exists():
+            raise Stop(f"no generated speaker graph ({GENERATED}): run ilinux-speaker-test prepare and switchtest first")
+        text = GENERATED.read_text()
+        if mvp.PROFILE_KEY in text:
+            raise Stop("the generated graph carries an iLinux profile: run `sudo ilinux-speaker-voicing revert` first")
+        _, module, _ = mvp.split_voicing(text)
+        source = str(GENERATED)
+    folder = Path.home() / time.strftime("ilinux-speaker-parity-%Y%m%d-%H%M%S")
+    folder.mkdir()
+    manifest = {"source": source, "voicing_module_sha256": hashlib.sha256(module.encode()).hexdigest(),
+                "quantum": QUANTUM, "rate": ps.RATE, "seconds": ps.SECONDS, "cases": {}}
+    pkg = subprocess.run(["pacman", "-Q", "speakerguardd-v2"], capture_output=True, text=True)
+    manifest["speakerguardd"] = pkg.stdout.strip() if pkg.returncode == 0 else "unknown"
+    inputs = {}
+    for level in ps.LEVELS:
+        inputs[level] = folder / f"in_pink{int(level)}.wav"
+        ps.write_wav(inputs[level], ps.stereo(level), 2)
+    pw = PipeWire(isolate(module), folder)
+    try:
+        # The module's six lanes reach the null sink by its target (WirePlumber's link), in order
+        lanes_out = pw.wait_ports(VOICING + ".out", "out", 6)
+        for _ in range(50):
+            links = [l.strip() for l in pw.run("pw-link", "-l").stdout.splitlines()]
+            pairs = [(links[i], links[i + 1].lstrip("|-> ").strip()) for i in range(len(links) - 1)
+                     if links[i].startswith(VOICING + ".out:") and links[i + 1].startswith("|->")]
+            if len(pairs) == 6:
+                break
+            time.sleep(0.1)
+        manifest["links"] = [f"{o} -> {i}" for o, i in pairs]
+        if len(pairs) != 6 or any(o.rsplit("_", 1)[-1] != i.rsplit("_", 1)[-1] for o, i in pairs):
+            raise Stop(f"the six lanes are not linked to the null sink in order: {manifest['links']}")
+        for level, volume, name in ps.cases():
+            manifest["cases"][name] = render_case(pw, folder, level, volume, name, inputs[level])
+            print(f"{name}: lane peaks {manifest['cases'][name]['lane_peaks']}", flush=True)
+    finally:
+        pw.close()
+        for path in inputs.values():
+            path.unlink(missing_ok=True)
+        (folder / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")
+    print(f"Rendered {len(manifest['cases'])} cases into {folder}")
+    return folder
+
+
+def main(argv):
+    try:
+        if argv[:1] == ["render"]:
+            render(argv[1:])
+        else:
+            print(__doc__.split("\n\n")[1], file=sys.stderr)
+            return 2
+    except Stop as error:
+        print(f"ilinux-speaker-parity stopped: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

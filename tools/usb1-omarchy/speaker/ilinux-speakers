@@ -1,0 +1,257 @@
+#!/usr/bin/python3 -IB
+# SPDX-License-Identifier: MIT
+"""Speakers for daily use on the J716c's SSD install: on at every boot, at macOS's own volume scale.
+
+  sudo ilinux-speakers enable     speakerguardd's units unmasked: the speakers come up at each boot
+  sudo ilinux-speakers disable    every speaker unit masked again (the kit's lock), the engine stopped
+  ilinux-speakers status          what is masked, running and recorded
+
+What "daily use" is: speakerguardd v2 as its package ships it, with this Mac's tuning. Its voicing
+stage takes the desktop's volume as macOS's volume scalar (50 % is macOS's 50 %, 100 % its 100 %)
+and voices each level as macOS does; its protect stage runs macOS's own speaker protection; the
+kernel keeps the six amplifiers muted unless that engine holds the lease. The kit installed every
+unit masked; the staged test (ilinux-speaker-test) lifted the masks one stage at a time and put them
+back. `enable` takes them off for good.
+
+`enable` refuses unless:
+- a staged test log of the desktop account shows the full ladder passed
+  (`[ladder] ladder passed at full volume`, from `ilinux-speaker-test ladder --full`);
+- `prepare` provisioned the engine (/etc/speakerguardd/provision.conf and the tuning bundle);
+- no capped profile is bound in this boot (`ilinux-speaker-voicing revert` first).
+It unmasks the ten units and enables the five that start at boot (the supervisor, the seat watcher,
+the sleep hook, and the user's graph and session helpers), and puts a small resolver in
+/usr/local/bin so Omarchy's volume keys and audio panel move the voicing sink's volume, macOS's
+scale, rather than the protect stage under it. Then restart: they start in the vendor's order. A record goes to /etc/ilinux/speakers.json.
+"""
+import json
+import os
+from pathlib import Path
+import pwd
+import subprocess
+import sys
+import time
+
+SYSTEM_UNITS = ("aurora-speaker-upgrade.service", "speakerguardd-v2-provision.service",
+                "speakerguardd-v2-seat.path", "speakerguardd-v2-seat.service",
+                "speakerguardd-v2-selfcheck.service", "speakerguardd-v2-sleep.service",
+                "speakerguardd-v2-switchtest.service", "speakerguardd-v2.service")
+USER_UNITS = ("speakerguardd-v2-graph.service", "speakerguardd-v2-session.service")
+# The units that start at boot (their [Install] sections). speakerguardd also ships these links in
+# /usr/lib, which `systemctl is-enabled` does not count; enabling them in /etc says it plainly and
+# survives a package that drops its own.
+BOOT_SYSTEM = ("speakerguardd-v2.service", "speakerguardd-v2-seat.path", "speakerguardd-v2-sleep.service")
+BOOT_USER = ("speakerguardd-v2-graph.service", "speakerguardd-v2-session.service")
+SUPERVISOR = "speakerguardd-v2.service"
+FULL_LADDER = "[ladder] ladder passed at full volume"
+# Omarchy's volume keys and audio panel move the sink `omarchy-audio-output-sink` names, which
+# resolves a DSP sink down to the sink it feeds, made for speaker tunings that want full-scale
+# input. speakerguardd's voicing sink is the opposite: it takes the volume as macOS does, as its
+# voicing's own input (each level voiced as macOS voices it), with the protect stage underneath.
+# Resolved through, the keys would leave the voicing at one level and turn the sound down after it.
+# This wrapper, earlier in PATH than /usr/bin, stops at the voicing sink and leaves every other
+# output to Omarchy's own resolver.
+RESOLVER = "/usr/local/bin/omarchy-audio-output-sink"
+RESOLVER_MARK = "# iLinux (ilinux-speakers): stop at speakerguardd's voicing sink"
+RESOLVER_TEXT = f"""#!/bin/bash
+{RESOLVER_MARK}, which takes the volume as macOS does.
+# Written by `ilinux-speakers enable`; `ilinux-speakers disable` removes it. Every other output goes to
+# Omarchy's own resolver.
+sink="${{1:-$(pactl get-default-sink 2>/dev/null)}}"
+if [[ $sink == sgv2.voicing.* ]]; then
+  printf '%s\n' "$sink"
+  exit 0
+fi
+exec "${{ILINUX_OMARCHY_RESOLVER:-/usr/bin/omarchy-audio-output-sink}}" "$@"
+"""
+
+
+class Stop(Exception):
+    pass
+
+
+class System:
+    """Paths and commands; the tests and the VM job replace them."""
+
+    def __init__(self, root="/"):
+        self.root = Path(root)
+        self.live = root == "/"
+
+    def p(self, path):
+        return self.root / str(path).lstrip("/")
+
+    def run(self, *command, timeout=120):
+        try:
+            return subprocess.run(command, capture_output=True, text=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            return subprocess.CompletedProcess(command, 124, "", f"timed out after {timeout} s")
+
+    def systemctl(self, *args):
+        return self.run("systemctl", *(() if self.live else (f"--root={self.root}",)), *args)
+
+    def is_root(self):
+        return os.geteuid() == 0
+
+    def account(self):
+        name = os.environ.get("SUDO_USER") or ""
+        if not name or name == "root":
+            raise Stop("run it with sudo from the desktop account (its staged test logs are in its home)")
+        entry = pwd.getpwnam(name)
+        return name, entry.pw_uid, Path(entry.pw_dir)
+
+    def home(self, home):
+        return self.p(home) if not self.live else home
+
+
+def mask_state(system):
+    state = {}
+    for scope, units in (("system", SYSTEM_UNITS), ("user", USER_UNITS)):
+        for unit in units:
+            link = system.p(f"/etc/systemd/{scope}/{unit}")
+            state[unit] = link.is_symlink() and os.readlink(link) == "/dev/null"
+    return state
+
+
+def ladder_evidence(system, home):
+    for log in sorted(system.home(home).glob("ilinux-speaker-*/log.txt")):
+        try:
+            if FULL_LADDER in log.read_text(errors="replace"):
+                return str(log)
+        except OSError:
+            continue
+    return None
+
+
+def capped_profile_bound(system):
+    try:
+        mounts = system.p("/proc/self/mountinfo").read_text().splitlines()
+    except OSError:
+        return False
+    return any(len(f) > 4 and f[4] == "/usr/lib/speakerguardd-v2/gen.py" for f in (line.split() for line in mounts))
+
+
+def write_record(system, record):
+    path = system.p("/etc/ilinux/speakers.json")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.write_text(json.dumps(record, indent=1) + "\n")
+    os.replace(temporary, path)
+
+
+def user_reload(system, name, uid):
+    if system.live:
+        system.run("runuser", "-u", name, "--", "env", f"XDG_RUNTIME_DIR=/run/user/{uid}",
+                   f"DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{uid}/bus", "systemctl", "--user", "daemon-reload")
+
+
+def enable(system):
+    if not system.is_root():
+        raise Stop("run it with sudo")
+    name, uid, home = system.account()
+    evidence = ladder_evidence(system, home)
+    if not evidence:
+        raise Stop("no staged test log shows the full ladder passed: run `ilinux-speaker-test ladder --full` first")
+    if not system.p("/etc/speakerguardd/provision.conf").exists() or not system.p("/var/lib/aurora-speaker-upgrade/bundle").exists():
+        raise Stop("the engine is not provisioned: run `ilinux-speaker-test prepare` first")
+    if capped_profile_bound(system):
+        raise Stop("a capped profile is bound in this boot: run `sudo ilinux-speaker-voicing revert` first")
+    for unit in SYSTEM_UNITS:
+        done = system.systemctl("unmask", unit)
+        if done.returncode:
+            raise Stop(f"systemctl unmask {unit}: {done.stderr.strip()}")
+    for unit in USER_UNITS:
+        done = system.systemctl("--global", "unmask", unit)
+        if done.returncode:
+            raise Stop(f"systemctl --global unmask {unit}: {done.stderr.strip()}")
+    still = [u for u, masked in mask_state(system).items() if masked]
+    if still:
+        raise Stop("still masked: " + ", ".join(still))
+    for args in (("enable", *BOOT_SYSTEM), ("--global", "enable", *BOOT_USER)):
+        done = system.systemctl(*args)
+        if done.returncode:
+            raise Stop(f"systemctl {' '.join(args)}: {done.stderr.strip()}")
+    resolver = system.p(RESOLVER)
+    if resolver.exists() and RESOLVER_MARK not in resolver.read_text(errors="replace"):
+        raise Stop(f"{RESOLVER} exists and is not iLinux's: leaving it alone")
+    resolver.parent.mkdir(parents=True, exist_ok=True)
+    temporary = resolver.with_name(resolver.name + ".tmp")
+    temporary.write_text(RESOLVER_TEXT)
+    os.chmod(temporary, 0o755)
+    os.replace(temporary, resolver)
+    if system.live:
+        system.systemctl("daemon-reload")
+        user_reload(system, name, uid)
+    write_record(system, {"speakers": "enabled", "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                          "account": name, "full_ladder_log": evidence})
+    print("Speakers enabled for daily use: every speaker unit is unmasked, and they start at the next boot.\n"
+          "Restart now. Before the first sound, set a moderate volume (the slider is macOS's scale: 100 % is "
+          "macOS's 100 %).")
+
+
+def disable(system):
+    if not system.is_root():
+        raise Stop("run it with sudo")
+    if system.live:
+        system.systemctl("stop", SUPERVISOR)
+        system.run("/usr/lib/speakerguardd-v2/speakerguardd-provision", "deactivate",
+                   "--graph-unit", USER_UNITS[0])
+    system.systemctl("disable", *BOOT_SYSTEM)
+    system.systemctl("--global", "disable", *BOOT_USER)
+    for unit in SYSTEM_UNITS:
+        system.systemctl("mask", unit)
+    for unit in USER_UNITS:
+        system.systemctl("--global", "mask", unit)
+    resolver = system.p(RESOLVER)
+    if resolver.exists() and RESOLVER_MARK in resolver.read_text(errors="replace"):
+        resolver.unlink()
+    not_masked = [u for u, masked in mask_state(system).items() if not masked]
+    if system.live:
+        system.systemctl("daemon-reload")
+        try:
+            name, uid, _ = system.account()
+            user_reload(system, name, uid)
+        except Stop:
+            pass
+    write_record(system, {"speakers": "disabled", "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+    if not_masked:
+        raise Stop("could not mask: " + ", ".join(not_masked))
+    print("Speakers locked: every speaker unit is masked again, and the engine is stopped.")
+
+
+def status(system):
+    state = mask_state(system)
+    masked = [u for u, m in state.items() if m]
+    print(f"units: {len(state) - len(masked)} of {len(state)} unmasked" + (f" (masked: {', '.join(masked)})" if masked else ""))
+    if system.live:
+        active = system.systemctl("is-active", SUPERVISOR).stdout.strip()
+        print(f"supervisor: {active or 'unknown'}")
+    try:
+        record = json.loads(system.p("/etc/ilinux/speakers.json").read_text())
+        print(f"record: {record.get('speakers')} at {record.get('at')}")
+    except (OSError, ValueError):
+        print("record: none")
+    print(f"capped profile bound: {'yes' if capped_profile_bound(system) else 'no'}")
+    resolver = system.p(RESOLVER)
+    ours = resolver.exists() and RESOLVER_MARK in resolver.read_text(errors="replace")
+    print(f"volume keys: {'the voicing sink (iLinux resolver)' if ours else 'Omarchy resolver only'}")
+
+
+def main(argv, system=None):
+    system = system or System()
+    try:
+        if argv == ["enable"]:
+            enable(system)
+        elif argv == ["disable"]:
+            disable(system)
+        elif argv == ["status"]:
+            status(system)
+        else:
+            print(__doc__.split("\n\n")[1], file=sys.stderr)
+            return 2
+    except Stop as error:
+        print(f"ilinux-speakers stopped: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

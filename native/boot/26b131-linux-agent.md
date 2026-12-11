@@ -104,6 +104,10 @@ applies in full. For this machine in particular:
   `tools/usb1-omarchy/desktop/install-command.txt` runs as the account, without sudo, and writes
   only in the home folder (the Displays menu and the microphone graph). It restarts WirePlumber.
   `python3 -I -B ~/.local/share/ilinux/install-desktop --undo` takes it out.
+- **The speaker parity sitting** follows [26b131-speaker-parity-sitting.md](26b131-speaker-parity-sitting.md).
+  - `ilinux-speakers enable` (sudo) switches daily use on: only on the owner's go, after the full
+    ladder and the listening step passed.
+  - `ilinux-speaker-parity render` (no sudo) is silent: an isolated graph, no device.
 - **The speaker sitting** follows [26b131-speaker-sitting-v10.md](26b131-speaker-sitting-v10.md).
   - Ask the owner before `ilinux-speaker-test prepare`: it downloads about 26 MB of Apple's speaker
     tuning.
@@ -119,7 +123,8 @@ applies in full. For this machine in particular:
   - `omarchy update` or `omarchy reinstall`, `pacman -Syu`, `yay`;
   - the Touch ID kit;
   - anything that unmasks the speaker units, except `ilinux-speaker-test`'s own stages, run one at a
-    time on the owner's cue as [26b131-speaker-sitting-v10.md](26b131-speaker-sitting-v10.md) lists them.
+    time on the owner's cue as the speaker runbooks list them, and `ilinux-speakers enable` on the
+    owner's go.
 - **One step at a time.**
   - Show the owner each command and what it will change before running it.
   - After it runs, quote the verdict line (`KEEP`, `CHECK`, `BACK` or `NOT V10`) and any FAIL rows
