@@ -91,7 +91,7 @@ FILES=(
     "/etc/systemd/system/fprintd.service.d/50-ilinux-touchid.conf|0644|tools/usb1-omarchy/ssd/touchid/fprintd-ilinux-touchid.conf|eebe6bb169eb867bad0f64203540820237029050ce025a96aababcb062e421ca"
     "/etc/systemd/system/aurora-sep-host-state-repair.service.d/50-ilinux-touchid.conf|0644|tools/usb1-omarchy/ssd/touchid/host-state-repair-ilinux.conf|967831f241784fe1f900c0b055c640cf2a68694ac8f099bc89d8deeb69382069"
     "/etc/systemd/system/aurora-touchid-boot.service.d/50-ilinux-touchid.conf|0644|tools/usb1-omarchy/ssd/touchid/aurora-touchid-boot-ilinux.conf|b4dbd65d1c868f8a0864d4ff0648fc8f387c9c200a18eaf0db3104c57a52367c"
-    "/usr/local/share/doc/ilinux/touchid.md|0644|native/boot/26b131-touchid-update.md|bb6fccc20474cf66adac28bcd456fc5f503d379fb7a6a4c253a915da55ddfa31"
+    "/usr/local/share/doc/ilinux/touchid.md|0644|native/boot/26b131-touchid-update.md|8166514953fe06cf85dba0f2d9daaaa53c14416949e4edcc220a421728476868"
 )
 
 stop() {

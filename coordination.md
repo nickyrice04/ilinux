@@ -26,8 +26,22 @@
   - Only the same unexplained delete as at stage B, of no pre-existing record.
   - The next macOS start went straight to the desktop, and no boot policy has been re-signed
     since 16:23. So the re-approval was a one-time effect of creating the key store.
-- **Next:** stage C (one finger, three matches, a restart), then checkpoint D in macOS. The task is
-  in `native/boot/linux-agent-next.md`.
+- **Stage C and checkpoint D** (logs `m5-efi-logs-20261211-180905`, checkpoints 005 to 008 PASS):
+  - one finger enrolled, 6 of 6 matches, and the fingerprint survived a restart (`restore restored`);
+  - each match wrote 4 shared roots and no session records; enrolling wrote 5 shared roots; the
+    plain starts wrote nothing;
+  - the early delete at every start is of a record that doesn't exist: the guard refuses deleting
+    any existing record it didn't create, and it refused nothing;
+  - macOS afterwards: Touch ID, saved passwords, the fingerprint list and FileVault all fine, no
+    recovery prompt, no boot policy re-signed.
+- **Next:** one check after the macOS start (task in `native/boot/linux-agent-next.md`), then Touch ID
+  at the lock screen and in admin dialogs.
+- **Hardware inventory under v10:**
+  - works: display, GPU, ProMotion, HDMI 4K60, USB-C displays, keyboard, trackpad, backlights, SSD,
+    USB, Wi-Fi, Ethernet, camera, speakers, microphone, Touch ID;
+  - doesn't work: hardware video decode (AVD firmware missing) and the light sensor (calibration
+    missing);
+  - never tested: sleep, the headphone jack, Bluetooth devices, SD cards, Thunderbolt devices.
 - **New channel:** the owner can't paste between macOS and Linux. The macOS agent puts the Linux
   agent's next task in `native/boot/linux-agent-next.md` and pushes it; the Linux agent reads it
   when the owner says "check your next task", and answers through its EFI-partition notes.

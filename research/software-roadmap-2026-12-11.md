@@ -18,7 +18,7 @@ v10 is the default start on the internal SSD (kernel 7.3.0-1-58, Aura b20).
 | Camera | Works (30 fps) |
 | Speakers | **Daily use since December 11** (`ilinux-speakers enable`): speakerguardd's protection, macOS's volume scale (Linux % = macOS %), the full ladder passed (−6 dBFS at 100 % for 60 s). The volume keys move the voicing's own volume (iLinux's resolver) |
 | Microphone | speakerguardd's microphone, running Apple's processing on this Mac's tuning: −14 dBFS peaks when talking; recording and playback through the speakers both work |
-| Touch ID | **Next.** Needs a kit rework for v10's driver (below) |
+| Touch ID | **Works (December 11):** one finger enrolled, 6 of 6 matches, kept across a restart; macOS fine after re-approving its boot policies once (below) |
 
 Measured speaker parity (`tools/usb1-omarchy/speaker/parity/`, compare run of December 11):
 - **Level:** within 0.2 dB of Apple's chain on the woofers and 0.5 dB on the tweeters, at volumes
@@ -40,42 +40,23 @@ Smaller hardware leftovers:
 - the AVD video-decoder firmware (missing, so video decodes on the CPU; aurora-silicon/avd-fw is
   MIT-licensed);
 - the ambient-light calibration (auto-brightness; per-Mac data read from macOS);
+- not tested under v10 yet: sleep with the lid closed (`mem_sleep` offers `s2idle` and `deep`), the
+  headphone jack, Bluetooth devices, SD cards and Thunderbolt devices;
 - the staged speaker tool's re-arm after `off`;
 - the boot splash, and the Eyelinux name.
 
-## Touch ID (next)
+## Touch ID (works since December 11)
 
-v10's Secure Enclave driver changed since the kit's December 2 pins (kernel -51):
-- **Factory records:** it reads this Mac's Touch ID factory records itself (calibration, root key,
-  seal, trust bundle) from the iBoot System Container on the internal disk
-  (`drivers/soc/apple/sensor_factory.rs`, commit 44868faf). It refuses another Mac's container. The
-  kit's own calibration step can go.
-- **Sensor lines:** they come from the device tree only (#2802). v10's tree describes the J716c's
-  sensor (`apple,mesa-fingerprint`, with its enable line and interrupt).
-- **New behaviour:**
-  - an enrolment state "refused" (enrol again);
-  - lockout and finger-quality reports;
-  - the M5 enclave's `srep` endpoint, reported and left alone (#4928);
-  - xART guard changes (keybag copy and first activation covered, December 4–5);
-  - root may now create a volume group's boot policy. The kit must stay away from that.
-- **Upstream userspace:** it is now a stack: `aurora-sep` 1-32 (service, readiness unit, timer,
-  setup), `aurora-sep-host-state` (recovers a host-state store a power cut left short), plus
-  libfprint and fprintd and the re-arm service, unchanged since December 2.
+The kit (`tools/usb1-omarchy/ssd/touchid/`, procedure `native/boot/26b131-touchid-update.md`) runs on
+v10 with every checkpoint PASS. v10's driver reads this Mac's factory calibration and root key
+itself. The results, with what each step wrote to the state shared with macOS, are in the
+procedure's "Results on this Mac".
 
-The kit (`tools/usb1-omarchy/ssd/touchid/`) takes only a setup tool and a keybag file. The rework:
-- **Packages:** upstream's current stack as a unit, pinned to Aurora testing-20261210.1;
-- **Our layer** around it:
-  - Touch ID off until the owner consents (`install apple_sep /bin/false`), with our own loader:
-    upstream's `load-driver` leaves a kernel from outside pacman alone, and ours is unpacked;
-  - a backup of the iBoot System Container before the first load;
-  - the read-only evidence snapshots;
-  - the macOS checks between stages;
-- **Re-pinned** to -58;
-- **The procedure** updated for the new xART guard (`XART-SAFETY.md` in `aurora-sep`);
-- **VM job 105** run again.
-
-Before the sitting, the owner's part: the DFU rehearsal with the M1 (control C3), still open. C1
-(the backup) and C2 (the recovery key) are done.
+What is left:
+- one last check after a macOS start (`linux-agent-next.md`);
+- **using it day to day:** unlocking the lock screen (hyprlock) and approving admin dialogs
+  (polkit). Today only `fprintd-verify` uses the sensor;
+- small kit fixes: `ilinux-touchid status` without sudo can't read the last checkpoint.
 
 ## Local AI inference (the owner's top software goal)
 
@@ -181,8 +162,8 @@ Before the sitting, the owner's part: the DFU rehearsal with the M1 (control C3)
 
 ## Order
 
-1. Touch ID: the kit rework, VM job 105, the DFU rehearsal, then the sitting.
-2. Quick wins: the AVD firmware, the add-on microphone rule removal, merging Displays with
+1. Touch ID: done on December 11. Next, the lock screen and admin dialogs.
+2. Quick wins: the AVD firmware, the light-sensor calibration, a sleep test, merging Displays with
    Monitors, the boot splash.
 3. The inference baseline (llama.cpp, Metal against Vulkan) and the power baseline (battery hours).
 4. The GPU baseline on both systems (vulkaninfo, vkpeak, llama.cpp with Vulkan and with Metal),

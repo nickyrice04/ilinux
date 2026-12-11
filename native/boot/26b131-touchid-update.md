@@ -1,7 +1,7 @@
 # Touch ID on the installed system (J716c): procedure, evidence and risk
 
 Prepared December 5–6, 2026, offline; updated December 11 for v10 (kernel `7.3.0.aurora1-58`,
-section 1.5). **Nothing has run on the Mac.** The owner wants the
+section 1.5), and run on this Mac that day: all eight checkpoints PASS (see "Results on this Mac"). The owner wants the
 fingerprint sensor working under Linux with Linux's own fingerprints, and wants the risk managed
 first. This document is the procedure:
 1. the evidence;
@@ -9,6 +9,36 @@ first. This document is the procedure:
 3. the stages with checkpoints and stop rules;
 4. the options that were considered, and the risk that remains;
 5. the kit reference.
+
+## Results on this Mac (December 11, kernel `7.3.0.aurora1-58`)
+
+- **Stage A** installed the kit with Touch ID off. The sensor's records come from this Mac's factory
+  records.
+- **Stage B** created Linux's key store:
+  - 2 shared root writes;
+  - 1 rewrite of a pre-existing kind-4 record, in the key-store creation window;
+  - nothing refused, and every changed block inside the gigalocker.
+- **macOS then re-approved its boot policies, once.** The first macOS start after stage B went to
+  recovery and asked for an admin password. It re-signed the LocalPolicy of macOS and of iLinux Boot
+  Lab (including the Lab's custom boot object), then macOS started normally. A Linux start with Touch
+  ID on, then a macOS start, did not ask again.
+- **Stage C:** one finger enrolled; 6 of 6 matches; the fingerprint survived the restart.
+- **Checkpoints B and D in macOS:** Touch ID, saved passwords, the fingerprint list and FileVault
+  all fine.
+
+What each step wrote, measured here:
+
+| Step | Shared root writes | Session-record writes | Rewrites of non-Linux records |
+|---|---|---|---|
+| Key-store creation (stage B) | 2 | 1 | 1 |
+| A Linux start, no enrolment | 0 | 0 | 0 |
+| Enrolling one finger | 5 | 0 | 0 |
+| Each match | 4 | 0 | 0 |
+| A Linux start with the finger enrolled | 0 | 0 | 0 |
+
+- The enclave kept no session records of its own for Linux. Linux's list stayed empty throughout.
+- At every start the enclave asks to delete one session record that doesn't exist. The guard refuses
+  deleting any existing record it didn't create, and it refused nothing.
 
 ## Recommendation
 
@@ -295,6 +325,8 @@ the reports are also on the EFI partition.
    - `fdesetup status` says FileVault is On (or Off, if you chose C4).
    - If you use Touch ID in the Lab's macOS, check it there too: Linux files its records under
      the Lab's identity.
+   - **macOS may go to recovery once** and ask for an admin password to re-approve its boot policies.
+     It did here after stage B, and didn't repeat. Typing the password there is fine.
 3. Start Linux again and run `sudo ilinux-touchid evidence after-macos`. It covers another boot,
    so it reports the container blocks macOS changed without judging them. Then run
    `ilinux-touchid status`: touchid ready, restore empty.
