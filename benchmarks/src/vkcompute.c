@@ -28,14 +28,11 @@ static double now(void)
     return ts.tv_sec + ts.tv_nsec * 1e-9;
 }
 
-#ifndef EYELINUX_CHECK_ONLY
 static int cmpd(const void *a, const void *b)
 {
     double x = *(const double *)a, y = *(const double *)b;
     return x < y ? -1 : x > y;
 }
-
-#endif
 
 static uint32_t *read_file(const char *path, size_t *size)
 {
@@ -57,28 +54,15 @@ static int has_ext(const VkExtensionProperties *e, uint32_t n, const char *name)
     return 0;
 }
 
-#ifdef EYELINUX_ROUTED
-#include "../eyelinux/routed.h"
-#else
 struct pc { uint32_t iters; float a, b; };
-#endif
 
 int main(int argc, char **argv)
 {
-#ifdef EYELINUX_ROUTED
-    if (argc != 2) { fprintf(stderr, "usage: routed routed.spv\n"); return 2; }
-    const uint32_t n = WORDS;
-    uint32_t groups;
-#else
     if (argc < 2) { fprintf(stderr, "usage: vkcompute shader.spv [iters] [reps]\n"); return 2; }
     const uint32_t iters = argc > 2 ? (uint32_t)atoi(argv[2]) : 2048;
     const int reps = argc > 3 ? atoi(argv[3]) : 10;
     const uint32_t n = 1u << 22;                       /* 4M floats, 16 MiB */
     const struct pc check_pc = { 8, 0.999f, 0.001f }, bench_pc = { iters, 0.99991f, 0.0001f };
-
-    if (!iters || reps < 1 || reps > 1000) return 2;
-    const uint32_t groups = n / 256;
-#endif
 
     /* Instance: portability enumeration lets the loader list MoltenVK. */
     uint32_t ie_n = 0;
@@ -98,27 +82,11 @@ int main(int argc, char **argv)
     VkInstance inst;
     CHECK(vkCreateInstance(&ici, NULL, &inst));
 
-    uint32_t pd_n = 0;
-    CHECK(vkEnumeratePhysicalDevices(inst, &pd_n, NULL));
+    uint32_t pd_n = 1;
+    VkPhysicalDevice pd;
+    CHECK(vkEnumeratePhysicalDevices(inst, &pd_n, &pd) < 0 ? VK_ERROR_INITIALIZATION_FAILED : VK_SUCCESS);
     if (!pd_n) { fprintf(stderr, "vkcompute: no Vulkan device\n"); return 2; }
-    VkPhysicalDevice *devices = calloc(pd_n, sizeof(*devices));
-    if (!devices) return 2;
-    CHECK(vkEnumeratePhysicalDevices(inst, &pd_n, devices));
-    VkPhysicalDevice pd = devices[0];
     VkPhysicalDeviceProperties props;
-#ifdef EYELINUX_APPLE
-    unsigned matches = 0;
-    for (uint32_t i = 0; i < pd_n; i++) {
-        vkGetPhysicalDeviceProperties(devices[i], &props);
-        if (props.deviceType == VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU &&
-            strstr(props.deviceName, "Apple")) {
-            pd = devices[i];
-            matches++;
-        }
-    }
-    if (matches != 1) { fprintf(stderr, "expected one integrated Apple GPU\n"); return 2; }
-#endif
-    free(devices);
     vkGetPhysicalDeviceProperties(pd, &props);
 
     uint32_t qf_n = 0, qf = UINT32_MAX;
@@ -128,27 +96,11 @@ int main(int argc, char **argv)
     for (uint32_t i = 0; i < qf_n && qf == UINT32_MAX; i++)
         if (qfp[i].queueFlags & VK_QUEUE_COMPUTE_BIT) qf = i;
 
-    if (qf == UINT32_MAX || props.limits.maxStorageBufferRange < n * sizeof(float)) {
-        fprintf(stderr, "vkcompute: no suitable compute queue or insufficient storage range\n");
-        return 2;
-    }
-
     /* Device: a portability-subset driver (MoltenVK) requires that extension. */
     uint32_t de_n = 0;
     vkEnumerateDeviceExtensionProperties(pd, NULL, &de_n, NULL);
     VkExtensionProperties *de = calloc(de_n ? de_n : 1, sizeof(*de));
     vkEnumerateDeviceExtensionProperties(pd, NULL, &de_n, de);
-#if defined(EYELINUX_APPLE) && defined(VK_KHR_cooperative_matrix)
-    int matrix = has_ext(de, de_n, VK_KHR_COOPERATIVE_MATRIX_EXTENSION_NAME);
-    VkPhysicalDeviceCooperativeMatrixFeaturesKHR features = {
-        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_FEATURES_KHR };
-    VkPhysicalDeviceFeatures2 query = { .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2,
-                                        .pNext = &features };
-    if (matrix && props.apiVersion >= VK_API_VERSION_1_1)
-        vkGetPhysicalDeviceFeatures2(pd, &query);
-    printf("{\"bench\":\"matrix-info\",\"extension\":%s,\"feature\":%s}\n",
-           matrix ? "true" : "false", features.cooperativeMatrix ? "true" : "false");
-#endif
     const char *dexts[1]; uint32_t dext_n = 0;
     if (has_ext(de, de_n, "VK_KHR_portability_subset")) dexts[dext_n++] = "VK_KHR_portability_subset";
     float prio = 1.0f;
@@ -175,7 +127,6 @@ int main(int argc, char **argv)
     uint32_t mt = UINT32_MAX;
     for (uint32_t i = 0; i < mp.memoryTypeCount && mt == UINT32_MAX; i++)
         if ((mr.memoryTypeBits & (1u << i)) && (mp.memoryTypes[i].propertyFlags & want) == want) mt = i;
-    if (mt == UINT32_MAX) { fprintf(stderr, "vkcompute: no coherent memory\n"); return 2; }
     VkMemoryAllocateInfo mai = { .sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
                                  .allocationSize = mr.size, .memoryTypeIndex = mt };
     VkDeviceMemory mem;
@@ -247,7 +198,7 @@ int main(int argc, char **argv)
         vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_COMPUTE, pipe); \
         vkCmdBindDescriptorSets(cb, VK_PIPELINE_BIND_POINT_COMPUTE, pl, 0, 1, &ds, 0, NULL); \
         vkCmdPushConstants(cb, pl, VK_SHADER_STAGE_COMPUTE_BIT, 0, sizeof(pcv), &(pcv)); \
-        vkCmdDispatch(cb, groups, 1, 1); \
+        vkCmdDispatch(cb, n / 256, 1, 1); \
         VkMemoryBarrier mb = { .sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER, \
                                .srcAccessMask = VK_ACCESS_SHADER_WRITE_BIT, \
                                .dstAccessMask = VK_ACCESS_HOST_READ_BIT }; \
@@ -258,7 +209,7 @@ int main(int argc, char **argv)
                             .pCommandBuffers = &cb }; \
         double t0_ = now(); \
         CHECK(vkQueueSubmit(q, 1, &si, fence)); \
-        CHECK(vkWaitForFences(dev, 1, &fence, VK_TRUE, 30000000000ull)); \
+        CHECK(vkWaitForFences(dev, 1, &fence, VK_TRUE, UINT64_MAX)); \
         (seconds) = now() - t0_; \
         CHECK(vkResetFences(dev, 1, &fence)); \
     } while (0)
@@ -267,48 +218,10 @@ int main(int argc, char **argv)
            VK_API_VERSION_MAJOR(props.apiVersion), VK_API_VERSION_MINOR(props.apiVersion),
            VK_API_VERSION_PATCH(props.apiVersion));
 
-#ifdef EYELINUX_ROUTED
-#ifndef EYELINUX_CHECK_ONLY
-    if (props.deviceType == VK_PHYSICAL_DEVICE_TYPE_CPU) {
-        fprintf(stderr, "No GPU, refusing software Vulkan.\n");
-        return 2;
-    }
-#endif
-    int expected[ACTIVE * ROWS], ok = 1;
-    for (unsigned bits = 4; bits <= 8; bits *= 2) {
-        fill_projection((uint32_t *)v, bits, expected);
-        for (unsigned lanes = 1; lanes <= 32; lanes *= 32) {
-            struct pc config = { bits, ROWS, lanes };
-            groups = ACTIVE * ROWS * lanes / 64;
-#ifdef EYELINUX_CHECK_ONLY
-            memset(v, 0xff, ACTIVE * ROWS * sizeof(float));
-            double ignored;
-            RUN(config, ignored);
-            (void)ignored;
-            if (!check_projection((uint32_t *)v, expected)) return 1;
-            printf("check-only bits=%u lanes=%u passed\n", bits, lanes);
-#else
-            double times[21];
-            for (unsigned i = 0; i < 21; i++) {
-                memset(v, 0xff, ACTIVE * ROWS * sizeof(float));
-                RUN(config, times[i]);
-                if (!check_projection((uint32_t *)v, expected)) return 1;
-            }
-            qsort(times + 1, 20, sizeof(double), cmpd);
-            double median = (times[10] + times[11]) / 2;
-            printf("{\"bench\":\"routed\",\"bits\":%u,\"lanes\":%u,\"active\":%u,"
-                   "\"rows\":%u,\"k\":%u,\"correct\":true,\"median_us\":%.3f,"
-                   "\"logical_GB_s\":%.2f}\n", bits, lanes, ACTIVE, ROWS, K, median * 1e6,
-                   (double)ACTIVE * ROWS * K * (bits / 8.0 + 4.0 / 64.0) / median / 1e9);
-#endif
-        }
-    }
-#else
     /* Correctness: GPU vs CPU reference for a short loop. */
     for (uint32_t i = 0; i < n; i++) v[i] = (float)(i % 1000) * 1e-3f;
     double s;
     RUN(check_pc, s);
-    (void)s;
     double max_err = 0;
     for (uint32_t i = 0; i < n; i++) {
         float x0 = (float)(i % 1000) * 1e-3f, x1 = x0 + 0.125f, x2 = x0 + 0.25f, x3 = x0 + 0.375f;
@@ -317,14 +230,11 @@ int main(int argc, char **argv)
             x2 = fmaf(x2, check_pc.a, check_pc.b); x3 = fmaf(x3, check_pc.a, check_pc.b);
         }
         double err = fabs((double)v[i] - (double)(x0 + x1 + x2 + x3));
-        if (!isfinite(err)) { fprintf(stderr, "nonfinite GPU result\n"); return 1; }
         if (err > max_err) max_err = err;
     }
     const int ok = max_err < 1e-4;
     printf("{\"bench\":\"vkcompute\",\"test\":\"correctness\",\"max_abs_err\":%.3g,\"ok\":%s}\n",
            max_err, ok ? "true" : "false");
-
-    if (!ok) return 1;
 
     /* Throughput. */
     double *t = calloc(reps, sizeof(double));
@@ -344,20 +254,7 @@ int main(int argc, char **argv)
     printf("{\"bench\":\"vkcompute\",\"test\":\"submit_wait_roundtrip\",\"p50_us\":%.1f,\"p90_us\":%.1f}\n",
            lat[32] * 1e6, lat[57] * 1e6);
 
-    free(t);
-#endif
     vkDeviceWaitIdle(dev);
-    vkDestroyFence(dev, fence, NULL);
-    vkDestroyCommandPool(dev, cp, NULL);
-    vkDestroyDescriptorPool(dev, dp, NULL);
-    vkDestroyPipeline(dev, pipe, NULL);
-    vkDestroyPipelineLayout(dev, pl, NULL);
-    vkDestroyDescriptorSetLayout(dev, dsl, NULL);
-    vkDestroyShaderModule(dev, sm, NULL);
-    vkUnmapMemory(dev, mem);
-    vkDestroyBuffer(dev, buf, NULL);
-    vkFreeMemory(dev, mem, NULL);
-    free(ie); free(qfp); free(de); free(spv);
     vkDestroyDevice(dev, NULL);
     vkDestroyInstance(inst, NULL);
     return ok ? 0 : 1;

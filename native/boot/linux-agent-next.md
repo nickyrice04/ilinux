@@ -1,96 +1,46 @@
 # Next task for the Linux agent
 
-## 2026-12-11-eyelinux-v10 · first native measurements
+**On hold until the owner chooses one normal v10 session.** No restart is requested.
+The hardware project remains in `~/ilinux`. The optimization and desktop work
+now lives in [Eyelinux](https://github.com/nickyrice04/eyelinux). Do not resume the
+earlier Touch ID task or change the Secure Enclave, speakers, boot, sleep, firmware,
+packages or power policy.
 
-The older Touch ID task is on hold. Leave it, the Secure Enclave, speakers, boot, lid,
-sleep, power controls, device firmware and package configuration untouched. No app or
-model installation, updates, channel changes, external inference, game launches or restarts.
-
-The owner moves between systems. When asked to check your next task, show and ask before
-each command as in [the agent guide](26b131-linux-agent.md). Start with the existing checkout.
+When the owner asks to check the next task, keep the current agent session and
+follow [the agent guide](26b131-linux-agent.md), including showing each command
+before running it. Update iLinux first.
 
 ```bash
 git -C ~/ilinux pull --ff-only
-cd ~/ilinux
-test -r /usr/include/vulkan/vulkan.h && echo "SDK present" || echo "Check for headers"
 ```
 
-**Only if the headers are missing**, offer the owner the following optional download before
-the idle period. [Khronos Vulkan-Headers](https://github.com/KhronosGroup/Vulkan-Headers/tree/vulkan-sdk-1.4.363.0)
-is a 3,416,321-byte source archive. This is the same tag and SHA-256 as the
-[project VM build](../../virtualization/qemu/build-qemu-virgl.sh). The
-[extractor](../../benchmarks/eyelinux/headers.py) verifies the pin before reading any
-member and writes only C headers under the new results directory. No installation. If the
-archive already exists, leave it in place. If declined, omit this step. The runner can still
-measure power, CPU, memory and OpenGL without Vulkan development files.
+For the scheduled measurements, use a separate source checkout. This task
+does not need model weights or the Seymour submodule. When `~/eyelinux` does
+not exist, use the following command.
 
 ```bash
-cd ~/ilinux && mkdir -p build/eyelinux && (
-  set -eC
-  f=build/eyelinux/vulkan-headers.tar.gz
-  curl -q --proto '=https' -fsS --max-filesize 3416321 --max-time 60 \
-    https://codeload.github.com/KhronosGroup/Vulkan-Headers/tar.gz/refs/tags/vulkan-sdk-1.4.363.0 > "$f"
-  echo "4a078be12bef21cfebc09d878b77a63cff9d68f899254a0b00d0e37ef73e7f7e  $f" | sha256sum -c -
-)
+git clone --depth 1 --branch main https://github.com/nickyrice04/eyelinux.git ~/eyelinux
 ```
 
-**Prepare.** Use the existing default v10 start. Stay on AC with the battery charged and the
-internal screen only. Record brightness, refresh mode, charge state, energy settings and
-whether any other applications are busy. No need to change settings to make numbers match.
-If conditions differ, mark the results exploratory. Ask the owner to let the desktop sit for
-two minutes, including the first 65 seconds of the run. The machine must stay awake.
-
-**Run once, as the regular desktop user.** No sudo. The runner writes only a new subdirectory
-inside build. It reads selected system state and measures power before waking the GPU. It
-then checks the kit's two CPU and RAM binaries by hash, runs short tests and compiles the
-GL test and, when the headers and tools are available, the two Vulkan tests. It needs about
-1 GiB free if llama-bench is present. Leave MLX_PYTHON unset for the first pass.
+For an existing checkout, confirm it is the expected repository on a clean
+`main`. If different or locally modified, stop and report it. Never overwrite
+an existing directory.
 
 ```bash
-env -u MLX_PYTHON bash benchmarks/eyelinux/native.sh
+git -C ~/eyelinux remote get-url origin
+git -C ~/eyelinux status --short --branch
 ```
 
-If a check fails, a required dependency is missing or there is a GPU reset, display fault or thermal
-warning, stop the tests. Never bypass a check or install a package to continue. Record the
-last passing step, error category and measurements already obtained. A missing command or
-unsupported extension is a finding. The runner checks the thermal service and controls
-between phases. An absent optional CLI is a reported skip. A Vulkan query error or a
-software renderer is a stop. It never requests a frequency change. A screen that sleeps or changes
-brightness invalidates a comparison. Do not run the older automatic CPU ceiling sweep.
-
-**After a successful run**, check only whether the exact verified oQ8e dataset already
-exists at the Linux path below. The Mac copy stays on macOS. Do not mount another volume,
-transfer or download weights for this task. If absent, record the native SSD trial as skipped.
-If already verified and present, offer this optional read-only comparison after cooldown.
-These commands need only Python. The two output hashes and index hashes must match each other
-and the [Mac run](../../benchmarks/results/macos-2026-12-11-eyelinux/qwen4/README.md).
-Return the first gather, repeat median, fault counts and a match verdict. Record whether the
-table was already cached if known. Do not clear any system cache.
+For an existing verified checkout only, run `git -C ~/eyelinux pull --ff-only`.
+Read the [Eyelinux checklist](https://github.com/nickyrice04/eyelinux/blob/main/native/boot/linux-agent-next.md)
+from the new tree before any tests.
 
 ```bash
-m=build/eyelinux/Qwen4-35B-A3B-oQ8e-mtp
-if test -f "$m/model.safetensors.index.json"; then
-  python3 -I -B benchmarks/eyelinux/qwen4/residency.py "$m" &&
-  python3 -I -B benchmarks/eyelinux/qwen4/lexbench.py "$m" --mode mmap &&
-  python3 -I -B benchmarks/eyelinux/qwen4/lexbench.py "$m" --mode pread
-else
-  echo "No verified local dataset. Skip the native SSD trial."
-fi
+cat ~/eyelinux/native/boot/linux-agent-next.md
 ```
 
-**Return compact notes** with the task ID, checkout revision, start and end UTC times, and
-
-- kernel, graphics versions, power and panel conditions, changed fields and the two module checks
-- PSTR mean, median, low, high and sample count, PDBR, PHPC and largest other rails, idle driver
-  and mean cores per idle state. Never add overlapping rail values
-- AVD binding, ALS input, sleep modes, matrix extension and feature, available tools
-- CPU FMA rates at 1, 6, 12 and 18 threads, 18-thread STREAM triad, hotspot and cap range
-- correctness and median times for 4/8 bits at 1/32 lanes, Vulkan FMA and submit time,
-  GL renderer, draws, uploads, fill and readback
-- llama.cpp build and backend, prompt 512 and 2048, generation 128 if available. Give a reason for
-  each skipped test. An unmatched engine build stays exploratory
-
-Use section 5 of [the guide](26b131-linux-agent.md#5-notes-and-logs-for-the-macos-agent) for the owner's
-approved notes transfer only. Do not copy raw logs into notes, include personal paths, devices,
-IDs, weights, calibration, credentials or model outputs, or change any other EFI content.
-The owner returns to macOS and uses the existing logs collector. No other task carries over.
+That checklist groups the hardware survey, graphics tests, n-gram readers and
+desktop prerequisites into the same visit. Follow its stop conditions. Use only
+the approved [notes procedure](26b131-linux-agent.md#5-notes-and-logs-for-the-macos-agent)
+in iLinux to report results. Do not copy raw logs, private paths, identifiers,
+calibration or chats. No other tasks carry over.

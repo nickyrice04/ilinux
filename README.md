@@ -1,11 +1,15 @@
 # iLinux: native Linux on the Apple M5 Max MacBook Pro
 
-**Work in progress.** This repository is the working notebook of one engineering
-project: run **Omarchy** (Arch Linux + Hyprland) natively on a MacBook Pro with
-the **Apple M5 Max** (SoC `t6050`, board `J716c`), and bring it to the **same
-performance as native macOS on the same machine**, measured rather than
-claimed. Nothing here is finished, packaged for other people, or safe to copy
-onto a Mac without reading the notes first.
+**iLinux gets Linux running on Apple silicon.** This repository documents the
+kernel, drivers, boot chain, installation and recovery for native Omarchy
+(Arch Linux and Hyprland) on a MacBook Pro with the Apple M5 Max
+(SoC `t6050`, board `J716c`). It is an experimental system for one machine.
+Read the hardware notes before using any of its procedures.
+
+**[Eyelinux](https://github.com/nickyrice04/eyelinux) is the companion project**
+for performance tuning, power measurements, local AI, desktop customization,
+app integration and the boot film. It includes a pinned version of
+[Seymour](https://github.com/nickyrice04/local-llm-harness).
 
 The project is unaffiliated with Apple, Asahi Linux and Omarchy. It builds on
 Asahi Linux's work (m1n1 and the Asahi kernel tree, both pinned by commit) and
@@ -17,10 +21,8 @@ tied to a measurement, a log or a primary source.
 ## Current build (2026-12-11)
 
 The [v10 hardware report](research/software-roadmap-2026-12-11.md) covers the accelerated
-desktop on the internal SSD. The [Eyelinux build report](research/eyelinux-build.md)
-links the current measurements, app importer, managed packages, local inference lab,
-Plymouth animation and [next Linux task](native/boot/linux-agent-next.md).
-Keep system updates and lid sleep on hold.
+desktop on the internal SSD. See the [Linux agent handoff](native/boot/linux-agent-next.md)
+for the planned measurement session. Keep system updates and lid sleep on hold.
 
 ## First native desktop (2026-10-16)
 
@@ -31,9 +33,9 @@ terminal, with the desktop ready 7.8 seconds after the kernel started and
 still running more than eight minutes later. The full record is
 [`native/boot/stage-b-2026-10-16-attempt19-result.md`](native/boot/stage-b-2026-10-16-attempt19-result.md).
 
-That desktop is a proof of life, not a usable system:
+The table describes that first RAM boot in October. See the v10 report above for current support.
 
-| Works today | Not yet |
+| Working in attempt 19 | Outstanding in attempt 19 |
 |---|---|
 | Boot from RAM through m1n1 from a second Mac; nothing is written to the internal drive | Keyboard, trackpad, any input (the desktop is view-only) |
 | One CPU core, 16 KiB pages, 126 GiB of the 128 GB of RAM visible | The other 17 cores, cpufreq, cpuidle, thermal management |
@@ -56,42 +58,16 @@ and 94–98% of native Vulkan compute inside the VM) are documented in
 [`reports/vm-vs-macos-parity.md`](reports/vm-vs-macos-parity.md). They are VM
 results and say nothing about native hardware support.
 
-## The goal, precisely
+## From bring-up to daily use
 
-The target is **parity with native macOS on this exact machine**: the same
-benchmarks (CPU, memory, storage, GPU, LLM inference, video), the same power
-source and settings, measured on macOS and on native Linux, with energy per
-task, idle power and sustained thermal behaviour reported together. The
-reference point is 100%. The scorecard is
-[`reports/performance-parity.md`](reports/performance-parity.md); the method
-and the rules for what counts as evidence are in [`roadmap.md`](roadmap.md)
-under Phase 4. Today only the macOS baselines and the VM track have numbers.
-Native Linux has none yet, because it runs on one core with no frequency
-scaling and no GPU. Those restrictions exist to test liveness, not speed.
+The [roadmap](roadmap.md) and [initial scorecard](reports/performance-parity.md)
+record the original hardware and performance work. The [December research notes](research/omarchy-m5-upstream-check-2026-12-10.md)
+describe the goals for daily use. New matched performance trials, desktop
+packages and their measurements live in the
+[Eyelinux build report](https://github.com/nickyrice04/eyelinux/blob/main/research/eyelinux-build.md).
+This repository keeps the historical baselines and the tools needed to reproduce them.
 
-### The end state
-
-The owner set it on December 10, 2026; it will be refined. Details are in
-[`research/omarchy-m5-upstream-check-2026-12-10.md`](research/omarchy-m5-upstream-check-2026-12-10.md).
-
-- **Daily use at parity.** Omarchy on the internal SSD is the everyday system, and it matches macOS
-  on this Mac in performance, usability and efficiency.
-- **Updates that keep everything.** New Omarchy releases and upstream M5 fixes arrive with an update
-  and a restart, and the owner's changes survive them.
-- **An AI workspace in the system.** Seymour, the owner's local AI harness, works with Claude Code,
-  Codex and a local Qwen model. The model runs on our own inference engine, built for this Mac's GPU
-  from what macOS does (MLX, Metal and the M5's neural accelerators) and from other fast engines.
-- **The name Eyelinux.**
-- **The boot: Apple logo, then an Eyelinux/Seymour animation, then the Omarchy desktop,** with no
-  scrolling text in between.
-
-The path from here is in `roadmap.md`, Phase 3: a USB link into Linux for
-logs and SSH, then input (the keyboard and trackpad speak Apple's MTP protocol
-over DockChannel), then all cores with idle and frequency control, then
-storage, wireless and the GPU. Each step needs evidence on the hardware before
-the next one is attempted.
-
-## How a native boot works
+## How the first native RAM boot worked
 
 Two Macs are involved. The M5 boots a custom [m1n1](https://github.com/AsahiLinux/m1n1)
 from a lab volume that leaves the macOS installation untouched (Full Security
@@ -101,7 +77,7 @@ verifies the package against the manifest pinned in Git, checks the device tree
 and the target, uploads the kernel, the initramfs and the device tree into RAM,
 and hands off once. Every attempt is started by a person, filmed, and written
 up in `native/boot/` with what was confirmed, what is likely and what is not
-established. There is no installer and no persistent change to the machine.
+established. That RAM procedure made no persistent installation.
 
 Start with these files:
 
