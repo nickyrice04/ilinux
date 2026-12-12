@@ -1,6 +1,9 @@
 # Next task for the Linux agent
 
-**On hold until the owner chooses one normal v10 session.** No restart is requested.
+**On hold until the owner chooses one v10 session.** No restart is requested.
+The owner may have armed the one-start [Focus trial](https://github.com/nickyrice04/eyelinux/blob/main/native/boot/README.md)
+on the same v10 kernel. Either start works. Record what appeared, keep the
+default untouched and never promote or repeat the trial.
 The hardware project remains in `~/ilinux`. The optimization and desktop work
 now lives in [Eyelinux](https://github.com/nickyrice04/eyelinux). Do not resume the
 earlier Touch ID task or change the Secure Enclave, speakers, boot, sleep, firmware,
@@ -39,8 +42,10 @@ from the new tree before any tests.
 cat ~/eyelinux/native/boot/linux-agent-next.md
 ```
 
-That checklist groups the hardware survey, graphics tests, n-gram readers and
-desktop prerequisites into the same visit. Follow its stop conditions. Use only
+That checklist groups the startup observation, hardware survey, Mac comparisons,
+GPU schedules, n-gram readers and desktop prerequisites into the same visit.
+The Mac measurements ship with the checkout. Keep Apple binaries and private
+analysis on macOS. Follow the checklist's stop conditions. Use only
 the approved [notes procedure](26b131-linux-agent.md#5-notes-and-logs-for-the-macos-agent)
 in iLinux to report results. Do not copy raw logs, private paths, identifiers,
 calibration or chats. No other tasks carry over.
