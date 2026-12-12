@@ -10,11 +10,19 @@ onto a Mac without reading the notes first.
 The project is unaffiliated with Apple, Asahi Linux and Omarchy. It builds on
 Asahi Linux's work (m1n1 and the Asahi kernel tree, both pinned by commit) and
 on Omarchy's configuration, and sends nothing upstream. It was developed with
-AI coding agents (Claude) under the rules in [`AGENTS.md`](AGENTS.md); every
+AI coding agents (Claude and Codex) under the rules in [`AGENTS.md`](AGENTS.md). Every
 claim in the documents is labelled Confirmed, Likely, Hypothesis or Unknown and
 tied to a measurement, a log or a primary source.
 
-## Where it stands (2026-10-16)
+## Current build (2026-12-11)
+
+The [v10 hardware report](research/software-roadmap-2026-12-11.md) covers the accelerated
+desktop on the internal SSD. The [Eyelinux build report](research/eyelinux-build.md)
+links the current measurements, app importer, managed packages, local inference lab,
+Plymouth animation and [next Linux task](native/boot/linux-agent-next.md).
+Keep system updates and lid sleep on hold.
+
+## First native desktop (2026-10-16)
 
 **The first native Omarchy desktop came up on 2026-10-16** (attempt 19).
 Linux booted from RAM into an Arch userspace, and Hyprland started on the
