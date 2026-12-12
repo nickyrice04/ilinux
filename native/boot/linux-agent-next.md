@@ -39,13 +39,17 @@ Read the [Eyelinux checklist](https://github.com/nickyrice04/eyelinux/blob/main/
 from the new tree before any tests.
 
 ```bash
-cat ~/eyelinux/native/boot/linux-agent-next.md
+cat ~/eyelinux/native/boot/session-brief.md ~/eyelinux/native/boot/linux-agent-next.md
 ```
 
 That checklist groups the startup observation, hardware survey, Mac comparisons,
 GPU schedules, n-gram readers and desktop prerequisites into the same visit.
-The Mac measurements ship with the checkout. Keep Apple binaries and private
-analysis on macOS. Follow the checklist's stop conditions. Use only
+The Mac measurements ship with the checkout. The owner approved an
+[encrypted local transfer](https://github.com/nickyrice04/eyelinux/blob/main/native/boot/research-lab.md)
+of selected Mac performance binaries, a Linux analysis CLI and shader inputs.
+Show the owner the separate Terminal import step before benchmarking.
+Never ask for the passphrase, print private analysis, run the Mac samples or
+copy them off this laptop. Follow the checklist's stop conditions. Use only
 the approved [notes procedure](26b131-linux-agent.md#5-notes-and-logs-for-the-macos-agent)
 in iLinux to report results. Do not copy raw logs, private paths, identifiers,
 calibration or chats. No other tasks carry over.
