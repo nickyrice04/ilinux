@@ -2,7 +2,7 @@
 
 **Focus 2, trackpad, idle sound and M5 Max performance.** The first visit is complete.
 Wait for the owner to choose a v10 session. No restart is requested.
-The owner may have armed the revised [Focus trial](https://github.com/nickyrice04/eyelinux/blob/ad8fac82b37474f1cf494db4ab4f1880ab3c15e8/native/boot/README.md)
+The owner may have armed the revised [Focus trial](https://github.com/nickyrice04/eyelinux/blob/c2ec4ad98608d9e1501f1d766f9cb4bc2f127b71/native/boot/README.md)
 on the same v10 kernel. Either start works. Record what appeared, keep the
 default untouched and never promote or repeat the trial.
 The hardware project remains in `~/ilinux`. The optimization and desktop work
@@ -43,11 +43,11 @@ Use that path in place of `~/eyelinux` throughout. No private files need to move
 test ! -e ~/eyelinux-focus2 && git clone --depth 1 --branch main https://github.com/nickyrice04/eyelinux.git ~/eyelinux-focus2
 ```
 
-The verified Eyelinux revision is `ad8fac82b37474f1cf494db4ab4f1880ab3c15e8`.
+The verified Eyelinux revision is `c2ec4ad98608d9e1501f1d766f9cb4bc2f127b71`.
 Check the origin and revision locally before tests. If the origin check
 fails, preserve the existing checkout and use the separate clone above.
-Review any later changes against the [tested checklist](https://github.com/nickyrice04/eyelinux/blob/ad8fac82b37474f1cf494db4ab4f1880ab3c15e8/native/boot/linux-agent-next.md)
-and [Mac evidence](https://github.com/nickyrice04/eyelinux/blob/ad8fac82b37474f1cf494db4ab4f1880ab3c15e8/benchmarks/results/macos-2026-12-12-match/README.md).
+Review any later changes against the [tested checklist](https://github.com/nickyrice04/eyelinux/blob/c2ec4ad98608d9e1501f1d766f9cb4bc2f127b71/native/boot/linux-agent-next.md)
+and [Mac evidence](https://github.com/nickyrice04/eyelinux/blob/c2ec4ad98608d9e1501f1d766f9cb4bc2f127b71/benchmarks/results/macos-2026-12-12-match/README.md).
 Use the chosen checkout path for every command, including examples below.
 
 ```bash
@@ -69,7 +69,7 @@ Eyelinux checkout. A separate Linux start is unnecessary. Confirm the revision
 and review any changes since the tested handoff before running code.
 
 ```bash
-cd ~/eyelinux && git rev-parse HEAD && cat benchmarks/results/macos-2026-12-12-match/README.md benchmarks/match/EXPERIMENTS.md benchmarks/match/README.md
+cd ~/eyelinux && git rev-parse HEAD && cat benchmarks/results/macos-2026-12-12-match/README.md benchmarks/results/macos-2026-12-13-battery/README.md benchmarks/match/EXPERIMENTS.md benchmarks/match/README.md
 ```
 
 Start with the native health check and offline tests. Then run the pilot in
@@ -90,10 +90,19 @@ limit, record partial results and leave a clear next experiment.
 
 For desktop performance, compare timer scheduling with compositor feedback
 in a separate test client. Measure actual presentation where available.
-After AC testing, offer the separate [battery comparison](https://github.com/nickyrice04/eyelinux/blob/ad8fac82b37474f1cf494db4ab4f1880ab3c15e8/benchmarks/match/README.md#optional-battery-visit)
-with the owner handling the charger. Use the short windows if dimming or
-locking would interrupt the run. Leave both policies intact. Confirm the
-original power source afterward. Keep the other benchmark plans on AC.
+Review the [90-minute Mac battery study](https://github.com/nickyrice04/eyelinux/blob/c2ec4ad98608d9e1501f1d766f9cb4bc2f127b71/benchmarks/results/macos-2026-12-13-battery/README.md).
+After the AC pilot, finish any optional visual preparation and qualify
+the mixed CPU/GPU test on AC. Then let the machine cool. With the owner
+handling the charger, offer the [one-minute battery comparisons](https://github.com/nickyrice04/eyelinux/blob/c2ec4ad98608d9e1501f1d766f9cb4bc2f127b71/benchmarks/match/battery/README.md).
+Start with quiet, build, build, quiet in separate periods. Compare the
+verified repeats with the matching Mac windows. Record elapsed time, joules,
+delivered work and deadline misses. If the desktop differs, compare the same
+client visible and covered before interpreting a power difference.
+
+Keep the dimmer and lock intact. Skip unavailable paths, including trained
+inference without an equivalent native engine. Stop on a power transition,
+display interruption or failed guard. Confirm the original power source
+afterward. Keep the other benchmark groups on AC.
 
 ## Hand back
 
