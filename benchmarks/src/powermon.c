@@ -80,13 +80,26 @@ static double now(void) {
 }
 
 // Accumulators keyed by channel label.
-#define MAXCH 512
-static char ch_name[MAXCH][160];
-static double ch_val[MAXCH];
-static int nch;
+// The 18-core M5 Max alone exceeds 512 distinct energy and state labels.
+// Grow by demand so adding a channel never silently drops the last clusters.
+static char (*ch_name)[160];
+static double *ch_val;
+static int nch, capacity;
 static double *slot(const char *name) {
     for (int i = 0; i < nch; i++) if (!strcmp(ch_name[i], name)) return &ch_val[i];
-    if (nch == MAXCH) return NULL;
+    if (nch == capacity) {
+        if (capacity > (1<<19)) {
+            fprintf(stderr, "powermon: unreasonable channel count\n");
+            exit(1);
+        }
+        capacity = capacity ? capacity * 2 : 512;
+        ch_name = realloc(ch_name, (size_t)capacity * sizeof *ch_name);
+        ch_val = realloc(ch_val, (size_t)capacity * sizeof *ch_val);
+        if (!ch_name || !ch_val) {
+            fprintf(stderr, "powermon: cannot allocate channel storage\n");
+            exit(1);
+        }
+    }
     snprintf(ch_name[nch], sizeof ch_name[nch], "%s", name);
     ch_val[nch] = 0;
     return &ch_val[nch++];
@@ -193,5 +206,7 @@ int main(int argc, char **argv) {
         if (strncmp(ch_name[i], "residency:", 10) || ch_val[i] <= 0) continue;
         printf("{\"bench\":\"power-residency\",\"key\":\"%s\",\"ticks\":%.0f}\n", ch_name[i] + 10, ch_val[i]);
     }
+    free(ch_name);
+    free(ch_val);
     return 0;
 }
