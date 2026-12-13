@@ -1,8 +1,8 @@
 # Next task for the Linux agent
 
-**Focus 2, trackpad and idle sound.** The first performance visit is complete.
+**Focus 2, trackpad, idle sound and M5 Max performance.** The first visit is complete.
 Wait for the owner to choose a v10 session. No restart is requested.
-The owner may have armed the revised [Focus trial](https://github.com/nickyrice04/eyelinux/blob/main/native/boot/README.md)
+The owner may have armed the revised [Focus trial](https://github.com/nickyrice04/eyelinux/blob/ad8fac82b37474f1cf494db4ab4f1880ab3c15e8/native/boot/README.md)
 on the same v10 kernel. Either start works. Record what appeared, keep the
 default untouched and never promote or repeat the trial.
 The hardware project remains in `~/ilinux`. The optimization and desktop work
@@ -30,7 +30,7 @@ For an existing checkout, confirm the expected repository and branch.
 Never overwrite local work, including edits made during the first run.
 
 ```bash
-git -C ~/eyelinux remote get-url origin
+git -C ~/eyelinux remote get-url origin | grep -Eq '^(https://github\.com/|git@github\.com:)nickyrice04/eyelinux(\.git)?$' &&
 git -C ~/eyelinux status --short --branch
 ```
 
@@ -43,20 +43,63 @@ Use that path in place of `~/eyelinux` throughout. No private files need to move
 test ! -e ~/eyelinux-focus2 && git clone --depth 1 --branch main https://github.com/nickyrice04/eyelinux.git ~/eyelinux-focus2
 ```
 
-Read the [Eyelinux checklist](https://github.com/nickyrice04/eyelinux/blob/main/native/boot/linux-agent-next.md)
-from the new tree before any tests.
+The verified Eyelinux revision is `ad8fac82b37474f1cf494db4ab4f1880ab3c15e8`.
+Check the origin and revision locally before tests. If the origin check
+fails, preserve the existing checkout and use the separate clone above.
+Review any later changes against the [tested checklist](https://github.com/nickyrice04/eyelinux/blob/ad8fac82b37474f1cf494db4ab4f1880ab3c15e8/native/boot/linux-agent-next.md)
+and [Mac evidence](https://github.com/nickyrice04/eyelinux/blob/ad8fac82b37474f1cf494db4ab4f1880ab3c15e8/benchmarks/results/macos-2026-12-12-match/README.md).
+Use the chosen checkout path for every command, including examples below.
 
 ```bash
+git -C ~/eyelinux rev-parse HEAD
 cat ~/eyelinux/native/boot/session-brief.md ~/eyelinux/native/boot/linux-agent-next.md
 ```
 
 Ask what the owner saw during startup, check the Focus markers, then
 offer the temporary trackpad and listening checks. Verify restoration before
 moving on. The owner enters any tuning code in a separate local Terminal.
-No repeat lab import, microphone recording or performance run. Leave the
-previous experiments, encrypted transfer and baseline measurements intact.
+Leave the previous experiments, encrypted transfer and baseline measurements
+intact. No repeat lab import or microphone recording.
+
+## Continue with the new Mac evidence
+
+When the owner asks for persistent performance work, use the current healthy
+desktop session on AC. Read the new checklist and these files from the same
+Eyelinux checkout. A separate Linux start is unnecessary. Confirm the revision
+and review any changes since the tested handoff before running code.
+
+```bash
+cd ~/eyelinux && git rev-parse HEAD && cat benchmarks/results/macos-2026-12-12-match/README.md benchmarks/match/EXPERIMENTS.md benchmarks/match/README.md
+```
+
+Start with the native health check and offline tests. Then run the pilot in
+the checklist, reviewing each command with the owner. Do not rerun the old
+batch. Use small, approved groups with new output names, stock policy, cooling
+and the usual thermal service. Stop the affected tests if a guard fails. Skip
+unavailable hardware paths and dependencies. No installation, sudo, policy
+changes, second boot or firmware work is needed for the benchmark groups.
+
+Compare queue waits and expert operations. Verify generated prefix reuse,
+including four requests and cancellation in the new `forks` group. Then
+qualify the longer CPU, GPU and combined series. Use a single reversible
+user-space change at a time and keep measured failures. Compare both orders,
+timing tails, whole-system energy, temperatures, output and cancellation.
+Keep candidate changes separate from existing local work. Do not touch the
+current desktop configuration, services or defaults. Follow the owner's time
+limit, record partial results and leave a clear next experiment.
+
+For desktop performance, compare timer scheduling with compositor feedback
+in a separate test client. Measure actual presentation where available.
+After AC testing, offer the separate [battery comparison](https://github.com/nickyrice04/eyelinux/blob/ad8fac82b37474f1cf494db4ab4f1880ab3c15e8/benchmarks/match/README.md#optional-battery-visit)
+with the owner handling the charger. Use the short windows if dimming or
+locking would interrupt the run. Leave both policies intact. Confirm the
+original power source afterward. Keep the other benchmark plans on AC.
+
+## Hand back
+
 Never request credentials, print private analysis or export private files.
 Follow the checklist's stop conditions. Use only
 the approved [notes procedure](26b131-linux-agent.md#5-notes-and-logs-for-the-macos-agent)
 in iLinux to report results. Do not copy raw logs, private paths, identifiers,
-calibration or chats. No other tasks carry over.
+calibration or chats. Include tested revisions, successes, rejections and
+restoration status. No other tasks carry over.
