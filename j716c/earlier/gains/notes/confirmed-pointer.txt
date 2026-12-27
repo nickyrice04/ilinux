@@ -1,0 +1,22 @@
+{
+  "release": "v0.56.2",
+  "internal_only": true,
+  "device_factor": -1,
+  "host_press": "N",
+  "settings": {
+    "sensitivity": -0.25,
+    "follow_mouse": 0,
+    "scroll_method": "[[EMPTY]]",
+    "force_no_accel": false,
+    "accel_profile": "[[EMPTY]]",
+    "scroll_points": "[[EMPTY]]",
+    "touchpad.tap_to_click": false,
+    "touchpad.tap_and_drag": false,
+    "touchpad.drag_3fg": 0,
+    "touchpad.drag_lock": 0,
+    "touchpad.clickfinger_behavior": true,
+    "touchpad.disable_while_typing": true,
+    "touchpad.scroll_factor": 0.26,
+    "touchpad.natural_scroll": false
+  }
+}

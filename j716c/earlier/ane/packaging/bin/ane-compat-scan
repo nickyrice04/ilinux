@@ -1,0 +1,5 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# ane-devtools wrapper: runs the offline tool isolated (-I) with no bytecode (-B).
+here=$(dirname "$(readlink -f "$0")")
+exec nice -n 19 python3 -I -B "$here/../libexec/compat_scan.py" "$@"

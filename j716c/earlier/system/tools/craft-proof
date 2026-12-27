@@ -1,0 +1,20 @@
+#!/bin/bash
+# Prove real stdio tool calls on our own fixture without executing it.
+set -euo pipefail
+umask 077
+cd -- "$(dirname -- "$0")"
+echo "0c9eff46297fa526bb7c7b9cb959fceca47b8605a28128dac91dad4a4938f616  $HOME/eyelinux/build/astra-lab/craft-anything-cli" | sha256sum --check --status
+dir=$(mktemp -d "$PWD/selftest-XXXXXXXX")
+trap 'if test -f "$dir/fixture"; then unlink "$dir/fixture"; fi; rmdir -- "$dir"' EXIT
+TMPDIR="$dir" taskset -c 1 nice -n 19 prlimit --as=402653184 --cpu=45 --core=0 --fsize=8388608 -- gcc -O2 -g0 -fno-pie -no-pie -o "$dir/fixture" fixture.c
+(
+cd "$dir"
+printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"eyelinux","version":"1"}}}' '{"jsonrpc":"2.0","method":"notifications/initialized"}' '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"core_target_open","arguments":{"path":"/input"}}}' '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"native_functions_decompile","arguments":{"addresses":["next_cost"]}}}' | timeout -k 2 15 taskset -c 1 nice -n 19 prlimit --as=536870912 --core=0 --cpu=10 --fsize=1048576 -- bwrap --unshare-all --die-with-parent --new-session --clearenv --setenv LD_LIBRARY_PATH /lib --setenv HOME /tmp --setenv RAYON_NUM_THREADS 1 --setenv PATH / --ro-bind /usr/lib/ld-linux-aarch64.so.1 /lib/ld-linux-aarch64.so.1 --ro-bind /usr/lib/libc.so.6 /lib/libc.so.6 --ro-bind /usr/lib/libm.so.6 /lib/libm.so.6 --ro-bind /usr/lib/libgcc_s.so.1 /lib/libgcc_s.so.1 --ro-bind "$HOME"/eyelinux/build/astra-lab/craft-anything-cli /craft --ro-bind "$PWD/fixture" /input --dir /tmp --size 16777216 --tmpfs /tmp --proc /proc --dev /dev --chdir /tmp -- /craft mcp --restricted --deep --all-tools | jq -ces '
+   map(select(.id==1))[0].result.serverInfo as $s |
+   map(select(.id==2))[0].result.structuredContent.result as $t |
+   map(select(.id==3))[0].result.structuredContent as $d |
+   if $s.name == "craft-anything" and $t.kind=="elf" and $d.result.succeeded==1 and $d.result.failed==0 and 
+     ($d.result.items[0].pseudo_code | test("w0 \\+= 3;\\s+w0 \\*= w1;\\s+w0 \\+= 7;\\s+return w0;"))
+   then {server:$s,transport:"local stdio",engine:$d.environment.engine,fixture_sha256:$t.sha256,ordered_arithmetic:true}
+   else error("Expected MCP fixture operations missing") end'
+)

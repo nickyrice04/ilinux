@@ -1,0 +1,21 @@
+--- a/prefix.cpp
++++ b/prefix.cpp
+@@ -1,3 +1,4 @@
++#include "greedy.h"
+ // Same synthetic prefix experiment on Apple Metal and Vulkan. No prompt or text I/O.
+ #include <llama.h>
+ #include <ggml-backend.h>
+@@ -212,11 +213,8 @@
+         llama_synchronize(ctx.get());
+         const float * scores = llama_get_logits_ith(ctx.get(), index);
+         require(scores, "missing logits");
+-        llama_token best = 0;
+-        for (int i = 0; i < vocab_size; ++i) {
+-            require(isfinite(scores[i]), "non-finite logits");
+-            if (scores[i] > scores[best]) best = i;
+-        }
++        const int best = eyelinux::select_token(scores, vocab_size);
++        require(best >= 0, "non-finite logits");
+         return best;
+     }
+ 

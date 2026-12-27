@@ -1,0 +1,34 @@
+apps-filter-try-k03m_tye 3
+apps-ocr-try-p59vvndu 3
+clock-cpu-rewixn4c 8
+clock-mixed-y0gfgu6a 8
+clock-pilot-djgyxlwq 2
+compile-vkd-sgcaqb8l 0
+compute-best-dzpylstd 16
+compute-ceilings-lkhr7xtw 16
+compute-queue-f7mlkr6b 16
+compute-software-w8j5g5pb 16
+decode-preflight-25j7gbqe 6
+engine-game-trial-u9ln_5xn 2
+engine-preflight-0icn_qid 4
+engine-render-trial-waw99ec4 2
+kleidi-pilot-idt1w8yw 5
+make-clean-6vx5bxn5 0
+make-neon-55w0cmrd 0
+make-sme-k4qmph1r 0
+pipeline-basic-vcpgcjb3 3
+pipeline-large-38k1er8c 3
+pipeline-pilot-641u6iqc 3
+pipeline-small-lwvc_ezg 3
+Traceback (most recent call last):
+  File "/home/omarchy/Projects/eyelinux/gains/review.py", line 83, in <module>
+    result=review(arg.verbose,arg.tag)
+  File "/home/omarchy/Projects/eyelinux/gains/review.py", line 64, in review
+    record=verify(p)
+  File "/home/omarchy/Projects/eyelinux/gains/review.py", line 51, in verify
+    need(qty>0 and qty==len(items),'measurement count '+folder.name+' '+str((qty,len(items))))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/omarchy/Projects/eyelinux/adaptive/trial.py", line 15, in need
+    if not test:raise RuntimeError(msg)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: measurement count pmu-control-xihlcn5s (6, 36)

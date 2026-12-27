@@ -1,0 +1,425 @@
+{
+ "kind": "simulated clock and lock, real command text",
+ "rows": [
+  {
+   "command": "eyelinux-boost -- make",
+   "idea": "today",
+   "holder": "free, or an old lock file nobody holds",
+   "started": true,
+   "exit": 0,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": "Temporary 3 GHz request active across all CPU clusters."
+  },
+  {
+   "command": "eyelinux-boost -- make",
+   "idea": "today",
+   "holder": "another command finishing in 0.4 s",
+   "started": false,
+   "exit": 1,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": "Boost stopped: [Errno 11] Resource temporarily unavailable"
+  },
+  {
+   "command": "eyelinux-boost -- make",
+   "idea": "today",
+   "holder": "another command finishing in 2 s",
+   "started": false,
+   "exit": 1,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": "Boost stopped: [Errno 11] Resource temporarily unavailable"
+  },
+  {
+   "command": "eyelinux-boost -- make",
+   "idea": "today",
+   "holder": "another command finishing in 6 s",
+   "started": false,
+   "exit": 1,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": "Boost stopped: [Errno 11] Resource temporarily unavailable"
+  },
+  {
+   "command": "eyelinux-boost -- make",
+   "idea": "today",
+   "holder": "a full boost, 300 s",
+   "started": false,
+   "exit": 1,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": "Boost stopped: [Errno 11] Resource temporarily unavailable"
+  },
+  {
+   "command": "eyelinux-boost -- make",
+   "idea": "today",
+   "holder": "an auto session, 600 s",
+   "started": false,
+   "exit": 1,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": "Boost stopped: [Errno 11] Resource temporarily unavailable"
+  },
+  {
+   "command": "eyelinux-boost -- make",
+   "idea": "today",
+   "holder": "paused with Ctrl+Z, or left open",
+   "started": false,
+   "exit": 1,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": "Boost stopped: [Errno 11] Resource temporarily unavailable"
+  },
+  {
+   "command": "eyelinux-boost -- make",
+   "idea": "explain",
+   "holder": "free, or an old lock file nobody holds",
+   "started": true,
+   "exit": 0,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": "Temporary 3 GHz request active across all CPU clusters."
+  },
+  {
+   "command": "eyelinux-boost -- make",
+   "idea": "explain",
+   "holder": "another command finishing in 0.4 s",
+   "started": false,
+   "exit": 1,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": "Boost stopped: another Eyelinux boost, test or local model session holds the shared lock. Nothing was started. Finish or close it, then run this again. If you paused it with Ctrl+Z, run fg in its terminal first."
+  },
+  {
+   "command": "eyelinux-boost -- make",
+   "idea": "explain",
+   "holder": "another command finishing in 2 s",
+   "started": false,
+   "exit": 1,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": "Boost stopped: another Eyelinux boost, test or local model session holds the shared lock. Nothing was started. Finish or close it, then run this again. If you paused it with Ctrl+Z, run fg in its terminal first."
+  },
+  {
+   "command": "eyelinux-boost -- make",
+   "idea": "explain",
+   "holder": "another command finishing in 6 s",
+   "started": false,
+   "exit": 1,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": "Boost stopped: another Eyelinux boost, test or local model session holds the shared lock. Nothing was started. Finish or close it, then run this again. If you paused it with Ctrl+Z, run fg in its terminal first."
+  },
+  {
+   "command": "eyelinux-boost -- make",
+   "idea": "explain",
+   "holder": "a full boost, 300 s",
+   "started": false,
+   "exit": 1,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": "Boost stopped: another Eyelinux boost, test or local model session holds the shared lock. Nothing was started. Finish or close it, then run this again. If you paused it with Ctrl+Z, run fg in its terminal first."
+  },
+  {
+   "command": "eyelinux-boost -- make",
+   "idea": "explain",
+   "holder": "an auto session, 600 s",
+   "started": false,
+   "exit": 1,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": "Boost stopped: another Eyelinux boost, test or local model session holds the shared lock. Nothing was started. Finish or close it, then run this again. If you paused it with Ctrl+Z, run fg in its terminal first."
+  },
+  {
+   "command": "eyelinux-boost -- make",
+   "idea": "explain",
+   "holder": "paused with Ctrl+Z, or left open",
+   "started": false,
+   "exit": 1,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": "Boost stopped: another Eyelinux boost, test or local model session holds the shared lock. Nothing was started. Finish or close it, then run this again. If you paused it with Ctrl+Z, run fg in its terminal first."
+  },
+  {
+   "command": "eyelinux-boost -- make",
+   "idea": "wait",
+   "holder": "free, or an old lock file nobody holds",
+   "started": true,
+   "exit": 0,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": "Temporary 3 GHz request active across all CPU clusters."
+  },
+  {
+   "command": "eyelinux-boost -- make",
+   "idea": "wait",
+   "holder": "another command finishing in 0.4 s",
+   "started": true,
+   "exit": 0,
+   "waited_s": 0.4,
+   "attempts": 5,
+   "text": "Temporary 3 GHz request active across all CPU clusters."
+  },
+  {
+   "command": "eyelinux-boost -- make",
+   "idea": "wait",
+   "holder": "another command finishing in 2 s",
+   "started": true,
+   "exit": 0,
+   "waited_s": 2.0,
+   "attempts": 21,
+   "text": "Temporary 3 GHz request active across all CPU clusters."
+  },
+  {
+   "command": "eyelinux-boost -- make",
+   "idea": "wait",
+   "holder": "another command finishing in 6 s",
+   "started": false,
+   "exit": 1,
+   "waited_s": 3.0,
+   "attempts": 31,
+   "text": "Boost stopped: another Eyelinux boost, test or local model session holds the shared lock. Nothing was started. Finish or close it, then run this again. If you paused it with Ctrl+Z, run fg in its terminal first."
+  },
+  {
+   "command": "eyelinux-boost -- make",
+   "idea": "wait",
+   "holder": "a full boost, 300 s",
+   "started": false,
+   "exit": 1,
+   "waited_s": 3.0,
+   "attempts": 31,
+   "text": "Boost stopped: another Eyelinux boost, test or local model session holds the shared lock. Nothing was started. Finish or close it, then run this again. If you paused it with Ctrl+Z, run fg in its terminal first."
+  },
+  {
+   "command": "eyelinux-boost -- make",
+   "idea": "wait",
+   "holder": "an auto session, 600 s",
+   "started": false,
+   "exit": 1,
+   "waited_s": 3.0,
+   "attempts": 31,
+   "text": "Boost stopped: another Eyelinux boost, test or local model session holds the shared lock. Nothing was started. Finish or close it, then run this again. If you paused it with Ctrl+Z, run fg in its terminal first."
+  },
+  {
+   "command": "eyelinux-boost -- make",
+   "idea": "wait",
+   "holder": "paused with Ctrl+Z, or left open",
+   "started": false,
+   "exit": 1,
+   "waited_s": 3.0,
+   "attempts": 31,
+   "text": "Boost stopped: another Eyelinux boost, test or local model session holds the shared lock. Nothing was started. Finish or close it, then run this again. If you paused it with Ctrl+Z, run fg in its terminal first."
+  },
+  {
+   "command": "eyelinux-auto --session 600",
+   "idea": "today",
+   "holder": "free, or an old lock file nobody holds",
+   "started": true,
+   "exit": 0,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": ""
+  },
+  {
+   "command": "eyelinux-auto --session 600",
+   "idea": "today",
+   "holder": "another command finishing in 0.4 s",
+   "started": false,
+   "exit": 1,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": "Stopped: [Errno 11] Resource temporarily unavailable"
+  },
+  {
+   "command": "eyelinux-auto --session 600",
+   "idea": "today",
+   "holder": "another command finishing in 2 s",
+   "started": false,
+   "exit": 1,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": "Stopped: [Errno 11] Resource temporarily unavailable"
+  },
+  {
+   "command": "eyelinux-auto --session 600",
+   "idea": "today",
+   "holder": "another command finishing in 6 s",
+   "started": false,
+   "exit": 1,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": "Stopped: [Errno 11] Resource temporarily unavailable"
+  },
+  {
+   "command": "eyelinux-auto --session 600",
+   "idea": "today",
+   "holder": "a full boost, 300 s",
+   "started": false,
+   "exit": 1,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": "Stopped: [Errno 11] Resource temporarily unavailable"
+  },
+  {
+   "command": "eyelinux-auto --session 600",
+   "idea": "today",
+   "holder": "an auto session, 600 s",
+   "started": false,
+   "exit": 1,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": "Stopped: [Errno 11] Resource temporarily unavailable"
+  },
+  {
+   "command": "eyelinux-auto --session 600",
+   "idea": "today",
+   "holder": "paused with Ctrl+Z, or left open",
+   "started": false,
+   "exit": 1,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": "Stopped: [Errno 11] Resource temporarily unavailable"
+  },
+  {
+   "command": "eyelinux-auto --session 600",
+   "idea": "explain",
+   "holder": "free, or an old lock file nobody holds",
+   "started": true,
+   "exit": 0,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": ""
+  },
+  {
+   "command": "eyelinux-auto --session 600",
+   "idea": "explain",
+   "holder": "another command finishing in 0.4 s",
+   "started": false,
+   "exit": 1,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": "Stopped: another Eyelinux boost, test or local model session holds the shared lock. Nothing was started. Finish or close it, then run this again. If you paused it with Ctrl+Z, run fg in its terminal first."
+  },
+  {
+   "command": "eyelinux-auto --session 600",
+   "idea": "explain",
+   "holder": "another command finishing in 2 s",
+   "started": false,
+   "exit": 1,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": "Stopped: another Eyelinux boost, test or local model session holds the shared lock. Nothing was started. Finish or close it, then run this again. If you paused it with Ctrl+Z, run fg in its terminal first."
+  },
+  {
+   "command": "eyelinux-auto --session 600",
+   "idea": "explain",
+   "holder": "another command finishing in 6 s",
+   "started": false,
+   "exit": 1,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": "Stopped: another Eyelinux boost, test or local model session holds the shared lock. Nothing was started. Finish or close it, then run this again. If you paused it with Ctrl+Z, run fg in its terminal first."
+  },
+  {
+   "command": "eyelinux-auto --session 600",
+   "idea": "explain",
+   "holder": "a full boost, 300 s",
+   "started": false,
+   "exit": 1,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": "Stopped: another Eyelinux boost, test or local model session holds the shared lock. Nothing was started. Finish or close it, then run this again. If you paused it with Ctrl+Z, run fg in its terminal first."
+  },
+  {
+   "command": "eyelinux-auto --session 600",
+   "idea": "explain",
+   "holder": "an auto session, 600 s",
+   "started": false,
+   "exit": 1,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": "Stopped: another Eyelinux boost, test or local model session holds the shared lock. Nothing was started. Finish or close it, then run this again. If you paused it with Ctrl+Z, run fg in its terminal first."
+  },
+  {
+   "command": "eyelinux-auto --session 600",
+   "idea": "explain",
+   "holder": "paused with Ctrl+Z, or left open",
+   "started": false,
+   "exit": 1,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": "Stopped: another Eyelinux boost, test or local model session holds the shared lock. Nothing was started. Finish or close it, then run this again. If you paused it with Ctrl+Z, run fg in its terminal first."
+  },
+  {
+   "command": "eyelinux-auto --session 600",
+   "idea": "wait",
+   "holder": "free, or an old lock file nobody holds",
+   "started": true,
+   "exit": 0,
+   "waited_s": 0.0,
+   "attempts": 1,
+   "text": ""
+  },
+  {
+   "command": "eyelinux-auto --session 600",
+   "idea": "wait",
+   "holder": "another command finishing in 0.4 s",
+   "started": true,
+   "exit": 0,
+   "waited_s": 0.4,
+   "attempts": 5,
+   "text": ""
+  },
+  {
+   "command": "eyelinux-auto --session 600",
+   "idea": "wait",
+   "holder": "another command finishing in 2 s",
+   "started": true,
+   "exit": 0,
+   "waited_s": 2.0,
+   "attempts": 21,
+   "text": ""
+  },
+  {
+   "command": "eyelinux-auto --session 600",
+   "idea": "wait",
+   "holder": "another command finishing in 6 s",
+   "started": false,
+   "exit": 1,
+   "waited_s": 3.0,
+   "attempts": 31,
+   "text": "Stopped: another Eyelinux boost, test or local model session holds the shared lock. Nothing was started. Finish or close it, then run this again. If you paused it with Ctrl+Z, run fg in its terminal first."
+  },
+  {
+   "command": "eyelinux-auto --session 600",
+   "idea": "wait",
+   "holder": "a full boost, 300 s",
+   "started": false,
+   "exit": 1,
+   "waited_s": 3.0,
+   "attempts": 31,
+   "text": "Stopped: another Eyelinux boost, test or local model session holds the shared lock. Nothing was started. Finish or close it, then run this again. If you paused it with Ctrl+Z, run fg in its terminal first."
+  },
+  {
+   "command": "eyelinux-auto --session 600",
+   "idea": "wait",
+   "holder": "an auto session, 600 s",
+   "started": false,
+   "exit": 1,
+   "waited_s": 3.0,
+   "attempts": 31,
+   "text": "Stopped: another Eyelinux boost, test or local model session holds the shared lock. Nothing was started. Finish or close it, then run this again. If you paused it with Ctrl+Z, run fg in its terminal first."
+  },
+  {
+   "command": "eyelinux-auto --session 600",
+   "idea": "wait",
+   "holder": "paused with Ctrl+Z, or left open",
+   "started": false,
+   "exit": 1,
+   "waited_s": 3.0,
+   "attempts": 31,
+   "text": "Stopped: another Eyelinux boost, test or local model session holds the shared lock. Nothing was started. Finish or close it, then run this again. If you paused it with Ctrl+Z, run fg in its terminal first."
+  }
+ ]
+}

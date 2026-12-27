@@ -1,0 +1,53 @@
+{
+ "pass": true,
+ "reboot_after_s": null,
+ "first_boot_tail": [
+  "[    0.000000] Kernel command line: console=ttyAMA0 rdinit=/init loglevel=8 panic=3 reserve_mem=2M:16K:eyepmwd reserve_mem=1M:16K:eyeoops reserve_mem=4M:16K:eyetrace trace_instance=eyepm^traceoff@eyetrace trace_instance=eyeprev=eyepm"
+ ],
+ "recorder": {
+  "valid": true,
+  "classification": "record",
+  "size": 2097152,
+  "bad": 0,
+  "nr": 16382,
+  "phys": 2139996160,
+  "boot_real_s": 1797834298,
+  "state": "panic",
+  "transitions": 1,
+  "warnings": 1,
+  "release": "7.3.0",
+  "note": "no PM progress for 10228 ms in dpm_prepare",
+  "entries": 11,
+  "last_seq": 11,
+  "open": [],
+  "callbacks_done": 0,
+  "last_phase": "dpm_prepare start",
+  "notes": [
+   "note load load 7.3.0 (0)",
+   "note arm suspend_prepare (1)",
+   "note stall dpm_prepare (7)",
+   "note panic fatal (0)"
+  ],
+  "tail": [
+   "      1     0.452906 cpu1 pid 1: note load load 7.3.0 (0)",
+   "      2     0.481111 cpu1 pid 1: phase suspend_enter start (1)",
+   "      3     0.481373 cpu1 pid 1: phase sync_filesystems start (0)",
+   "      4     0.482580 cpu1 pid 1: phase sync_filesystems done (0)",
+   "      5     0.485572 cpu1 pid 1: note arm suspend_prepare (1)",
+   "      6     0.486510 cpu1 pid 1: phase freeze_processes start (0)",
+   "      7     0.489934 cpu1 pid 1: phase freeze_processes done (0)",
+   "      8     0.489970 cpu1 pid 1: phase suspend_enter done (1)",
+   "      9     0.492656 cpu1 pid 1: phase dpm_prepare start (2)",
+   "     10     7.649102 cpu0 pid 43: note stall dpm_prepare (7)",
+   "     11    10.723272 cpu0 pid 43: note panic fatal (0)"
+  ],
+  "slowest": []
+ },
+ "pstore": {
+  "console-ramoops-0": 9482,
+  "dmesg-ramoops-0": 15415
+ },
+ "trace_lines": 129,
+ "last_boot_info": "ffffc00080000000\t[kernel]\nffffc00078820000\treed_solomon\nffffc00078838000\tramoops\nffffc00078870000\tpmhang",
+ "seconds": 18.5
+}

@@ -1,0 +1,10 @@
+{
+  "revision": "84734bd09c79f298a478c7483a1ba611621d6964",
+  "metadata": "7.3.0-1-58-dart1-ARCH",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "patch_sha256": "0cf9466eeaea80c26a98826816583b6214414fe83271966626be98e0e5627cb9",
+  "seconds": 35.0,
+  "peak_c": 74.934,
+  "object_size": 8624712,
+  "poll_state_in_object": true
+}

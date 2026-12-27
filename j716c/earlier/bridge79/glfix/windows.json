@@ -1,0 +1,13 @@
+{
+ "note": "Coordinator timing for task_904852b21b3c (local time, EST). 'blocked': no build or run. 'slots': the only intervals in which builds and CPU-only shim/fixture tests may proceed. 'light': one-core light tests and preflight. 'gpu_slots': GPU runs (none granted; render node and shared lock not allowed). The 14:22-14:58 slot (msg_3f95a5fe4c6d) was suspended after the host reboot (msg_af7ba89179ef): no build, no run, no device, no lock, no restoring of the lost tmpfs scratch until a new slot is assigned.",
+ "blocked": [
+  ["2026-12-21T00:00:00", "2026-12-21T14:07:00", "timing window: remote research, light source reads and code editing only"],
+  ["2026-12-21T14:22:00", "2099-01-01T00:00:00", "suspended after the host reboot (msg_af7ba89179ef): light offline prep and documentation only"]
+ ],
+ "light": [],
+ "slots": [],
+ "suspended_slots": [
+  ["2026-12-21T14:22:00", "2026-12-21T14:58:00", "private GL CPU build slot (msg_3f95a5fe4c6d), suspended by msg_af7ba89179ef"]
+ ],
+ "gpu_slots": []
+}

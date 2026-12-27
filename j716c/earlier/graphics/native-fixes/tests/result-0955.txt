@@ -1,0 +1,165 @@
+start 09:55:00
+== query fixture 09:55:00
+In file included from /home/omarchy/Projects/eyelinux/summit/graphics/native-fixes/tests/query/test_q.c:12:
+/home/omarchy/Projects/eyelinux/summit/graphics/native-fixes/orig-d1c/agx_query.c: In function ‘orig_agx_get_query_result_resource_gpu’:
+/home/omarchy/Projects/eyelinux/summit/graphics/native-fixes/orig-d1c/agx_query.c:656:57: warning: unused parameter ‘flags’ [-Wunused-parameter]
+  656 |                                   enum pipe_query_flags flags,
+      |                                   ~~~~~~~~~~~~~~~~~~~~~~^~~~~
+/home/omarchy/Projects/eyelinux/summit/graphics/native-fixes/patched/agx_query.c: In function ‘patched_agx_get_query_result_resource_gpu’:
+/home/omarchy/Projects/eyelinux/summit/graphics/native-fixes/patched/agx_query.c:656:57: warning: unused parameter ‘flags’ [-Wunused-parameter]
+  656 |                                   enum pipe_query_flags flags,
+      |                                   ~~~~~~~~~~~~~~~~~~~~~~^~~~~
+== controls (oracle: GL rules; LOST = buffer never written)
+failing data: samples 800 U32 wait idle      G17C  orig LOST    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+waiting: busy U32 wait                       G17C  orig LOST    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+no-wait: busy (must stay untouched)          G17C  orig kept    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched kept    kern 0 cpu 0 oob 0 wait 0 submit 1
+no-wait: idle (must be written)              G17C  orig LOST    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 0 submit 0
+availability rt 0 idle                       G17C  orig exact   kern 0 rej 0 cpu 1 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 0 submit 0
+availability rt 0 busy                       G17C  orig exact   kern 0 rej 0 cpu 1 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 0 submit 1
+availability rt 1 idle                       G17C  orig exact   kern 0 rej 0 cpu 1 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 0 submit 0
+availability rt 1 busy                       G17C  orig exact   kern 0 rej 0 cpu 1 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 0 submit 1
+availability rt 2 idle                       G17C  orig exact   kern 0 rej 0 cpu 1 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 0 submit 0
+availability rt 2 busy                       G17C  orig exact   kern 0 rej 0 cpu 1 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 0 submit 1
+availability rt 3 idle                       G17C  orig exact   kern 0 rej 0 cpu 1 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 0 submit 0
+availability rt 3 busy                       G17C  orig exact   kern 0 rej 0 cpu 1 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 0 submit 1
+clamp: samples 5e9 rt 0                      G17C  orig LOST    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+clamp: samples 5e9 rt 1                      G17C  orig LOST    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+clamp: samples 5e9 rt 2                      G17C  orig LOST    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+clamp: samples 5e9 rt 3                      G17C  orig LOST    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+bool32 predicate 5 -> 1                      G17C  orig LOST    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+bool32 predicate 2^32 -> 0 (low word)        G17C  orig LOST    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+bool64 predicate 2^32 -> 1                   G17C  orig LOST    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+unaligned: rt 1 offset 1                     G17C  orig LOST    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+unaligned: rt 1 offset 2                     G17C  orig LOST    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+unaligned: rt 1 offset 3                     G17C  orig LOST    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+unaligned: rt 1 offset 5                     G17C  orig LOST    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+unaligned: rt 1 offset 6                     G17C  orig LOST    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+unaligned: rt 1 offset 7                     G17C  orig LOST    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+unaligned: rt 3 offset 1                     G17C  orig LOST    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+unaligned: rt 3 offset 2                     G17C  orig LOST    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+unaligned: rt 3 offset 3                     G17C  orig LOST    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+unaligned: rt 3 offset 4                     G17C  orig LOST    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+unaligned: rt 3 offset 5                     G17C  orig LOST    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+unaligned: rt 3 offset 6                     G17C  orig LOST    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+unaligned: rt 3 offset 7                     G17C  orig LOST    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+bounds: U32 at 60 of 64                      G17C  orig LOST    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+bounds: U32 at 61 of 64                      G17C  orig kept    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched kept    kern 0 cpu 0 oob 0 wait 0 submit 0
+bounds: U32 at 63 of 64                      G17C  orig kept    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched kept    kern 0 cpu 0 oob 0 wait 0 submit 0
+bounds: U32 at 64 of 64                      G17C  orig kept    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched kept    kern 0 cpu 0 oob 0 wait 0 submit 0
+bounds: U32 at 68 of 64                      G17C  orig kept    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched kept    kern 0 cpu 0 oob 0 wait 0 submit 0
+bounds: U32 at 4294967292 of 64              G17C  orig kept    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched kept    kern 0 cpu 0 oob 0 wait 0 submit 0
+bounds: U64 at 56 of 64                      G17C  orig LOST    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+bounds: U64 at 57 of 64                      G17C  orig kept    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched kept    kern 0 cpu 0 oob 0 wait 0 submit 0
+bounds: U64 at 60 of 64                      G17C  orig kept    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched kept    kern 0 cpu 0 oob 0 wait 0 submit 0
+bounds: U64 at 64 of 64                      G17C  orig kept    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched kept    kern 0 cpu 0 oob 0 wait 0 submit 0
+bounds: availability U32 at 62 of 64         G17C  orig WRONG   kern 0 rej 0 cpu 1 oob 1 unal 0 | patched kept    kern 0 cpu 0 oob 0 wait 0 submit 0
+not a buffer                                 G17C  orig kept    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched kept    kern 0 cpu 0 oob 0 wait 0 submit 0
+invalid result type 4                        G17C  orig kept    kern 1 rej 1 cpu 0 oob 0 unal 0 | patched kept    kern 0 cpu 0 oob 0 wait 0 submit 0
+timer: time elapsed (CPU on every chip)      G17C  orig exact   kern 0 rej 0 cpu 1 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+timer: timestamp (CPU on every chip)         G17C  orig exact   kern 0 rej 0 cpu 1 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+failing data: samples 800 U32 wait idle      G14G  orig exact   kern 1 rej 0 cpu 0 oob 0 unal 0 | patched exact   kern 1 cpu 0 oob 0 wait 0 submit 0
+waiting: busy U32 wait                       G14G  orig exact   kern 1 rej 0 cpu 0 oob 0 unal 0 | patched exact   kern 1 cpu 0 oob 0 wait 0 submit 0
+no-wait: busy (must stay untouched)          G14G  orig exact   kern 1 rej 0 cpu 0 oob 0 unal 0 | patched exact   kern 1 cpu 0 oob 0 wait 0 submit 0
+no-wait: idle (must be written)              G14G  orig exact   kern 1 rej 0 cpu 0 oob 0 unal 0 | patched exact   kern 1 cpu 0 oob 0 wait 0 submit 0
+availability rt 0 idle                       G14G  orig exact   kern 0 rej 0 cpu 1 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 0 submit 0
+availability rt 0 busy                       G14G  orig exact   kern 0 rej 0 cpu 1 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 0 submit 1
+availability rt 1 idle                       G14G  orig exact   kern 0 rej 0 cpu 1 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 0 submit 0
+availability rt 1 busy                       G14G  orig exact   kern 0 rej 0 cpu 1 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 0 submit 1
+availability rt 2 idle                       G14G  orig exact   kern 0 rej 0 cpu 1 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 0 submit 0
+availability rt 2 busy                       G14G  orig exact   kern 0 rej 0 cpu 1 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 0 submit 1
+availability rt 3 idle                       G14G  orig exact   kern 0 rej 0 cpu 1 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 0 submit 0
+availability rt 3 busy                       G14G  orig exact   kern 0 rej 0 cpu 1 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 0 submit 1
+clamp: samples 5e9 rt 0                      G14G  orig exact   kern 1 rej 0 cpu 0 oob 0 unal 0 | patched exact   kern 1 cpu 0 oob 0 wait 0 submit 0
+clamp: samples 5e9 rt 1                      G14G  orig exact   kern 1 rej 0 cpu 0 oob 0 unal 0 | patched exact   kern 1 cpu 0 oob 0 wait 0 submit 0
+clamp: samples 5e9 rt 2                      G14G  orig exact   kern 1 rej 0 cpu 0 oob 0 unal 0 | patched exact   kern 1 cpu 0 oob 0 wait 0 submit 0
+clamp: samples 5e9 rt 3                      G14G  orig exact   kern 1 rej 0 cpu 0 oob 0 unal 0 | patched exact   kern 1 cpu 0 oob 0 wait 0 submit 0
+bool32 predicate 5 -> 1                      G14G  orig exact   kern 1 rej 0 cpu 0 oob 0 unal 0 | patched exact   kern 1 cpu 0 oob 0 wait 0 submit 0
+bool32 predicate 2^32 -> 0 (low word)        G14G  orig exact   kern 1 rej 0 cpu 0 oob 0 unal 0 | patched exact   kern 1 cpu 0 oob 0 wait 0 submit 0
+bool64 predicate 2^32 -> 1                   G14G  orig exact   kern 1 rej 0 cpu 0 oob 0 unal 0 | patched exact   kern 1 cpu 0 oob 0 wait 0 submit 0
+unaligned: rt 1 offset 1                     G14G  orig exact   kern 1 rej 0 cpu 0 oob 0 unal 1 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+unaligned: rt 1 offset 2                     G14G  orig exact   kern 1 rej 0 cpu 0 oob 0 unal 1 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+unaligned: rt 1 offset 3                     G14G  orig exact   kern 1 rej 0 cpu 0 oob 0 unal 1 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+unaligned: rt 1 offset 5                     G14G  orig exact   kern 1 rej 0 cpu 0 oob 0 unal 1 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+unaligned: rt 1 offset 6                     G14G  orig exact   kern 1 rej 0 cpu 0 oob 0 unal 1 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+unaligned: rt 1 offset 7                     G14G  orig exact   kern 1 rej 0 cpu 0 oob 0 unal 1 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+unaligned: rt 3 offset 1                     G14G  orig exact   kern 1 rej 0 cpu 0 oob 0 unal 1 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+unaligned: rt 3 offset 2                     G14G  orig exact   kern 1 rej 0 cpu 0 oob 0 unal 1 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+unaligned: rt 3 offset 3                     G14G  orig exact   kern 1 rej 0 cpu 0 oob 0 unal 1 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+unaligned: rt 3 offset 4                     G14G  orig exact   kern 1 rej 0 cpu 0 oob 0 unal 1 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+unaligned: rt 3 offset 5                     G14G  orig exact   kern 1 rej 0 cpu 0 oob 0 unal 1 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+unaligned: rt 3 offset 6                     G14G  orig exact   kern 1 rej 0 cpu 0 oob 0 unal 1 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+unaligned: rt 3 offset 7                     G14G  orig exact   kern 1 rej 0 cpu 0 oob 0 unal 1 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+bounds: U32 at 60 of 64                      G14G  orig exact   kern 1 rej 0 cpu 0 oob 0 unal 0 | patched exact   kern 1 cpu 0 oob 0 wait 0 submit 0
+bounds: U32 at 61 of 64                      G14G  orig WRONG   kern 1 rej 0 cpu 0 oob 1 unal 1 | patched kept    kern 0 cpu 0 oob 0 wait 0 submit 0
+bounds: U32 at 63 of 64                      G14G  orig WRONG   kern 1 rej 0 cpu 0 oob 1 unal 1 | patched kept    kern 0 cpu 0 oob 0 wait 0 submit 0
+bounds: U32 at 64 of 64                      G14G  orig WRONG   kern 1 rej 0 cpu 0 oob 1 unal 0 | patched kept    kern 0 cpu 0 oob 0 wait 0 submit 0
+bounds: U32 at 68 of 64                      G14G  orig WRONG   kern 1 rej 0 cpu 0 oob 1 unal 0 | patched kept    kern 0 cpu 0 oob 0 wait 0 submit 0
+bounds: U32 at 4294967292 of 64              G14G  orig kept    kern 1 rej 0 cpu 0 oob 1 unal 0 | patched kept    kern 0 cpu 0 oob 0 wait 0 submit 0
+bounds: U64 at 56 of 64                      G14G  orig exact   kern 1 rej 0 cpu 0 oob 0 unal 0 | patched exact   kern 1 cpu 0 oob 0 wait 0 submit 0
+bounds: U64 at 57 of 64                      G14G  orig WRONG   kern 1 rej 0 cpu 0 oob 1 unal 1 | patched kept    kern 0 cpu 0 oob 0 wait 0 submit 0
+bounds: U64 at 60 of 64                      G14G  orig WRONG   kern 1 rej 0 cpu 0 oob 1 unal 1 | patched kept    kern 0 cpu 0 oob 0 wait 0 submit 0
+bounds: U64 at 64 of 64                      G14G  orig WRONG   kern 1 rej 0 cpu 0 oob 1 unal 0 | patched kept    kern 0 cpu 0 oob 0 wait 0 submit 0
+bounds: availability U32 at 62 of 64         G14G  orig WRONG   kern 0 rej 0 cpu 1 oob 1 unal 0 | patched kept    kern 0 cpu 0 oob 0 wait 0 submit 0
+not a buffer                                 G14G  orig WRONG   kern 1 rej 0 cpu 0 oob 0 unal 0 | patched kept    kern 0 cpu 0 oob 0 wait 0 submit 0
+invalid result type 4                        G14G  orig WRONG   kern 1 rej 0 cpu 0 oob 0 unal 0 | patched kept    kern 0 cpu 0 oob 0 wait 0 submit 0
+timer: time elapsed (CPU on every chip)      G14G  orig exact   kern 0 rej 0 cpu 1 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+timer: timestamp (CPU on every chip)         G14G  orig exact   kern 0 rej 0 cpu 1 oob 0 unal 0 | patched exact   kern 0 cpu 1 oob 0 wait 1 submit 0
+== sweep: 261120 requests, each through orig and patched
+M5 valid requests: 90112, patched wrong, kernel or rejected: 0
+M5 requests owed a write: 25344, orig lost: 25344
+M5 no-wait while busy: 8448, patched did not submit the writers: 0
+out of range or invalid type: 125952, patched wrote or launched anything: 0
+orig requests that stored outside the buffer: 68448
+off M5, aligned or CPU-only: 34304 identical to orig, 0 differ, 0 outside the oracle
+off M5, unaligned copies: 10752, patched wrong or kernel: 0
+orig requests with an unaligned kernel store: 21888
+values: patched G17C CPU vs orig G14G kernel model, 2304 compared, 0 differ
+PASS (0 failures)
+query fixture rc 0
+== compile test 09:55:00
+== d1c sources and generated headers (09:55:00)
+archive                            rc   0     381 ms
+agx_pipe.c: orig-d1c copy matches d1c183b2c39
+agx_query.c: orig-d1c copy matches d1c183b2c39
+gen_pack                           rc   0      55 ms
+nir_opcodes_h                      rc   0     110 ms
+nir_builder_opcodes_h              rc   0     132 ms
+nir_intrinsics_h                   rc   0      88 ms
+nir_intrinsics_indices_h           rc   0      90 ms
+builtin_types_h                    rc   0      85 ms
+u_format_gen_h                     rc   0     396 ms
+flags: 167 from the build database, plus -Wno-c2x-extensions (libasahi c_args)
+== stage 1: d1c headers, 27.0.0-devel libagx_shaders.h, libagx.h, libpoly.h stand-ins (09:55:02)
+s1-agx_pipe-orig                   rc   1     120 ms
+       14 | #include "util/shader_stats.h"
+          |          ^~~~~~~~~~~~~~~~~~~~~
+    compilation terminated.
+s1-agx_pipe-patched                rc   1     115 ms
+       14 | #include "util/shader_stats.h"
+          |          ^~~~~~~~~~~~~~~~~~~~~
+    compilation terminated.
+s1-agx_query-orig                  rc   1     172 ms
+       14 | #include "util/shader_stats.h"
+          |          ^~~~~~~~~~~~~~~~~~~~~
+    compilation terminated.
+s1-agx_query-patched               rc   1     175 ms
+       14 | #include "util/shader_stats.h"
+          |          ^~~~~~~~~~~~~~~~~~~~~
+    compilation terminated.
+s1 agx_pipe: orig 0 errors 1 warnings, object no | patched 0 errors 1 warnings, object no
+  diagnostics only in patched: 0, only in orig: 0
+  added lines: 13, diagnostics on them: 0
+  first orig diagnostics:
+    /usr/include/features.h:451:4: warning: #warning _FORTIFY_SOURCE requires compiling with optimization (-O) [-Wcpp]
+s1 agx_query: orig 0 errors 1 warnings, object no | patched 0 errors 1 warnings, object no
+  diagnostics only in patched: 0, only in orig: 0
+  added lines: 28, diagnostics on them: 0
+  first orig diagnostics:
+    /usr/include/features.h:451:4: warning: #warning _FORTIFY_SOURCE requires compiling with optimization (-O) [-Wcpp]
+== stage 2: d1c libagx kernels through the 27.0.0-devel mesa_clc, vtn_bindgen2, asahi_clc (09:55:03)
+mesa_clc                           rc 127      13 ms
+    /home/omarchy/Projects/eyelinux/summit/graphics/dist/build/out/src/compiler/clc/mesa_clc: error while loading shared libraries: libLLVMSPIRVLib.so.23.1: cannot open shared object file: No such file or directory
+== end 09:55:03
+111M	private tmpfs work dir
+compile test rc 0 at 09:55:03
+job rc 0 end 09:55:03

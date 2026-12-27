@@ -1,0 +1,261 @@
+{
+ "what": "picture settings",
+ "rehearsal": true,
+ "started": "2026-12-23 15:37:59",
+ "complete": true,
+ "runs": [
+  {
+   "setting": "50 Hz, rate may drop (today)",
+   "start_ms": 150.2,
+   "timing": {
+    "fps": 24.0,
+    "gap_ms_median": 41.67,
+    "gap_ms_p99": 41.67,
+    "gap_ms_max": 41.67,
+    "lost": 0,
+    "bad": 0
+   },
+   "picture": {
+    "measured_frames": 69,
+    "gain": 1024,
+    "exposure_100us": 416,
+    "y": 124.58,
+    "p05": 92,
+    "p50": 120,
+    "p95": 184,
+    "clip_hi": 0.0,
+    "clip_lo": 0.0,
+    "cb": 126.0,
+    "cr": 126.0,
+    "noise_space": 1.914,
+    "noise_time": 1.972,
+    "sharp": 4.557,
+    "bands": 0.0743
+   },
+   "rows_drift": 0.0411,
+   "exposures_100us": [
+    416
+   ],
+   "gains": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "setting": "60 Hz, rate may drop",
+   "start_ms": 150.2,
+   "timing": {
+    "fps": 24.0,
+    "gap_ms_median": 41.67,
+    "gap_ms_p99": 41.67,
+    "gap_ms_max": 41.67,
+    "lost": 0,
+    "bad": 0
+   },
+   "picture": {
+    "measured_frames": 69,
+    "gain": 1024,
+    "exposure_100us": 416,
+    "y": 124.47,
+    "p05": 92,
+    "p50": 119,
+    "p95": 184,
+    "clip_hi": 0.0,
+    "clip_lo": 0.0,
+    "cb": 126.0,
+    "cr": 126.0,
+    "noise_space": 1.913,
+    "noise_time": 1.971,
+    "sharp": 4.555,
+    "bands": 0.057
+   },
+   "rows_drift": 0.0144,
+   "exposures_100us": [
+    416
+   ],
+   "gains": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "setting": "60 Hz, rate held",
+   "start_ms": 150.1,
+   "timing": {
+    "fps": 30.0,
+    "gap_ms_median": 33.33,
+    "gap_ms_p99": 33.34,
+    "gap_ms_max": 33.34,
+    "lost": 0,
+    "bad": 0
+   },
+   "picture": {
+    "measured_frames": 85,
+    "gain": 1400,
+    "exposure_100us": 333,
+    "y": 124.46,
+    "p05": 92,
+    "p50": 119,
+    "p95": 184,
+    "clip_hi": 0.0,
+    "clip_lo": 0.0,
+    "cb": 126.0,
+    "cr": 126.0,
+    "noise_space": 1.914,
+    "noise_time": 1.972,
+    "sharp": 4.556,
+    "bands": 0.0572
+   },
+   "rows_drift": 0.0144,
+   "exposures_100us": [
+    333
+   ],
+   "gains": [
+    1400,
+    1400
+   ]
+  },
+  {
+   "setting": "60 Hz, rate held",
+   "start_ms": 150.2,
+   "timing": {
+    "fps": 30.0,
+    "gap_ms_median": 33.33,
+    "gap_ms_p99": 33.34,
+    "gap_ms_max": 33.34,
+    "lost": 0,
+    "bad": 0
+   },
+   "picture": {
+    "measured_frames": 85,
+    "gain": 1400,
+    "exposure_100us": 333,
+    "y": 124.5,
+    "p05": 92,
+    "p50": 119,
+    "p95": 184,
+    "clip_hi": 0.0,
+    "clip_lo": 0.0,
+    "cb": 126.0,
+    "cr": 126.0,
+    "noise_space": 1.914,
+    "noise_time": 1.972,
+    "sharp": 4.555,
+    "bands": 0.0572
+   },
+   "rows_drift": 0.0143,
+   "exposures_100us": [
+    333
+   ],
+   "gains": [
+    1400,
+    1400
+   ]
+  },
+  {
+   "setting": "60 Hz, rate may drop",
+   "start_ms": 150.1,
+   "timing": {
+    "fps": 24.0,
+    "gap_ms_median": 41.67,
+    "gap_ms_p99": 41.67,
+    "gap_ms_max": 41.67,
+    "lost": 0,
+    "bad": 0
+   },
+   "picture": {
+    "measured_frames": 69,
+    "gain": 1024,
+    "exposure_100us": 416,
+    "y": 124.54,
+    "p05": 92,
+    "p50": 120,
+    "p95": 184,
+    "clip_hi": 0.0,
+    "clip_lo": 0.0,
+    "cb": 126.0,
+    "cr": 126.0,
+    "noise_space": 1.913,
+    "noise_time": 1.971,
+    "sharp": 4.556,
+    "bands": 0.0569
+   },
+   "rows_drift": 0.0143,
+   "exposures_100us": [
+    416
+   ],
+   "gains": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "setting": "50 Hz, rate may drop (today)",
+   "start_ms": 150.1,
+   "timing": {
+    "fps": 24.0,
+    "gap_ms_median": 41.67,
+    "gap_ms_p99": 41.67,
+    "gap_ms_max": 41.67,
+    "lost": 0,
+    "bad": 0
+   },
+   "picture": {
+    "measured_frames": 69,
+    "gain": 1024,
+    "exposure_100us": 416,
+    "y": 125.15,
+    "p05": 93,
+    "p50": 120,
+    "p95": 184,
+    "clip_hi": 0.0,
+    "clip_lo": 0.0,
+    "cb": 126.0,
+    "cr": 126.0,
+    "noise_space": 1.913,
+    "noise_time": 1.972,
+    "sharp": 4.556,
+    "bands": 0.0588
+   },
+   "rows_drift": 0.0259,
+   "exposures_100us": [
+    416
+   ],
+   "gains": [
+    1024,
+    1024
+   ]
+  }
+ ],
+ "kernel_notes": [],
+ "controls_before": {
+  "Power Line Frequency": 1,
+  "Exposure, Dynamic Framerate": 1
+ },
+ "flicker_wave_grey_levels": {
+  "50 against 60": [
+   3.897,
+   3.534
+  ],
+  "60 against 60 held": [
+   0.127,
+   0.223
+  ],
+  "each against itself": [
+   6.783,
+   0.363,
+   0.242
+  ]
+ },
+ "restored": {
+  "width": 1280,
+  "height": 720,
+  "stride": 1280,
+  "size": 1382400,
+  "fourcc": "NV12"
+ },
+ "controls_after": {
+  "Power Line Frequency": 1,
+  "Exposure, Dynamic Framerate": 1
+ }
+}

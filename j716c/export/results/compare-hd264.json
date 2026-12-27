@@ -1,0 +1,128 @@
+{
+ "when": "2026-12-24 19:00:37",
+ "kernel": "7.3.0-1-58-ARCH",
+ "frames": 240,
+ "rate": "10M",
+ "runs": [
+  {
+   "group": "hd264",
+   "case": "chip",
+   "run": 0,
+   "s": 2.114,
+   "fps": 113.5,
+   "J_plus4": 54.1,
+   "idle_W": 18.37,
+   "mbps": 10.04,
+   "sha": "983d36a846fb25dc",
+   "J_job": -58.2
+  },
+  {
+   "group": "hd264",
+   "case": "chip+clock",
+   "run": 0,
+   "s": 1.005,
+   "fps": 238.8,
+   "J_plus4": 51.9,
+   "idle_W": 7.91,
+   "mbps": 10.04,
+   "sha": "983d36a846fb25dc",
+   "J_job": 12.3
+  },
+  {
+   "group": "hd264",
+   "case": "x264-superfast",
+   "run": 0,
+   "s": 0.268,
+   "fps": 894.3,
+   "J_plus4": 57.0,
+   "idle_W": 8.1,
+   "mbps": 11.47,
+   "sha": "0f1711c28ab5b6e2",
+   "J_job": 22.4
+  },
+  {
+   "group": "hd264",
+   "case": "x264-veryfast",
+   "run": 0,
+   "s": 0.392,
+   "fps": 612.1,
+   "J_plus4": 70.8,
+   "idle_W": 8.02,
+   "mbps": 11.53,
+   "sha": "bb8411bfc8ecb40d",
+   "J_job": 35.6
+  },
+  {
+   "group": "hd264",
+   "case": "x264-medium",
+   "run": 0,
+   "s": 1.306,
+   "fps": 183.8,
+   "J_plus4": 168.9,
+   "idle_W": 7.94,
+   "mbps": 11.54,
+   "sha": "d332c212eb89e7b4",
+   "J_job": 126.8
+  },
+  {
+   "group": "hd264",
+   "case": "x264-medium",
+   "run": 1,
+   "s": 1.32,
+   "fps": 181.8,
+   "J_plus4": 170.4,
+   "idle_W": 7.98,
+   "mbps": 11.54,
+   "sha": "d332c212eb89e7b4",
+   "J_job": 127.9
+  },
+  {
+   "group": "hd264",
+   "case": "x264-veryfast",
+   "run": 1,
+   "s": 0.404,
+   "fps": 593.5,
+   "J_plus4": 71.6,
+   "idle_W": 8.0,
+   "mbps": 11.53,
+   "sha": "bb8411bfc8ecb40d",
+   "J_job": 36.4
+  },
+  {
+   "group": "hd264",
+   "case": "x264-superfast",
+   "run": 1,
+   "s": 0.263,
+   "fps": 912.0,
+   "J_plus4": 57.3,
+   "idle_W": 8.18,
+   "mbps": 11.47,
+   "sha": "0f1711c28ab5b6e2",
+   "J_job": 22.4
+  },
+  {
+   "group": "hd264",
+   "case": "chip+clock",
+   "run": 1,
+   "s": 1.007,
+   "fps": 238.4,
+   "J_plus4": 52.0,
+   "idle_W": 7.87,
+   "mbps": 10.04,
+   "sha": "983d36a846fb25dc",
+   "J_job": 12.6
+  },
+  {
+   "group": "hd264",
+   "case": "chip",
+   "run": 1,
+   "s": 2.271,
+   "fps": 105.7,
+   "J_plus4": 52.7,
+   "idle_W": 8.12,
+   "mbps": 10.04,
+   "sha": "983d36a846fb25dc",
+   "J_job": 1.8
+  }
+ ]
+}

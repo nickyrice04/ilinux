@@ -1,0 +1,11 @@
+ok    2013 drivers in the bundle
+ok    every symbol of every driver exists with the right version
+ok    all 132 drivers loaded now exist in build 100
+ok    drivers offered for the graphics chip: aurora drm_aurora
+      apple_sep              insmod /lib/modules/7.3.0-1-100-ARCH/kernel/drivers/soc/apple/apple-sep.ko xart_guard=1 xarm_trace=1 
+      hid_magicmouse         install /usr/bin/insmod /usr/local/lib/eyelinux-palm/$(/usr/bin/uname -r)/hid-magicmouse.ko $CMDLINE_OPTS || /usr/bin/modprobe --i
+      apple_isp              insmod /lib/modules/7.3.0-1-100-ARCH/kernel/drivers/media/platform/apple/isp/apple-isp.ko 
+      apple_wdt              builtin apple_wdt
+      apple_centauri_t6050   insmod /lib/modules/7.3.0-1-100-ARCH/kernel/drivers/net/wireless/apple/centauri/t6050/apple_centauri_t6050.ko 
+      snd_soc_macaudio       insmod /lib/modules/7.3.0-1-100-ARCH/kernel/sound/soc/apple/snd-soc-macaudio.ko 
+ok    every device that has a loadable driver today finds one in build 100 (77 kinds)

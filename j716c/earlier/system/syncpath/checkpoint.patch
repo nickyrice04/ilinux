@@ -1,0 +1,119 @@
+--- a/packages/session/session-checkpoint-policy/src/index.ts
++++ b/packages/session/session-checkpoint-policy/src/index.ts
+@@ -74,10 +74,24 @@
+     return next()
+   })
+ 
+-  // Before each request, persist everything committed by the preceding step;
+-  // the first step's call is an intentional no-op beyond any prompt intake.
+-  ctx.on('agent/pre-step', async ({ agent }, next): Promise<PreStepDecision> => {
+-    await ctx.sessions.flush(agent.session)
+-    return next()
++  // Persist everything committed by the preceding step. The first step and any
++  // step with claimed input checkpoint before downstream listeners run, because
++  // those listeners may act on that input. A later step without claimed input
++  // continues tool calls. Once accepted it goes on to `llm/stream`, whose
++  // checkpoint covers the same events, so only a step that is not accepted
++  // checkpoints here.
++  ctx.on('agent/pre-step', async ({ agent, messages, step }, next): Promise<PreStepDecision> => {
++    if (step === 1 || messages.length > 0) {
++      await ctx.sessions.flush(agent.session)
++      return next()
++    }
++    let accepted = false
++    try {
++      const decision = await next()
++      accepted = decision.kind === 'enter'
++      return decision
++    } finally {
++      if (!accepted) await ctx.sessions.flush(agent.session)
++    }
+   })
+ }
+--- a/packages/session/session-checkpoint-policy/tests/session-checkpoint-policy.spec.ts
++++ b/packages/session/session-checkpoint-policy/tests/session-checkpoint-policy.spec.ts
+@@ -10,7 +10,7 @@
+ import Loader from '@deepseek-ai/cordis-plugin-loader'
+ import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+ import { agentEvents, type Agent } from '@deepseek-ai/dsh-agent'
+-import LlmRuntime, { type ToolCallId, type GenerateOptions, LlmAdapter, type StreamChunk } from '@deepseek-ai/dsh-llm'
++import LlmRuntime, { createUserMessage, type ToolCallId, type GenerateOptions, LlmAdapter, type StreamChunk } from '@deepseek-ai/dsh-llm'
+ import { brandString } from '@deepseek-ai/dsh-brand'
+ import { type SessionId } from '@deepseek-ai/dsh-session'
+ import SessionStore from '@deepseek-ai/dsh-session-store'
+@@ -245,6 +245,55 @@
+       () => Promise.resolve({ kind: 'enter', messages: [] }),
+     )
+     expect(flushed).toEqual([session.id])
++  })
++
++  it('leaves an accepted tool continuation to the request checkpoint', async () => {
++    const ctx = await setup()
++    const session = await liveSession(ctx, brandString<SessionId>('continuation'))
++    const agent = { session } as Agent
++    const order: string[] = []
++    ctx.on('session/flush', () => { order.push('flush') })
++    ctx.llm.registerAdapter(['mock'], new RecordingAdapter(order))
++    await agentEvents(ctx, agent).waterfall(
++      'agent/pre-step',
++      { modelSelection: { provider: 'mock', model: 'mock' }, messages: [], turn: 1, step: 2, signal: new AbortController().signal },
++      () => { order.push('downstream'); return Promise.resolve({ kind: 'enter', messages: [] }) },
++    )
++    expect(order).toEqual(['downstream'])
++    await drain(ctx.llm.stream({ provider: 'mock', model: 'mock', messages: [], sessionId: session.id }))
++    expect(order).toEqual(['downstream', 'flush', 'adapter'])
++  })
++
++  it('checkpoints claimed input before downstream listeners at a later step', async () => {
++    const ctx = await setup()
++    const session = await liveSession(ctx, brandString<SessionId>('steered'))
++    const agent = { session } as Agent
++    const order: string[] = []
++    ctx.on('session/flush', () => { order.push('flush') })
++    const message = createUserMessage({ content: [{ type: 'text', text: 'steer' }], source: { kind: 'user' } })
++    await agentEvents(ctx, agent).waterfall(
++      'agent/pre-step',
++      { modelSelection: { provider: 'mock', model: 'mock' }, messages: [message], turn: 1, step: 2, signal: new AbortController().signal },
++      () => { order.push('downstream'); return Promise.resolve({ kind: 'enter', messages: [message] }) },
++    )
++    expect(order).toEqual(['flush', 'downstream'])
++  })
++
++  it('checkpoints a tool continuation that is rejected or fails', async () => {
++    const ctx = await setup()
++    const session = await liveSession(ctx, brandString<SessionId>('stopped-continuation'))
++    const agent = { session } as Agent
++    let flushes = 0
++    ctx.on('session/flush', () => { flushes += 1 })
++    const payload = {
++      modelSelection: { provider: 'mock', model: 'mock' }, messages: [], turn: 1, step: 2, signal: new AbortController().signal,
++    }
++    await agentEvents(ctx, agent).waterfall('agent/pre-step', payload, () => Promise.resolve({ kind: 'reject' }))
++    expect(flushes).toBe(1)
++    await expect(agentEvents(ctx, agent).waterfall(
++      'agent/pre-step', payload, () => Promise.reject(new Error('listener failed')),
++    )).rejects.toThrow('listener failed')
++    expect(flushes).toBe(2)
+   })
+ })
+ 
+--- a/packages/session/session-checkpoint-policy/README.md
++++ b/packages/session/session-checkpoint-policy/README.md
+@@ -45,7 +45,7 @@
+ 
+ ### What becomes durable
+ 
+-Three barriers are checkpointed. The model request is flushed before the adapter stream is constructed, so a crash before a response cannot replay an unpersisted request. A top-level tool call is flushed before the tool body runs, so a recorded call is durable before any external side effect; nested tool dispatches reuse the outer call's checkpoint. At each `agent/pre-step` boundary, everything the preceding step committed — its response and ordered tool results — is flushed before the next request is derived.
++Three barriers are checkpointed. The model request is flushed before the adapter stream is constructed, so a crash before a response cannot replay an unpersisted request. A top-level tool call is flushed before the tool body runs, so a recorded call is durable before any external side effect; nested tool dispatches reuse the outer call's checkpoint. Everything the preceding step committed — its response and ordered tool results — is flushed before the next request is dispatched. A step with new input is flushed at `agent/pre-step`, before listeners see that input. A step that only continues tool calls relies on the model request checkpoint, and is flushed at `agent/pre-step` only when a listener rejects it or fails.
+ 
+ ### Observable behavior and failures
+ 
+@@ -63,7 +63,7 @@
+ 
+ ### Design concept
+ 
+-The plugin is a listener-only composition over three seams, with no state of its own: it wraps `llm/stream` so the downstream stream is not constructed until the live session's buffered request events are durable, wraps `tools/execute` after pre-execute policy and guards so a top-level tool body runs only after its recorded call is durable, and listens to `agent/pre-step` to persist the preceding response/result batch before request derivation. The session store's flush is the shared durability barrier; concurrent tool checkpoints serialize through it and cannot duplicate sequence numbers.
++The plugin is a listener-only composition over three seams, with no state of its own: it wraps `llm/stream` so the downstream stream is not constructed until the live session's buffered request events are durable, wraps `tools/execute` after pre-execute policy and guards so a top-level tool body runs only after its recorded call is durable, and listens to `agent/pre-step` to persist the preceding response/result batch when the step has new input or will not reach a request. The session store's flush is the shared durability barrier; concurrent tool checkpoints serialize through it and cannot duplicate sequence numbers.
+ 
+ ### Source map
+ 

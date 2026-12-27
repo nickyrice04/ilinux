@@ -1,0 +1,53 @@
+/led-controller/led-0  max-duty-cycle-bp: absent -> <00000dac>
+/pcie@1cb0000000  pinctrl-0: absent -> <00000146 00000147>
+/pcie@1cb0000000  pinctrl-names: absent -> 'default'
+/pcie@1cb0000000/pci@0,0  supports-clkreq: absent -> (set)
+/pcie@1cb0000000/pci@1,0  supports-clkreq: absent -> (set)
+/soc@200000000/aux@29c260000  apple,ufp-endpoint: absent -> <00000005>
+/soc@200000000/aux@29c260000  interrupts: absent -> <00000000 00000000 00000920 00000004>
+/soc@200000000/aux@29c260000  resets: absent -> <000000f7>
+/soc@200000000/aux@29c260000  status: 'disabled' -> absent
+/soc@200000000/aux@29c264000  apple,ufp-endpoint: absent -> <00000006>
+/soc@200000000/aux@29c264000  interrupts: absent -> <00000000 00000000 00000921 00000004>
+/soc@200000000/aux@29c264000  resets: absent -> <000000f8>
+/soc@200000000/aux@29c264000  status: 'disabled' -> absent
+/soc@200000000/clock-controller@280600000  status: 'disabled' -> 'okay'
+/soc@200000000/dcp@48ae00000  apple,fw27-vrr-live: absent -> (set)
+/soc@200000000/dma-controller@505e00000  clocks: <000000cb 00000167 000000cb 00000166> -> <000000d4 00000167 000000d4 00000166>
+/soc@200000000/i2c@505010000  clocks: <000000cb 00000004> -> ' |  |  | c'
+/soc@200000000/i2c@505010000  status: 'disabled' -> absent
+/soc@200000000/i2c@505014000  clock-frequency: absent -> <0005b8d8>
+/soc@200000000/i2c@50501c000  clock-frequency: absent -> <0005b8d8>
+/soc@200000000/i2c@505020000  clocks: <000000cb 00000004> -> ' |  |  | c'
+/soc@200000000/i2c@505020000  status: 'disabled' -> absent
+/soc@200000000/i2c@505024000  clocks: <000000cb 00000004> -> ' |  |  | c'
+/soc@200000000/i2c@505024000  status: 'disabled' -> absent
+/soc@200000000/i2c@505028000  clocks: <000000cb 00000004> -> ' |  |  | c'
+/soc@200000000/i2c@505028000  status: 'disabled' -> absent
+/soc@200000000/i2c@50502c000  clocks: <000000cb 00000004> -> ' |  |  | c'
+/soc@200000000/i2c@50502c000  status: 'disabled' -> absent
+/soc@200000000/i2c@505030000  clocks: <000000cb 00000004> -> ' |  |  | c'
+/soc@200000000/i2c@505030000  status: 'disabled' -> absent
+/soc@200000000/neural-processor@508000000  clocks: <000000cb 0000014f 000000cb 0000014e 000000cb 0000017d> -> <000000d4 0000014f 000000d4 0000014e 000000d4 0000017d>
+/soc@200000000/pinctrl@29c000000  gpio-reserved-ranges: <00000000 00000050 00000052 00000018 0000006c 0000001a 00000087 00000001 0000008c 00000051> -> <00000000 0000004c 0000004e 00000002 00000052 00000018 0000006c 0000001a 00000087 00000001 0000008c 00000051>
+new node  /soc@200000000/pinctrl@29c000000/sd-clkreq-pins {'pinmux': '<0001004d>'}
+new node  /soc@200000000/pinctrl@29c000000/wifi-clkreq-pins {'pinmux': '<0001004c>'}
+/soc@200000000/power-management@280900000/power-controller@108  status: 'disabled' -> absent
+/soc@200000000/power-management@280900000/power-controller@110  status: 'disabled' -> absent
+/soc@200000000/power-management@280900000/power-controller@2c0  power-domains: ' |  |  | D' -> absent
+/soc@200000000/power-management@280900000/power-controller@2c0  status: 'disabled' -> absent
+/soc@200000000/power-management@280900000/power-controller@2e0  power-domains: ' |  |  | D' -> absent
+/soc@200000000/power-management@280900000/power-controller@2e0  status: 'disabled' -> absent
+/soc@200000000/power-management@280900000/power-controller@2e8  power-domains: ' |  |  | D' -> absent
+/soc@200000000/power-management@280900000/power-controller@2e8  status: 'disabled' -> absent
+/soc@200000000/power-management@280900000/power-controller@2f0  power-domains: ' |  |  | D' -> absent
+/soc@200000000/power-management@280900000/power-controller@2f0  status: 'disabled' -> absent
+/soc@200000000/power-management@280900000/power-controller@2f8  power-domains: ' |  |  | D' -> absent
+/soc@200000000/power-management@280900000/power-controller@2f8  status: 'disabled' -> absent
+/soc@200000000/power-management@280900000/power-controller@300  power-domains: ' |  |  | D' -> absent
+/soc@200000000/power-management@280900000/power-controller@300  status: 'disabled' -> absent
+/soc@200000000/power-management@286806000/performance-controller@1  apple,low-power-gpu-cap: absent -> (set)
+/soc@200000000/smc@28c600000/hwmon  apple,fan-guard-hysteresis-millicelsius: absent -> <00002710>
+/soc@200000000/smc@28c600000/hwmon  apple,fan-guard-keys: absent -> 'TCMb'
+/soc@200000000/smc@28c600000/hwmon  apple,fan-guard-millicelsius: absent -> <000186a0>
+52 differences

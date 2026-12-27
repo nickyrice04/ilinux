@@ -1,0 +1,56 @@
+{
+ "when": "2026-12-24 19:23:22",
+ "kernel": "7.3.0-1-58-ARCH",
+ "frames": 240,
+ "rate": null,
+ "runs": [
+  {
+   "group": "real",
+   "case": "omarchy-transcode-4k",
+   "run": 0,
+   "s": 28.429,
+   "fps": 8.4,
+   "J_plus4": 2472.0,
+   "idle_W": 8.91,
+   "mbps": 16.78,
+   "sha": "16464f436c74fbcd",
+   "J_job": 2183.1
+  },
+  {
+   "group": "real",
+   "case": "eyelinux-hevc",
+   "run": 0,
+   "s": 4.664,
+   "fps": 51.5,
+   "J_plus4": 159.3,
+   "idle_W": 11.86,
+   "mbps": 30.14,
+   "sha": "663eb141f3ba557b",
+   "J_job": 56.5
+  },
+  {
+   "group": "real",
+   "case": "eyelinux-hevc",
+   "run": 1,
+   "s": 4.649,
+   "fps": 51.6,
+   "J_plus4": 158.6,
+   "idle_W": 8.43,
+   "mbps": 30.14,
+   "sha": "663eb141f3ba557b",
+   "J_job": 85.7
+  },
+  {
+   "group": "real",
+   "case": "omarchy-transcode-4k",
+   "run": 1,
+   "s": 29.017,
+   "fps": 8.3,
+   "J_plus4": 2444.9,
+   "idle_W": 8.28,
+   "mbps": 16.78,
+   "sha": "16464f436c74fbcd",
+   "J_job": 2171.4
+  }
+ ]
+}

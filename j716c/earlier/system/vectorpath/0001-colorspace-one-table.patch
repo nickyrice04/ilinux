@@ -1,0 +1,141 @@
+--- a/libavfilter/vf_colorspace.c
++++ b/libavfilter/vf_colorspace.c
+@@ -146,7 +146,7 @@
+ 
+     const struct TransferCharacteristics *in_txchr, *out_txchr;
+     int rgb2rgb_passthrough;
+-    int16_t *lin_lut, *delin_lut;
++    int16_t *lin_lut, *delin_lut, *direct_lut;
+ 
+     const AVLumaCoefficients *in_lumacoef, *out_lumacoef;
+     int yuv2yuv_passthrough, yuv2yuv_fastmode;
+@@ -212,10 +212,11 @@
+     double out_gamma = s->out_txchr->gamma, out_delta = s->out_txchr->delta;
+     int clip_gamut = s->clip_gamut == CLIP_GAMUT_RGB;
+ 
+-    s->lin_lut = av_malloc(sizeof(*s->lin_lut) * 32768 * 2);
++    s->lin_lut = av_malloc(sizeof(*s->lin_lut) * 32768 * 4);
+     if (!s->lin_lut)
+         return AVERROR(ENOMEM);
+     s->delin_lut = &s->lin_lut[32768];
++    s->direct_lut = &s->lin_lut[65536];
+     for (n = 0; n < 32768; n++) {
+         double v = (n - 2048.0) / 28672.0, d, l;
+ 
+@@ -244,6 +245,13 @@
+                                    : av_clip_int16(l_rounded);
+     }
+ 
++    // With identical primaries nothing happens between the two lookups, so
++    // store their exact composition, indexed by the sample's 16-bit pattern.
++    for (n = 0; n < 65536; n++) {
++        int linear = s->lin_lut[av_clip_uintp2(2048 + (int16_t) n, 15)];
++        s->direct_lut[n] = s->delin_lut[av_clip_uintp2(2048 + linear, 15)];
++    }
++
+     return 0;
+ }
+ 
+@@ -306,6 +314,35 @@
+     }
+ }
+ 
++static void apply_direct_lut(int16_t *buf[3], ptrdiff_t stride,
++                             int w, int h, const int16_t *lut)
++{
++    int y, x, n;
++
++    for (n = 0; n < 3; n++) {
++        int16_t *data = buf[n];
++
++        for (y = 0; y < h; y++) {
++            for (x = 0; x < w - 3; x += 4) {
++                data[x]     = lut[(uint16_t) data[x]];
++                data[x + 1] = lut[(uint16_t) data[x + 1]];
++                data[x + 2] = lut[(uint16_t) data[x + 2]];
++                data[x + 3] = lut[(uint16_t) data[x + 3]];
++            }
++            for (; x < w; x++)
++                data[x] = lut[(uint16_t) data[x]];
++
++            data += stride;
++        }
++    }
++}
++
++// Intermediate RGB held per pass. Small enough to stay in a private cache.
++// A very large value restores whole-slice passes for comparison.
++#ifndef RGB_BLOCK_BYTES
++#define RGB_BLOCK_BYTES 65536
++#endif
++
+ typedef struct ThreadData {
+     AVFrame *in, *out;
+     ptrdiff_t in_linesize[3], out_linesize[3];
+@@ -343,9 +380,6 @@
+         s->yuv2yuv(out_data, td->out_linesize, in_data, td->in_linesize, w, h,
+                    s->yuv2yuv_coeffs, s->yuv_offset);
+     } else {
+-        // FIXME maybe (for caching efficiency) do pipeline per-line instead of
+-        // full buffer per function? (Or, since yuv2rgb requires 2 lines: per
+-        // 2 lines, for yuv420.)
+         /*
+          * General design:
+          * - yuv2rgb converts from whatever range the input was ([16-235/240] or
+@@ -362,20 +396,42 @@
+          *   filter, you can use swscale to convert to yuv444p.
+          * - all coefficients are 14bit (so in the [-2.0,2.0] range).
+          */
+-        s->yuv2rgb(rgb, s->rgb_stride, in_data, td->in_linesize, w, h,
+-                   s->yuv2rgb_coeffs, s->yuv_offset[0]);
+-        if (!s->rgb2rgb_passthrough) {
+-            apply_lut(rgb, s->rgb_stride, w, h, s->lin_lut);
+-            if (!s->lrgb2lrgb_passthrough)
+-                s->dsp.multiply3x3(rgb, s->rgb_stride, w, h, s->lrgb2lrgb_coeffs);
+-            apply_lut(rgb, s->rgb_stride, w, h, s->delin_lut);
+-        }
+-        if (s->dither == DITHER_FSB) {
+-            s->rgb2yuv_fsb(out_data, td->out_linesize, rgb, s->rgb_stride, w, h,
+-                           s->rgb2yuv_coeffs, s->yuv_offset[1], s->dither_scratch);
+-        } else {
+-            s->rgb2yuv(out_data, td->out_linesize, rgb, s->rgb_stride, w, h,
+-                       s->rgb2yuv_coeffs, s->yuv_offset[1]);
++        // Error diffusion carries state down the slice, so it needs one pass.
++        // Otherwise reuse a few rows of the RGB buffer. Keep the count even
++        // because 4:2:0 converts rows in pairs.
++        int rows = h, y;
++
++        if (s->dither != DITHER_FSB)
++            rows = FFMAX(RGB_BLOCK_BYTES / (6 * s->rgb_stride), 2) & ~1;
++
++        for (y = 0; y < h; y += rows) {
++            int n = FFMIN(rows, h - y);
++
++            s->yuv2rgb(rgb, s->rgb_stride, in_data, td->in_linesize, w, n,
++                       s->yuv2rgb_coeffs, s->yuv_offset[0]);
++            if (!s->rgb2rgb_passthrough) {
++                if (s->lrgb2lrgb_passthrough) {
++                    apply_direct_lut(rgb, s->rgb_stride, w, n, s->direct_lut);
++                } else {
++                    apply_lut(rgb, s->rgb_stride, w, n, s->lin_lut);
++                    s->dsp.multiply3x3(rgb, s->rgb_stride, w, n, s->lrgb2lrgb_coeffs);
++                    apply_lut(rgb, s->rgb_stride, w, n, s->delin_lut);
++                }
++            }
++            if (s->dither == DITHER_FSB) {
++                s->rgb2yuv_fsb(out_data, td->out_linesize, rgb, s->rgb_stride, w, n,
++                               s->rgb2yuv_coeffs, s->yuv_offset[1], s->dither_scratch);
++            } else {
++                s->rgb2yuv(out_data, td->out_linesize, rgb, s->rgb_stride, w, n,
++                           s->rgb2yuv_coeffs, s->yuv_offset[1]);
++            }
++
++            in_data[0]  += td->in_linesize[0]  *  n;
++            in_data[1]  += td->in_linesize[1]  * (n >> td->in_ss_h);
++            in_data[2]  += td->in_linesize[2]  * (n >> td->in_ss_h);
++            out_data[0] += td->out_linesize[0] *  n;
++            out_data[1] += td->out_linesize[1] * (n >> td->out_ss_h);
++            out_data[2] += td->out_linesize[2] * (n >> td->out_ss_h);
+         }
+     }
+ 

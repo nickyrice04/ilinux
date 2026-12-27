@@ -1,0 +1,53 @@
+From: eyelinux graphics lab (private, unpublished)
+Subject: [PATCH] agx: emit swizzling vector movs as collects
+
+Base: aurora-silicon/mesa 6ef90e9804236a94800b40cb21bde70a5c65434f (alarm-aurora testing-20261221.5)
+
+Zink-generated compute shaders on M5 (Blender 5.2.3 EEVEE through Zink) reach
+the backend with NIR such as
+
+  con 32x3 %598 = @load_shared (...)
+  con 32   %599 = mov %598.x
+  con 32x2 %600 = mov %598.yz
+  con 32x3 %602 = vec3 %599, %600.x, %600.y
+
+agx_emit_alu lowered every mov with UNOP(mov, mov), a scalar move, so the
+2-component %600 was never registered in allocated_vec and the extract for
+vec3 dereferenced NULL in agx_emit_extract (SIGSEGV at
+libvulkan_aurora.so+0x6c7f8c in the released package). Build the vector from
+its channels with agx_emit_collect_to, as the vecN case does.
+
+---
+diff --git a/src/aurora/compiler/agx_compile.c b/src/aurora/compiler/agx_compile.c
+index c2b4af236fe..6fb4b43dcb5 100644
+--- a/src/aurora/compiler/agx_compile.c
++++ b/src/aurora/compiler/agx_compile.c
+@@ -10795,7 +10795,27 @@ agx_emit_alu(agx_builder *b, nir_alu_instr *instr)
+       UNOP(fsinc_agx3, sinc_agx3);
+       UNOP(fexp2, exp2);
+ 
+-      UNOP(mov, mov);
++   case nir_op_mov:
++      if (instr->def.num_components > 1) {
++         /* Late NIR passes, for example load/store vectorization, can leave a
++          * swizzling vector move such as "mov %v.yz". A scalar mov would copy
++          * only the first channel and leave the destination unknown to
++          * agx_emit_extract, which then reads a missing collect. Rebuild the
++          * vector from its channels instead, like the vecN case above.
++          */
++         agx_index idx[NIR_MAX_VEC_COMPONENTS];
++         unsigned n = instr->def.num_components;
++
++         assert(n <= ARRAY_SIZE(idx));
++         for (unsigned i = 0; i < n; ++i) {
++            idx[i] = agx_extract_nir_src(b, instr->src[0].src,
++                                         instr->src[0].swizzle[i]);
++         }
++
++         return agx_emit_collect_to(b, dst, n, idx);
++      }
++
++      return agx_mov_to(b, dst, s0);
+    case nir_op_u2u32:
+       assert(s0.size != AGX_SIZE_64 && "64-bit u2u32 must be lowered");
+       /* A pixel coordinate is at most 16 bits and

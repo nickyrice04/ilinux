@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+# Written by ilinux-ssd-install. In the RAM session this unit also gave the desktop account a
+# throwaway password; an installed system keeps the password chosen at install time.
+[Unit]
+Description=Apply the J716c desktop defaults
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/ilinux/desktop-defaults
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

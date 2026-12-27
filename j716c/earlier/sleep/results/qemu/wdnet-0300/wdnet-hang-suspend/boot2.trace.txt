@@ -1,0 +1,379 @@
+# tracer: nop
+#
+# entries-in-buffer/entries-written: 367/367   #P:2
+#
+#                                _-----=> irqs-off/BH-disabled
+#                               / _----=> need-resched
+#                              | / _---=> hardirq/softirq
+#                              || / _--=> preempt-depth
+#                              ||| / _-=> migrate-disable
+#                              |||| /     delay
+#           TASK-PID     CPU#  |||||  TIMESTAMP  FUNCTION
+#              | |         |   |||||     |         |
+           <...>-1       [001] d....     0.564670: console: platform wdnetsim: s2idle: lab safety net on, WD2 resets after 10 s in device suspend or resume
+           <...>-1       [001] d....     0.569740: console: pmhang: 3 devices, hang_dev=1 phase=suspend mode=sleep async=0 probe_hang=0
+           <...>-1       [001] d....     0.576197: console: PM: suspend entry (s2idle)
+           <...>-1       [001] .....     0.576758: suspend_resume: suspend_enter[1] begin
+           <...>-1       [001] .....     0.576877: suspend_resume: sync_filesystems[0] begin
+           <...>-12      [000] d....     0.577838: console: Filesystems sync: 0.000 seconds
+           <...>-1       [001] .....     0.578077: suspend_resume: sync_filesystems[0] end
+           <...>-1       [001] .....     0.582198: suspend_resume: freeze_processes[0] begin
+           <...>-1       [001] d....     0.582887: console: Freezing user space processes
+           <...>-1       [001] d....     0.583160: console: Freezing user space processes completed (elapsed 0.000 seconds)
+           <...>-1       [001] d....     0.583372: console: OOM killer disabled.
+           <...>-1       [001] d....     0.583554: console: Freezing remaining freezable tasks
+           <...>-1       [001] d....     0.585568: console: Freezing remaining freezable tasks completed (elapsed 0.001 seconds)
+           <...>-1       [001] .....     0.585711: suspend_resume: freeze_processes[0] end
+           <...>-1       [001] .....     0.585745: suspend_resume: suspend_enter[1] end
+           <...>-1       [001] d....     0.585971: console: platform wdnetsim: s2idle: WD2 resets the machine after 10 s in device suspend or resume
+           <...>-1       [001] d....     0.586094: console: printk: Suspending console(s) (use no_console_suspend to debug)
+           <...>-1       [001] .....     0.588101: suspend_resume: dpm_prepare[2] begin
+           <...>-1       [001] .....     0.588607: device_pm_callback_start:  faux, parent: none, [suspend]
+           <...>-1       [001] .....     0.589155: device_pm_callback_end:  faux, err=0
+           <...>-1       [001] .....     0.589294: device_pm_callback_start:  platform, parent: none, [suspend]
+           <...>-1       [001] .....     0.589322: device_pm_callback_end:  platform, err=0
+           <...>-1       [001] .....     0.589329: device_pm_callback_start:  cpu, parent: none, [suspend]
+           <...>-1       [001] .....     0.589338: device_pm_callback_end:  cpu, err=0
+           <...>-1       [001] .....     0.589344: device_pm_callback_start: cpu cpu0, parent: none, [suspend]
+           <...>-1       [001] .....     0.589349: device_pm_callback_end: cpu cpu0, err=0
+           <...>-1       [001] .....     0.589353: device_pm_callback_start: cpu cpu1, parent: none, [suspend]
+           <...>-1       [001] .....     0.589361: device_pm_callback_end: cpu cpu1, err=0
+           <...>-1       [001] .....     0.589366: device_pm_callback_start:  container, parent: none, [suspend]
+           <...>-1       [001] .....     0.589371: device_pm_callback_end:  container, err=0
+           <...>-1       [001] .....     0.589375: device_pm_callback_start:  workqueue, parent: none, [suspend]
+           <...>-1       [001] .....     0.589383: device_pm_callback_end:  workqueue, err=0
+           <...>-1       [001] .....     0.589393: device_pm_callback_start: vtconsole vtcon0, parent: none, [suspend]
+           <...>-1       [001] .....     0.589398: device_pm_callback_end: vtconsole vtcon0, err=0
+           <...>-1       [001] .....     0.589429: device_pm_callback_start: platform psci, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589511: device_pm_callback_end: platform psci, err=0
+           <...>-1       [001] .....     0.589517: device_pm_callback_start: platform platform-bus@c000000, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589557: device_pm_callback_end: platform platform-bus@c000000, err=0
+           <...>-1       [001] .....     0.589562: device_pm_callback_start: platform 9020000.fw-cfg, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589575: device_pm_callback_end: platform 9020000.fw-cfg, err=0
+           <...>-1       [001] .....     0.589580: device_pm_callback_start: platform a000000.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589585: device_pm_callback_end: platform a000000.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589590: device_pm_callback_start: platform a000200.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589594: device_pm_callback_end: platform a000200.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589598: device_pm_callback_start: platform a000400.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589603: device_pm_callback_end: platform a000400.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589606: device_pm_callback_start: platform a000600.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589611: device_pm_callback_end: platform a000600.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589615: device_pm_callback_start: platform a000800.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589619: device_pm_callback_end: platform a000800.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589624: device_pm_callback_start: platform a000a00.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589628: device_pm_callback_end: platform a000a00.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589632: device_pm_callback_start: platform a000c00.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589637: device_pm_callback_end: platform a000c00.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589641: device_pm_callback_start: platform a000e00.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589645: device_pm_callback_end: platform a000e00.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589649: device_pm_callback_start: platform a001000.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589653: device_pm_callback_end: platform a001000.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589657: device_pm_callback_start: platform a001200.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589661: device_pm_callback_end: platform a001200.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589666: device_pm_callback_start: platform a001400.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589670: device_pm_callback_end: platform a001400.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589674: device_pm_callback_start: platform a001600.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589678: device_pm_callback_end: platform a001600.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589682: device_pm_callback_start: platform a001800.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589687: device_pm_callback_end: platform a001800.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589691: device_pm_callback_start: platform a001a00.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589695: device_pm_callback_end: platform a001a00.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589699: device_pm_callback_start: platform a001c00.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589703: device_pm_callback_end: platform a001c00.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589707: device_pm_callback_start: platform a001e00.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589712: device_pm_callback_end: platform a001e00.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589715: device_pm_callback_start: platform a002000.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589720: device_pm_callback_end: platform a002000.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589725: device_pm_callback_start: platform a002200.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589729: device_pm_callback_end: platform a002200.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589733: device_pm_callback_start: platform a002400.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589737: device_pm_callback_end: platform a002400.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589741: device_pm_callback_start: platform a002600.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589745: device_pm_callback_end: platform a002600.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589749: device_pm_callback_start: platform a002800.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589753: device_pm_callback_end: platform a002800.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589758: device_pm_callback_start: platform a002a00.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589762: device_pm_callback_end: platform a002a00.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589766: device_pm_callback_start: platform a002c00.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589770: device_pm_callback_end: platform a002c00.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589774: device_pm_callback_start: platform a002e00.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589778: device_pm_callback_end: platform a002e00.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589782: device_pm_callback_start: platform a003000.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589787: device_pm_callback_end: platform a003000.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589791: device_pm_callback_start: platform a003200.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589796: device_pm_callback_end: platform a003200.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589800: device_pm_callback_start: platform a003400.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589804: device_pm_callback_end: platform a003400.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589808: device_pm_callback_start: platform a003600.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589812: device_pm_callback_end: platform a003600.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589816: device_pm_callback_start: platform a003800.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589821: device_pm_callback_end: platform a003800.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589825: device_pm_callback_start: platform a003a00.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589838: device_pm_callback_end: platform a003a00.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589843: device_pm_callback_start: platform a003c00.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589847: device_pm_callback_end: platform a003c00.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589851: device_pm_callback_start: platform a003e00.virtio_mmio, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589855: device_pm_callback_end: platform a003e00.virtio_mmio, err=0
+           <...>-1       [001] .....     0.589859: device_pm_callback_start: platform gpio-keys, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589863: device_pm_callback_end: platform gpio-keys, err=0
+           <...>-1       [001] .....     0.589869: device_pm_callback_start: amba 9030000.pl061, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589873: device_pm_callback_end: amba 9030000.pl061, err=0
+           <...>-1       [001] .....     0.589877: device_pm_callback_start: platform 4010000000.pcie, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589881: device_pm_callback_end: platform 4010000000.pcie, err=0
+           <...>-1       [001] .....     0.589886: device_pm_callback_start: rtc-pl031 9010000.pl031, parent: platform, [suspend]
+           <...>-1       [001] .....     0.589977: device_pm_callback_end: rtc-pl031 9010000.pl031, err=0
+           <...>-1       [001] .....     0.589983: device_pm_callback_start: uart-pl011 9000000.pl011, parent: platform, [suspend]
+           <...>-1       [001] .....     0.590009: device_pm_callback_end: uart-pl011 9000000.pl011, err=0
+           <...>-1       [001] .....     0.590014: device_pm_callback_start: workqueue ttyAMA-ttyAMA, parent: none, [suspend]
+           <...>-1       [001] .....     0.590018: device_pm_callback_end: workqueue ttyAMA-ttyAMA, err=0
+           <...>-1       [001] .....     0.590022: device_pm_callback_start: ctrl 9000000.pl011:0, parent: 9000000.pl011, [suspend]
+           <...>-1       [001] .....     0.590028: device_pm_callback_end: ctrl 9000000.pl011:0, err=0
+           <...>-1       [001] .....     0.590032: device_pm_callback_start: port 9000000.pl011:0.0, parent: 9000000.pl011:0, [suspend]
+           <...>-1       [001] .....     0.590047: device_pm_callback_end: port 9000000.pl011:0.0, err=0
+           <...>-1       [001] .....     0.590052: device_pm_callback_start: tty ttyAMA0, parent: 9000000.pl011:0.0, [suspend]
+           <...>-1       [001] .....     0.590056: device_pm_callback_end: tty ttyAMA0, err=0
+           <...>-1       [001] .....     0.590060: device_pm_callback_start: platform pmu, parent: platform, [suspend]
+           <...>-1       [001] .....     0.590064: device_pm_callback_end: platform pmu, err=0
+           <...>-1       [001] .....     0.590069: device_pm_callback_start: platform 0.flash, parent: platform, [suspend]
+           <...>-1       [001] .....     0.590073: device_pm_callback_end: platform 0.flash, err=0
+           <...>-1       [001] .....     0.590077: device_pm_callback_start: platform timer, parent: platform, [suspend]
+           <...>-1       [001] .....     0.590081: device_pm_callback_end: platform timer, err=0
+           <...>-1       [001] .....     0.590086: device_pm_callback_start: workqueue writeback, parent: none, [suspend]
+           <...>-1       [001] .....     0.590091: device_pm_callback_end: workqueue writeback, err=0
+           <...>-1       [001] .....     0.590095: device_pm_callback_start: mem null, parent: none, [suspend]
+           <...>-1       [001] .....     0.590099: device_pm_callback_end: mem null, err=0
+           <...>-1       [001] .....     0.590103: device_pm_callback_start: mem zero, parent: none, [suspend]
+           <...>-1       [001] .....     0.590107: device_pm_callback_end: mem zero, err=0
+           <...>-1       [001] .....     0.590111: device_pm_callback_start: mem full, parent: none, [suspend]
+           <...>-1       [001] .....     0.590115: device_pm_callback_end: mem full, err=0
+           <...>-1       [001] .....     0.590119: device_pm_callback_start: mem random, parent: none, [suspend]
+           <...>-1       [001] .....     0.590123: device_pm_callback_end: mem random, err=0
+           <...>-1       [001] .....     0.590127: device_pm_callback_start: mem urandom, parent: none, [suspend]
+           <...>-1       [001] .....     0.590131: device_pm_callback_end: mem urandom, err=0
+           <...>-1       [001] .....     0.590136: device_pm_callback_start: mem kmsg, parent: none, [suspend]
+           <...>-1       [001] .....     0.590140: device_pm_callback_end: mem kmsg, err=0
+           <...>-1       [001] .....     0.590144: device_pm_callback_start: tty tty, parent: none, [suspend]
+           <...>-1       [001] .....     0.590148: device_pm_callback_end: tty tty, err=0
+           <...>-1       [001] .....     0.590152: device_pm_callback_start: tty console, parent: none, [suspend]
+           <...>-1       [001] .....     0.590156: device_pm_callback_end: tty console, err=0
+           <...>-1       [001] .....     0.590160: device_pm_callback_start: tty tty0, parent: none, [suspend]
+           <...>-1       [001] .....     0.590164: device_pm_callback_end: tty tty0, err=0
+           <...>-1       [001] .....     0.590168: device_pm_callback_start: vc vcs, parent: none, [suspend]
+           <...>-1       [001] .....     0.590172: device_pm_callback_end: vc vcs, err=0
+           <...>-1       [001] .....     0.590176: device_pm_callback_start: vc vcsu, parent: none, [suspend]
+           <...>-1       [001] .....     0.590180: device_pm_callback_end: vc vcsu, err=0
+           <...>-1       [001] .....     0.590184: device_pm_callback_start: vc vcsa, parent: none, [suspend]
+           <...>-1       [001] .....     0.590188: device_pm_callback_end: vc vcsa, err=0
+           <...>-1       [001] .....     0.590192: device_pm_callback_start: vc vcs1, parent: none, [suspend]
+           <...>-1       [001] .....     0.590196: device_pm_callback_end: vc vcs1, err=0
+           <...>-1       [001] .....     0.590200: device_pm_callback_start: vc vcsu1, parent: none, [suspend]
+           <...>-1       [001] .....     0.590204: device_pm_callback_end: vc vcsu1, err=0
+           <...>-1       [001] .....     0.590209: device_pm_callback_start: vc vcsa1, parent: none, [suspend]
+           <...>-1       [001] .....     0.590213: device_pm_callback_end: vc vcsa1, err=0
+           <...>-1       [001] .....     0.590217: device_pm_callback_start: tty tty1, parent: none, [suspend]
+           <...>-1       [001] .....     0.590221: device_pm_callback_end: tty tty1, err=0
+           <...>-1       [001] .....     0.590225: device_pm_callback_start: tty tty2, parent: none, [suspend]
+           <...>-1       [001] .....     0.590229: device_pm_callback_end: tty tty2, err=0
+           <...>-1       [001] .....     0.590233: device_pm_callback_start: tty tty3, parent: none, [suspend]
+           <...>-1       [001] .....     0.590237: device_pm_callback_end: tty tty3, err=0
+           <...>-1       [001] .....     0.590241: device_pm_callback_start: tty tty4, parent: none, [suspend]
+           <...>-1       [001] .....     0.590245: device_pm_callback_end: tty tty4, err=0
+           <...>-1       [001] .....     0.590249: device_pm_callback_start: tty tty5, parent: none, [suspend]
+           <...>-1       [001] .....     0.590253: device_pm_callback_end: tty tty5, err=0
+           <...>-1       [001] .....     0.590257: device_pm_callback_start: tty tty6, parent: none, [suspend]
+           <...>-1       [001] .....     0.590261: device_pm_callback_end: tty tty6, err=0
+           <...>-1       [001] .....     0.590265: device_pm_callback_start: tty tty7, parent: none, [suspend]
+           <...>-1       [001] .....     0.590269: device_pm_callback_end: tty tty7, err=0
+           <...>-1       [001] .....     0.590273: device_pm_callback_start: tty tty8, parent: none, [suspend]
+           <...>-1       [001] .....     0.590277: device_pm_callback_end: tty tty8, err=0
+           <...>-1       [001] .....     0.590281: device_pm_callback_start: tty tty9, parent: none, [suspend]
+           <...>-1       [001] .....     0.590285: device_pm_callback_end: tty tty9, err=0
+           <...>-1       [001] .....     0.590289: device_pm_callback_start: tty tty10, parent: none, [suspend]
+           <...>-1       [001] .....     0.590293: device_pm_callback_end: tty tty10, err=0
+           <...>-1       [001] .....     0.590297: device_pm_callback_start: tty tty11, parent: none, [suspend]
+           <...>-1       [001] .....     0.590301: device_pm_callback_end: tty tty11, err=0
+           <...>-1       [001] .....     0.590305: device_pm_callback_start: tty tty12, parent: none, [suspend]
+           <...>-1       [001] .....     0.590309: device_pm_callback_end: tty tty12, err=0
+           <...>-1       [001] .....     0.590313: device_pm_callback_start: tty tty13, parent: none, [suspend]
+           <...>-1       [001] .....     0.590317: device_pm_callback_end: tty tty13, err=0
+           <...>-1       [001] .....     0.590321: device_pm_callback_start: tty tty14, parent: none, [suspend]
+           <...>-1       [001] .....     0.590325: device_pm_callback_end: tty tty14, err=0
+           <...>-1       [001] .....     0.590330: device_pm_callback_start: tty tty15, parent: none, [suspend]
+           <...>-1       [001] .....     0.590334: device_pm_callback_end: tty tty15, err=0
+           <...>-1       [001] .....     0.590338: device_pm_callback_start: tty tty16, parent: none, [suspend]
+           <...>-1       [001] .....     0.590342: device_pm_callback_end: tty tty16, err=0
+           <...>-1       [001] .....     0.590346: device_pm_callback_start: tty tty17, parent: none, [suspend]
+           <...>-1       [001] .....     0.590350: device_pm_callback_end: tty tty17, err=0
+           <...>-1       [001] .....     0.590354: device_pm_callback_start: tty tty18, parent: none, [suspend]
+           <...>-1       [001] .....     0.590358: device_pm_callback_end: tty tty18, err=0
+           <...>-1       [001] .....     0.590362: device_pm_callback_start: tty tty19, parent: none, [suspend]
+           <...>-1       [001] .....     0.590366: device_pm_callback_end: tty tty19, err=0
+           <...>-1       [001] .....     0.590369: device_pm_callback_start: tty tty20, parent: none, [suspend]
+           <...>-1       [001] .....     0.590373: device_pm_callback_end: tty tty20, err=0
+           <...>-1       [001] .....     0.590378: device_pm_callback_start: tty tty21, parent: none, [suspend]
+           <...>-1       [001] .....     0.590382: device_pm_callback_end: tty tty21, err=0
+           <...>-1       [001] .....     0.590385: device_pm_callback_start: tty tty22, parent: none, [suspend]
+           <...>-1       [001] .....     0.590389: device_pm_callback_end: tty tty22, err=0
+           <...>-1       [001] .....     0.590393: device_pm_callback_start: tty tty23, parent: none, [suspend]
+           <...>-1       [001] .....     0.590397: device_pm_callback_end: tty tty23, err=0
+           <...>-1       [001] .....     0.590401: device_pm_callback_start: tty tty24, parent: none, [suspend]
+           <...>-1       [001] .....     0.590405: device_pm_callback_end: tty tty24, err=0
+           <...>-1       [001] .....     0.590409: device_pm_callback_start: tty tty25, parent: none, [suspend]
+           <...>-1       [001] .....     0.590413: device_pm_callback_end: tty tty25, err=0
+           <...>-1       [001] .....     0.590417: device_pm_callback_start: tty tty26, parent: none, [suspend]
+           <...>-1       [001] .....     0.590421: device_pm_callback_end: tty tty26, err=0
+           <...>-1       [001] .....     0.590425: device_pm_callback_start: tty tty27, parent: none, [suspend]
+           <...>-1       [001] .....     0.590429: device_pm_callback_end: tty tty27, err=0
+           <...>-1       [001] .....     0.590433: device_pm_callback_start: tty tty28, parent: none, [suspend]
+           <...>-1       [001] .....     0.590437: device_pm_callback_end: tty tty28, err=0
+           <...>-1       [001] .....     0.590442: device_pm_callback_start: tty tty29, parent: none, [suspend]
+           <...>-1       [001] .....     0.590447: device_pm_callback_end: tty tty29, err=0
+           <...>-1       [001] .....     0.590451: device_pm_callback_start: tty tty30, parent: none, [suspend]
+           <...>-1       [001] .....     0.590488: device_pm_callback_end: tty tty30, err=0
+           <...>-1       [001] .....     0.590493: device_pm_callback_start: tty tty31, parent: none, [suspend]
+           <...>-1       [001] .....     0.590498: device_pm_callback_end: tty tty31, err=0
+           <...>-1       [001] .....     0.590502: device_pm_callback_start: tty tty32, parent: none, [suspend]
+           <...>-1       [001] .....     0.590506: device_pm_callback_end: tty tty32, err=0
+           <...>-1       [001] .....     0.590510: device_pm_callback_start: tty tty33, parent: none, [suspend]
+           <...>-1       [001] .....     0.590515: device_pm_callback_end: tty tty33, err=0
+           <...>-1       [001] .....     0.590518: device_pm_callback_start: tty tty34, parent: none, [suspend]
+           <...>-1       [001] .....     0.590522: device_pm_callback_end: tty tty34, err=0
+           <...>-1       [001] .....     0.590526: device_pm_callback_start: tty tty35, parent: none, [suspend]
+           <...>-1       [001] .....     0.590530: device_pm_callback_end: tty tty35, err=0
+           <...>-1       [001] .....     0.590534: device_pm_callback_start: tty tty36, parent: none, [suspend]
+           <...>-1       [001] .....     0.590538: device_pm_callback_end: tty tty36, err=0
+           <...>-1       [001] .....     0.590542: device_pm_callback_start: tty tty37, parent: none, [suspend]
+           <...>-1       [001] .....     0.590547: device_pm_callback_end: tty tty37, err=0
+           <...>-1       [001] .....     0.590550: device_pm_callback_start: tty tty38, parent: none, [suspend]
+           <...>-1       [001] .....     0.590554: device_pm_callback_end: tty tty38, err=0
+           <...>-1       [001] .....     0.590558: device_pm_callback_start: tty tty39, parent: none, [suspend]
+           <...>-1       [001] .....     0.590562: device_pm_callback_end: tty tty39, err=0
+           <...>-1       [001] .....     0.590566: device_pm_callback_start: tty tty40, parent: none, [suspend]
+           <...>-1       [001] .....     0.590570: device_pm_callback_end: tty tty40, err=0
+           <...>-1       [001] .....     0.590575: device_pm_callback_start: tty tty41, parent: none, [suspend]
+           <...>-1       [001] .....     0.590579: device_pm_callback_end: tty tty41, err=0
+           <...>-1       [001] .....     0.590583: device_pm_callback_start: tty tty42, parent: none, [suspend]
+           <...>-1       [001] .....     0.590587: device_pm_callback_end: tty tty42, err=0
+           <...>-1       [001] .....     0.590591: device_pm_callback_start: tty tty43, parent: none, [suspend]
+           <...>-1       [001] .....     0.590595: device_pm_callback_end: tty tty43, err=0
+           <...>-1       [001] .....     0.590599: device_pm_callback_start: tty tty44, parent: none, [suspend]
+           <...>-1       [001] .....     0.590603: device_pm_callback_end: tty tty44, err=0
+           <...>-1       [001] .....     0.590608: device_pm_callback_start: tty tty45, parent: none, [suspend]
+           <...>-1       [001] .....     0.590612: device_pm_callback_end: tty tty45, err=0
+           <...>-1       [001] .....     0.590616: device_pm_callback_start: tty tty46, parent: none, [suspend]
+           <...>-1       [001] .....     0.590620: device_pm_callback_end: tty tty46, err=0
+           <...>-1       [001] .....     0.590624: device_pm_callback_start: tty tty47, parent: none, [suspend]
+           <...>-1       [001] .....     0.590628: device_pm_callback_end: tty tty47, err=0
+           <...>-1       [001] .....     0.590632: device_pm_callback_start: tty tty48, parent: none, [suspend]
+           <...>-1       [001] .....     0.590636: device_pm_callback_end: tty tty48, err=0
+           <...>-1       [001] .....     0.590640: device_pm_callback_start: tty tty49, parent: none, [suspend]
+           <...>-1       [001] .....     0.590644: device_pm_callback_end: tty tty49, err=0
+           <...>-1       [001] .....     0.590648: device_pm_callback_start: tty tty50, parent: none, [suspend]
+           <...>-1       [001] .....     0.590652: device_pm_callback_end: tty tty50, err=0
+           <...>-1       [001] .....     0.590657: device_pm_callback_start: tty tty51, parent: none, [suspend]
+           <...>-1       [001] .....     0.590661: device_pm_callback_end: tty tty51, err=0
+           <...>-1       [001] .....     0.590665: device_pm_callback_start: tty tty52, parent: none, [suspend]
+           <...>-1       [001] .....     0.590669: device_pm_callback_end: tty tty52, err=0
+           <...>-1       [001] .....     0.590673: device_pm_callback_start: tty tty53, parent: none, [suspend]
+           <...>-1       [001] .....     0.590677: device_pm_callback_end: tty tty53, err=0
+           <...>-1       [001] .....     0.590681: device_pm_callback_start: tty tty54, parent: none, [suspend]
+           <...>-1       [001] .....     0.590685: device_pm_callback_end: tty tty54, err=0
+           <...>-1       [001] .....     0.590689: device_pm_callback_start: tty tty55, parent: none, [suspend]
+           <...>-1       [001] .....     0.590693: device_pm_callback_end: tty tty55, err=0
+           <...>-1       [001] .....     0.590697: device_pm_callback_start: tty tty56, parent: none, [suspend]
+           <...>-1       [001] .....     0.590701: device_pm_callback_end: tty tty56, err=0
+           <...>-1       [001] .....     0.590705: device_pm_callback_start: tty tty57, parent: none, [suspend]
+           <...>-1       [001] .....     0.590710: device_pm_callback_end: tty tty57, err=0
+           <...>-1       [001] .....     0.590714: device_pm_callback_start: tty tty58, parent: none, [suspend]
+           <...>-1       [001] .....     0.590718: device_pm_callback_end: tty tty58, err=0
+           <...>-1       [001] .....     0.590721: device_pm_callback_start: tty tty59, parent: none, [suspend]
+           <...>-1       [001] .....     0.590725: device_pm_callback_end: tty tty59, err=0
+           <...>-1       [001] .....     0.590729: device_pm_callback_start: tty tty60, parent: none, [suspend]
+           <...>-1       [001] .....     0.590733: device_pm_callback_end: tty tty60, err=0
+           <...>-1       [001] .....     0.590738: device_pm_callback_start: tty tty61, parent: none, [suspend]
+           <...>-1       [001] .....     0.590742: device_pm_callback_end: tty tty61, err=0
+           <...>-1       [001] .....     0.590745: device_pm_callback_start: tty tty62, parent: none, [suspend]
+           <...>-1       [001] .....     0.590750: device_pm_callback_end: tty tty62, err=0
+           <...>-1       [001] .....     0.590754: device_pm_callback_start: tty tty63, parent: none, [suspend]
+           <...>-1       [001] .....     0.590758: device_pm_callback_end: tty tty63, err=0
+           <...>-1       [001] .....     0.590763: device_pm_callback_start:  clocksource, parent: none, [suspend]
+           <...>-1       [001] .....     0.590767: device_pm_callback_end:  clocksource, err=0
+           <...>-1       [001] .....     0.590771: device_pm_callback_start: clocksource clocksource0, parent: none, [suspend]
+           <...>-1       [001] .....     0.590776: device_pm_callback_end: clocksource clocksource0, err=0
+           <...>-1       [001] .....     0.590780: device_pm_callback_start:  clockevents, parent: none, [suspend]
+           <...>-1       [001] .....     0.590784: device_pm_callback_end:  clockevents, err=0
+           <...>-1       [001] .....     0.590789: device_pm_callback_start: clockevents clockevent0, parent: none, [suspend]
+           <...>-1       [001] .....     0.590793: device_pm_callback_end: clockevents clockevent0, err=0
+           <...>-1       [001] .....     0.590797: device_pm_callback_start: clockevents clockevent1, parent: none, [suspend]
+           <...>-1       [001] .....     0.590802: device_pm_callback_end: clockevents clockevent1, err=0
+           <...>-1       [001] .....     0.590806: device_pm_callback_start: clockevents broadcast, parent: none, [suspend]
+           <...>-1       [001] .....     0.590810: device_pm_callback_end: clockevents broadcast, err=0
+           <...>-1       [001] .....     0.590814: device_pm_callback_start: tty ptmx, parent: none, [suspend]
+           <...>-1       [001] .....     0.590818: device_pm_callback_end: tty ptmx, err=0
+           <...>-1       [001] .....     0.590823: device_pm_callback_start: rtc rtc0, parent: 9010000.pl031, [suspend]
+           <...>-1       [001] .....     0.590843: device_pm_callback_end: rtc rtc0, err=0
+           <...>-1       [001] .....     0.590848: device_pm_callback_start: alarmtimer alarmtimer.0.auto, parent: rtc0, [suspend]
+           <...>-1       [001] .....     0.590852: device_pm_callback_end: alarmtimer alarmtimer.0.auto, err=0
+           <...>-1       [001] .....     0.590857: device_pm_callback_start: ramoops ramoops, parent: platform, [suspend]
+           <...>-1       [001] .....     0.590862: device_pm_callback_end: ramoops ramoops, err=0
+           <...>-1       [001] .....     0.590866: device_pm_callback_start: pmsg pmsg0, parent: none, [suspend]
+           <...>-1       [001] .....     0.590870: device_pm_callback_end: pmsg pmsg0, err=0
+           <...>-1       [001] .....     0.590874: device_pm_callback_start: platform wdnetsim, parent: platform, [suspend]
+           <...>-1       [001] .....     0.590878: device_pm_callback_end: platform wdnetsim, err=0
+           <...>-1       [001] .....     0.590883: device_pm_callback_start: pmhang pmhang.0, parent: platform, [suspend]
+           <...>-1       [001] d....     0.590927: console: pmhang pmhang.0: pmhang: prepare
+           <...>-1       [001] .....     0.590999: device_pm_callback_end: pmhang pmhang.0, err=0
+           <...>-1       [001] .....     0.591004: device_pm_callback_start: pmhang pmhang.1, parent: platform, [suspend]
+           <...>-1       [001] d....     0.591014: console: pmhang pmhang.1: pmhang: prepare
+           <...>-1       [001] .....     0.591035: device_pm_callback_end: pmhang pmhang.1, err=0
+           <...>-1       [001] .....     0.591039: device_pm_callback_start: pmhang pmhang.2, parent: platform, [suspend]
+           <...>-1       [001] d....     0.591048: console: pmhang pmhang.2: pmhang: prepare
+           <...>-1       [001] .....     0.591056: device_pm_callback_end: pmhang pmhang.2, err=0
+           <...>-1       [001] .....     0.591061: device_pm_callback_start: vc vcs63, parent: none, [suspend]
+           <...>-1       [001] .....     0.591066: device_pm_callback_end: vc vcs63, err=0
+           <...>-1       [001] .....     0.591070: device_pm_callback_start: vc vcsu63, parent: none, [suspend]
+           <...>-1       [001] .....     0.591074: device_pm_callback_end: vc vcsu63, err=0
+           <...>-1       [001] .....     0.591078: device_pm_callback_start: vc vcsa63, parent: none, [suspend]
+           <...>-1       [001] .....     0.591082: device_pm_callback_end: vc vcsa63, err=0
+           <...>-1       [001] .....     0.591101: suspend_resume: dpm_prepare[2] end
+           <...>-1       [001] .....     0.591210: suspend_resume: dpm_suspend[2] begin
+           <...>-1       [001] d....     0.592292: console: pmhang pmhang.2: PM: calling platform_pm_suspend @ 1, parent: platform
+           <...>-1       [001] .....     0.592354: device_pm_callback_start: pmhang pmhang.2, parent: platform, bus [suspend]
+           <...>-1       [001] d....     0.592417: console: pmhang pmhang.2: pmhang: suspend
+           <...>-1       [001] .....     0.592507: device_pm_callback_end: pmhang pmhang.2, err=0
+           <...>-1       [001] d....     0.592569: console: pmhang pmhang.2: PM: platform_pm_suspend returned 0 after 244 usecs
+           <...>-1       [001] d....     0.592915: console: pmhang pmhang.1: PM: calling platform_pm_suspend @ 1, parent: platform
+           <...>-1       [001] .....     0.592938: device_pm_callback_start: pmhang pmhang.1, parent: platform, bus [suspend]
+           <...>-1       [001] d....     0.592947: console: pmhang pmhang.1: pmhang: suspend
+           <...>-1       [001] d....     0.592965: console: pmhang pmhang.1: pmhang: misbehaving in suspend (sleep)
+           <...>-45      [001] d....     2.833401: console: eyepmwd: slow callback: pmhang pmhang.1 dpm_suspend bus suspend running 2239 ms, pid 1 on cpu1 at start
+           <...>-45      [001] d....     2.834641: console: task:init            state:D
+           <...>-45      [001] d....     2.835573: console:  stack:0     pid:1     tgid:1     ppid:0      task_flags:0x80400100 flags:0x00000000
+           <...>-45      [001] d....     2.836290: console: Call trace:
+           <...>-45      [001] d....     2.838301: console:  __switch_to+0xc8/0x120 (T)
+           <...>-45      [001] d....     2.839354: console:  __schedule+0x290/0x84c
+           <...>-45      [001] d....     2.839793: console:  schedule+0x30/0xd4
+           <...>-45      [001] d....     2.839923: console:  schedule_timeout+0x90/0xe0
+           <...>-45      [001] d....     2.840044: console:  wait_for_completion+0x64/0x130
+           <...>-45      [001] d....     2.842406: console:  pmhang_step.isra.0+0x10c/0x11c [pmhang]
+           <...>-45      [001] d....     2.842871: console:  pmhang_suspend+0x14/0x20 [pmhang]
+           <...>-45      [001] d....     2.842990: console:  platform_pm_suspend+0x24/0x60
+           <...>-45      [001] d....     2.843098: console:  dpm_run_callback+0x3c/0x2f4
+           <...>-45      [001] d....     2.843194: console:  device_suspend+0x20c/0x7f8
+           <...>-45      [001] d....     2.843290: console:  dpm_suspend+0x154/0x360
+           <...>-45      [001] d....     2.843387: console:  dpm_suspend_start+0x6c/0x80
+           <...>-45      [001] d....     2.843517: console:  suspend_devices_and_enter+0x100/0x730
+           <...>-45      [001] d....     2.843823: console:  pm_suspend+0x3a4/0x4a0
+           <...>-45      [001] d....     2.843946: console:  state_store+0x7c/0x100
+           <...>-45      [001] d....     2.844036: console:  kobj_attr_store+0x14/0x24
+           <...>-45      [001] d....     2.844132: console:  sysfs_kf_write+0x78/0x8c
+           <...>-45      [001] d....     2.844253: console:  kernfs_fop_write_iter+0x124/0x1e8
+           <...>-45      [001] d....     2.844355: console:  vfs_write+0x1bc/0x2c4
+           <...>-45      [001] d....     2.844443: console:  ksys_write+0x4c/0xd0
+           <...>-45      [001] d....     2.844547: console:  __arm64_sys_write+0x14/0x1c
+           <...>-45      [001] d....     2.844920: console:  invoke_syscall.constprop.0+0x44/0xe0
+           <...>-45      [001] d....     2.845039: console:  do_el0_svc+0x38/0xc0
+           <...>-45      [001] d....     2.845133: console:  el0_svc+0x18/0x58
+           <...>-45      [001] d....     2.845235: console:  el0t_64_sync_handler+0x98/0xdc
+           <...>-45      [001] d....     2.845320: console:  el0t_64_sync+0x154/0x158
+          <idle>-0       [001] d.h2.    10.566785: console: wdnetsim: WD2 bark routed to a cold reset, 9980 ms after .begin

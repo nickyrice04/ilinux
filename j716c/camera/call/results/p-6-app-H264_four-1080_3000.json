@@ -1,0 +1,200 @@
+{
+ "what": "call power, software encoding",
+ "case": "H264:four-1080:3000",
+ "started": "2026-12-23 19:23:40",
+ "before": {
+  "plugged": "1",
+  "battery": "Full",
+  "screen": "210/600"
+ },
+ "after": {
+  "plugged": "1",
+  "battery": "Full",
+  "screen": "210/600"
+ },
+ "ok": true,
+ "windows": {
+  "rest1": {
+   "watts_mean": 9.598,
+   "watts_median": 9.409,
+   "watts_sd": 0.732,
+   "samples": 40,
+   "browser_cores": 0.021,
+   "other_cores": 0.21
+  },
+  "send1": {
+   "watts_mean": 10.705,
+   "watts_median": 10.673,
+   "watts_sd": 0.134,
+   "samples": 40,
+   "browser_cores": 0.137,
+   "other_cores": 0.04
+  },
+  "send2": {
+   "watts_mean": 9.714,
+   "watts_median": 9.761,
+   "watts_sd": 0.113,
+   "samples": 39,
+   "browser_cores": 0.137,
+   "other_cores": 0.04
+  },
+  "rest2": {
+   "watts_mean": 8.071,
+   "watts_median": 8.087,
+   "watts_sd": 0.071,
+   "samples": 40,
+   "browser_cores": 0.016,
+   "other_cores": 0.04
+  }
+ },
+ "call": {
+  "case": "H264:four-1080:3000",
+  "plan": [
+   "rest1",
+   "send1",
+   "send2",
+   "rest2"
+  ],
+  "secs": 8.0,
+  "done": {
+   "ok": true,
+   "settings": {
+    "aspectRatio": 1.7777777777777777,
+    "deviceId": "00b3f4306c36db403efe95ca0de77bb9ee8ac5971ce9a499700ec5590e1f9d40",
+    "frameRate": 30,
+    "groupId": "807c514530b8019f892b3af5deda16c8d064ec27b751043d59c26c461404c4d4",
+    "height": 1080,
+    "resizeMode": "none",
+    "width": 1920
+   }
+  },
+  "renderer_sandboxed": true,
+  "windows": [
+   {
+    "name": "rest1",
+    "cores": 0.021,
+    "by_process": {
+     "VideoCaptureService": 0.015
+    },
+    "codec": "video/H264 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42001f;x-google-start-bitrate=3000",
+    "estimate_kbit": 3000,
+    "streams": [
+     {
+      "rid": null,
+      "encoder": null,
+      "hardware": null,
+      "size": [
+       null,
+       null
+      ],
+      "frames": 0,
+      "fps": 0.0,
+      "encode_ms": null,
+      "kbit": 0,
+      "qp": null,
+      "keyframes": 0,
+      "limited_by": "none",
+      "size_changes": 0,
+      "mode": null
+     }
+    ]
+   },
+   {
+    "name": "send1",
+    "cores": 0.137,
+    "by_process": {
+     "VideoCaptureService": 0.016,
+     "renderer": 0.116
+    },
+    "codec": "video/H264 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42001f;x-google-start-bitrate=3000",
+    "estimate_kbit": 5784,
+    "streams": [
+     {
+      "rid": null,
+      "encoder": "OpenH264",
+      "hardware": false,
+      "size": [
+       1920,
+       1080
+      ],
+      "frames": 240,
+      "fps": 29.99,
+      "encode_ms": 3.65,
+      "kbit": 3003,
+      "qp": 27.5,
+      "keyframes": 3,
+      "limited_by": "none",
+      "size_changes": 0,
+      "mode": "L1T1"
+     }
+    ]
+   },
+   {
+    "name": "send2",
+    "cores": 0.137,
+    "by_process": {
+     "VideoCaptureService": 0.016,
+     "renderer": 0.117
+    },
+    "codec": "video/H264 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42001f;x-google-start-bitrate=3000",
+    "estimate_kbit": 5784,
+    "streams": [
+     {
+      "rid": null,
+      "encoder": "OpenH264",
+      "hardware": false,
+      "size": [
+       1920,
+       1080
+      ],
+      "frames": 241,
+      "fps": 30.11,
+      "encode_ms": 3.67,
+      "kbit": 3016,
+      "qp": 27.5,
+      "keyframes": 3,
+      "limited_by": "none",
+      "size_changes": 0,
+      "mode": "L1T1"
+     }
+    ]
+   },
+   {
+    "name": "rest2",
+    "cores": 0.016,
+    "by_process": {
+     "VideoCaptureService": 0.012
+    },
+    "codec": "video/H264 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42001f;x-google-start-bitrate=3000",
+    "estimate_kbit": 5784,
+    "streams": [
+     {
+      "rid": null,
+      "encoder": "OpenH264",
+      "hardware": false,
+      "size": [
+       null,
+       null
+      ],
+      "frames": 0,
+      "fps": 0.0,
+      "encode_ms": null,
+      "kbit": 0,
+      "qp": null,
+      "keyframes": 0,
+      "limited_by": "none",
+      "size_changes": 0,
+      "mode": "L1T1"
+     }
+    ]
+   }
+  ]
+ },
+ "sending_costs_watts": 1.47,
+ "each": [
+  1.26,
+  1.67
+ ],
+ "paused_drift_watts": 1.32,
+ "usable": false
+}

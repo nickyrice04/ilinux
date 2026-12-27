@@ -1,0 +1,44 @@
+{
+  "probe": {
+    "labels": [
+      "orig-t12-default",
+      "clean-t12-default",
+      "sme-t12-default",
+      "neon-t12-default",
+      "off-t12-default"
+    ],
+    "args": [
+      128,
+      32,
+      2
+    ]
+  },
+  "long": {
+    "labels": [
+      "orig-t18-default",
+      "clean-t18-default",
+      "sme-t18-default",
+      "neon-t18-default",
+      "off-t18-default"
+    ],
+    "args": [
+      512,
+      64,
+      3
+    ]
+  },
+  "small": {
+    "labels": [
+      "orig-t3-default",
+      "clean-t3-default",
+      "sme-t3-default",
+      "neon-t3-default",
+      "off-t3-default"
+    ],
+    "args": [
+      128,
+      32,
+      2
+    ]
+  }
+}

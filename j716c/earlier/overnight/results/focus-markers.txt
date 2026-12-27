@@ -1,0 +1,9 @@
+Focus trial
+Assets ready
+LoadState=loaded
+ConditionResult=yes
+Result=success
+ExecMainStatus=0
+EYELINUX_FOCUS start 17ms
+EYELINUX_FOCUS resume 30
+EYELINUX_FOCUS interrupted 750ms

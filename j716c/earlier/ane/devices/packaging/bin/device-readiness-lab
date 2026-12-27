@@ -1,0 +1,9 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# Isolated PipeWire/WirePlumber camera lab: synthetic sources and a synthetic sysfs
+# only, inside bubblewrap. Results go to OUTDIR (default
+# $XDG_STATE_HOME/device-readiness/lab). Needs bwrap, gcc, pkg-config, the
+# libpipewire headers, pipewire, wireplumber, dbus-daemon and xdg-permission-store.
+here=$(dirname "$(readlink -f "$0")")
+out=${1:-${XDG_STATE_HOME:-$HOME/.local/state}/device-readiness/lab}
+exec "$here/../libexec/device-readiness/pwlab/run_lab.sh" "$out"

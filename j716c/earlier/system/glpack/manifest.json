@@ -1,0 +1,457 @@
+{
+ "commit": "d1c183b2c39e8be2a5ffd3b99c350c241b793725",
+ "tree": "d7929e02189a23595e2990ae7ff77bd7d0707db6",
+ "series_sha256": "0325f4f95eadb9108fb5813f3935afbcfa0d67cbf2b75195988d619162b48827",
+ "base": {
+  "src/gallium/drivers/asahi/agx_pipe.c": {
+   "blob": "769b7b771c807debe2e6d5a5f04d9f2cf1a36a37",
+   "sha256": "9feb10be61a928c76100372b68bf5e257e247e7cf6c59b7efafb9436d27c23e6"
+  },
+  "src/gallium/drivers/asahi/agx_query.c": {
+   "blob": "b9181061ea2589d04c16ceaa6ce1d503ac01d294",
+   "sha256": "d36bb404a49ca1848df1b2c524543b070b2ec05c3279ef7d322825d2180c13af"
+  },
+  "src/gallium/drivers/asahi/agx_state.c": {
+   "blob": "9559079985f3112aa033e23564cdf907712106a2",
+   "sha256": "cdb53f9c5f115def4cb1b415a964fcd9d4716a2a7ad07d5ad2fbdc743497640d"
+  },
+  "src/gallium/drivers/asahi/agx_state.h": {
+   "blob": "ad5cf39eaf57e93010d38601eb4d0f6a6b567a38",
+   "sha256": "1d869388203675f93f9c6c7af5bcbbe33a0f3a7750328f585999d3b9309ff2cd"
+  },
+  "src/gallium/drivers/asahi/agx_swtnl.c": {
+   "blob": "87b7b73352712db9a36c947bec55dc3047956049",
+   "sha256": "0e3457c89f79e03c71987cc75e591cad7cc6c8288838866144d2d16a9ab74db2"
+  },
+  "src/gallium/drivers/asahi/agx_swtnl_prims.h": null
+ },
+ "variants": {
+  "stock": {
+   "patches": [],
+   "files": {},
+   "hunks_moved": []
+  },
+  "one-clear-buffer": {
+   "patches": [
+    "clear-buffer"
+   ],
+   "files": {
+    "src/gallium/drivers/asahi/agx_pipe.c": "56f9ad4f4290a19679169c423ca7813abad78b0b41a60483da430e0d098751e5"
+   },
+   "hunks_moved": []
+  },
+  "one-query-copy": {
+   "patches": [
+    "query-copy"
+   ],
+   "files": {
+    "src/gallium/drivers/asahi/agx_query.c": "d1000881e591806a202ebc174619256963e57584ba45f52d12515b219ae9211a"
+   },
+   "hunks_moved": []
+  },
+  "one-kept-clears": {
+   "patches": [
+    "kept-clears"
+   ],
+   "files": {
+    "src/gallium/drivers/asahi/agx_pipe.c": "61679b8ff7e5d6732ccfd22b10527593e6cd22f814e49ea56f17508449ac68c4"
+   },
+   "hunks_moved": []
+  },
+  "one-varyings": {
+   "patches": [
+    "varyings",
+    "varyings-128"
+   ],
+   "files": {
+    "src/gallium/drivers/asahi/agx_state.c": "6161d63d8f17c4a3aba8c857fe800649b0e7f05313b9e975538aa1e6953a1714"
+   },
+   "hunks_moved": []
+  },
+  "one-unread": {
+   "patches": [
+    "varyings",
+    "varyings-128",
+    "unread-outputs"
+   ],
+   "files": {
+    "src/gallium/drivers/asahi/agx_state.c": "98a36b6ef46e82adf94880362d7f61774bfe130102ebb053c3e2bffc3750d31b"
+   },
+   "hunks_moved": []
+  },
+  "one-raster-lowering": {
+   "patches": [
+    "raster-lowering"
+   ],
+   "files": {
+    "src/gallium/drivers/asahi/agx_state.c": "fa891fc37c148b33b4131cfda6d85679a99991a2b77f5517d8c42ee2eb42814b",
+    "src/gallium/drivers/asahi/agx_state.h": "6481a4367cd0c0d37e5a20418355890bea0cc630d7fc71ff704b37a80c27acf1",
+    "src/gallium/drivers/asahi/agx_swtnl.c": "70c1b5d3b65c4092df2469ec1e3806de184f7ef0a2d2f1f479e4e02f035e42ea",
+    "src/gallium/drivers/asahi/agx_swtnl_prims.h": "8f105d020128cf0d87a3aa6c5399524acf337ed5f9e31ccefc0d54d8dc2a67cd"
+   },
+   "hunks_moved": []
+  },
+  "one-stencil": {
+   "patches": [
+    "stencil-export"
+   ],
+   "files": {
+    "src/gallium/drivers/asahi/agx_state.c": "e697183b0821b67547f81b133aa7478c7f5ae948c0db28a054ad92e2155fcb68"
+   },
+   "hunks_moved": []
+  },
+  "one-depth": {
+   "patches": [
+    "depth-mode"
+   ],
+   "files": {
+    "src/gallium/drivers/asahi/agx_state.c": "f825af54206e918fdb8983b2869bf3055d43f89dbae9e5d089f0ab3f5b320ec1"
+   },
+   "hunks_moved": []
+  },
+  "pair-stencil-depth": {
+   "patches": [
+    "stencil-export",
+    "depth-mode"
+   ],
+   "files": {
+    "src/gallium/drivers/asahi/agx_state.c": "5760830f11aa0d352515dac1f66a35c502eb885c59697f919ca07cf5bab7cca2"
+   },
+   "hunks_moved": [
+    "depth-mode: agx_state.c hunk 1, +4 lines"
+   ]
+  },
+  "sum-2": {
+   "patches": [
+    "clear-buffer",
+    "query-copy"
+   ],
+   "files": {
+    "src/gallium/drivers/asahi/agx_pipe.c": "56f9ad4f4290a19679169c423ca7813abad78b0b41a60483da430e0d098751e5",
+    "src/gallium/drivers/asahi/agx_query.c": "d1000881e591806a202ebc174619256963e57584ba45f52d12515b219ae9211a"
+   },
+   "hunks_moved": []
+  },
+  "sum-3": {
+   "patches": [
+    "clear-buffer",
+    "query-copy",
+    "kept-clears"
+   ],
+   "files": {
+    "src/gallium/drivers/asahi/agx_pipe.c": "e081806672c81c21bc78bb47eab835eb9d75db55af07c3952a5ba0cc7b3dc171",
+    "src/gallium/drivers/asahi/agx_query.c": "d1000881e591806a202ebc174619256963e57584ba45f52d12515b219ae9211a"
+   },
+   "hunks_moved": []
+  },
+  "sum-4": {
+   "patches": [
+    "clear-buffer",
+    "query-copy",
+    "kept-clears",
+    "varyings",
+    "varyings-128"
+   ],
+   "files": {
+    "src/gallium/drivers/asahi/agx_pipe.c": "e081806672c81c21bc78bb47eab835eb9d75db55af07c3952a5ba0cc7b3dc171",
+    "src/gallium/drivers/asahi/agx_query.c": "d1000881e591806a202ebc174619256963e57584ba45f52d12515b219ae9211a",
+    "src/gallium/drivers/asahi/agx_state.c": "6161d63d8f17c4a3aba8c857fe800649b0e7f05313b9e975538aa1e6953a1714"
+   },
+   "hunks_moved": []
+  },
+  "sum-5": {
+   "patches": [
+    "clear-buffer",
+    "query-copy",
+    "kept-clears",
+    "varyings",
+    "varyings-128",
+    "unread-outputs"
+   ],
+   "files": {
+    "src/gallium/drivers/asahi/agx_pipe.c": "e081806672c81c21bc78bb47eab835eb9d75db55af07c3952a5ba0cc7b3dc171",
+    "src/gallium/drivers/asahi/agx_query.c": "d1000881e591806a202ebc174619256963e57584ba45f52d12515b219ae9211a",
+    "src/gallium/drivers/asahi/agx_state.c": "98a36b6ef46e82adf94880362d7f61774bfe130102ebb053c3e2bffc3750d31b"
+   },
+   "hunks_moved": []
+  },
+  "sum-6": {
+   "patches": [
+    "clear-buffer",
+    "query-copy",
+    "kept-clears",
+    "varyings",
+    "varyings-128",
+    "unread-outputs",
+    "raster-lowering"
+   ],
+   "files": {
+    "src/gallium/drivers/asahi/agx_pipe.c": "e081806672c81c21bc78bb47eab835eb9d75db55af07c3952a5ba0cc7b3dc171",
+    "src/gallium/drivers/asahi/agx_query.c": "d1000881e591806a202ebc174619256963e57584ba45f52d12515b219ae9211a",
+    "src/gallium/drivers/asahi/agx_state.c": "1443e94ad2b5c17b20109d43b89ede13581e46d31c9e2029a87553e3abeca557",
+    "src/gallium/drivers/asahi/agx_state.h": "6481a4367cd0c0d37e5a20418355890bea0cc630d7fc71ff704b37a80c27acf1",
+    "src/gallium/drivers/asahi/agx_swtnl.c": "70c1b5d3b65c4092df2469ec1e3806de184f7ef0a2d2f1f479e4e02f035e42ea",
+    "src/gallium/drivers/asahi/agx_swtnl_prims.h": "8f105d020128cf0d87a3aa6c5399524acf337ed5f9e31ccefc0d54d8dc2a67cd"
+   },
+   "hunks_moved": [
+    "raster-lowering: agx_state.c hunk 4, +5 lines",
+    "raster-lowering: agx_state.c hunk 5, +5 lines",
+    "raster-lowering: agx_state.c hunk 6, +5 lines"
+   ]
+  },
+  "sum-7": {
+   "patches": [
+    "clear-buffer",
+    "query-copy",
+    "kept-clears",
+    "varyings",
+    "varyings-128",
+    "unread-outputs",
+    "raster-lowering",
+    "stencil-export"
+   ],
+   "files": {
+    "src/gallium/drivers/asahi/agx_pipe.c": "e081806672c81c21bc78bb47eab835eb9d75db55af07c3952a5ba0cc7b3dc171",
+    "src/gallium/drivers/asahi/agx_query.c": "d1000881e591806a202ebc174619256963e57584ba45f52d12515b219ae9211a",
+    "src/gallium/drivers/asahi/agx_state.c": "6706c02def5c0f9732dcd157385495c56c7efafb08e8e805f07237263fadac72",
+    "src/gallium/drivers/asahi/agx_state.h": "6481a4367cd0c0d37e5a20418355890bea0cc630d7fc71ff704b37a80c27acf1",
+    "src/gallium/drivers/asahi/agx_swtnl.c": "70c1b5d3b65c4092df2469ec1e3806de184f7ef0a2d2f1f479e4e02f035e42ea",
+    "src/gallium/drivers/asahi/agx_swtnl_prims.h": "8f105d020128cf0d87a3aa6c5399524acf337ed5f9e31ccefc0d54d8dc2a67cd"
+   },
+   "hunks_moved": [
+    "raster-lowering: agx_state.c hunk 4, +5 lines",
+    "raster-lowering: agx_state.c hunk 5, +5 lines",
+    "raster-lowering: agx_state.c hunk 6, +5 lines",
+    "stencil-export: agx_state.c hunk 1, +51 lines",
+    "stencil-export: agx_state.c hunk 2, +51 lines"
+   ]
+  },
+  "sum-8": {
+   "patches": [
+    "clear-buffer",
+    "query-copy",
+    "kept-clears",
+    "varyings",
+    "varyings-128",
+    "unread-outputs",
+    "raster-lowering",
+    "stencil-export",
+    "depth-mode"
+   ],
+   "files": {
+    "src/gallium/drivers/asahi/agx_pipe.c": "e081806672c81c21bc78bb47eab835eb9d75db55af07c3952a5ba0cc7b3dc171",
+    "src/gallium/drivers/asahi/agx_query.c": "d1000881e591806a202ebc174619256963e57584ba45f52d12515b219ae9211a",
+    "src/gallium/drivers/asahi/agx_state.c": "a110224010aa2d81f189b01a9661eae2f9870e0bc9e1c6aba13ffbbb30f2afdb",
+    "src/gallium/drivers/asahi/agx_state.h": "6481a4367cd0c0d37e5a20418355890bea0cc630d7fc71ff704b37a80c27acf1",
+    "src/gallium/drivers/asahi/agx_swtnl.c": "70c1b5d3b65c4092df2469ec1e3806de184f7ef0a2d2f1f479e4e02f035e42ea",
+    "src/gallium/drivers/asahi/agx_swtnl_prims.h": "8f105d020128cf0d87a3aa6c5399524acf337ed5f9e31ccefc0d54d8dc2a67cd"
+   },
+   "hunks_moved": [
+    "raster-lowering: agx_state.c hunk 4, +5 lines",
+    "raster-lowering: agx_state.c hunk 5, +5 lines",
+    "raster-lowering: agx_state.c hunk 6, +5 lines",
+    "stencil-export: agx_state.c hunk 1, +51 lines",
+    "stencil-export: agx_state.c hunk 2, +51 lines",
+    "depth-mode: agx_state.c hunk 1, +51 lines"
+   ]
+  },
+  "fallback-one-hide-stencil": {
+   "patches": [
+    "hide-stencil"
+   ],
+   "files": {
+    "src/gallium/drivers/asahi/agx_pipe.c": "08b44c1e393175d14be3d34450311ccb758af2592d4697ea484e1130e53abdf1"
+   },
+   "hunks_moved": []
+  },
+  "fallback-7": {
+   "patches": [
+    "clear-buffer",
+    "query-copy",
+    "kept-clears",
+    "varyings",
+    "varyings-128",
+    "unread-outputs",
+    "raster-lowering",
+    "hide-stencil"
+   ],
+   "files": {
+    "src/gallium/drivers/asahi/agx_pipe.c": "a21ad8ddff07d4e71ad50d8a6cce980ce1908deb1624438caa08e7b0d4a3e7fc",
+    "src/gallium/drivers/asahi/agx_query.c": "d1000881e591806a202ebc174619256963e57584ba45f52d12515b219ae9211a",
+    "src/gallium/drivers/asahi/agx_state.c": "1443e94ad2b5c17b20109d43b89ede13581e46d31c9e2029a87553e3abeca557",
+    "src/gallium/drivers/asahi/agx_state.h": "6481a4367cd0c0d37e5a20418355890bea0cc630d7fc71ff704b37a80c27acf1",
+    "src/gallium/drivers/asahi/agx_swtnl.c": "70c1b5d3b65c4092df2469ec1e3806de184f7ef0a2d2f1f479e4e02f035e42ea",
+    "src/gallium/drivers/asahi/agx_swtnl_prims.h": "8f105d020128cf0d87a3aa6c5399524acf337ed5f9e31ccefc0d54d8dc2a67cd"
+   },
+   "hunks_moved": [
+    "raster-lowering: agx_state.c hunk 4, +5 lines",
+    "raster-lowering: agx_state.c hunk 5, +5 lines",
+    "raster-lowering: agx_state.c hunk 6, +5 lines",
+    "hide-stencil: agx_pipe.c hunk 1, +30 lines"
+   ]
+  },
+  "fallback-8": {
+   "patches": [
+    "clear-buffer",
+    "query-copy",
+    "kept-clears",
+    "varyings",
+    "varyings-128",
+    "unread-outputs",
+    "raster-lowering",
+    "hide-stencil",
+    "depth-mode"
+   ],
+   "files": {
+    "src/gallium/drivers/asahi/agx_pipe.c": "a21ad8ddff07d4e71ad50d8a6cce980ce1908deb1624438caa08e7b0d4a3e7fc",
+    "src/gallium/drivers/asahi/agx_query.c": "d1000881e591806a202ebc174619256963e57584ba45f52d12515b219ae9211a",
+    "src/gallium/drivers/asahi/agx_state.c": "68aac3e436a391c69b1d6d31be3a9aa4f98a6de08ba2e7adf2cb2121d61b1b85",
+    "src/gallium/drivers/asahi/agx_state.h": "6481a4367cd0c0d37e5a20418355890bea0cc630d7fc71ff704b37a80c27acf1",
+    "src/gallium/drivers/asahi/agx_swtnl.c": "70c1b5d3b65c4092df2469ec1e3806de184f7ef0a2d2f1f479e4e02f035e42ea",
+    "src/gallium/drivers/asahi/agx_swtnl_prims.h": "8f105d020128cf0d87a3aa6c5399524acf337ed5f9e31ccefc0d54d8dc2a67cd"
+   },
+   "hunks_moved": [
+    "raster-lowering: agx_state.c hunk 4, +5 lines",
+    "raster-lowering: agx_state.c hunk 5, +5 lines",
+    "raster-lowering: agx_state.c hunk 6, +5 lines",
+    "hide-stencil: agx_pipe.c hunk 1, +30 lines",
+    "depth-mode: agx_state.c hunk 1, +47 lines"
+   ]
+  }
+ },
+ "scenes": {
+  "scene-clear-kept": "91bf12dae42b2d0e2e54fc01a45a800973826fe473eef576a3fb603f9e94ed7e",
+  "scene-stencil-cases": "41659d6af8efd30a92161c96a339a3fe9e194425e8631216b5d3d9d61247a464",
+  "scene-clear-kept+scene-stencil-cases": "d8134fa0a47398fdea84a31a03ddf5ce38473d808ec60c15c0eb750f8963e24d"
+ },
+ "warnings": [
+  "raster-lowering: the file name has no series number",
+  "raster-lowering: no Subject line",
+  "stencil-export: Stencil written per sample at 2x and 4x is still advertised and still refused.",
+  "hide-stencil: the file name has no series number",
+  "depth-mode: Commit text is wrong about spilled targets. See errata/.",
+  "number 0001 is used by clear-buffer and depth-mode; use the ids",
+  "number 0002 is used by query-copy and varyings; use the ids"
+ ],
+ "inventory": {
+  "system/glpath/README.md": "a3a7614f646f3560ebd70db84213c425461de7a96003c270467169c44cd36e59",
+  "system/glpath/patches/0001-asahi-give-M5-draws-their-fragment-depth-mode.patch": "472bb2affcc2f456ce3e09d32ef6de857ef2925b8b3561ba3c3ac6d9f7ef09c5",
+  "system/glpath/patches/0002-asahi-admit-every-varying-count-M5-encodes.patch": "d8fddc91db1117b65aa87b4871da868f62f415ffe859af560e5c0373899fc831",
+  "system/glpath/tests/harness.c": "8bcaaeaf062ddae63faa1f4eaca5f7441cf0da23c3549b6ec822e1faa5ebe1c1",
+  "system/glpath/tests/model.py": "b3339fa04d8714fd9489eadf8c9ec91f1e8f3d00a50847982957692f263c167a",
+  "system/glpath/tests/stage.py": "c4c0b0fdcd11d24f72a014bdd2985a61e99a197032fbe80ba28bb1aee10632f3",
+  "system/glpath/tests/stub.h": "7e9c092faccb803946d9287ed99db394d7a2b35f2695f600ed6a009f59b341ce",
+  "system/glpath/tests/test_glpath.py": "a76c90780ffd7ca7afa548a407258c4484d6e7cb82051379bdaae4bead616a84",
+  "system/gfxreview/README.md": "5eab3ae47d01eff7d3a550e3eae595cfa2867a91009dcccff8d5899eab1c33d5",
+  "system/gfxreview/patches/0003-asahi-name-M5-draws-over-128-vertex-output-words.patch": "c79eacfeab8d30aa93a81a78d4edf5aed3b6c5907856eeb21fe8304c240760f3",
+  "system/gfxreview/patches/0004-asahi-draw-M5-shaders-that-leave-vertex-outputs-unread.patch": "28b757af041a40825dc940009e0fbf763145bec96388bee90abc88dcc46a216c",
+  "system/gfxreview/tests/crun.py": "e38ff9825fcdd3d4a9f0bcba71b7cd556f7b598c9103fbeb9a5b7b378a4ae388",
+  "system/gfxreview/tests/draws.py": "9c07434922ba97c7a1af955b6989dfa6472c71301d8eaa4c0b1ff0a90a199d31",
+  "system/gfxreview/tests/pinned.py": "38d875f9a34d2f4954477a3760259c36de01a88e09ce87753b7ffb3b706a72b6",
+  "system/gfxreview/tests/test_draws.py": "e43441ac511307ee93f674ecb95af6cb071e9539fb6878be3012f1ae4722ed10",
+  "system/gfxreview/tests/test_patches.py": "082d93f218d7e380807b4e340be8bafc80ad98e8fe634017aaa9b85da9a59420",
+  "system/stencil/README.md": "43f0fb7e9afddaa43f4ab06b437793f79d145524f9095264fa61c192a66db850",
+  "system/stencil/alternative/asahi-hide-stencil-export-on-M5.patch": "ff52c4262b571ecb9d481f668ea384ab02be5546350b1e40507327346e256874",
+  "system/stencil/patches/0006-asahi-draw-M5-fragments-that-write-stencil.patch": "fce1f6efbd9998ba82c67d6205d659ae37f2fd800b2e28f2c8b4be4a44beeb69",
+  "system/stencil/regression/glmatrix-stencil_export_cases.patch": "1165e5f665422084b53e05ef1973cfeb3677272b1c7cd770162f1bc4549683d8",
+  "system/stencil/source/agx_pipe.caps.c": "ea314de8c76ef48fe6045d8f76abc1b6a209543d2ad97cf930240b22b21c32d2",
+  "system/stencil/source/agx_state.draw.c": "d2abd826d572b1c73fd8213c19063293b74439d7977119a9c4cbf237e64c8ac8",
+  "system/stencil/source/agx_state.ops.c": "9e3203871b5512e33e715b547a175e4157e5463b19ce571b63f5c5c18dd2913d",
+  "system/stencil/source/hal200_depth_mode.h": "1323559b377863daa9baffa2b5101ff129bdec98bd2e9c1d74aff056db3cac00",
+  "system/stencil/source/hal200_stencil.h": "837028e646156c5357aa28418ea63b2de84530fda2da7b76b0a5edc6ed948b94",
+  "system/stencil/source/hal300_core.c": "62131e2d363f9694c1b79483b9eae07362c92024a0637cf5f4a629fc14190aef",
+  "system/stencil/source/hal300_core.h": "921167f7068b0536d7c67d3e11ce4bc0a1e8b766349a837550f767ad3bb1fee0",
+  "system/stencil/source/manifest.json": "1f3821fabfd5aa3e54e1c2b8976b744742e56842ce61f1fb42ef2782eaeaf0ce",
+  "system/stencil/tests/driver.py": "80fd2cfd7e578775612ff3caa834b2bd4df98817490061ab6a1b4fe2da213722",
+  "system/stencil/tests/test_stencil.py": "b1396eafafb634b6311db08c551c74f5e3049cd2022dc99cb9b8ed76c24261db",
+  "system/glclear/README.md": "10b3d1dc703171a6a8ef551f38e2588d5447ff2eeb1eac5b1bc11c55e0f47da4",
+  "system/glclear/patches/0005-asahi-keep-an-M5-batch-s-clears-when-all-its-draws-were-refused.patch": "d174af8bd8e237868cca24de84a686dc196ffb46db7e93617d3ea9ac1dd8c417",
+  "system/glclear/regression/glmatrix-clear_kept.patch": "fe7687f1a0dc4fab743945cc17e7959543af555d1abf06390706f2f9160143b7",
+  "system/glclear/tests/clears.py": "6bc846fe5c1177a6d8af6c68367b5d86a5d1a361f452ad7d875d8d0ee78043c6",
+  "system/glclear/tests/test_clears.py": "3bf49e701a867c7801e0b5a2d463d3fc7127e62d12c6e13c6402034e340c7335",
+  "system/glclear/tests/test_patches.py": "6c797a932c2478b05e64ee9d55a09f3646e5f7553c0c21f2c3ec3cd4113c9d4b",
+  "system/glclear/tests/test_regression.py": "d66c97e4f046d5a36f99540dc136c3dc2d4eead8c4b8a4abb39cd96f4a1f551c",
+  "graphics/fixed-function/README.md": "18d10ba17d161e1a620125158ee21299eb607838366158cec508cbb8c85b8162",
+  "graphics/fixed-function/fixed-function.patch": "40bf481f5b489edf4a417527ab0ea02e56073b16194322c99a10a20df47990d2",
+  "graphics/fixed-function/tests/csubset.py": "aee107f9e159f5d4406e58a1055e1e05df825296bba52ac2f4d1dbf3910987d1",
+  "graphics/fixed-function/tests/orig-d1c183b2c39.txt": "f10b47cd3ca76b73eeac85844b772b629f3979ee7b6be60c618bcb8192e2edc1",
+  "graphics/fixed-function/tests/series.json": "8fc965469311cb1c4fb2b443c845cc1f9cebf0e6abdbaceee3975744d2d9d9c7",
+  "graphics/fixed-function/tests/test_lowering.py": "ad2d4c5dac5e26fdbcdccd6f5254eaa9b7b33889041f89f8796bd89ad7556651",
+  "graphics/native-fixes/README.md": "074653361ebf3e0afc3d1c23b281da4da14fb4d6b807a6f53ceb4dfaffcf1255",
+  "graphics/native-fixes/orig-d1c/REVISION": "366be92b65da5ea72f73687f27ea684d45c7b78568dc63d07854f5b75a1198f3",
+  "graphics/native-fixes/orig-d1c/agx_batch.c.1790-1910": "f8a435019485a6ec13d438c6d0d0db21c43c04e7e4b2c943b36637c588bb1b2f",
+  "graphics/native-fixes/orig-d1c/agx_pipe.c": "9feb10be61a928c76100372b68bf5e257e247e7cf6c59b7efafb9436d27c23e6",
+  "graphics/native-fixes/orig-d1c/agx_query.c": "d36bb404a49ca1848df1b2c524543b070b2ec05c3279ef7d322825d2180c13af",
+  "graphics/native-fixes/orig-d1c/agx_state.c.11300-11700": "0d2a1db49f5be31a1b8865adea18e1c8158b8dc703e1de24c4f9c09d89b7d126",
+  "graphics/native-fixes/orig-d1c/u_transfer.c": "73c25d6680954d9c380daf2f0790dc9580dd7dbb21a19ff9d1c197e93517e10a",
+  "graphics/native-fixes/patched/agx_pipe.c": "56f9ad4f4290a19679169c423ca7813abad78b0b41a60483da430e0d098751e5",
+  "graphics/native-fixes/patched/agx_query.c": "d1000881e591806a202ebc174619256963e57584ba45f52d12515b219ae9211a",
+  "graphics/native-fixes/patches/0001-asahi-clear-buffer-on-the-CPU-on-M5.patch": "6f0dd59f6ed5bd6f00f4f8efd44b275cbe4b3abd15c5730b2629098c405e92ca",
+  "graphics/native-fixes/patches/0002-asahi-query-buffer-results-on-the-CPU-on-M5.patch": "d267b1bab318e4a1cb797c9daff7b26bcb8e475393e9f7f9b3a81f098ff5a8ba",
+  "graphics/native-fixes/query-copy-recommendation.md": "e190364d0ec09ea047c416cac3d625f8cc3d9523a4254fa0448df0d88d5813c4",
+  "graphics/native-fixes/tests/compile-logs-O0/archive.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O0/asahi_clc.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O0/builtin_types_h.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O0/gen_pack.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O0/mesa_clc.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O0/nir_builder_opcodes_h.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O0/nir_intrinsics_h.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O0/nir_intrinsics_indices_h.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O0/nir_opcodes_h.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O0/s1-agx_pipe-orig.err": "0a069a94c698f54cde278f6872d1e6a863f5f57233ec10fc55761231b0594a5d",
+  "graphics/native-fixes/tests/compile-logs-O0/s1-agx_pipe-patched.err": "a694cf8cfdfb91c3899cd39e4e132b2941e88f8d454991b457e03ff4a7db5d5d",
+  "graphics/native-fixes/tests/compile-logs-O0/s1-agx_pipe.delta": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O0/s1-agx_query-orig.err": "79104ca734d33a1fd9c36504d12b43be6797b529be20751bed4428805ad4f991",
+  "graphics/native-fixes/tests/compile-logs-O0/s1-agx_query-patched.err": "37fbe2e7b387792a739cbd3cf50a35e96b9d418817af4bbe6bfc91ef20d0261c",
+  "graphics/native-fixes/tests/compile-logs-O0/s1-agx_query.delta": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O0/s2-agx_pipe-orig.err": "a511d490935d16f437f9b843b7ac81f59d8afbf5a3c193a1fe4018fc08132f2b",
+  "graphics/native-fixes/tests/compile-logs-O0/s2-agx_pipe-patched.err": "4db3e50193eb2caeff69865714492d2b387e3b948d7ca7fe2217898eef77a3b3",
+  "graphics/native-fixes/tests/compile-logs-O0/s2-agx_pipe.delta": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O0/s2-agx_query-orig.err": "79104ca734d33a1fd9c36504d12b43be6797b529be20751bed4428805ad4f991",
+  "graphics/native-fixes/tests/compile-logs-O0/s2-agx_query-patched.err": "37fbe2e7b387792a739cbd3cf50a35e96b9d418817af4bbe6bfc91ef20d0261c",
+  "graphics/native-fixes/tests/compile-logs-O0/s2-agx_query.delta": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O0/shader_stats_h.err": "29baf8254d10ae7dd3581fa5e1e9eca617b17601e15c21bbd3fe9f00c9e16442",
+  "graphics/native-fixes/tests/compile-logs-O0/u_format_gen_h.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O0/vtn_bindgen2.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O2/archive.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O2/asahi_clc.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O2/builtin_types_h.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O2/gen_pack.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O2/mesa_clc.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O2/nir_builder_opcodes_h.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O2/nir_intrinsics_h.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O2/nir_intrinsics_indices_h.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O2/nir_opcodes_h.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O2/s1-agx_pipe-orig.err": "6272cf05c197c762ac1d93dbdde1036617f0deb17dbeea3f372747f1dccf3810",
+  "graphics/native-fixes/tests/compile-logs-O2/s1-agx_pipe-patched.err": "d6c16d87bccfa01234d89a6995bee02df6b712211f5f53bd27d95cf264a9dc77",
+  "graphics/native-fixes/tests/compile-logs-O2/s1-agx_pipe.delta": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O2/s1-agx_query-orig.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O2/s1-agx_query-patched.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O2/s1-agx_query.delta": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O2/s2-agx_pipe-orig.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O2/s2-agx_pipe-patched.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O2/s2-agx_pipe.delta": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O2/s2-agx_query-orig.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O2/s2-agx_query-patched.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O2/s2-agx_query.delta": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O2/shader_stats_h.err": "29baf8254d10ae7dd3581fa5e1e9eca617b17601e15c21bbd3fe9f00c9e16442",
+  "graphics/native-fixes/tests/compile-logs-O2/u_format_gen_h.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile-logs-O2/vtn_bindgen2.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "graphics/native-fixes/tests/compile_test.sh": "0e4cbef5d59856822e327580de000aa509ac69221137740ac436c7df74502c62",
+  "graphics/native-fixes/tests/extract.py": "953b6d6bc384b1108a73313a74aea988e27d711f8ebe039856e7797b1adeed7d",
+  "graphics/native-fixes/tests/gen.c": "cdf55a31315a725a98d57575598d106bf4a09262cc75b65e97ecd14a1e35048d",
+  "graphics/native-fixes/tests/job-0955.sh": "4baa8784f0ce36825bbcdad9e562779dd540451c88e3f2c5fded97a36cc2a7c8",
+  "graphics/native-fixes/tests/mock.h": "22442c812f0784fcfd6c8086864bce8699f1d6d00125e9d101b99f4b39c97d51",
+  "graphics/native-fixes/tests/query/extract_q.py": "23173875ab6266dffc53f04418f4e99ca617fdb8b98ff1dcc44e098a07b092fe",
+  "graphics/native-fixes/tests/query/mock_q.h": "28d52fd4319dcfeab837facf7328bfb756987acd7d1de41b84fe3dcd9b19355a",
+  "graphics/native-fixes/tests/query/run_q.sh": "1a20f4f07b41e63de94298bf59723ed96f198a5b3c924a9996187b213b6ce53a",
+  "graphics/native-fixes/tests/query/test_q.c": "09e26f20fb1f59bda0037310a9c15450982bcec8473593bd56b17dae818730e0",
+  "graphics/native-fixes/tests/result-0925.txt": "80c576823dd772d63da94a976e5f92e5f52f2bafe4334ea66f3d226e4d64db44",
+  "graphics/native-fixes/tests/result-0955.txt": "ee6835957c9eccb17c49d6013639c514206342b3554d0cce8b379405ac900c15",
+  "graphics/native-fixes/tests/result-compile-2.txt": "c15f911c61abba7e19dde377456259224d6c660a364d5cac0226eaa9b3de5a0a",
+  "graphics/native-fixes/tests/result-compile-3-O2.txt": "e026af27713e602c303fe43d7f128c58b54a2ea567e458960860a6704489e3e1",
+  "graphics/native-fixes/tests/run.sh": "ee455e1ace3bf3b746936f8d83d63c235e7967306f451a510bbd46b080c11112",
+  "graphics/native-fixes/tests/test_clear_buffer": "40888220bf9de547b8f69512abde4c262ab61a469bd7974f1d53c45afcf15673",
+  "graphics/native-fixes/tests/test_clear_buffer.c": "582e2af4da48991819ee386939cb46e776549bc08cd0a727f44edb26ecc84b28"
+ }
+}

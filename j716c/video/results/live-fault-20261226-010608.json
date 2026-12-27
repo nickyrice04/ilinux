@@ -1,0 +1,425 @@
+{
+ "rehearsal": false,
+ "kernel": "7.3.0-1-58-ARCH",
+ "at": 1798265168.304033,
+ "steps": [
+  {
+   "t": 0.1,
+   "driver": {
+    "before": {
+     "current_state": "off-0",
+     "active_time": "4049036 ms",
+     "total_idle_time": "1054376 ms",
+     "runtime": "unsupported"
+    },
+    "installed": false,
+    "guard": 128
+   }
+  },
+  {
+   "t": 0.6,
+   "driver": {
+    "kernel": "avd 2309080000.avd: using open-queue transport (15 frames in flight)",
+    "level": 6
+   }
+  },
+  {
+   "t": 0.6,
+   "driver": {
+    "bound": true
+   }
+  },
+  {
+   "t": 1.0,
+   "exact": "h264-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "why": "libva-v4l2request: detected 1 Request API decoder\nlibva-v4l2request: decoding h264 via /dev/video17 [avd] (media /dev/media1)\nlibva-v4l2request: using CAPTURE format NV12 (1920x1088)",
+   "wall": 0.39,
+   "irqs": 81
+  },
+  {
+   "t": 1.4,
+   "exact": "vp9-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "why": "libva-v4l2request: detected 1 Request API decoder\nlibva-v4l2request: decoding vp9 via /dev/video17 [avd] (media /dev/media1)\nlibva-v4l2request: using CAPTURE format NV12 (1920x1088)",
+   "wall": 0.39,
+   "irqs": 158
+  },
+  {
+   "t": 1.4,
+   "healthy": true,
+   "after": "start"
+  },
+  {
+   "t": 1.6,
+   "damaged": "cut-h264.ts",
+   "ended": true,
+   "seconds": 0.27,
+   "complaints": 5,
+   "kernel": [],
+   "why": ""
+  },
+  {
+   "t": 1.8,
+   "driver": {
+    "kernel": "avd 2309080000.avd: frame tag 0xfa1 timed out (S264 little-endian (0x34363253), state 2, 2 in flight, open-queue)",
+    "level": 3
+   }
+  },
+  {
+   "t": 1.8,
+   "driver": {
+    "kernel": "avd 2309080000.avd: recover: start (runtime active, irq on)",
+    "level": 4
+   }
+  },
+  {
+   "t": 1.8,
+   "driver": {
+    "kernel": "avd 2309080000.avd: recover: stop firmware",
+    "level": 4
+   }
+  },
+  {
+   "t": 1.8,
+   "driver": {
+    "kernel": "avd 2309080000.avd: recover: block DMA",
+    "level": 4
+   }
+  },
+  {
+   "t": 1.8,
+   "driver": {
+    "kernel": "apple_dart_t8110_v2_irq: 51 callbacks suppressed",
+    "level": 4
+   }
+  },
+  {
+   "t": 1.8,
+   "driver": {
+    "kernel": "apple-dart 2309020000.iommu: translation fault: SID:0 write CTE invalid at 0x3ffcdfec500 (status 0x00001100)",
+    "level": 3
+   }
+  },
+  {
+   "t": 1.8,
+   "driver": {
+    "kernel": "apple-dart 2309020000.iommu: translation fault: SID:0 read CTE invalid at 0x3ffc27f0300 (status 0x00001000)",
+    "level": 3
+   }
+  },
+  {
+   "t": 1.8,
+   "driver": {
+    "kernel": "apple-dart 2309020000.iommu: translation fault: SID:0 write CTE invalid at 0x3ffca6a6e80 (status 0x00001100)",
+    "level": 3
+   }
+  },
+  {
+   "t": 1.8,
+   "driver": {
+    "kernel": "apple-dart 2309020000.iommu: translation fault: SID:0 read CTE invalid at 0x3ffc27f0f00 (status 0x00001000)",
+    "level": 3
+   }
+  },
+  {
+   "t": 1.8,
+   "driver": {
+    "kernel": "apple-dart 2309020000.iommu: translation fault: SID:0 read CTE invalid at 0x3ffce4bd900 (status 0x00001000)",
+    "level": 3
+   }
+  },
+  {
+   "t": 1.8,
+   "driver": {
+    "kernel": "apple-dart 2309020000.iommu: translation fault: SID:0 write CTE invalid at 0x3ffca6a7980 (status 0x00001100)",
+    "level": 3
+   }
+  },
+  {
+   "t": 1.8,
+   "driver": {
+    "kernel": "apple-dart 2309020000.iommu: translation fault: SID:0 write CTE invalid at 0x3ffc27f3000 (status 0x00001100)",
+    "level": 3
+   }
+  },
+  {
+   "t": 1.8,
+   "driver": {
+    "kernel": "apple-dart 2309020000.iommu: translation fault: SID:0 read CTE invalid at 0x3ffce4b2300 (status 0x00001000)",
+    "level": 3
+   }
+  },
+  {
+   "t": 1.8,
+   "driver": {
+    "kernel": "apple-dart 2309020000.iommu: translation fault: SID:0 write CTE invalid at 0x3ffc27f3a80 (status 0x00001100)",
+    "level": 3
+   }
+  },
+  {
+   "t": 1.8,
+   "driver": {
+    "kernel": "apple-dart 2309020000.iommu: translation fault: SID:0 write CTE invalid at 0x3ffca1b5080 (status 0x00001100)",
+    "level": 3
+   }
+  },
+  {
+   "t": 1.8,
+   "driver": {
+    "kernel": "avd 2309080000.avd: recover: reset",
+    "level": 4
+   }
+  },
+  {
+   "t": 1.8,
+   "driver": {
+    "kernel": "avd 2309080000.avd: recover: restore DMA",
+    "level": 4
+   }
+  },
+  {
+   "t": 1.8,
+   "driver": {
+    "kernel": "avd 2309080000.avd: recover: boot firmware",
+    "level": 4
+   }
+  },
+  {
+   "t": 1.8,
+   "driver": {
+    "kernel": "avd 2309080000.avd: recover: done",
+    "level": 4
+   }
+  },
+  {
+   "t": 1.8,
+   "driver": {
+    "kernel": "avd 2309080000.avd: stream stopped after 1 failed frames; restart streaming to retry",
+    "level": 3
+   }
+  },
+  {
+   "t": 1.9,
+   "damaged": "cut-vp9.webm",
+   "ended": true,
+   "seconds": 0.25,
+   "complaints": 4,
+   "kernel": [
+    "avd 2309080000.avd: frame tag 0xfa1 timed out (S264 little-endian (0x34363253), state 2, 2 in flight, open-queue)",
+    "avd 2309080000.avd: recover: start (runtime active, irq on)",
+    "avd 2309080000.avd: recover: stop firmware",
+    "avd 2309080000.avd: recover: block DMA",
+    "apple_dart_t8110_v2_irq: 51 callbacks suppressed",
+    "apple-dart 2309020000.iommu: translation fault: SID:0 write CTE invalid at 0x3ffcdfec500 (status 0x00001100)"
+   ],
+   "why": ""
+  },
+  {
+   "t": 2.0,
+   "damaged": "bad-h264.mp4",
+   "ended": false,
+   "seconds": 0.17,
+   "complaints": 6,
+   "kernel": [],
+   "why": "64 @ 0xaaab4c6a3300] Failed to end picture decode after error: 7 (invalid VABufferID).\n[h264 @ 0xaaab4c6a3300] hardware accelerator failed to decode picture\nlibva-v4l2request: H.264 slice uses a missi"
+  },
+  {
+   "t": 2.2,
+   "damaged": "bad-hevc.mp4",
+   "ended": true,
+   "seconds": 0.12,
+   "complaints": 6,
+   "kernel": [],
+   "why": ""
+  },
+  {
+   "t": 2.2,
+   "driver": {
+    "kernel": "avd 2309080000.avd: frame tag 0x17f0 timed out (S264 little-endian (0x34363253), state 2, 4 in flight, open-queue)",
+    "level": 3
+   }
+  },
+  {
+   "t": 2.2,
+   "driver": {
+    "kernel": "avd 2309080000.avd: recover: start (runtime active, irq on)",
+    "level": 4
+   }
+  },
+  {
+   "t": 2.2,
+   "driver": {
+    "kernel": "avd 2309080000.avd: recover: stop firmware",
+    "level": 4
+   }
+  },
+  {
+   "t": 2.2,
+   "driver": {
+    "kernel": "avd 2309080000.avd: recover: block DMA",
+    "level": 4
+   }
+  },
+  {
+   "t": 2.2,
+   "driver": {
+    "kernel": "avd 2309080000.avd: recover: reset",
+    "level": 4
+   }
+  },
+  {
+   "t": 2.2,
+   "driver": {
+    "kernel": "avd 2309080000.avd: recover: restore DMA",
+    "level": 4
+   }
+  },
+  {
+   "t": 2.2,
+   "driver": {
+    "kernel": "avd 2309080000.avd: recover: boot firmware",
+    "level": 4
+   }
+  },
+  {
+   "t": 2.2,
+   "driver": {
+    "kernel": "avd 2309080000.avd: recover: done",
+    "level": 4
+   }
+  },
+  {
+   "t": 2.2,
+   "driver": {
+    "kernel": "avd 2309080000.avd: stream stopped after 1 failed frames; restart streaming to retry",
+    "level": 3
+   }
+  },
+  {
+   "t": 2.2,
+   "driver": {
+    "kernel": "avd 2309080000.avd: frame tag 0x1a90 timed out (S265 little-endian (0x35363253), state 2, 4 in flight, open-queue)",
+    "level": 3
+   }
+  },
+  {
+   "t": 2.2,
+   "driver": {
+    "kernel": "avd 2309080000.avd: recover: stop firmware",
+    "level": 4
+   }
+  },
+  {
+   "t": 2.2,
+   "driver": {
+    "kernel": "avd 2309080000.avd: recover: block DMA",
+    "level": 4
+   }
+  },
+  {
+   "t": 2.2,
+   "driver": {
+    "kernel": "avd 2309080000.avd: decoder resting after repeated resets, new frames fail for up to 60 s",
+    "level": 4
+   }
+  },
+  {
+   "t": 2.2,
+   "driver": {
+    "kernel": "avd 2309080000.avd: stream stopped after 1 failed frames; restart streaming to retry",
+    "level": 3
+   }
+  },
+  {
+   "t": 2.3,
+   "damaged": "bad-vp9.webm",
+   "ended": false,
+   "seconds": 0.1,
+   "complaints": 6,
+   "kernel": [
+    "avd 2309080000.avd: frame tag 0x17f0 timed out (S264 little-endian (0x34363253), state 2, 4 in flight, open-queue)",
+    "avd 2309080000.avd: recover: start (runtime active, irq on)",
+    "avd 2309080000.avd: recover: stop firmware",
+    "avd 2309080000.avd: recover: block DMA",
+    "avd 2309080000.avd: recover: reset",
+    "avd 2309080000.avd: recover: restore DMA"
+   ],
+   "why": "VP9 inter picture has an unavailable reference in this decoder context\n[vp9 @ 0xaaaba64ebce0] Failed to upload slices: 6 (invalid VASurfaceID).\n[vp9 @ 0xaaaba64ebce0] Failed to end picture decode afte"
+  },
+  {
+   "t": 2.3,
+   "damaged": "bad-av1.webm",
+   "ended": true,
+   "seconds": 0.04,
+   "complaints": 6,
+   "kernel": [],
+   "why": ""
+  },
+  {
+   "t": 2.4,
+   "exact": "h264-1080p60",
+   "frames": 0,
+   "want": 60,
+   "same": 0,
+   "verdict": "refused",
+   "why": "ror\n[vost#0:0/rawvideo @ 0xaaab009ef020] [enc:rawvideo @ 0xaaab009ef3f0] Could not open encoder before EOF\n[vost#0:0/rawvideo @ 0xaaab009ef020] Task finished with error: Invalid argument\n[vost#0:0/rawvideo @ 0xaaab009ef020] Terminating thread with error: Invalid argument\n[out#0/framemd5 @ 0xaaab00995ee0] Nothing was written into output file, because at least one of its streams received no packets.",
+   "wall": 0.08
+  },
+  {
+   "t": 2.5,
+   "exact": "vp9-1080p60",
+   "frames": 0,
+   "want": 60,
+   "same": 0,
+   "verdict": "refused",
+   "why": "@ 0xaaab7daf6670] Terminating thread with error: Invalid argument\nlibva-v4l2request: VP9 inter picture has an unavailable reference in this decoder context\n[vp9 @ 0xaaab7dbbc2a0] Failed to upload slices: 6 (invalid VASurfaceID).\n[vp9 @ 0xaaab7dbbc2a0] Failed to end picture decode after error: 6 (invalid VASurfaceID).\nlibva-v4l2request: VP9 inter picture has an unavailable reference in this decoder",
+   "wall": 0.08
+  },
+  {
+   "t": 2.5,
+   "healthy": false,
+   "after": "damaged clips"
+  },
+  {
+   "t": 2.5,
+   "stopped": "Stop: the decoder no longer gives right pictures after: damaged clips"
+  },
+  {
+   "t": 3.6,
+   "driver": {
+    "guard": 569,
+    "drains": 3
+   }
+  },
+  {
+   "t": 3.6,
+   "driver": {
+    "released": true,
+    "path_ok": true,
+    "after": {
+     "current_state": "off-0",
+     "active_time": "4051124 ms",
+     "total_idle_time": "1055796 ms",
+     "runtime": "unsupported"
+    }
+   }
+  }
+ ],
+ "player_only": true,
+ "stopped": "Stop: the decoder no longer gives right pictures after: damaged clips",
+ "wrong": [],
+ "desktop": {
+  "asked": 15,
+  "worst_ms": 0.3,
+  "slower_than_100ms": 0
+ },
+ "restored": true,
+ "seconds": 3.6
+}

@@ -1,0 +1,252 @@
+{
+  "version": "ripgrep 16.0.0",
+  "commands": {
+    "list": [
+      "--files"
+    ],
+    "references": [
+      "-l",
+      "-tpy",
+      "-F",
+      "eyelinux-clockd"
+    ],
+    "docs": [
+      "-l",
+      "-g",
+      "*.md",
+      "-F",
+      "eyelinux-kbdlight"
+    ]
+  },
+  "files_after": 146765,
+  "list": {
+    "median": {
+      "before": {
+        "wall_s": 0.664662,
+        "cpu_s": 3.979776
+      },
+      "after": {
+        "wall_s": 0.113699,
+        "cpu_s": 0.381752
+      }
+    },
+    "samples": {
+      "before": [
+        {
+          "wall_s": 0.664797,
+          "cpu_s": 3.965455
+        },
+        {
+          "wall_s": 0.664474,
+          "cpu_s": 3.994098
+        },
+        {
+          "wall_s": 0.664528,
+          "cpu_s": 3.866805
+        },
+        {
+          "wall_s": 0.714536,
+          "cpu_s": 4.002459
+        }
+      ],
+      "after": [
+        {
+          "wall_s": 0.113755,
+          "cpu_s": 0.371392
+        },
+        {
+          "wall_s": 0.113689,
+          "cpu_s": 0.396681
+        },
+        {
+          "wall_s": 0.113708,
+          "cpu_s": 0.392111
+        },
+        {
+          "wall_s": 0.06363,
+          "cpu_s": 0.346602
+        }
+      ]
+    }
+  },
+  "references": {
+    "median": {
+      "before": {
+        "wall_s": 0.418825,
+        "cpu_s": 2.405147
+      },
+      "after": {
+        "wall_s": 0.060113,
+        "cpu_s": 0.316167
+      }
+    },
+    "samples": {
+      "before": [
+        {
+          "wall_s": 0.475864,
+          "cpu_s": 2.413858,
+          "matches": [
+            "./adaptive/control.py",
+            "./adaptive/verify.py",
+            "./summit/footprint/search.py",
+            "./summit/rollout/next100/kt/ktrial/services.py",
+            "./summit/rollout/next100/work/edit_kt.py"
+          ]
+        },
+        {
+          "wall_s": 0.422314,
+          "cpu_s": 2.487941,
+          "matches": [
+            "./adaptive/control.py",
+            "./adaptive/verify.py",
+            "./summit/footprint/search.py",
+            "./summit/rollout/next100/kt/ktrial/services.py",
+            "./summit/rollout/next100/work/edit_kt.py"
+          ]
+        },
+        {
+          "wall_s": 0.415335,
+          "cpu_s": 2.396436,
+          "matches": [
+            "./adaptive/control.py",
+            "./adaptive/verify.py",
+            "./summit/footprint/search.py",
+            "./summit/rollout/next100/kt/ktrial/services.py",
+            "./summit/rollout/next100/work/edit_kt.py"
+          ]
+        },
+        {
+          "wall_s": 0.411257,
+          "cpu_s": 2.347573,
+          "matches": [
+            "./adaptive/control.py",
+            "./adaptive/verify.py",
+            "./summit/footprint/search.py",
+            "./summit/rollout/next100/kt/ktrial/services.py",
+            "./summit/rollout/next100/work/edit_kt.py"
+          ]
+        }
+      ],
+      "after": [
+        {
+          "wall_s": 0.05892,
+          "cpu_s": 0.291189,
+          "matches": [
+            "./adaptive/control.py",
+            "./adaptive/verify.py",
+            "./summit/footprint/search.py",
+            "./summit/rollout/next100/kt/ktrial/services.py",
+            "./summit/rollout/next100/work/edit_kt.py"
+          ]
+        },
+        {
+          "wall_s": 0.061306,
+          "cpu_s": 0.341144,
+          "matches": [
+            "./adaptive/control.py",
+            "./adaptive/verify.py",
+            "./summit/footprint/search.py",
+            "./summit/rollout/next100/kt/ktrial/services.py",
+            "./summit/rollout/next100/work/edit_kt.py"
+          ]
+        },
+        {
+          "wall_s": 0.072818,
+          "cpu_s": 0.411526,
+          "matches": [
+            "./adaptive/control.py",
+            "./adaptive/verify.py",
+            "./summit/footprint/search.py",
+            "./summit/rollout/next100/kt/ktrial/services.py",
+            "./summit/rollout/next100/work/edit_kt.py"
+          ]
+        },
+        {
+          "wall_s": 0.052367,
+          "cpu_s": 0.287354,
+          "matches": [
+            "./adaptive/control.py",
+            "./adaptive/verify.py",
+            "./summit/footprint/search.py",
+            "./summit/rollout/next100/kt/ktrial/services.py",
+            "./summit/rollout/next100/work/edit_kt.py"
+          ]
+        }
+      ]
+    }
+  },
+  "docs": {
+    "median": {
+      "before": {
+        "wall_s": 0.372748,
+        "cpu_s": 2.160391
+      },
+      "after": {
+        "wall_s": 0.045518,
+        "cpu_s": 0.240907
+      }
+    },
+    "samples": {
+      "before": [
+        {
+          "wall_s": 0.383119,
+          "cpu_s": 2.177375,
+          "matches": [
+            "./summit/rollout/light/README.md"
+          ]
+        },
+        {
+          "wall_s": 0.350232,
+          "cpu_s": 1.996361,
+          "matches": [
+            "./summit/rollout/light/README.md"
+          ]
+        },
+        {
+          "wall_s": 0.380676,
+          "cpu_s": 2.164004,
+          "matches": [
+            "./summit/rollout/light/README.md"
+          ]
+        },
+        {
+          "wall_s": 0.36482,
+          "cpu_s": 2.156778,
+          "matches": [
+            "./summit/rollout/light/README.md"
+          ]
+        }
+      ],
+      "after": [
+        {
+          "wall_s": 0.044176,
+          "cpu_s": 0.241039,
+          "matches": [
+            "./summit/rollout/light/README.md"
+          ]
+        },
+        {
+          "wall_s": 0.042587,
+          "cpu_s": 0.228552,
+          "matches": [
+            "./summit/rollout/light/README.md"
+          ]
+        },
+        {
+          "wall_s": 0.046859,
+          "cpu_s": 0.240775,
+          "matches": [
+            "./summit/rollout/light/README.md"
+          ]
+        },
+        {
+          "wall_s": 0.056111,
+          "cpu_s": 0.302068,
+          "matches": [
+            "./summit/rollout/light/README.md"
+          ]
+        }
+      ]
+    }
+  }
+}

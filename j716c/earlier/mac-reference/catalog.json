@@ -1,0 +1,194 @@
+{
+  "25G83": {
+    "board": "j716cap",
+    "bytes": 19772231540,
+    "entries": 1527,
+    "members": {
+      "ANE": {
+        "cached": true,
+        "path": "Firmware/ane/h17_ane0_fw_hyperion_j71y.im4p",
+        "sha256": "a8e34ee762f04550c53616cb43976a39184c5300e0b7e46ae8662929a2f61ab4",
+        "sha384": "0b7f55abfbaa89213b2cee6582653201ef0dce774c00d36313c6857d179fb26bd515f797230f66f5787d7d1255395732",
+        "size": 1556505
+      },
+      "AVE": {
+        "cached": true,
+        "path": "Firmware/ave/AppleAVE2FW_H17D.im4p",
+        "sha256": "42f1c6e5e2e455390ad1e011fd5100287afa04bba62ce769c37a7bb518ff393a",
+        "sha384": "f873003defa272e981693df7bc77845491669363d437ac327dcd2c24374b2b16b9a6747ac5b95b378d718f825706c0fc",
+        "size": 2728241
+      },
+      "Ap,DCP2": {
+        "cached": false,
+        "path": "Firmware/dcp/t605xdcp.im4p",
+        "size": 4261499
+      },
+      "Ap,GFX1Firmware": {
+        "cached": true,
+        "path": "Firmware/agx/armfw1_g17x.im4p",
+        "sha256": "b07b21a1433f13c2014e0d4b5dfc2d0ad6f2dd4a6dd07e2a544d7637f2555809",
+        "sha384": "04d7fbeab0e141fdd6ef41c8f5ef28c86978d374b91e3611f6a4314856459e295306fd9720ba2bf11488a52c03d2dac0",
+        "size": 3224761
+      },
+      "Ap,MSRFirmware": {
+        "cached": true,
+        "path": "Firmware/msr/t605x.msrf.im4p",
+        "sha256": "fb1e011642a80b4f84a363333227c257207f852a8a1c29829746cfd5b5ab069c",
+        "sha384": "477bdc610272f23ebe1da025112ec039e3e6dcc8678129373dc58c2e667617f373e5f7d1c2f4e89223bc36a93e3a5dae",
+        "size": 159757
+      },
+      "Cryptex1,AppOS": {
+        "cached": false,
+        "path": "094-96883-093.dmg",
+        "size": 52428800
+      },
+      "Cryptex1,SystemOS": {
+        "cached": false,
+        "path": "094-97105-093.dmg.aea",
+        "size": 6174015488
+      },
+      "DeviceTree": {
+        "cached": true,
+        "path": "Firmware/all_flash/DeviceTree.j716cap.im4p",
+        "sha256": "f0a5baa3caf2ff2014c9fa9d9ee7259c7bc4c107bece531a9b210b66d9d143ff",
+        "sha384": "6d1666a80aa54353b4c3f8c634f1160c13078677f81acb3b0dec080ad4313b28239d8956e7dc2aed8612557278880005",
+        "size": 100127
+      },
+      "GFX": {
+        "cached": true,
+        "path": "Firmware/agx/armfw_g17x.im4p",
+        "sha256": "8990afc139da8a706a085a55e9f64858703f1c88c4d6202916664f301f0db64a",
+        "sha384": "79d6eb7540f7954bc0808d75c8e831da9450cdc5d9a4c22db8335fc65ef19f2d420bd79df74a40776ea08599d77d9aa9",
+        "size": 3159161
+      },
+      "ISP": {
+        "cached": false,
+        "path": "Firmware/isp_bni/adc-nyx-sc7x.im4p",
+        "size": 17809435
+      },
+      "KernelCache": {
+        "cached": true,
+        "path": "kernelcache.release.mac17j",
+        "sha256": "3c7780bf2635252291dd1945cabe3fb52b0ef503c86565c6505c658fffbb0557",
+        "sha384": "cc98a06088959def1d584a819ac1a340d8f8a09a75e7a40709711fe22624fad52280848131c81607830cfdaf067cab73",
+        "size": 30307181
+      },
+      "OS": {
+        "cached": false,
+        "path": "094-96884-092.dmg.aea",
+        "size": 10334765056
+      },
+      "PMP": {
+        "cached": true,
+        "path": "Firmware/pmp/t6050pmp.im4p",
+        "sha256": "ce987489165968313720efc917e6ea9ee7422a8ff143179a34b355f17c44918c",
+        "sha384": "977843aaa0021da7061c2a5e51baaaadf4a157b24559eed3c97a6644522375f6271b06eed11a76dc7fdf090442ebdc98",
+        "size": 1019929
+      },
+      "Wireless1,RTKitOS": {
+        "cached": false,
+        "path": "Firmware/t2026macG1/Release/ftab.bin",
+        "size": 34108536
+      }
+    },
+    "selected_compressed_bytes": 33810749,
+    "url": "https://updates.cdn-apple.com/2026SummerFCS/fullrestores/140-75212/A2A24B94-1FC1-45A3-93F7-C51B02AF1F4D/UniversalMac_26.6.2_25G83_Restore.ipsw",
+    "version": "26.6.2"
+  },
+  "26B123": {
+    "board": "j716cap",
+    "bytes": 25595669503,
+    "entries": 1602,
+    "members": {
+      "ANE": {
+        "cached": true,
+        "path": "Firmware/ane/h17_ane0_fw_hyperion_j71y.im4p",
+        "sha256": "1f72703a5bc5d6af94e94e522d9de8b081ae7e1477538740e02db96d43633b37",
+        "sha384": "43a36b198b910688b5667c81e8dbe7f8e104e0622662d52825268c3fbfd795f1f6e30d273fe1e2e6bffcfc3069431e80",
+        "size": 1540121
+      },
+      "AVE": {
+        "cached": true,
+        "path": "Firmware/ave/AppleAVE2FW_H17D.im4p",
+        "sha256": "1b6428f46a1c6477ae68386dfa46b86dc91baa936c52d52f16f20e4c46e98a4c",
+        "sha384": "02de2c9be4ecf27000eac458d1548c589a6e0f40ce176eb9202269caf1fd90df18e3ce86850688c17b134b62c15ac25b",
+        "size": 2781313
+      },
+      "Ap,DCP2": {
+        "cached": false,
+        "path": "Firmware/dcp/t605xdcp.im4p",
+        "size": 4608122
+      },
+      "Ap,GFX1Firmware": {
+        "cached": true,
+        "path": "Firmware/agx/armfw1_g17x.im4p",
+        "sha256": "ebf866854a570e0e83e21c86694ec5664737d233a2fe00fb59b37ee06e5c88b5",
+        "sha384": "98f4a45a29a4a4184ac8f10b0a9479b7c76766bafdb7020926868547bccfb8c8cec86f32769f0e76a6d2816ac9d96510",
+        "size": 3428897
+      },
+      "Ap,MSRFirmware": {
+        "cached": true,
+        "path": "Firmware/msr/t605x.msrf.im4p",
+        "sha256": "452ffb04886440c9921d47a76a3b856800e74d13a45cb8fbbee3d828f0a846ca",
+        "sha384": "2c705b034e9d3639559828e3f5d8c1e695757b58c44f7e8959c2441b996f4e2583ddfd11daa985f0140ae3a563009889",
+        "size": 162605
+      },
+      "Cryptex1,AppOS": {
+        "cached": false,
+        "path": "141-12233-175.dmg",
+        "size": 54525952
+      },
+      "Cryptex1,SystemOS": {
+        "cached": false,
+        "path": "141-12293-172.dmg.aea",
+        "size": 2415919104
+      },
+      "DeviceTree": {
+        "cached": true,
+        "path": "Firmware/all_flash/DeviceTree.j716cap.im4p",
+        "sha256": "2262661ef898ad12b224552755301ba744e4804405fc6257ff8503ec7b6fdd81",
+        "sha384": "dabf68f30fc058916dde870e2e6ec7cba815ebd0afa956fe1cfd3ee0eff307f8c7725747667016e9d35ea3ca25c7a233",
+        "size": 102320
+      },
+      "GFX": {
+        "cached": true,
+        "path": "Firmware/agx/armfw_g17x.im4p",
+        "sha256": "f64564407dba141c8c6e5acc4fa89d77bd05d0d2e0c985584d7f7a1b6dbb78db",
+        "sha384": "216f03b7ffe6a8b741ddde6011c39b048ddc120b7bd91df8592b2680bf3cdd065486c9f7ffb5c76b56de021813c3089a",
+        "size": 3510745
+      },
+      "ISP": {
+        "cached": false,
+        "path": "Firmware/isp_bni/adc-nyx-sc7x.im4p",
+        "size": 18661403
+      },
+      "KernelCache": {
+        "cached": true,
+        "path": "kernelcache.release.mac17j",
+        "sha256": "897c59d23f84810dbaf0834b26ee8632ab18b2cd2838b0905f8318756bef51b0",
+        "sha384": "c330fce23fb118ee06d401bd83bc1ee7201c88fc5690609fc990d6fd4282a22aae79963024e1ac060c4423798d09a661",
+        "size": 32576654
+      },
+      "OS": {
+        "cached": false,
+        "path": "141-12228-170.dmg.aea",
+        "size": 11274289152
+      },
+      "PMP": {
+        "cached": true,
+        "path": "Firmware/pmp/t6050pmp.im4p",
+        "sha256": "c8bf69916e89394f10f7c33c5016b040d5e1e478e6a20532a6acc0ca1d85a62e",
+        "sha384": "93208256627ad6db1f1b5b14086474f173aa018ae0c4b63cf287ea578ba5d7bea46231fcfdc422d0bde40c35a827b1f7",
+        "size": 1064985
+      },
+      "Wireless1,RTKitOS": {
+        "cached": false,
+        "path": "Firmware/t2026macG1/Release/ftab.bin",
+        "size": 31205428
+      }
+    },
+    "selected_compressed_bytes": 36716519,
+    "url": "https://updates.cdn-apple.com/2026FallFCS/c9671975-52db-4fb5-9af2-00217169ba8d/UniversalMac_27.2_26B123_Restore.ipsw",
+    "version": "27.2"
+  }
+}

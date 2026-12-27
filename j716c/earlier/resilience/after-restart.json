@@ -1,0 +1,31 @@
+{
+  "schema": "eyelinux.restart-summary/1",
+  "observed_minute_est": "2026-12-21 14:54",
+  "command": "eyelinux-health --snapshot --json",
+  "exit": 0,
+  "selected_fields": {
+    "kernel": "7.3.0-1-58-ARCH",
+    "failures": [],
+    "profile": "H",
+    "full": false,
+    "devices": {
+      "camera": true,
+      "audio": true,
+      "ports": true,
+      "dwc3": true,
+      "acio": true,
+      "wifi": true,
+      "bluetooth": true
+    },
+    "devices_ready": true,
+    "apps": {
+      "matched": 10,
+      "expected": 10,
+      "components": 26,
+      "missing": 0
+    }
+  },
+  "passive_file": "../bridge79/observations/58-c832b49a5d8c0c95bf3fb0de347f3a7710671d937b4b7c99110ef62d610e647f.json",
+  "passive_scope": "All six metadata probes returned. The inference guard saw a transient stock_clocks hold. No workloads requested.",
+  "app_scope": "Known launcher entries, file presence, and driver bindings only."
+}

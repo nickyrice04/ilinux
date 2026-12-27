@@ -1,0 +1,45 @@
+--- a/tools/eyelinux-visuals/Handoff.qml
++++ b/tools/eyelinux-visuals/Handoff.qml
+@@ -41,13 +41,15 @@
+     onPoseChanged: if (focusFilm && pose === 195) milestone("title")
+     onFinishedChanged: if (finished) milestone(interrupted ? "interrupted" : shown === last ? "reveal" : "fallback")
+ 
+-    function interrupt() {
++    function interrupt(reason) {
++        // Only fixed categories. Preserve the original immediate yield.
++        if (!finished) milestone("stop-" + reason)
+         interrupted = true
+         finished = true
+     }
+ 
+-    onAppOpenChanged: if (appOpen) interrupt()
+-    onOutputChanged: if (probedOutput && output !== probedOutput) interrupt()
++    onAppOpenChanged: if (appOpen) interrupt("toplevel")
++    onOutputChanged: if (probedOutput && output !== probedOutput) interrupt("output")
+ 
+     // Never hold a frame in front of an app or prompt. Session locks use
+     // their own compositor plane. We never request permission above it.
+@@ -55,12 +57,12 @@
+         target: Hyprland
+         function onRawEvent(event) {
+             if (!root.focusFilm || !event) return
+-            if (event.name === "openwindow") root.interrupt()
++            if (event.name === "openwindow") root.interrupt("window-event")
+             if (event.name !== "openlayer") return
+             const name = event.data
+             if (name !== "eyelinux-handoff" && name !== "omarchy-background"
+                     && name !== "omarchy-bar" && name !== "omarchy-dock"
+-                    && name !== "omarchy-notifications") root.interrupt()
++                    && name !== "omarchy-notifications") root.interrupt("layer-event")
+         }
+     }
+ 
+@@ -265,7 +267,7 @@
+         onExited: function(exitCode, exitStatus) {
+             if (root.finished || root.desktopReady) return
+             if (exitCode === 2 || root.output !== root.probedOutput)
+-                root.interrupt()
++                root.interrupt(exitCode === 2 ? "probe-layer" : "probe-output")
+             else if (exitCode !== 0 || exitStatus !== 0)
+                 root.finished = true
+             else {

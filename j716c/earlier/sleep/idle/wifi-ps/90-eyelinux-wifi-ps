@@ -1,0 +1,10 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# NetworkManager dispatcher hook: /etc/NetworkManager/dispatcher.d/90-eyelinux-wifi-ps
+# NetworkManager applies wifi.powersave (2, off, from omarchy-wifi-powersave.conf)
+# each time a Wi-Fi connection activates; this re-applies the battery policy after it.
+# $1 is the interface, $2 the action. Must be root-owned and not group/other-writable.
+[ "$2" = up ] || exit 0
+[ "$DEVICE_IFACE" = "$1" ] || [ -z "$DEVICE_IFACE" ] || exit 0
+[ -e "/sys/class/net/$1/wireless" ] || [ -e "/sys/class/net/$1/phy80211" ] || exit 0
+exec /usr/local/lib/eyelinux/eyelinux-wifi-ps apply "$1"

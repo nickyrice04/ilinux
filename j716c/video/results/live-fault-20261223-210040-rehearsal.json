@@ -1,0 +1,1601 @@
+{
+ "rehearsal": true,
+ "kernel": "7.3.0-1-58-ARCH",
+ "at": 1798077640.377482,
+ "steps": [
+  {
+   "t": 0.0,
+   "driver": {
+    "before": {
+     "current_state": "on"
+    }
+   }
+  },
+  {
+   "t": 0.4,
+   "driver": {
+    "bound": true
+   }
+  },
+  {
+   "t": 0.8,
+   "exact": "h264-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "wall": 0.37
+  },
+  {
+   "t": 1.2,
+   "exact": "vp9-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "wall": 0.39
+  },
+  {
+   "t": 1.2,
+   "healthy": true,
+   "after": "start"
+  },
+  {
+   "t": 1.4,
+   "damaged": "cut-h264.ts",
+   "ended": true,
+   "seconds": 0.18,
+   "complaints": 1,
+   "kernel": [],
+   "why": ""
+  },
+  {
+   "t": 1.6,
+   "damaged": "cut-vp9.webm",
+   "ended": true,
+   "seconds": 0.18,
+   "complaints": 1,
+   "kernel": [],
+   "why": ""
+  },
+  {
+   "t": 1.8,
+   "damaged": "bad-h264.mp4",
+   "ended": true,
+   "seconds": 0.23,
+   "complaints": 6,
+   "kernel": [],
+   "why": ""
+  },
+  {
+   "t": 2.0,
+   "damaged": "bad-hevc.mp4",
+   "ended": true,
+   "seconds": 0.21,
+   "complaints": 4,
+   "kernel": [],
+   "why": ""
+  },
+  {
+   "t": 2.2,
+   "damaged": "bad-vp9.webm",
+   "ended": true,
+   "seconds": 0.23,
+   "complaints": 2,
+   "kernel": [],
+   "why": ""
+  },
+  {
+   "t": 2.4,
+   "damaged": "bad-av1.webm",
+   "ended": true,
+   "seconds": 0.18,
+   "complaints": 6,
+   "kernel": [],
+   "why": ""
+  },
+  {
+   "t": 2.8,
+   "exact": "h264-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "wall": 0.39
+  },
+  {
+   "t": 3.2,
+   "exact": "vp9-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "wall": 0.39
+  },
+  {
+   "t": 3.2,
+   "healthy": true,
+   "after": "damaged clips"
+  },
+  {
+   "t": 4.7,
+   "killed": "ffmpeg in the middle of 4K60 VP9"
+  },
+  {
+   "t": 5.1,
+   "exact": "h264-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "wall": 0.39
+  },
+  {
+   "t": 5.5,
+   "driver": {
+    "domain": {
+     "current_state": "off-0"
+    }
+   }
+  },
+  {
+   "t": 5.5,
+   "exact": "vp9-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "wall": 0.41
+  },
+  {
+   "t": 5.5,
+   "healthy": true,
+   "after": "a killed program"
+  },
+  {
+   "t": 7.6,
+   "exact": "h264-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "wall": 0.39
+  },
+  {
+   "t": 8.0,
+   "exact": "vp9-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "wall": 0.41
+  },
+  {
+   "t": 8.0,
+   "healthy": true,
+   "after": "another program that stopped responding"
+  },
+  {
+   "t": 9.5,
+   "stopped": "ffmpeg, then continued",
+   "alive": true
+  },
+  {
+   "t": 11.0,
+   "driver": {
+    "domain": {
+     "current_state": "off-0"
+    }
+   }
+  },
+  {
+   "t": 13.6,
+   "mpv": "damaged bad-h264.mp4",
+   "clip": "bad-h264.mp4",
+   "during": {
+    "frame-drop-count": 0,
+    "decoder-frame-drop-count": 0,
+    "mistimed-frame-count": 0,
+    "vo-delayed-frame-count": 0
+   },
+   "fps": 60.0,
+   "display_fps": null,
+   "hwdec-current": "no",
+   "current-vo": "gpu-next"
+  },
+  {
+   "t": 15.6,
+   "driver": {
+    "domain": {
+     "current_state": "off-0"
+    }
+   }
+  },
+  {
+   "t": 17.2,
+   "mpv": "damaged bad-av1.webm",
+   "clip": "bad-av1.webm",
+   "during": {
+    "frame-drop-count": 0,
+    "decoder-frame-drop-count": 0,
+    "mistimed-frame-count": 0,
+    "vo-delayed-frame-count": 0
+   },
+   "fps": 60.000002,
+   "display_fps": null,
+   "hwdec-current": "no",
+   "current-vo": "gpu-next"
+  },
+  {
+   "t": 20.5,
+   "driver": {
+    "domain": {
+     "current_state": "off-0"
+    }
+   }
+  },
+  {
+   "t": 20.9,
+   "mpv": "damaged bad-hevc.mp4",
+   "clip": "bad-hevc.mp4",
+   "during": {
+    "frame-drop-count": 0,
+    "decoder-frame-drop-count": 0,
+    "mistimed-frame-count": 0,
+    "vo-delayed-frame-count": 0
+   },
+   "fps": 60.0,
+   "display_fps": null,
+   "hwdec-current": "no",
+   "current-vo": "gpu-next"
+  },
+  {
+   "t": 24.6,
+   "mpv": "damaged cut-vp9.webm",
+   "clip": "cut-vp9.webm",
+   "during": {
+    "frame-drop-count": 0,
+    "decoder-frame-drop-count": 0,
+    "mistimed-frame-count": 0,
+    "vo-delayed-frame-count": 0
+   },
+   "fps": 60.000002,
+   "display_fps": null,
+   "hwdec-current": "no",
+   "current-vo": "gpu-next"
+  },
+  {
+   "t": 24.9,
+   "exact": "h264-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "wall": 0.37
+  },
+  {
+   "t": 25.3,
+   "exact": "vp9-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "wall": 0.39
+  },
+  {
+   "t": 25.3,
+   "healthy": true,
+   "after": "damaged clips in mpv"
+  },
+  {
+   "t": 25.6,
+   "driver": {
+    "domain": {
+     "current_state": "off-0"
+    }
+   }
+  },
+  {
+   "t": 30.5,
+   "driver": {
+    "domain": {
+     "current_state": "off-0"
+    }
+   }
+  },
+  {
+   "t": 30.9,
+   "browser_processes": [
+    {
+     "pid": 757359,
+     "type": "browser",
+     "seccomp": 0,
+     "own_ns": [
+      "user",
+      "mnt"
+     ],
+     "library": false,
+     "video_nodes": [],
+     "env_preload": false
+    },
+    {
+     "pid": 757405,
+     "type": "utility",
+     "sub": "NetworkService",
+     "sandbox": "none",
+     "seccomp": 0,
+     "own_ns": [
+      "user",
+      "mnt"
+     ],
+     "library": false,
+     "video_nodes": [],
+     "env_preload": false
+    },
+    {
+     "pid": 757371,
+     "type": "zygote",
+     "seccomp": 0,
+     "own_ns": [
+      "user",
+      "pid",
+      "net",
+      "mnt"
+     ],
+     "library": false,
+     "video_nodes": [],
+     "env_preload": false
+    },
+    {
+     "pid": 757374,
+     "type": "zygote",
+     "seccomp": 0,
+     "own_ns": [
+      "user",
+      "pid",
+      "net",
+      "mnt"
+     ],
+     "library": false,
+     "video_nodes": [],
+     "env_preload": false
+    },
+    {
+     "pid": 757513,
+     "type": "renderer",
+     "seccomp": 2,
+     "own_ns": [
+      "user",
+      "pid",
+      "net",
+      "mnt"
+     ],
+     "library": false,
+     "video_nodes": [],
+     "env_preload": false
+    },
+    {
+     "pid": 757496,
+     "type": "renderer",
+     "seccomp": 2,
+     "own_ns": [
+      "user",
+      "pid",
+      "net",
+      "mnt"
+     ],
+     "library": false,
+     "video_nodes": [],
+     "env_preload": false
+    },
+    {
+     "pid": 757495,
+     "type": "renderer",
+     "seccomp": 2,
+     "own_ns": [
+      "user",
+      "pid",
+      "net",
+      "mnt"
+     ],
+     "library": false,
+     "video_nodes": [],
+     "env_preload": false
+    },
+    {
+     "pid": 757485,
+     "type": "renderer",
+     "seccomp": 2,
+     "own_ns": [
+      "user",
+      "pid",
+      "net",
+      "mnt"
+     ],
+     "library": false,
+     "video_nodes": [],
+     "env_preload": false
+    },
+    {
+     "pid": 757466,
+     "type": "renderer",
+     "seccomp": 2,
+     "own_ns": [
+      "user",
+      "pid",
+      "net",
+      "mnt"
+     ],
+     "library": false,
+     "video_nodes": [],
+     "env_preload": false
+    },
+    {
+     "pid": 757448,
+     "type": "utility",
+     "sub": "StorageService",
+     "sandbox": "utility",
+     "seccomp": 2,
+     "own_ns": [
+      "user",
+      "pid",
+      "net",
+      "mnt"
+     ],
+     "library": false,
+     "video_nodes": [],
+     "env_preload": false
+    },
+    {
+     "pid": 757370,
+     "type": "zygote",
+     "seccomp": 0,
+     "plain_zygote": true,
+     "own_ns": [
+      "user",
+      "mnt"
+     ],
+     "library": true,
+     "video_nodes": [],
+     "env_preload": true
+    },
+    {
+     "pid": 757557,
+     "type": "zygote",
+     "seccomp": 2,
+     "plain_zygote": true,
+     "own_ns": [
+      "user",
+      "mnt"
+     ],
+     "library": true,
+     "video_nodes": [],
+     "env_preload": true
+    },
+    {
+     "pid": 757563,
+     "type": "zygote",
+     "seccomp": 2,
+     "plain_zygote": true,
+     "own_ns": [
+      "user",
+      "mnt"
+     ],
+     "library": true,
+     "video_nodes": [],
+     "env_preload": true
+    },
+    {
+     "pid": 757542,
+     "type": "zygote",
+     "seccomp": 2,
+     "plain_zygote": true,
+     "own_ns": [
+      "user",
+      "mnt"
+     ],
+     "library": true,
+     "video_nodes": [],
+     "env_preload": true
+    },
+    {
+     "pid": 757550,
+     "type": "zygote",
+     "seccomp": 2,
+     "plain_zygote": true,
+     "own_ns": [
+      "user",
+      "mnt"
+     ],
+     "library": true,
+     "video_nodes": [],
+     "env_preload": true
+    },
+    {
+     "pid": 757540,
+     "type": "zygote",
+     "seccomp": 2,
+     "plain_zygote": true,
+     "own_ns": [
+      "user",
+      "mnt"
+     ],
+     "library": true,
+     "video_nodes": [],
+     "env_preload": true
+    },
+    {
+     "pid": 757544,
+     "type": "zygote",
+     "seccomp": 2,
+     "plain_zygote": true,
+     "own_ns": [
+      "user",
+      "mnt"
+     ],
+     "library": true,
+     "video_nodes": [],
+     "env_preload": true
+    },
+    {
+     "pid": 757525,
+     "type": "zygote",
+     "seccomp": 2,
+     "plain_zygote": true,
+     "own_ns": [
+      "user",
+      "mnt"
+     ],
+     "library": true,
+     "video_nodes": [],
+     "env_preload": true
+    },
+    {
+     "pid": 757529,
+     "type": "zygote",
+     "seccomp": 2,
+     "plain_zygote": true,
+     "own_ns": [
+      "user",
+      "mnt"
+     ],
+     "library": true,
+     "video_nodes": [],
+     "env_preload": true
+    },
+    {
+     "pid": 757521,
+     "type": "zygote",
+     "seccomp": 2,
+     "plain_zygote": true,
+     "own_ns": [
+      "user",
+      "mnt"
+     ],
+     "library": true,
+     "video_nodes": [],
+     "env_preload": true
+    },
+    {
+     "pid": 757528,
+     "type": "zygote",
+     "seccomp": 2,
+     "plain_zygote": true,
+     "own_ns": [
+      "user",
+      "mnt"
+     ],
+     "library": true,
+     "video_nodes": [],
+     "env_preload": true
+    },
+    {
+     "pid": 757403,
+     "type": "zygote",
+     "seccomp": 0,
+     "plain_zygote": true,
+     "own_ns": [
+      "user",
+      "mnt"
+     ],
+     "library": true,
+     "video_nodes": [],
+     "env_preload": true
+    }
+   ],
+   "decoder_process_sandboxed": true,
+   "nodes_in_unsandboxed": [],
+   "library_in_pages": false
+  },
+  {
+   "t": 35.5,
+   "browser": "odd sizes",
+   "clips": [
+    "tiny-h264.mp4"
+   ],
+   "decoders": [
+    "FFmpegVideoDecoder"
+   ],
+   "platform": [
+    "false"
+   ],
+   "seconds": 1.83,
+   "videos": [
+    {
+     "frames": 56,
+     "dropped": 0,
+     "moved": -0.17,
+     "error": null,
+     "size": [
+      48,
+      48
+     ]
+    }
+   ],
+   "still": null,
+   "tour": null,
+   "hardware_streams_started": 0,
+   "call": null,
+   "events": [
+    [
+     0,
+     "stalled",
+     3597,
+     0,
+     null
+    ],
+    [
+     0,
+     "playing",
+     5028,
+     0,
+     null
+    ],
+    [
+     0,
+     "playing",
+     7029,
+     0,
+     null
+    ]
+   ],
+   "messages": []
+  },
+  {
+   "t": 35.5,
+   "browser": "odd sizes",
+   "clips": [
+    "wide-h264.mp4"
+   ],
+   "decoders": [
+    "FFmpegVideoDecoder"
+   ],
+   "platform": [
+    "false"
+   ],
+   "seconds": 1.85,
+   "videos": [
+    {
+     "frames": 54,
+     "dropped": 0,
+     "moved": -0.19,
+     "error": null,
+     "size": [
+      5120,
+      2160
+     ]
+    }
+   ],
+   "still": null,
+   "tour": null,
+   "hardware_streams_started": 0,
+   "call": null,
+   "events": [
+    [
+     0,
+     "playing",
+     30,
+     0,
+     null
+    ],
+    [
+     0,
+     "playing",
+     1050,
+     0,
+     null
+    ],
+    [
+     0,
+     "playing",
+     2065,
+     0,
+     null
+    ]
+   ],
+   "messages": []
+  },
+  {
+   "t": 35.5,
+   "browser_run": "odd sizes",
+   "log": [
+    "[757403:757403:1223/210105.806193:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "[757448:1:1223/210105.825642:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "[757466:1:1223/210105.845993:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[757475:1:1223/210105.854079:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[757485:1:1223/210105.865618:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[757495:1:1223/210105.873627:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[757496:1:1223/210105.874067:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[757513:1:1223/210105.909145:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[757521:757521:1223/210105.914604:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "[757525:757525:1223/210105.914960:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "[757540:757540:1223/210105.916970:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "[757542:757542:1223/210105.917879:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[757403:757520:1223/210105.925206:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "[757557:757557:1223/210105.925756:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[757403:757520:1223/210106.176158:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[757403:757520:1223/210106.427434:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[757403:757520:1223/210106.679191:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[757403:757520:1223/210106.931155:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[757403:757520:1223/210107.183149:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[757403:757520:1223/210107.435320:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[757403:757520:1223/210107.686475:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[757403:757520:1223/210107.938118:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[757403:757520:1223/210108.189572:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[757403:757520:1223/210108.440410:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[757403:757520:1223/210108.691530:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[757403:757520:1223/210108.942516:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name"
+   ],
+   "decoder_process": true,
+   "gpu_field_sandboxed": false,
+   "video_decode": "enabled",
+   "alive_at_end": true,
+   "library_said": {
+    "opened": 21
+   }
+  },
+  {
+   "t": 35.5,
+   "driver": {
+    "domain": {
+     "current_state": "off-0"
+    }
+   }
+  },
+  {
+   "t": 40.5,
+   "driver": {
+    "domain": {
+     "current_state": "off-0"
+    }
+   }
+  },
+  {
+   "t": 44.5,
+   "browser": "four at once",
+   "clips": [
+    "h264-1080p60.mp4",
+    "vp9-1080p60.webm",
+    "av1-1080p60.webm",
+    "vp9-2160p60.webm"
+   ],
+   "decoders": [
+    "FFmpegVideoDecoder",
+    "VpxVideoDecoder",
+    "Dav1dVideoDecoder",
+    "VpxVideoDecoder"
+   ],
+   "platform": [
+    "false",
+    "false",
+    "false",
+    "false"
+   ],
+   "seconds": 3.01,
+   "videos": [
+    {
+     "frames": 178,
+     "dropped": 0,
+     "moved": -0.03,
+     "error": null,
+     "size": [
+      1920,
+      1080
+     ]
+    },
+    {
+     "frames": 176,
+     "dropped": 1,
+     "moved": -0.04,
+     "error": null,
+     "size": [
+      1920,
+      1081
+     ]
+    },
+    {
+     "frames": 178,
+     "dropped": 2,
+     "moved": -0.03,
+     "error": null,
+     "size": [
+      1920,
+      1081
+     ]
+    },
+    {
+     "frames": 177,
+     "dropped": 1,
+     "moved": -0.03,
+     "error": null,
+     "size": [
+      3841,
+      2160
+     ]
+    }
+   ],
+   "still": null,
+   "tour": null,
+   "hardware_streams_started": 0,
+   "call": null,
+   "events": [
+    [
+     0,
+     "playing",
+     5061,
+     0,
+     null
+    ],
+    [
+     1,
+     "playing",
+     5062,
+     0,
+     null
+    ],
+    [
+     2,
+     "playing",
+     5068,
+     0,
+     null
+    ],
+    [
+     3,
+     "playing",
+     5089,
+     0,
+     null
+    ],
+    [
+     0,
+     "playing",
+     8100,
+     0,
+     null
+    ],
+    [
+     2,
+     "playing",
+     8109,
+     0,
+     null
+    ],
+    [
+     1,
+     "playing",
+     8113,
+     0,
+     null
+    ],
+    [
+     3,
+     "playing",
+     8129,
+     0,
+     null
+    ]
+   ],
+   "messages": []
+  },
+  {
+   "t": 44.5,
+   "browser_run": "four at once",
+   "log": [
+    "[757795:757795:1223/210115.943375:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "[757840:1:1223/210115.957360:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "[757858:1:1223/210115.977894:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[757867:1:1223/210115.998472:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[757868:1:1223/210115.998913:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[757888:1:1223/210116.006868:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[757889:1:1223/210116.007427:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[757906:1:1223/210116.050504:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[757918:757918:1223/210116.055783:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "[757914:757914:1223/210116.055478:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "[757934:757934:1223/210116.059890:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "[757935:757935:1223/210116.060311:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[757795:757913:1223/210116.067521:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "[757955:757955:1223/210116.068318:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[757795:757913:1223/210116.318345:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[757795:757913:1223/210116.569985:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[757795:757913:1223/210116.821689:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[757795:757913:1223/210117.073252:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[757795:757913:1223/210117.325117:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[757795:757913:1223/210117.576366:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[757795:757913:1223/210117.827223:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[757795:757913:1223/210118.078576:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[757795:757913:1223/210118.329533:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[757795:757913:1223/210118.580312:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[757795:757913:1223/210118.831081:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[757795:757913:1223/210119.081808:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name"
+   ],
+   "decoder_process": true,
+   "gpu_field_sandboxed": false,
+   "video_decode": "enabled",
+   "alive_at_end": true,
+   "library_said": {
+    "opened": 21
+   }
+  },
+  {
+   "t": 45.5,
+   "driver": {
+    "domain": {
+     "current_state": "off-0"
+    }
+   }
+  },
+  {
+   "t": 50.5,
+   "driver": {
+    "domain": {
+     "current_state": "off-0"
+    }
+   }
+  },
+  {
+   "t": 55.5,
+   "driver": {
+    "domain": {
+     "current_state": "off-0"
+    }
+   }
+  },
+  {
+   "t": 60.5,
+   "driver": {
+    "domain": {
+     "current_state": "off-0"
+    }
+   }
+  },
+  {
+   "t": 65.5,
+   "driver": {
+    "domain": {
+     "current_state": "off-0"
+    }
+   }
+  },
+  {
+   "t": 70.6,
+   "browser": "damaged",
+   "clips": [
+    "bad-h264.mp4"
+   ],
+   "decoders": [
+    "FFmpegVideoDecoder"
+   ],
+   "platform": [
+    "false"
+   ],
+   "seconds": 2.04,
+   "videos": [
+    {
+     "frames": 13,
+     "dropped": 0,
+     "moved": 0.22,
+     "error": "PipelineStatus::PIPELINE_ERROR_DECODE: Failed to send video packet for decoding: {timestamp=683333 duration=16667 size=636 is_key_frame=0 encrypted=0}",
+     "size": [
+      1920,
+      1080
+     ]
+    }
+   ],
+   "still": null,
+   "tour": null,
+   "hardware_streams_started": 0,
+   "call": null,
+   "events": [
+    [
+     0,
+     "stalled",
+     3593,
+     0,
+     null
+    ],
+    [
+     0,
+     "playing",
+     5075,
+     0,
+     null
+    ],
+    [
+     0,
+     "error",
+     5627,
+     0.55,
+     "PipelineStatus::PIPELINE_ERROR_DECODE: Failed to send video packet for decoding: {timestamp=683333 duration=16667 size=636 is_key_frame=0 encrypted=0}"
+    ]
+   ],
+   "messages": [
+    "Failed to send video packet for decoding: {timestamp=683333 duration=16667 size=636 is_key_frame=0 encrypted=0}",
+    "video decode error!",
+    "[{\"errorType\": \"DecoderStatus::1\", \"code\": 1, \"stack\": [{\"file\": \"media/filters/ffmpeg_video_decoder.cc\", \"line\": 324}], \"cause\": [], \"data\": {}}, {\"errorType\": \"PipelineStatus::PIPELINE_ERROR_DECODE\", \"code\": 3, \"stack\": [{\"file\": \"media/renderers/video_renderer_impl.cc\", \"line\": 613}], \"cause\": [{\"errorType\": \"DecoderStatus::108\", \"code\": 108, \"stack\": [{\"file\": \"media/filters/decoder_stream.cc\""
+   ]
+  },
+  {
+   "t": 70.6,
+   "browser": "a good clip afterwards",
+   "clips": [
+    "h264-1080p60.mp4"
+   ],
+   "decoders": [
+    "FFmpegVideoDecoder"
+   ],
+   "platform": [
+    "false"
+   ],
+   "seconds": 2.01,
+   "videos": [
+    {
+     "frames": 118,
+     "dropped": 0,
+     "moved": 2.01,
+     "error": null,
+     "size": [
+      1920,
+      1080
+     ]
+    }
+   ],
+   "still": null,
+   "tour": null,
+   "hardware_streams_started": 0,
+   "call": null,
+   "events": [
+    [
+     0,
+     "playing",
+     48,
+     0,
+     null
+    ]
+   ],
+   "messages": []
+  },
+  {
+   "t": 70.6,
+   "browser": "damaged",
+   "clips": [
+    "bad-vp9.webm"
+   ],
+   "decoders": [
+    "VpxVideoDecoder"
+   ],
+   "platform": [
+    "false"
+   ],
+   "seconds": 2.01,
+   "videos": [
+    {
+     "frames": 12,
+     "dropped": 0,
+     "moved": 0.21,
+     "error": "PipelineStatus::PIPELINE_ERROR_DECODE: video decode error!",
+     "size": [
+      1920,
+      1081
+     ]
+    }
+   ],
+   "still": null,
+   "tour": null,
+   "hardware_streams_started": 0,
+   "call": null,
+   "events": [
+    [
+     0,
+     "playing",
+     23,
+     0,
+     null
+    ],
+    [
+     0,
+     "error",
+     574,
+     0.55,
+     "PipelineStatus::PIPELINE_ERROR_DECODE: video decode error!"
+    ]
+   ],
+   "messages": [
+    "video decode error!",
+    "[{\"errorType\": \"DecoderStatus::1\", \"code\": 1, \"stack\": [{\"file\": \"media/filters/vpx_video_decoder.cc\", \"line\": 181}], \"cause\": [], \"data\": {}}, {\"errorType\": \"PipelineStatus::PIPELINE_ERROR_DECODE\", \"code\": 3, \"stack\": [{\"file\": \"media/renderers/video_renderer_impl.cc\", \"line\": 613}], \"cause\": [{\"errorType\": \"DecoderStatus::108\", \"code\": 108, \"stack\": [{\"file\": \"media/filters/decoder_stream.cc\", \""
+   ]
+  },
+  {
+   "t": 70.6,
+   "browser": "a good clip afterwards",
+   "clips": [
+    "h264-1080p60.mp4"
+   ],
+   "decoders": [
+    "FFmpegVideoDecoder"
+   ],
+   "platform": [
+    "false"
+   ],
+   "seconds": 2.01,
+   "videos": [
+    {
+     "frames": 120,
+     "dropped": 2,
+     "moved": 2.01,
+     "error": null,
+     "size": [
+      1920,
+      1080
+     ]
+    }
+   ],
+   "still": null,
+   "tour": null,
+   "hardware_streams_started": 0,
+   "call": null,
+   "events": [
+    [
+     0,
+     "playing",
+     51,
+     0,
+     null
+    ]
+   ],
+   "messages": []
+  },
+  {
+   "t": 70.6,
+   "browser": "damaged",
+   "clips": [
+    "bad-av1.webm"
+   ],
+   "decoders": [
+    "Dav1dVideoDecoder"
+   ],
+   "platform": [
+    "false"
+   ],
+   "seconds": 2.0,
+   "videos": [
+    {
+     "frames": 16,
+     "dropped": 1,
+     "moved": 0.25,
+     "error": "PipelineStatus::PIPELINE_ERROR_DECODE: dav1d_get_picture() failed with error -22 on {timestamp=766000 duration=17000 size=6273 is_key_frame=0 encrypted=0}",
+     "size": [
+      1920,
+      1081
+     ]
+    }
+   ],
+   "still": null,
+   "tour": null,
+   "hardware_streams_started": 0,
+   "call": null,
+   "events": [
+    [
+     0,
+     "playing",
+     25,
+     0,
+     null
+    ],
+    [
+     0,
+     "error",
+     622,
+     0.6,
+     "PipelineStatus::PIPELINE_ERROR_DECODE: dav1d_get_picture() failed with error -22 on {timestamp=766000 duration=17000 size=6273 is_key_frame=0 encrypted=0}"
+    ]
+   ],
+   "messages": [
+    "dav1d_get_picture() failed with error -22 on {timestamp=766000 duration=17000 size=6273 is_key_frame=0 encrypted=0}",
+    "video decode error!",
+    "[{\"errorType\": \"DecoderStatus::1\", \"code\": 1, \"stack\": [{\"file\": \"media/filters/dav1d_video_decoder.cc\", \"line\": 358}], \"cause\": [], \"data\": {}}, {\"errorType\": \"PipelineStatus::PIPELINE_ERROR_DECODE\", \"code\": 3, \"stack\": [{\"file\": \"media/renderers/video_renderer_impl.cc\", \"line\": 613}], \"cause\": [{\"errorType\": \"DecoderStatus::108\", \"code\": 108, \"stack\": [{\"file\": \"media/filters/decoder_stream.cc\","
+   ]
+  },
+  {
+   "t": 70.6,
+   "browser": "a good clip afterwards",
+   "clips": [
+    "h264-1080p60.mp4"
+   ],
+   "decoders": [
+    "FFmpegVideoDecoder"
+   ],
+   "platform": [
+    "false"
+   ],
+   "seconds": 2.01,
+   "videos": [
+    {
+     "frames": 119,
+     "dropped": 2,
+     "moved": 2.01,
+     "error": null,
+     "size": [
+      1920,
+      1080
+     ]
+    }
+   ],
+   "still": null,
+   "tour": null,
+   "hardware_streams_started": 0,
+   "call": null,
+   "events": [
+    [
+     0,
+     "playing",
+     53,
+     0,
+     null
+    ]
+   ],
+   "messages": []
+  },
+  {
+   "t": 70.6,
+   "browser": "damaged",
+   "clips": [
+    "cut-vp9.webm"
+   ],
+   "decoders": [
+    "VpxVideoDecoder"
+   ],
+   "platform": [
+    "false"
+   ],
+   "seconds": 2.05,
+   "videos": [
+    {
+     "frames": 122,
+     "dropped": 1,
+     "moved": 0.51,
+     "error": null,
+     "size": [
+      1920,
+      1081
+     ]
+    }
+   ],
+   "still": null,
+   "tour": null,
+   "hardware_streams_started": 0,
+   "call": null,
+   "events": [
+    [
+     0,
+     "playing",
+     25,
+     0,
+     null
+    ],
+    [
+     0,
+     "playing",
+     1563,
+     0,
+     null
+    ]
+   ],
+   "messages": []
+  },
+  {
+   "t": 70.6,
+   "browser": "a good clip afterwards",
+   "clips": [
+    "h264-1080p60.mp4"
+   ],
+   "decoders": [
+    "FFmpegVideoDecoder"
+   ],
+   "platform": [
+    "false"
+   ],
+   "seconds": 2.01,
+   "videos": [
+    {
+     "frames": 120,
+     "dropped": 2,
+     "moved": 2.01,
+     "error": null,
+     "size": [
+      1920,
+      1080
+     ]
+    }
+   ],
+   "still": null,
+   "tour": null,
+   "hardware_streams_started": 0,
+   "call": null,
+   "events": [
+    [
+     0,
+     "playing",
+     49,
+     0,
+     null
+    ]
+   ],
+   "messages": []
+  },
+  {
+   "t": 70.6,
+   "browser_run": "damaged clips",
+   "log": [
+    "[758225:758225:1223/210124.926877:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "[758271:1:1223/210124.941342:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "[758289:1:1223/210124.961871:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[758298:1:1223/210124.977376:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[758299:1:1223/210124.977788:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[758319:1:1223/210124.985526:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[758320:1:1223/210124.985991:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[758337:1:1223/210125.019931:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[758348:758348:1223/210125.025314:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "[758349:758349:1223/210125.026142:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "[758365:758365:1223/210125.029325:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "[758366:758366:1223/210125.029798:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[758225:758344:1223/210125.036565:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "[758383:758383:1223/210125.037290:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[758225:758344:1223/210125.287463:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[758225:758344:1223/210125.539335:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[758225:758344:1223/210125.793423:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[758225:758344:1223/210126.044981:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[758225:758344:1223/210126.296194:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[758225:758344:1223/210126.550759:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[758225:758344:1223/210126.802050:VERBOSE1:media/gpu/chromeos/oop_video_decoder.cc:280] OnGetSupportedConfigs(): OOPVD failed getting configs, retry after delay",
+    "chromium-video: opened the decoder through its sandbox name"
+   ],
+   "decoder_process": true,
+   "gpu_field_sandboxed": false,
+   "video_decode": "enabled",
+   "alive_at_end": true,
+   "library_said": {
+    "opened": 21
+   }
+  },
+  {
+   "t": 70.6,
+   "driver": {
+    "domain": {
+     "current_state": "off-0"
+    }
+   }
+  },
+  {
+   "t": 75.5,
+   "driver": {
+    "domain": {
+     "current_state": "off-0"
+    }
+   }
+  },
+  {
+   "t": 76.2,
+   "killed": "the browser decoder process",
+   "count": 10
+  },
+  {
+   "t": 80.6,
+   "driver": {
+    "domain": {
+     "current_state": "off-0"
+    }
+   }
+  },
+  {
+   "t": 82.2,
+   "browser": "its decoder process was killed",
+   "clips": [
+    "vp9-1080p60.webm"
+   ],
+   "decoders": [
+    "VpxVideoDecoder"
+   ],
+   "platform": [
+    "false"
+   ],
+   "seconds": 2.55,
+   "videos": [
+    {
+     "frames": 151,
+     "dropped": 0,
+     "moved": 2.55,
+     "error": null,
+     "size": [
+      1920,
+      1081
+     ]
+    }
+   ],
+   "still": null,
+   "tour": null,
+   "hardware_streams_started": 0,
+   "call": null,
+   "events": [
+    [
+     0,
+     "stalled",
+     3595,
+     0,
+     null
+    ],
+    [
+     0,
+     "playing",
+     5043,
+     0,
+     null
+    ]
+   ],
+   "messages": []
+  },
+  {
+   "t": 82.2,
+   "browser": "a good clip afterwards",
+   "clips": [
+    "h264-1080p60.mp4"
+   ],
+   "decoders": [
+    "FFmpegVideoDecoder"
+   ],
+   "platform": [
+    "false"
+   ],
+   "seconds": 2.52,
+   "videos": [
+    {
+     "frames": 150,
+     "dropped": 2,
+     "moved": 2.52,
+     "error": null,
+     "size": [
+      1920,
+      1080
+     ]
+    }
+   ],
+   "still": null,
+   "tour": null,
+   "hardware_streams_started": 0,
+   "call": null,
+   "events": [
+    [
+     0,
+     "playing",
+     44,
+     0,
+     null
+    ]
+   ],
+   "messages": []
+  },
+  {
+   "t": 82.2,
+   "browser_run": "killed decoder process",
+   "log": [
+    "[759802:759802:1223/210151.088572:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "[759847:1:1223/210151.109559:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "[759866:1:1223/210151.133180:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[759875:1:1223/210151.141852:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[759884:1:1223/210151.149677:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[759895:1:1223/210151.157864:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[759896:1:1223/210151.158423:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[759913:1:1223/210151.200921:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[759922:759922:1223/210151.207301:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "[759925:759925:1223/210151.207536:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "[759941:759941:1223/210151.210428:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "[759942:759942:1223/210151.210717:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility."
+   ],
+   "decoder_process": true,
+   "gpu_field_sandboxed": false,
+   "video_decode": "enabled",
+   "alive_at_end": true,
+   "library_said": {
+    "opened": 21
+   }
+  },
+  {
+   "t": 82.6,
+   "exact": "h264-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "wall": 0.39
+  },
+  {
+   "t": 82.9,
+   "exact": "vp9-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "wall": 0.39
+  },
+  {
+   "t": 82.9,
+   "healthy": true,
+   "after": "everything"
+  },
+  {
+   "t": 82.9,
+   "driver": {
+    "released": true,
+    "path_ok": true,
+    "after": {
+     "current_state": "on"
+    }
+   }
+  }
+ ],
+ "complete": true,
+ "wrong": [],
+ "desktop": {
+  "asked": 332,
+  "worst_ms": 0.3,
+  "slower_than_100ms": 0
+ },
+ "restored": true,
+ "seconds": 82.9
+}

@@ -1,0 +1,176 @@
+--- a/usr/local/lib/eyelinux-cpu-cadence.py
++++ b/usr/local/lib/eyelinux-cpu-cadence.py
+@@ -283,13 +283,67 @@
+     check(0<watts<190,'system power')
+     return watts
+ 
++# Distinguish brief kernel floor pulses (~20-37 ms) from sustained GPU/floor pressure.
++FLOOR_IDLE_KHZ = 300000
++FLOOR_MAX_KHZ = 5000000
++FLOOR_CONFIRM_S = .048
++FLOOR_WINDOW_S = .60
++FLOOR_MAX_VOTES = 4
++FLOOR_HOLD_S = .50
++
++def read_floors(paths=POL):
++    check(len(paths)==3,'CPU policy count changed')
++    vals=tuple(int((p/'scaling_min_freq').read_bytes()) for p in paths)
++    check(all(FLOOR_IDLE_KHZ<=v<=FLOOR_MAX_KHZ for v in vals),'invalid scaling_min_freq')
++    return vals
++
++class FloorFilter:
++    """Fail-closed detector for sustained scaling_min_freq elevation (requester side)."""
++    def __init__(self,confirm_s=FLOOR_CONFIRM_S,window_s=FLOOR_WINDOW_S,
++                 max_votes=FLOOR_MAX_VOTES,hold_s=FLOOR_HOLD_S):
++        self.confirm_s=confirm_s
++        self.window_s=window_s
++        self.max_votes=max_votes
++        self.hold_s=hold_s
++        self.recent=[]
++        self.hold_until=0.
++        self.last_now=None
++
++    def sustained(self,now,paths=POL,sleep_fn=time.sleep):
++        if self.last_now is not None and now<self.last_now:
++            self.hold_until=max(self.hold_until,now+self.hold_s)
++            return True,False
++        self.last_now=now
++        cutoff=now-self.window_s
++        self.recent=[t for t in self.recent if t>=cutoff]
++        vals=read_floors(paths)
++        if all(v==FLOOR_IDLE_KHZ for v in vals):
++            return now<self.hold_until,False
++        self.recent.append(now)
++        if len(self.recent)>=self.max_votes or now<self.hold_until:
++            self.hold_until=max(self.hold_until,now+self.hold_s)
++            return True,False
++        sleep_fn(self.confirm_s)
++        after=CLOCK()
++        if after<now:
++            self.hold_until=max(self.hold_until,now+self.hold_s)
++            return True,True
++        self.last_now=after
++        vals2=read_floors(paths)
++        if any(v!=FLOOR_IDLE_KHZ for v in vals2):
++            self.hold_until=max(self.hold_until,after+self.hold_s)
++            return True,True
++        return False,True
++
+ class Light:
+     """A second gate after the normal request. Never raise an all-core policy."""
+-    def __init__(self):
++    def __init__(self,floor=None,sleep_fn=time.sleep):
+         self.start=None
+         self.until=0
+         self.span=7.
+         self.maximum=4608
++        self.floor=floor if floor is not None else FloorFilter()
++        self.sleep_fn=sleep_fn
+     def release(self,now,rest):
+         if self.start is not None:
+             self.until=max(self.until,now+rest)
+@@ -306,14 +360,42 @@
+             running=self.start is not None
+             # Ignore an occasional single-thread migration, never a second busy CPU.
+             eligible=(.70<=busy<1.85 and top>=(.48 if running else .78) and
+-                      (running or policy.confirm>=2) and
+-                      all(int((p/'scaling_min_freq').read_bytes())==300000 for p in POL))
++                      (running or policy.confirm>=2))
+             if not eligible:
+                 self.release(now,.6)
+                 return target
+             if temperature>=(66 if running else 60) or light_budget(hot)>=(31 if running else 24):
+                 self.release(now,4.)
+                 return target
++            if running and not 0<=now-self.start<self.span:
++                self.release(now,4.)
++                return target
++            sustained,waited=self.floor.sustained(now,POL,self.sleep_fn)
++            if waited:
++                now=CLOCK()
++            if sustained:
++                self.release(now,1.)
++                return target
++            if waited:
++                level2=LIGHT_LEVELS.get(light_control(LIGHT_SWITCH))
++                if not level2 or level2>self.maximum or light_control(LIGHT_WAKE)!=b'1':
++                    self.release(now,1.)
++                    return target
++                level=min(level,level2)
++                if AC.read_bytes().strip()!=b'1' or int(PANEL.read_bytes())<=0:
++                    self.release(now,1.)
++                    return BASE
++                raw=int(hot.read_bytes())/1000
++                check(1<raw<100,'hotspot invalid')
++                if max(temperature,raw)>=(66 if running else 60) or light_budget(hot)>=(31 if running else 24):
++                    self.release(now,4.)
++                    if raw>=76:
++                        return BASE
++                    if raw>=72:
++                        return min(target,2304)
++                    if raw>=67:
++                        return min(target,2652)
++                    return target
+             if self.start is None:self.start=now
+             if not 0<=now-self.start<self.span:
+                 self.release(now,4.)
+@@ -341,16 +423,25 @@
+     finally:
+         os.close(fd)
+ 
+-def early_step(token,hot,thermal):
++def early_step(token,hot,thermal,floor=None,sleep_fn=time.sleep):
+     # Only after the usual AC, display, cooldown, telemetry and ownership
+     # checks. The ordinary power-profile and direct hotspot checks still run.
+     if thermal>=60 or light_control(LIGHT_WAKE)!=b'1':
+         return BASE
+-    if not all(int((p/'scaling_min_freq').read_bytes())==300000 for p in POL):
+-        return BASE
+     raw=int(hot.read_bytes())/1000
+     check(1<raw<100,'hotspot invalid')
+     if raw>=60 or light_budget(hot)>=24:return BASE
++    fl=floor if floor is not None else FloorFilter()
++    sustained,waited=fl.sustained(CLOCK(),POL,sleep_fn)
++    if sustained:
++        return BASE
++    if waited:
++        if (light_control(LIGHT_WAKE)!=b'1' or AC.read_bytes().strip()!=b'1' or
++                int(PANEL.read_bytes())<=0):
++            return BASE
++        raw=int(hot.read_bytes())/1000
++        check(1<raw<100,'hotspot invalid')
++        if raw>=60 or light_budget(hot)>=24:return BASE
+     # Only the first step can be requested after one active sample.
+     return 2964 if token[0] in (2304000,2964000) else 2304
+ 
+@@ -360,7 +451,8 @@
+         self.token = request(fd)
+         self.policy = Demand()
+         self.prev = None
+-        self.light = Light()
++        self.floor = FloorFilter()
++        self.light = Light(self.floor)
+         self.choice = None
+         self.override = self.token[0]!=BASE*1000
+         self.inhibited = False
+@@ -422,7 +514,7 @@
+         target = self.policy.choose(code,busy,top,pinned(),temperature)
+         if (target==BASE and early and not self.policy.stage and not self.policy.hold
+                 and not self.policy.busy and self.token[0]<=2964000):
+-            target=early_step(self.token,self.hot,temperature)
++            target=early_step(self.token,self.hot,temperature,self.floor,self.light.sleep_fn)
+         if target>BASE:
+             if now>=self.next_profile:
+                 self.profile_ok = balanced()
+@@ -445,6 +537,11 @@
+                 return self.normal('battery')
+             if target==2964 and code==b'H':
+                 target=self.light.limit(CLOCK(),self.policy,target,code,busy,top,max(temperature,raw),self.hot)
++                if AC.read_bytes().strip()!=b'1':
++                    self.next_profile = 0
++                    return self.normal('battery')
++                if int(PANEL.read_bytes())<=0:
++                    return self.normal('display off')
+         return self.set(target, 'pinned idle' if target<BASE else
+                         'work' if target>BASE and self.policy.busy else
+                         'headroom' if target>BASE else 'ready')

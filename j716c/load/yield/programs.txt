@@ -1,0 +1,34 @@
+# Programs that belong to a build, one per line, as shown by "ps -o comm". A * at the end matches any ending.
+# A build is only looked at while four or more of these threads run at once and the processor is short.
+# Edit and run: systemctl --user restart eyelinux-yield
+make
+gmake
+ninja
+samu
+meson
+cmake
+ctest
+makepkg
+cargo
+rustc
+go
+compile
+asm
+link
+gcc
+g++
+cc
+c++
+cc1*
+lto1
+lto-wrapper
+collect2
+as
+ld
+ld.*
+mold
+clang
+clang++
+clang-*
+ccache
+sccache

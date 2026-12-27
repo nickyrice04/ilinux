@@ -1,0 +1,21 @@
+# file|line|text on that line|why it matters. Linux 58 source, then Apple.
+fs/namei.c|5925|if (!dir->i_op->link)|no hard links gives EPERM
+fs/namei.c|4104|RENAME_NOREPLACE|the rename refuses an existing name
+fs/fat/namei_vfat.c|648|de->size = 0;|FAT writes the new entry empty
+fs/fat/namei_vfat.c|906|mark_inode_dirty(inode);|and only marks the movie for a later write
+fs/fat/inode.c|931|raw_entry->size = cpu_to_le32(inode->i_size);|which flushing the movie performs
+fs/fat/file.c|201|blkdev_issue_flush|a FAT flush empties the drive cache
+fs/exfat/namei.c|1129|*epnew = *epmov;|exFAT copies the whole entry
+fs/exfat/file.c|649|sync_blockdev|an exFAT flush covers every folder
+fs/exfat/dir.c|288|exfat_file_fsync|including a folder flush
+fs/hfs/dir.c|315|hfs_dir_operations|HFS folders have no flush operation
+fs/sync.c|43|if (sb_rdonly(sb))|syncfs skips a read-only disk
+fs/sync.c|44|return 0;|and reports success
+fs/sync.c|183|return -EINVAL;|a folder flush that is not offered
+fs/ext4/fsync.c|142|sb_rdonly|ext4 can also report success on a read-only disk
+fs/smb/client/cifsfs.c|1668|return 0;|network folders accept a flush without acting
+fs/fuse/dir.c|1332|err = -EINVAL;|some FUSE disks lack the safe rename
+kernel/exit.c|730|pdeath_signal|the kernel ends a tied codec
+sources/xnu-rename/rename.2|142|VOL_CAP_INT_RENAME_EXCL|macOS offers its no-replace rename on some volumes
+sources/xnu-rename/rename.2|144|EEXIST|and refuses an existing name
+sources/apple-assetwriter/init.json|1|Writing fails if a file already exists at the output URL.|Apple's writer refuses too

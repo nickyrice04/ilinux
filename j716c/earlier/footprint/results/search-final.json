@@ -1,0 +1,253 @@
+{
+  "version": "ripgrep 16.0.0",
+  "commands": {
+    "list": [
+      "--files"
+    ],
+    "references": [
+      "-l",
+      "-tpy",
+      "-F",
+      "eyelinux-clockd"
+    ],
+    "docs": [
+      "-l",
+      "-g",
+      "*.md",
+      "-F",
+      "eyelinux-kbdlight"
+    ]
+  },
+  "files_after": 146790,
+  "mode": "explicit root filters only",
+  "list": {
+    "median": {
+      "before": {
+        "wall_s": 0.646892,
+        "cpu_s": 3.9224
+      },
+      "after": {
+        "wall_s": 0.068544,
+        "cpu_s": 0.395308
+      }
+    },
+    "samples": {
+      "before": [
+        {
+          "wall_s": 0.643289,
+          "cpu_s": 3.865199
+        },
+        {
+          "wall_s": 0.650495,
+          "cpu_s": 3.926195
+        },
+        {
+          "wall_s": 0.63419,
+          "cpu_s": 3.918604
+        },
+        {
+          "wall_s": 0.653729,
+          "cpu_s": 4.177611
+        }
+      ],
+      "after": [
+        {
+          "wall_s": 0.067702,
+          "cpu_s": 0.402919
+        },
+        {
+          "wall_s": 0.064063,
+          "cpu_s": 0.343436
+        },
+        {
+          "wall_s": 0.070314,
+          "cpu_s": 0.425257
+        },
+        {
+          "wall_s": 0.069386,
+          "cpu_s": 0.387697
+        }
+      ]
+    }
+  },
+  "references": {
+    "median": {
+      "before": {
+        "wall_s": 0.401469,
+        "cpu_s": 2.285223
+      },
+      "after": {
+        "wall_s": 0.060702,
+        "cpu_s": 0.300306
+      }
+    },
+    "samples": {
+      "before": [
+        {
+          "wall_s": 0.391835,
+          "cpu_s": 2.227538,
+          "matches": [
+            "./adaptive/control.py",
+            "./adaptive/verify.py",
+            "./summit/footprint/search.py",
+            "./summit/rollout/next100/kt/ktrial/services.py",
+            "./summit/rollout/next100/work/edit_kt.py"
+          ]
+        },
+        {
+          "wall_s": 0.39419,
+          "cpu_s": 2.233717,
+          "matches": [
+            "./adaptive/control.py",
+            "./adaptive/verify.py",
+            "./summit/footprint/search.py",
+            "./summit/rollout/next100/kt/ktrial/services.py",
+            "./summit/rollout/next100/work/edit_kt.py"
+          ]
+        },
+        {
+          "wall_s": 0.408749,
+          "cpu_s": 2.374934,
+          "matches": [
+            "./adaptive/control.py",
+            "./adaptive/verify.py",
+            "./summit/footprint/search.py",
+            "./summit/rollout/next100/kt/ktrial/services.py",
+            "./summit/rollout/next100/work/edit_kt.py"
+          ]
+        },
+        {
+          "wall_s": 0.409435,
+          "cpu_s": 2.33673,
+          "matches": [
+            "./adaptive/control.py",
+            "./adaptive/verify.py",
+            "./summit/footprint/search.py",
+            "./summit/rollout/next100/kt/ktrial/services.py",
+            "./summit/rollout/next100/work/edit_kt.py"
+          ]
+        }
+      ],
+      "after": [
+        {
+          "wall_s": 0.061106,
+          "cpu_s": 0.344718,
+          "matches": [
+            "./adaptive/control.py",
+            "./adaptive/verify.py",
+            "./summit/footprint/search.py",
+            "./summit/rollout/next100/kt/ktrial/services.py",
+            "./summit/rollout/next100/work/edit_kt.py"
+          ]
+        },
+        {
+          "wall_s": 0.059457,
+          "cpu_s": 0.28601,
+          "matches": [
+            "./adaptive/control.py",
+            "./adaptive/verify.py",
+            "./summit/footprint/search.py",
+            "./summit/rollout/next100/kt/ktrial/services.py",
+            "./summit/rollout/next100/work/edit_kt.py"
+          ]
+        },
+        {
+          "wall_s": 0.064181,
+          "cpu_s": 0.307163,
+          "matches": [
+            "./adaptive/control.py",
+            "./adaptive/verify.py",
+            "./summit/footprint/search.py",
+            "./summit/rollout/next100/kt/ktrial/services.py",
+            "./summit/rollout/next100/work/edit_kt.py"
+          ]
+        },
+        {
+          "wall_s": 0.060297,
+          "cpu_s": 0.293448,
+          "matches": [
+            "./adaptive/control.py",
+            "./adaptive/verify.py",
+            "./summit/footprint/search.py",
+            "./summit/rollout/next100/kt/ktrial/services.py",
+            "./summit/rollout/next100/work/edit_kt.py"
+          ]
+        }
+      ]
+    }
+  },
+  "docs": {
+    "median": {
+      "before": {
+        "wall_s": 0.357891,
+        "cpu_s": 2.10002
+      },
+      "after": {
+        "wall_s": 0.048765,
+        "cpu_s": 0.256111
+      }
+    },
+    "samples": {
+      "before": [
+        {
+          "wall_s": 0.362448,
+          "cpu_s": 2.140287,
+          "matches": [
+            "./summit/rollout/light/README.md"
+          ]
+        },
+        {
+          "wall_s": 0.353333,
+          "cpu_s": 2.038722,
+          "matches": [
+            "./summit/rollout/light/README.md"
+          ]
+        },
+        {
+          "wall_s": 0.365195,
+          "cpu_s": 2.148066,
+          "matches": [
+            "./summit/rollout/light/README.md"
+          ]
+        },
+        {
+          "wall_s": 0.348917,
+          "cpu_s": 2.059753,
+          "matches": [
+            "./summit/rollout/light/README.md"
+          ]
+        }
+      ],
+      "after": [
+        {
+          "wall_s": 0.053137,
+          "cpu_s": 0.297137,
+          "matches": [
+            "./summit/rollout/light/README.md"
+          ]
+        },
+        {
+          "wall_s": 0.052043,
+          "cpu_s": 0.277464,
+          "matches": [
+            "./summit/rollout/light/README.md"
+          ]
+        },
+        {
+          "wall_s": 0.039786,
+          "cpu_s": 0.216683,
+          "matches": [
+            "./summit/rollout/light/README.md"
+          ]
+        },
+        {
+          "wall_s": 0.045487,
+          "cpu_s": 0.234757,
+          "matches": [
+            "./summit/rollout/light/README.md"
+          ]
+        }
+      ]
+    }
+  }
+}

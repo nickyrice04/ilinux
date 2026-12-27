@@ -1,0 +1,59 @@
+--- a/drivers/hid/hid-magicmouse.c
++++ b/drivers/hid/hid-magicmouse.c
+@@ -3310,6 +3310,18 @@
+ 		}
+ 	} else if (has_debounce) {
+ 		msc->mtp_palm.mode = MTP_PALM_DEBOUNCE;
++	} else if (!msc->mtp_palm.touch_states &&
++		   of_machine_is_compatible("apple,j716c")) {
++		/*
++		 * The J716c board file of this kernel has no palm rule. Upstream
++		 * recordings on this pad (fd4732dc6): with a hand class, fingers
++		 * reach a tool area of 1144 and palms start at 1378. Its scale is
++		 * unknown, so ask for two reports in a row (22d10b60c). Contacts
++		 * are otherwise reported as before.
++		 */
++		msc->mtp_palm.mode = MTP_PALM_TOOL_AREA;
++		msc->mtp_palm.class_tool_major = 1200;
++		msc->mtp_palm.palm_ends = true;
+ 	}
+ }
+ 
+--- a/drivers/hid/hid-magicmouse-mtp.h
++++ b/drivers/hid/hid-magicmouse-mtp.h
+@@ -44,6 +44,7 @@
+ #define MAGICMOUSE_MTP_PALM_CLASS_MIN		6
+ #define MAGICMOUSE_MTP_HAND_CLASS_MAX		8
+ #define MAGICMOUSE_MTP_HAND_CLASS_ALT		12
++#define MAGICMOUSE_MTP_HAND_CLASS_LIGHT		13
+ 
+ /**
+  * struct mtp_sensor_dimensions - payload of feature report 0xd9 (after ID byte)
+@@ -135,6 +136,8 @@
+ struct mtp_palm_config {
+ 	enum mtp_palm_mode mode;
+ 	bool touch_states;
++	/* Use the touch states only to end a palm, not to filter contacts. */
++	bool palm_ends;
+ 	u16 class_tool_major;
+ 	u16 large_tool_major;
+ };
+@@ -163,7 +166,8 @@
+ {
+ 	return (contact_class >= MAGICMOUSE_MTP_PALM_CLASS_MIN &&
+ 		contact_class <= MAGICMOUSE_MTP_HAND_CLASS_MAX) ||
+-	       contact_class == MAGICMOUSE_MTP_HAND_CLASS_ALT;
++	       contact_class == MAGICMOUSE_MTP_HAND_CLASS_ALT ||
++	       contact_class == MAGICMOUSE_MTP_HAND_CLASS_LIGHT;
+ }
+ 
+ static inline bool magicmouse_mtp_palms_enabled(const struct mtp_palm_config *cfg)
+@@ -344,7 +348,7 @@
+ 		 * between contacts; clear the path ID's palm state so the next
+ 		 * contact reusing this path ID never inherits a stale mark.
+ 		 */
+-		if (cfg->touch_states &&
++		if ((cfg->touch_states || cfg->palm_ends) &&
+ 		    (state == MAGICMOUSE_MTP_STATE_OUT_OF_RANGE ||
+ 		     state == MAGICMOUSE_MTP_STATE_NONE))
+ 			continue;

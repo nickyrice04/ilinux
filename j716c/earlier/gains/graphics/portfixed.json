@@ -1,0 +1,20 @@
+{
+  "pair": {
+    "labels": [
+      "qemu",
+      "box",
+      "arm"
+    ],
+    "window": 82,
+    "limit": 4
+  },
+  "swift": {
+    "labels": [
+      "arm",
+      "box",
+      "box-sse",
+      "box-avx"
+    ],
+    "window": 23
+  }
+}

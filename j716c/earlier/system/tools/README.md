@@ -1,0 +1,24 @@
+# Where the scheduling and wake-up hypotheses came from
+
+Craft Anything **works locally in both harnesses** via the restricted MCP stdio process in [craft-proof](craft-proof). The [Codex result](proof.json) and [Opus result](../idlescan/mcp.txt) identify the same 0.7.0 engine, fixture digest and ordered arithmetic. Neither harness listed it among its built-in tools. No global connection was added or needed. I could not verify an REA installation. REA could provide a second interpretation for indirect or stripped paths if it becomes available.
+
+## From question to test
+
+1. Linux's existing build shortcut fixes the permitted CPUs to 0–11 and nices background children. Is the restriction necessary? The J716c CLPC image in [the reference inventory](../../mac-reference/README.md) has the same UUID as the 25G83 fileset entry. Its exported scheduling update takes a thread group and cluster migration policy, and the send routine takes a thread group and CPU preference. The recovered function and the call listing agree on one direct call from update to send. A second decoder counts the same branch in the executable segment. The initial local view left both outgoing edges unnamed. The two-build check resolves both against the kernel exports and verifies which one the newer update calls. This is evidence for a control point. It does not tell us which cluster, frequency, QoS, work duration or threshold the running machine would choose.
+2. [Public XNU](https://github.com/apple-oss-distributions/xnu/blob/xnu-12377.121.6/osfmk/kern/sched_clutch.c#L1359-L1365) describes cluster preferences per group and bucket. [Cluster selection](https://github.com/apple-oss-distributions/xnu/blob/xnu-12377.121.6/osfmk/kern/sched_clutch.c#L2190) allows alternatives. [Apple's tuning guidance](https://developer.apple.com/documentation/apple-silicon/tuning-your-code-s-performance-for-apple-silicon) describes how work priorities affect core selection. These are related sources. The 25G83 kernel identifies a different revision. In the older AC Mac benchmark on this laptop, single-thread FMA results clustered around 125 for interactive and utility and 33 for background. Samples landed on different sets of CPUs. That is a hint to compare classes of work, with no proof of a fixed mapping.
+3. Linux provides different controls. [Utilization clamping](https://docs.kernel.org/scheduler/sched-util-clamp.html) affects placement and frequency estimates, CPU affinity determines eligibility, and [cgroup weights](https://www.freedesktop.org/software/systemd/man/latest/systemd.resource-control.html) divide CPU time under contention. A per-task maximum at the lower cluster's capacity is a hypothesis to test. It cannot enforce placement. Also compare reserving only part of the faster cluster, changing group weight and reducing runnable work.
+4. Can fixed polls go away? The archived power mode handler initializer in powerd uses both notification registration and a dispatch timer. The lifetime controller initializer in thermalmonitord also creates and schedules a timer. These imported calls also appear in the decompiler's result. The images' hardware identity does not establish the exact user-space OS revision. [Open PowerManagement](https://github.com/apple-oss-distributions/PowerManagement/blob/PowerManagement-1846.120.8.0.1/pmconfigd/PMAssertions.c#L4189-L4213) in a separate assertion path handles already-due work or targets the next expiry. A practical Linux experiment is to wake on a changed state file with a bounded timeout and validate actual state. There is no basis here to reduce safety sampling or assume an Apple timer interval.
+
+## Reproduction
+
+Run the commands in this directory on the original machine.
+
+```sh
+./craft-proof
+taskset -c 1 nice -n 16 prlimit --as=536870912 --cpu=30 --core=0 --fsize=8388608 -- python3 -IBS test_local.py
+taskset -c 1 nice -n 16 prlimit --as=536870912 --cpu=30 --core=0 --fsize=8388608 -- python3 -IBS policy.py
+```
+
+[policy.json](policy.json) contains the verified identities, matches, limitations counts and cross-checks. Each MCP process has one read-only target, no host network, a private 16 MiB temporary directory, capped output, CPU time, address space and wall time. The analysis persists only selected structural facts. The temporary local response file is anonymous and closed on return. No binary, disassembly or decompiler output is exported. The eight synthetic tests cover protocol errors, ordering, refusal, signed branch offsets and segment bounds. The checker treats a missing or contradictory result as a failure.
+
+CPU cluster idle correlates [local power manager structure](parking.json), public XNU callbacks, two Linux driver versions and the isolated test of the bound checks. The hosted replay favors leaving the signed 79 optimization unchanged if 79 is later qualified.

@@ -1,0 +1,80 @@
+{
+  "elapsed_s": 12.003,
+  "samples": [
+    {
+      "s": 2.008,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 0.4875,
+        "after": 5.6947
+      }
+    },
+    {
+      "s": 4.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.8
+      },
+      "cpu_ms": {
+        "before": 1.3781,
+        "after": 6.4246
+      }
+    },
+    {
+      "s": 6.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.8
+      },
+      "cpu_ms": {
+        "before": 1.7854,
+        "after": 6.8629
+      }
+    },
+    {
+      "s": 8.005,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 3.6961,
+        "after": 8.7366
+      }
+    },
+    {
+      "s": 10.013,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 14.0778,
+        "after": 19.0835
+      }
+    },
+    {
+      "s": 12.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 14.7528,
+        "after": 19.7425
+      }
+    }
+  ],
+  "ms_per_second": {
+    "before": 1.22909,
+    "after": 1.6448
+  },
+  "drawing": {
+    "gpu": "Apple M5 Max (G17C B1)",
+    "frames": 426,
+    "fps": 60.0
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "display": {
+    "direct": {},
+    "evidence": {
+      "period_memory_operations": 3,
+      "selected_interval_known": false
+    },
+    "image": "AppleMobileDispT605X-DCP",
+    "matches": [
+      "25G83"
+    ],
+    "sha256": "abdeebf5e90e0532e6de82ced435c2cce865b4ef1c163edcdea78e644b7953ac",
+    "sites": {
+      "attributes": {
+        "calls": 2,
+        "indirect": 0,
+        "limitations": 4,
+        "unnamed": 2
+      },
+      "capability": {
+        "calls": 0,
+        "indirect": 0,
+        "limitations": 3,
+        "unnamed": 0
+      },
+      "period": {
+        "calls": 1,
+        "indirect": 0,
+        "limitations": 4,
+        "unnamed": 1
+      }
+    },
+    "tool": "Craft Anything 0.7.0",
+    "uuid": "1db44c941c1a3fc586e6aeb774e898e4"
+  },
+  "framebuffer": {
+    "direct": {
+      "async to head": 2,
+      "batch to single": 1,
+      "head to done": 1,
+      "single to async": 1,
+      "single to done": 1,
+      "single to head": 1,
+      "single to notice": 2,
+      "single to signal": 1
+    },
+    "evidence": {
+      "active_handler_on_J716c_unknown": true,
+      "frame_clock_unknown": true,
+      "single_completion_call_inside_loop": true
+    },
+    "image": "IOMobileGraphicsFamily-DCP",
+    "matches": [
+      "25G83"
+    ],
+    "sha256": "fbc1b5cfd52d2562a748554c2ff8e73a8a065ded50768e39d5f850b38d703a40",
+    "sites": {
+      "async": {
+        "calls": 7,
+        "indirect": 2,
+        "limitations": 5,
+        "unnamed": 5
+      },
+      "batch": {
+        "calls": 1,
+        "indirect": 0,
+        "limitations": 4,
+        "unnamed": 0
+      },
+      "done": {
+        "calls": 12,
+        "indirect": 4,
+        "limitations": 5,
+        "unnamed": 9
+      },
+      "head": {
+        "calls": 6,
+        "indirect": 1,
+        "limitations": 5,
+        "unnamed": 4
+      },
+      "notice": {
+        "calls": 3,
+        "indirect": 1,
+        "limitations": 5,
+        "unnamed": 3
+      },
+      "signal": {
+        "calls": 5,
+        "indirect": 1,
+        "limitations": 4,
+        "unnamed": 5
+      },
+      "single": {
+        "calls": 20,
+        "indirect": 3,
+        "limitations": 5,
+        "unnamed": 9
+      }
+    },
+    "tool": "Craft Anything 0.7.0",
+    "uuid": "98ece2f0ab9439faa02d76ad313a3161"
+  }
+}

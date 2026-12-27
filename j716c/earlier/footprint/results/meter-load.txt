@@ -1,0 +1,6 @@
+asked fps 0 passes 0: sampler [-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0] | firmware [] | its own vertex/fragment/compute % None | reached fps None
+asked fps 60 passes 10: sampler [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8] | firmware [] | its own vertex/fragment/compute % [0.0, 0.0, 0.8] | reached fps 60.0
+asked fps 60 passes 40: sampler [1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3] | firmware [] | its own vertex/fragment/compute % [0.0, 0.0, 1.3] | reached fps 60.0
+asked fps 60 passes 100: sampler [2.3, 2.3, 2.3, 2.3, 2.3, 2.3, 2.3] | firmware [] | its own vertex/fragment/compute % [0.0, 0.0, 2.3] | reached fps 60.0
+asked fps 0 passes 100: sampler [58.5, 58.7, 58.7, 58.7, 58.7, 58.5, 58.5] | firmware [] | its own vertex/fragment/compute % [0.0, 0.0, 58.6] | reached fps 2201.5
+Guard peak 51.409

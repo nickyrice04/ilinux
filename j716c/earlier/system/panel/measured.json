@@ -1,0 +1,151 @@
+{
+ "linux_ac": {
+  "empty_workspace": {
+   "PSTR": 7.769,
+   "PHPC": 1.238,
+   "PDBR": 3.2
+  },
+  "locked_panel_off": {
+   "PSTR": 4.446,
+   "PHPC": 1.144,
+   "PDBR": 0.033
+  },
+  "assistant_visible": {
+   "PSTR": 23.185,
+   "PHPC": 11.033,
+   "PDBR": 3.642
+  }
+ },
+ "lit_minus_dark_without_backlight_W": 0.16,
+ "backlight_mW_per_level": {
+  "here": 13.2,
+  "upstream_same_model": 13.8
+ },
+ "estimate_dim_240_to_120_W": [
+  1.58,
+  1.66
+ ],
+ "small_motion_120Hz": {
+  "rest_W": 8.2,
+  "moving_W": 13.62,
+  "added_W": [
+   5.46,
+   5.52,
+   5.47,
+   5.24
+  ],
+  "start_stop_J": {
+   "frame-passive-1": 2.4,
+   "timer-passive-2": 3.6,
+   "timer-passive-3": 1.8,
+   "frame-passive-4": 0.8
+  },
+  "same_estimate_on_still_J": [
+   3.8,
+   1.0
+  ]
+ },
+ "hide_assistant": {
+  "a2": {
+   "visible_W": 24.7,
+   "hidden_W": 9.09,
+   "pairs_W": [
+    15.94,
+    15.89,
+    15.29,
+    15.1
+   ]
+  },
+  "m1": {
+   "visible_W": 23.21,
+   "hidden_W": 7.82,
+   "pairs_W": [
+    14.83,
+    14.68,
+    15.62,
+    16.23
+   ]
+  }
+ },
+ "reduced_motion": {
+  "normal_W": 19.43,
+  "reduced_W": 11.85,
+  "pairs_W": [
+   8.22,
+   6.98,
+   7.54,
+   7.62
+  ]
+ },
+ "linux_battery_lid_test": {
+  "lit_readings_W": [
+   11.45,
+   8.04,
+   8.0
+  ],
+  "dark_median_W": 1.8,
+  "dark_n": 193
+ },
+ "mac": {
+  "battery_desktop": {
+   "W": 16.6,
+   "backlight_W": 1.68,
+   "gpu_busy": 0.66,
+   "brightness": 0.483
+  },
+  "battery_scrolling": {
+   "W": 15.13,
+   "backlight_W": 1.6,
+   "gpu_busy": 0.64,
+   "brightness": 0.483
+  },
+  "ac_desktop": {
+   "W": 18.27,
+   "backlight_W": 2.59
+  },
+  "ac_light_desktop": {
+   "W": 8.89,
+   "backlight_W_other_capture": 2.24
+  }
+ },
+ "upstream_j716c_battery": {
+  "lit150_W": [
+   5.05,
+   4.21
+  ],
+  "lit0_W": [
+   2.98,
+   2.09
+  ],
+  "pcie_saving_W": [
+   0.84,
+   0.89
+  ],
+  "mW_per_level": 13.8
+ },
+ "repeatability": {
+  "windows": 8,
+  "seconds": 37,
+  "mean_W": 8.63,
+  "sd_W": 0.048
+ },
+ "inputs_sha256_16": {
+  "Projects/eyelinux/adaptive/runs/idle-l78pw4sw/summary.json": "77787e6d85a34db2",
+  "Projects/eyelinux/adaptive/runs/motion-p4mdh2iu/summary.json": "3fa2eb222af6f1a1",
+  "Projects/eyelinux/lid/readings/closed-20261216-151354.jsonl": "943ee7cf6a883c4f",
+  "Projects/eyelinux/summit/sleep/wlan/upstream/prs/pull-6512.json": "957e4a68998f2b7e",
+  "eyelinux/benchmarks/results/macos-2026-12-12-match/idle.json": "21d296d06150d605",
+  "eyelinux/benchmarks/results/macos-2026-12-13-battery/summary.json": "14e05f2008cc522a",
+  "eyelinux/build/match/raw/a2-desktop/events.jsonl": "4c8654744fcabc01",
+  "eyelinux/build/match/raw/a2-desktop/samples.jsonl": "ffb69314f62fd969",
+  "eyelinux/build/match/raw/e1-idle/samples.jsonl": "85befaa84dfa4375",
+  "eyelinux/build/match/raw/e2-cadence-idle/events.jsonl": "b5965b034496be8a",
+  "eyelinux/build/match/raw/e2-cadence-idle/samples.jsonl": "b2119ab1870f2aa7",
+  "eyelinux/build/match/raw/l1-idle/samples.jsonl": "04a18db92d2288f9",
+  "eyelinux/build/match/raw/m1-desktop/events.jsonl": "65fc42ba40d5aff9",
+  "eyelinux/build/match/raw/m1-desktop/samples.jsonl": "21bc8ff796171610",
+  "eyelinux/build/match/raw/n2-idle/samples.jsonl": "1bcf0b222aeba592",
+  "ilinux/benchmarks/results/macos-2026-12-02-smc-power/samples.jsonl": "b8a2259932ff8a47",
+  "ilinux/benchmarks/results/macos-2026-12-02-thermal/smc.jsonl": "404630217de093b8"
+ }
+}

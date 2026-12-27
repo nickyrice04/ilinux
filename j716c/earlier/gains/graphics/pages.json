@@ -1,0 +1,64 @@
+{
+  "cpu": {
+    "chains": 0,
+    "seconds": 8,
+    "labels": [
+      "box",
+      "box-pie",
+      "box-4k",
+      "arm"
+    ]
+  },
+  "cpu-pre": {
+    "chains": 0,
+    "seconds": 2,
+    "labels": [
+      "box",
+      "box-pie",
+      "box-4k",
+      "arm"
+    ],
+    "limit": 1
+  },
+  "gpu": {
+    "chains": 4,
+    "seconds": 8,
+    "labels": [
+      "box",
+      "box-pie",
+      "box-4k",
+      "arm"
+    ]
+  },
+  "gpu-pre": {
+    "chains": 4,
+    "seconds": 2,
+    "labels": [
+      "box",
+      "box-pie",
+      "box-4k",
+      "arm"
+    ],
+    "limit": 1
+  },
+  "cpu-full": {
+    "labels": [
+      "arm",
+      "box-pie",
+      "box-4k",
+      "box"
+    ],
+    "seconds": 8,
+    "chains": 0
+  },
+  "gpu-full": {
+    "labels": [
+      "arm",
+      "box-pie",
+      "box-4k",
+      "box"
+    ],
+    "seconds": 8,
+    "chains": 4
+  }
+}

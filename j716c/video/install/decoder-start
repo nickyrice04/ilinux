@@ -1,0 +1,19 @@
+#!/bin/sh
+# Turns the video decoder on after the desktop's basics are up, once per start.
+# Safety catch: it counts attempts and clears the count after 20 quiet seconds. If two starts in a row ended before that
+# (a hang or a crash), the decoder stays off and the laptop starts as it did before. To try again: decoder-start reset
+dir=/var/lib/eyelinux-video; dev=/sys/bus/platform/devices/2309080000.avd; drv=/sys/bus/platform/drivers/avd
+fw=/usr/lib/firmware/apple/avd-fw-v5-t2.bin; sum=585f0a54c47078cb1c8c5928d7937dbcb99391aab53cec8f712af30c15071d5f
+[ "$1" = reset ] && { rm -f "$dir/tries"; echo "count cleared, the next start tries again"; exit 0; }
+[ "$(uname -r)" = 7.3.0-1-58-ARCH ] || { echo "off: checked only with kernel 58, video plays in software"; exit 0; }
+[ -d "$dev" ] || { echo "off: no decoder on this machine"; exit 0; }
+echo "$sum  $fw" | sha256sum --quiet -c - 2>/dev/null || { echo "off: the firmware file is missing or changed"; exit 0; }
+n=$(cat "$dir/tries" 2>/dev/null); case $n in ''|*[!0-9]*) n=0 ;; esac
+[ "$n" -ge 2 ] && { echo "off: the last $n starts with the decoder did not finish. Video plays in software. See README.md"; exit 0; }
+mkdir -p "$dir"; echo $((n + 1)) >"$dir/tries"; sync -f "$dir/tries"
+trap 'rm -f "$dir/tries"; exit 0' TERM INT          # an ordinary shutdown is not a failure
+[ -d /sys/module/apple_avd ] || modprobe apple_avd || { rm -f "$dir/tries"; echo "off: the driver did not load"; exit 0; }
+[ -L "$dev/driver" ] || echo 2309080000.avd >"$drv/bind" || true
+if [ -L "$dev/driver" ]; then echo "on"; else echo "off: the driver refused, see the kernel log. Video plays in software"; fi
+sleep 20 & wait $!
+rm -f "$dir/tries"

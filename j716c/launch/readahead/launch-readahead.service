@@ -1,0 +1,17 @@
+[Unit]
+Description=Read the usual apps into memory after login
+After=graphical-session.target
+ConditionPathIsDirectory=%h/.config/launch-readahead
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/share/launch-readahead/launch-readahead %h/.config/launch-readahead
+Nice=10
+# The files stay in memory after the job ends; the kernel drops them when anything else needs the room.
+MemoryMax=4G
+MemorySwapMax=0
+TasksMax=16
+TimeoutStartSec=60
+
+[Install]
+WantedBy=graphical-session.target

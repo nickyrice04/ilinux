@@ -1,0 +1,56 @@
+== d1c sources and generated headers (09:55:28)
+archive                            rc   0     348 ms
+agx_pipe.c: orig-d1c copy matches d1c183b2c39
+agx_query.c: orig-d1c copy matches d1c183b2c39
+gen_pack                           rc   0      48 ms
+nir_opcodes_h                      rc   0      97 ms
+nir_builder_opcodes_h              rc   0     132 ms
+nir_intrinsics_h                   rc   0      91 ms
+nir_intrinsics_indices_h           rc   0      92 ms
+builtin_types_h                    rc   0      93 ms
+u_format_gen_h                     rc   0     382 ms
+shader_stats_h                     rc   0     111 ms
+flags: 167 from the build database, plus -Wno-c2x-extensions (libasahi c_args)
+== stage 1: d1c headers, 27.0.0-devel libagx_shaders.h, libagx.h, libpoly.h stand-ins (09:55:29)
+s1-agx_pipe-orig                   rc   1     251 ms
+    At top level:
+    cc1: note: unrecognized command-line option ‘-Wno-c2x-extensions’ may have been intended to silence earlier diagnostics
+    cc1: note: unrecognized command-line option ‘-Wno-c2x-extensions’ may have been intended to silence earlier diagnostics
+s1-agx_pipe-patched                rc   1     248 ms
+    At top level:
+    cc1: note: unrecognized command-line option ‘-Wno-c2x-extensions’ may have been intended to silence earlier diagnostics
+    cc1: note: unrecognized command-line option ‘-Wno-c2x-extensions’ may have been intended to silence earlier diagnostics
+s1-agx_query-orig                  rc   0     365 ms
+s1-agx_query-patched               rc   0     353 ms
+s1 agx_pipe: orig 2 errors 1 warnings, object no | patched 2 errors 1 warnings, object no
+  diagnostics only in patched: 0, only in orig: 0
+  added lines: 13, diagnostics on them: 0
+  first orig diagnostics:
+    /usr/include/features.h:451:4: warning: #warning _FORTIFY_SOURCE requires compiling with optimization (-O) [-Wcpp]
+    src/gallium/drivers/asahi/agx_pipe.c:2961:78: error: macro ‘libagx_fill_uint4’ requires 10 arguments, but only 9 given
+    src/gallium/drivers/asahi/agx_pipe.c:2959:10: error: ‘libagx_fill_uint4’ undeclared (first use in this function)
+s1 agx_query: orig 0 errors 1 warnings, object yes | patched 0 errors 1 warnings, object yes
+  diagnostics only in patched: 0, only in orig: 0
+  added lines: 28, diagnostics on them: 0
+  first orig diagnostics:
+    /usr/include/features.h:451:4: warning: #warning _FORTIFY_SOURCE requires compiling with optimization (-O) [-Wcpp]
+== stage 2: d1c libagx kernels through the 27.0.0-devel mesa_clc, vtn_bindgen2, asahi_clc (09:55:31)
+mesa_clc                           rc   0    2046 ms
+vtn_bindgen2                       rc   0     157 ms
+asahi_clc                          rc   0   15949 ms
+s2-agx_pipe-orig                   rc   0     523 ms
+s2-agx_pipe-patched                rc   0     531 ms
+s2-agx_query-orig                  rc   0     359 ms
+s2-agx_query-patched               rc   0     358 ms
+s2 agx_pipe: orig 0 errors 1 warnings, object yes | patched 0 errors 1 warnings, object yes
+  diagnostics only in patched: 0, only in orig: 0
+  added lines: 13, diagnostics on them: 0
+  first orig diagnostics:
+    /usr/include/features.h:451:4: warning: #warning _FORTIFY_SOURCE requires compiling with optimization (-O) [-Wcpp]
+s2 agx_query: orig 0 errors 1 warnings, object yes | patched 0 errors 1 warnings, object yes
+  diagnostics only in patched: 0, only in orig: 0
+  added lines: 28, diagnostics on them: 0
+  first orig diagnostics:
+    /usr/include/features.h:451:4: warning: #warning _FORTIFY_SOURCE requires compiling with optimization (-O) [-Wcpp]
+== end 09:55:51
+120M	private tmpfs work dir

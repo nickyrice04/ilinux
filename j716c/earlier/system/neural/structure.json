@@ -1,0 +1,127 @@
+{
+ "aned": {
+  "uuid": "e1630af6427634afb756d03585513181",
+  "sha256": "34faff22f92bee002cb6a379c102000c302461688f88e8935a8845a7e078e9c5",
+  "methods": {
+   "lookup": {
+    "calls": 18,
+    "indirect": 0,
+    "unnamed": 0,
+    "limitations": 4,
+    "connections": {
+     "sync": {
+      "count": 1,
+      "recovered_text_agrees": true
+     }
+    }
+   },
+   "key": {
+    "calls": 25,
+    "indirect": 0,
+    "unnamed": 0,
+    "limitations": 4,
+    "connections": {}
+   },
+   "clear": {
+    "calls": 5,
+    "indirect": 0,
+    "unnamed": 0,
+    "limitations": 4,
+    "connections": {}
+   },
+   "ref": {
+    "calls": 1,
+    "indirect": 0,
+    "unnamed": 0,
+    "limitations": 4,
+    "connections": {
+     "sync": {
+      "count": 1,
+      "recovered_text_agrees": true
+     }
+    }
+   },
+   "drop": {
+    "calls": 2,
+    "indirect": 0,
+    "unnamed": 0,
+    "limitations": 4,
+    "connections": {
+     "sync": {
+      "count": 1,
+      "recovered_text_agrees": true
+     }
+    }
+   }
+  }
+ },
+ "driver": {
+  "uuid": "23b6a58323573db98397289b252a6d5a",
+  "sha256": "49287be5ee89bf033c82607e8f37630bdd5335927db2ba2148a11cc3630cec84",
+  "methods": {
+   "selector": {
+    "calls": 13,
+    "indirect": 7,
+    "unnamed": 11,
+    "limitations": 5,
+    "connections": {
+     "select": {
+      "count": 1,
+      "recovered_text_agrees": true,
+      "direct_crosscheck": 1
+     },
+     "stats": {
+      "count": 1,
+      "recovered_text_agrees": true,
+      "direct_crosscheck": 1
+     }
+    }
+   },
+   "create": {
+    "calls": 18,
+    "indirect": 7,
+    "unnamed": 13,
+    "limitations": 5,
+    "connections": {
+     "handle": {
+      "count": 1,
+      "recovered_text_agrees": true,
+      "direct_crosscheck": 1
+     },
+     "mapping": {
+      "count": 1,
+      "recovered_text_agrees": true,
+      "direct_crosscheck": 1
+     }
+    }
+   },
+   "instance": {
+    "calls": 14,
+    "indirect": 7,
+    "unnamed": 11,
+    "limitations": 5,
+    "connections": {
+     "handle": {
+      "count": 1,
+      "recovered_text_agrees": true,
+      "direct_crosscheck": 1
+     }
+    }
+   },
+   "request": {
+    "calls": 2,
+    "indirect": 2,
+    "unnamed": 2,
+    "limitations": 4,
+    "connections": {}
+   },
+   "prepare": {
+    "calls": 7,
+    "indirect": 4,
+    "unnamed": 7,
+    "limitations": 5,
+    "connections": {}
+   }
+  }
+ }
+}

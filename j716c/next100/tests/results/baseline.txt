@@ -1,0 +1,22 @@
+ok   running kernel  7.3.0-1-58-ARCH
+ok   started from: esp-dtb  e885adebf1f90e58 (plan e885adebf1f90e58)
+ok   started from: esp-initramfs  aa245ebb33c3f737 (plan aa245ebb33c3f737)
+ok   started from: esp-kernel  51a9c575cbad6821 (plan 51a9c575cbad6821)
+ok   started from: next-stage  0449c2c5e110719b (plan 0449c2c5e110719b)
+ok   module cleanup masked  unit -> '/dev/null', basic.target.wants link absent
+ok   modules/.old holds nothing  empty
+ok   modules of 7.3.0-1-58-ARCH present  modules.dep found
+ok   modules of 7.3.0-1-51-ARCH present  modules.dep found
+ok   service predictions current  analyzed scripts unchanged
+ok   unit linux-modules-cleanup.service  masked/inactive (expected masked/inactive)
+ok   unit eyelinux-cpu.service  loaded/inactive (expected loaded/inactive)
+ok   unit ilinux-cpu-ceiling.service  loaded/active (expected loaded/active)
+ok   unit ilinux-thermald.service  loaded/active (expected loaded/active)
+ok   unit ilinux-touchid-load.service  loaded/active (expected loaded/active or loaded/failed)
+ok   unit aurora-sep-host-state-repair.service  loaded/active (expected loaded/active or loaded/inactive)
+ok   unit aurora-touchid-boot.service  loaded/inactive (expected loaded/active or loaded/inactive or loaded/failed)
+ok   unit speakerguardd-v2.service  loaded/active (expected loaded/active or loaded/inactive)
+ok   unit speakerguardd-v2-selfcheck.service  loaded/inactive (expected loaded/active or loaded/inactive or loaded/failed)
+ok   unit ilinux-battery.service  loaded/inactive (expected loaded/active or loaded/activating or loaded/inactive)
+ok   unit greetd.service  loaded/active (expected loaded/active)
+plan 4dababa554f0 tool 389e60b7b8b2

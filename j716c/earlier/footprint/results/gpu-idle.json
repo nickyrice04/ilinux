@@ -1,0 +1,43 @@
+{
+  "kernel": "7.3.0-1-58-ARCH",
+  "thread": "aurora_g17_rt_ev",
+  "ac": true,
+  "screen": 120,
+  "keyboard": 0,
+  "median_supply_w": 8.767,
+  "measurement": {
+    "seconds": 110.01,
+    "one_cpu_pct": 39.687,
+    "runqueue_ms": 27.857,
+    "dispatches_per_s": 9711.24,
+    "gpu_busy_ns": 0,
+    "gpu_busy_pct": 0.0,
+    "voluntary_per_s": 9709.66,
+    "interrupts_per_s": {
+      "arch_timer": 10837.23,
+      "2302600000.mailbox-recv": 4.95
+    },
+    "common_drm_clients": 12,
+    "client_set_changed": false,
+    "visible_engine_ms_per_s": {
+      "vertex": 0.0978,
+      "fragment": 0.1498,
+      "compute": 0.0
+    },
+    "all_cpus_busy_ms_per_s": 482.05,
+    "cpufreq": {
+      "policy6": {
+        "max_khz": 4380000,
+        "time_at_max_pct": 2.03
+      },
+      "policy0": {
+        "max_khz": 4380000,
+        "time_at_max_pct": 1.57
+      },
+      "policy12": {
+        "max_khz": 4608000,
+        "time_at_max_pct": 48.35
+      }
+    }
+  }
+}

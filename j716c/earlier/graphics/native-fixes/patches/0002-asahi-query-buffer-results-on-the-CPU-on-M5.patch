@@ -1,0 +1,75 @@
+From: graphics worker (summit/graphics/native-fixes, not posted)
+Subject: [PATCH] asahi: write query buffer results on the CPU on M5
+EXPERIMENTAL: CPU fixture only, not run on the GPU.
+
+glGetQueryObject* with a GL_QUERY_BUFFER bound reaches
+agx_get_query_result_resource(), which records libagx_copy_query_gl for every
+query except availability and timers. On M5 (agx_chip_g17_m5: G17G, G17S,
+G17C, G17D) agx_launch_precomp() admits only the tessellation and geometry
+kernels (agx_m5_precomp_admitted), so the copy rejects the compute batch and
+agx_batch drops it at submit. The application gets no GL error and an
+unwritten buffer: glmatrix `queries_sync` on G17C reads 0 instead of 800
+samples.
+
+Route M5 to agx_get_query_result_resource_cpu(), the path availability and
+timer queries already take on every chip: it waits (sync_query_writers) only
+for PIPE_QUERY_WAIT, leaves the buffer untouched while a no-wait result is
+unavailable, and writes through tc_buffer_write(), whose buffer map stays on
+the CPU on M5 (agx_stage_buffer_write).
+
+Two guards from 6ef90e98042, conservative on every chip:
+- an unaligned destination takes the CPU path too, because the kernel stores
+  4 or 8 bytes through a pointer of that type (query.cl);
+- a request outside the destination, a non-buffer resource or an unknown
+  result type writes nothing (GL validates the range already, but neither
+  path checks it).
+Aligned, in-range requests on other chips are unchanged.
+
+Base: aurora-silicon/mesa d1c183b2c39 (installed mesa-aurora 26.3.0_devel).
+6ef90e98042 and origin/aurora-wip still record the kernel on M5 for a waiting
+query (src/gallium/drivers/aurora/agx_query.c); only the M5 hunk is new there.
+---
+--- a/src/gallium/drivers/asahi/agx_query.c	2026-12-21 09:41:54.385328342 -0500
++++ b/src/gallium/drivers/asahi/agx_query.c	2026-12-21 09:41:54.388473042 -0500
+@@ -667,6 +667,23 @@
+        query->type == PIPE_QUERY_TIME_ELAPSED)
+       return false;
+ 
++   /* M5 (G17G, G17S, G17C, G17D) does not admit libagx_copy_query_gl:
++    * agx_launch_precomp() rejects the compute batch (agx_m5_precomp_admitted()
++    * has no case for it) and agx_batch_submit() drops it, so the destination
++    * would never be written. Take the CPU path, which already serves
++    * availability and timer queries: it waits only for PIPE_QUERY_WAIT and
++    * leaves the buffer untouched while the result is unavailable.
++    */
++   if (agx_chip_g17_m5(agx_device(ctx->base.screen)->chip))
++      return false;
++
++   /* libagx_copy_query_gl stores 4 or 8 bytes through a pointer of that type
++    * (query.cl), so an unaligned destination also takes the CPU path, as in
++    * 6ef90e98042.
++    */
++   if (offset & (result_type_size(result_type) - 1))
++      return false;
++
+    flush_query_writers(ctx, query, util_str_query_type(query->type, true));
+ 
+    struct agx_resource *rsrc = agx_resource(prsrc);
+@@ -694,6 +711,17 @@
+                               enum pipe_query_value_type result_type, int index,
+                               struct pipe_resource *resource, unsigned offset)
+ {
++   /* Never write outside the destination (as 6ef90e98042 checks): GL
++    * validates the range, but both paths below write without checking it.
++    */
++   if (!q || !resource || resource->target != PIPE_BUFFER ||
++       result_type > PIPE_QUERY_TYPE_U64)
++      return;
++
++   const unsigned size = result_type_size(result_type);
++   if (offset > resource->width0 || size > resource->width0 - offset)
++      return;
++
+    struct agx_query *query = (struct agx_query *)q;
+    struct agx_context *ctx = agx_context(pipe);
+ 

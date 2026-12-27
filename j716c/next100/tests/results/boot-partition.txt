@@ -1,0 +1,7 @@
+2026-12-26 01:41:31, read only, kernel 58
+ok   aurora/stage2.bin is the file the plan expects 0449c2c5e110719b
+ok   aurora/v10/Image.gz is the file the plan expects 51a9c575cbad6821
+ok   aurora/v10/initramfs.cpio.gz is the file the plan expects aa245ebb33c3f737
+ok   aurora/v10/t6050-j716c-j716s.dtb is the file the plan expects e885adebf1f90e58
+ok   marker: spent aurora/stage2-eye79.bin 
+     free: 1708 MB, needed about 27 MB

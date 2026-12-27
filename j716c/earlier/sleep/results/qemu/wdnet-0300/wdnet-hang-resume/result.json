@@ -1,0 +1,86 @@
+{
+ "pass": true,
+ "secs": 10,
+ "hang": "resume",
+ "mode": "sleep",
+ "ready_at_load": 1,
+ "reset": true,
+ "reset_after_s": 10.8,
+ "bark_ms": 9986,
+ "recorder": {
+  "valid": true,
+  "classification": "record",
+  "size": 2097152,
+  "bad": 0,
+  "nr": 16382,
+  "phys": 2139996160,
+  "boot_real_s": 1797840039,
+  "state": "warned",
+  "transitions": 1,
+  "warnings": 1,
+  "release": "7.3.0",
+  "note": "pmhang.1",
+  "entries": 263,
+  "last_seq": 263,
+  "open": [
+   {
+    "dev": "pmhang.1",
+    "drv": "pmhang",
+    "phase": "dpm_resume",
+    "info": "bus ",
+    "verb": "resume",
+    "seq": 262,
+    "pid": 1,
+    "age_ms": 2087,
+    "warned": true
+   }
+  ],
+  "callbacks_done": 248,
+  "last_phase": "dpm_resume start",
+  "notes": [
+   "note load load 7.3.0 (0)",
+   "note arm suspend_prepare (1)",
+   "note warn bus  pmhang pmhang.1 (2)"
+  ],
+  "tail": [
+   "    244     5.539799 cpu1 pid 1: platform a003400.virtio_mmio dpm_resume bus resume done 8 us",
+   "    245     5.539877 cpu1 pid 1: platform a003600.virtio_mmio dpm_resume bus resume done 8 us",
+   "    246     5.539954 cpu1 pid 1: platform a003800.virtio_mmio dpm_resume bus resume done 8 us",
+   "    247     5.540088 cpu1 pid 1: platform a003a00.virtio_mmio dpm_resume bus resume done 10 us",
+   "    248     5.540170 cpu1 pid 1: platform a003c00.virtio_mmio dpm_resume bus resume done 9 us",
+   "    249     5.540250 cpu1 pid 1: platform a003e00.virtio_mmio dpm_resume bus resume done 8 us",
+   "    250     5.540359 cpu1 pid 1: platform gpio-keys dpm_resume bus resume done 9 us",
+   "    251     5.540472 cpu1 pid 1: platform 4010000000.pcie dpm_resume bus resume done 9 us",
+   "    252     5.540608 cpu1 pid 1: uart-pl011 9000000.pl011 dpm_resume driver resume done 1679 us",
+   "    253     5.542444 cpu1 pid 1: port 9000000.pl011:0.0 dpm_resume driver resume done 66 us",
+   "    254     5.542601 cpu1 pid 1: platform pmu dpm_resume bus resume done 10 us",
+   "    255     5.542684 cpu1 pid 1: platform 0.flash dpm_resume bus resume done 10 us",
+   "    256     5.542766 cpu1 pid 1: platform timer dpm_resume bus resume done 8 us",
+   "    257     5.543217 cpu1 pid 1: rtc rtc0 dpm_resume class resume done 83 us",
+   "    258     5.543395 cpu1 pid 1: alarmtimer alarmtimer.0.auto dpm_resume bus resume done 131 us",
+   "    259     5.543636 cpu1 pid 1: ramoops ramoops dpm_resume bus resume done 31 us",
+   "    260     5.543744 cpu1 pid 1: platform wdnetsim dpm_resume bus resume done 9 us",
+   "    261     5.543826 cpu1 pid 1: pmhang pmhang.0 dpm_resume bus resume done 53 us",
+   "    262     5.543951 cpu1 pid 1: pmhang pmhang.1 dpm_resume bus resume start",
+   "    263     7.631170 cpu1 pid 45: note warn bus  pmhang pmhang.1 (2)"
+  ],
+  "slowest": [
+   "uart-pl011 9000000.pl011 dpm_suspend driver suspend done 4488 us",
+   "uart-pl011 9000000.pl011 dpm_resume driver resume done 1679 us",
+   " faux dpm_prepare suspend done 394 us",
+   "port 9000000.pl011:0.0 dpm_suspend driver suspend done 155 us",
+   "alarmtimer alarmtimer.0.auto dpm_resume bus resume done 131 us",
+   "rtc rtc0 dpm_suspend class suspend done 130 us",
+   "platform a001400.virtio_mmio dpm_prepare suspend done 99 us",
+   "rtc rtc0 dpm_resume class resume done 83 us",
+   "pmhang pmhang.0 dpm_prepare suspend done 79 us",
+   "pmhang pmhang.2 dpm_suspend bus suspend done 78 us"
+  ]
+ },
+ "pstore": {
+  "console-ramoops-0": 9609
+ },
+ "trace_lines": 753,
+ "last_boot_info": "ffffc00080000000\t[kernel]\nffffc00078820000\treed_solomon\nffffc00078838000\tramoops\nffffc00078860000\teyepmwd\nffffc00078894000\tpmhang",
+ "seconds": 16.2
+}

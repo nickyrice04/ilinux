@@ -1,0 +1,347 @@
+{
+ "note": "Synthetic cases in oracle.py. Counts of simulated cases, not probabilities or performance.",
+ "inputs": {
+  "parity/src/share.py": "30bb42859ad2b31fa2e957172d976d7c867fcbbc2d86a3513b9aa1457fea5235",
+  "parity/src/frame-file.py": "8810625115058139957c4a6ad9abfae0dc18a68499e24c14845000761dfbd9b3",
+  "summit/resilience/apps/media-guards.patch": "57967162f73c5a0ce7dca28e345f5b19de99d8fbe6e831f7d4cb3c5e894b7d5d",
+  "summit/system/media/export-filter-on-guards.patch": "28b613527d76bf9ad6321a5f73109e3a8192b4e16d39c15a3f1ea551f9a9c951"
+ },
+ "disks": [
+  "btrfs",
+  "exfat",
+  "fat",
+  "hfs",
+  "write-only"
+ ],
+ "versions": {
+  "current, export": {
+   "cases": 1345,
+   "broken": {
+    "left a codec running": 120,
+    "left a hidden folder without saying so": 559,
+    "named the movie before its content was stored": 100,
+    "said saved, but a power cut would lose the movie": 6,
+    "stopped without saying that the movie is there": 44
+   },
+   "undisturbed": {
+    "btrfs": "broken promise",
+    "exfat": "refused",
+    "fat": "refused",
+    "hfs": "refused",
+    "write-only": "broken promise"
+   },
+   "flushes": {
+    "btrfs": [],
+    "exfat": [],
+    "fat": [],
+    "hfs": [],
+    "write-only": []
+   }
+  },
+  "current, filter": {
+   "cases": 3355,
+   "broken": {
+    "left a codec running": 360,
+    "left a hidden folder without saying so": 925,
+    "named the movie before its content was stored": 100,
+    "said saved, but a power cut would lose the movie": 6,
+    "stopped without saying that the movie is there": 84
+   },
+   "undisturbed": {
+    "btrfs": "broken promise",
+    "exfat": "refused",
+    "fat": "refused",
+    "hfs": "refused",
+    "write-only": "broken promise"
+   },
+   "flushes": {
+    "btrfs": [],
+    "exfat": [],
+    "fat": [],
+    "hfs": [],
+    "write-only": []
+   }
+  },
+  "reviewed, export": {
+   "cases": 2015,
+   "broken": {
+    "left a hidden folder without saying so": 228,
+    "said saved, but a power cut would lose the movie": 31,
+    "stopped without saying that the movie is there": 381
+   },
+   "undisturbed": {
+    "btrfs": "saved",
+    "exfat": "saved",
+    "fat": "broken promise",
+    "hfs": "broken promise",
+    "write-only": "broken promise"
+   },
+   "flushes": {
+    "btrfs": [
+     "flush file",
+     "flush folder"
+    ],
+    "exfat": [
+     "flush file",
+     "flush folder"
+    ],
+    "fat": [
+     "flush file",
+     "flush folder"
+    ],
+    "hfs": [
+     "flush file",
+     "flush folder"
+    ],
+    "write-only": [
+     "flush file"
+    ]
+   }
+  },
+  "reviewed, filter": {
+   "cases": 4025,
+   "broken": {
+    "left a codec running": 160,
+    "left a hidden folder without saying so": 298,
+    "said saved, but a power cut would lose the movie": 31,
+    "stopped without saying that the movie is there": 381
+   },
+   "undisturbed": {
+    "btrfs": "saved",
+    "exfat": "saved",
+    "fat": "broken promise",
+    "hfs": "broken promise",
+    "write-only": "broken promise"
+   },
+   "flushes": {
+    "btrfs": [
+     "flush file",
+     "flush folder"
+    ],
+    "exfat": [
+     "flush file",
+     "flush folder"
+    ],
+    "fat": [
+     "flush file",
+     "flush folder"
+    ],
+    "hfs": [
+     "flush file",
+     "flush folder"
+    ],
+    "write-only": [
+     "flush file"
+    ]
+   }
+  },
+  "combined, export": {
+   "cases": 2415,
+   "broken": {
+    "left a hidden folder without saying so": 35
+   },
+   "undisturbed": {
+    "btrfs": "saved",
+    "exfat": "saved",
+    "fat": "saved",
+    "hfs": "saved",
+    "write-only": "saved"
+   },
+   "flushes": {
+    "btrfs": [
+     "flush file",
+     "flush folder"
+    ],
+    "exfat": [
+     "flush file",
+     "flush file",
+     "flush folder",
+     "flush folder"
+    ],
+    "fat": [
+     "flush file",
+     "flush file",
+     "flush folder",
+     "flush folder"
+    ],
+    "hfs": [
+     "flush file",
+     "flush file",
+     "flush folder",
+     "syncfs",
+     "flush file"
+    ],
+    "write-only": [
+     "flush file",
+     "syncfs",
+     "flush file"
+    ]
+   }
+  },
+  "combined, filter": {
+   "cases": 4695,
+   "broken": {
+    "left a hidden folder without saying so": 35
+   },
+   "undisturbed": {
+    "btrfs": "saved",
+    "exfat": "saved",
+    "fat": "saved",
+    "hfs": "saved",
+    "write-only": "saved"
+   },
+   "flushes": {
+    "btrfs": [
+     "flush file",
+     "flush folder"
+    ],
+    "exfat": [
+     "flush file",
+     "flush file",
+     "flush folder",
+     "flush folder"
+    ],
+    "fat": [
+     "flush file",
+     "flush file",
+     "flush folder",
+     "flush folder"
+    ],
+    "hfs": [
+     "flush file",
+     "flush file",
+     "flush folder",
+     "syncfs",
+     "flush file"
+    ],
+    "write-only": [
+     "flush file",
+     "syncfs",
+     "flush file"
+    ]
+   }
+  },
+  "report only, export": {
+   "cases": 2331,
+   "broken": {
+    "left a hidden folder without saying so": 35
+   },
+   "undisturbed": {
+    "btrfs": "saved",
+    "exfat": "saved",
+    "fat": "saved",
+    "hfs": "refused",
+    "write-only": "refused"
+   },
+   "flushes": {
+    "btrfs": [
+     "flush file",
+     "flush folder"
+    ],
+    "exfat": [
+     "flush file",
+     "flush file",
+     "flush folder",
+     "flush folder"
+    ],
+    "fat": [
+     "flush file",
+     "flush file",
+     "flush folder",
+     "flush folder"
+    ],
+    "hfs": [
+     "flush file",
+     "flush file",
+     "flush folder"
+    ],
+    "write-only": [
+     "flush file"
+    ]
+   }
+  },
+  "whole disk, one call, export": {
+   "cases": 2104,
+   "broken": {
+    "left a hidden folder without saying so": 35,
+    "said saved, but a power cut would lose the movie": 212
+   },
+   "undisturbed": {
+    "btrfs": "saved",
+    "exfat": "broken promise",
+    "fat": "broken promise",
+    "hfs": "saved",
+    "write-only": "saved"
+   },
+   "flushes": {
+    "btrfs": [
+     "flush file",
+     "syncfs"
+    ],
+    "exfat": [
+     "flush file",
+     "flush file",
+     "syncfs"
+    ],
+    "fat": [
+     "flush file",
+     "flush file",
+     "syncfs"
+    ],
+    "hfs": [
+     "flush file",
+     "flush file",
+     "syncfs"
+    ],
+    "write-only": [
+     "flush file",
+     "syncfs"
+    ]
+   }
+  },
+  "one flush, after naming, export": {
+   "cases": 2415,
+   "broken": {
+    "left a hidden folder without saying so": 35,
+    "named the movie before its content was stored": 1034
+   },
+   "undisturbed": {
+    "btrfs": "broken promise",
+    "exfat": "broken promise",
+    "fat": "broken promise",
+    "hfs": "broken promise",
+    "write-only": "broken promise"
+   },
+   "flushes": {
+    "btrfs": [
+     "flush file",
+     "flush folder"
+    ],
+    "exfat": [
+     "flush file",
+     "flush file",
+     "flush folder",
+     "flush folder"
+    ],
+    "fat": [
+     "flush file",
+     "flush file",
+     "flush folder",
+     "flush folder"
+    ],
+    "hfs": [
+     "flush file",
+     "flush file",
+     "flush folder",
+     "syncfs",
+     "flush file"
+    ],
+    "write-only": [
+     "flush file",
+     "syncfs",
+     "flush file"
+    ]
+   }
+  }
+ }
+}

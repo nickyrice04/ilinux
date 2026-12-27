@@ -1,0 +1,277 @@
+{
+  "checks/build-input/results.json": {
+    "result": "3b2dfc2a82da67cf5be55d7ad9bc965c307a3c50d08d809999e41e5ba5c0b2de",
+    "source": "b1fed2b3d3a1258bee6ac86eaba72877ab3bd8328c933f3bc6754d0960403a01",
+    "verifier": "checks/build-input/score.py"
+  },
+  "checks/build-input/tails.json": {
+    "result": "980ff98fe44647b0e337a2f23ab2b3f116ce87e1d2fd5705087b5cecadd09888",
+    "source": "af7872c5be76c0df6a26cbb43a4853fcafc7ea7d9f70a48d08acd2fb9598d8b7",
+    "verifier": "checks/build-input/tails.py"
+  },
+  "checks/cachebuild/hints/peaks/results.json": {
+    "result": "48a69a79c7c93658c75debe13bc34baca4f8312ea5576e7efa04cb305962dba3",
+    "source": "4af3fd31dfb2129ed3af7c5b04c3cf45917d8e1d52621caff4fc15b08098bc65",
+    "verifier": "checks/cachebuild/hints/peaks/score.py"
+  },
+  "checks/cachebuild/hints/results.json": {
+    "result": "848fda24ca678ea3d4af2fad38ee2300300b12d96736fb66af93a471bb535b48",
+    "source": "6ee7d3a8341fef6dc56602fa7688f07c75331aedaf11b953508c945243274aba",
+    "verifier": "checks/cachebuild/hints/recheck.py"
+  },
+  "checks/cachebuild/results.json": {
+    "result": "799729001cf5889ffc7652f09135ee1b79d29b416638aea026c1b27fca59cf83",
+    "source": "69206e3c5908e478a0b2a4ec2ad807e2cec6fbdf69b20d7c73813652519c4aa9",
+    "verifier": "checks/cachebuild/check.py"
+  },
+  "checks/colours/endtoend/results.json": {
+    "result": "b96268726afa098cfb31f2b615caa1cf89fd3bdbf49fdda13b660c45c247c4c0",
+    "source": "27235a869d539d82af5703b1dcff84b36d638014258da34ffcea76dab83916b6",
+    "verifier": "checks/colours/endtoend/verify.py"
+  },
+  "checks/colours/functions/results.json": {
+    "result": "a0d9da7602f856fd8b725020c99ef6d93f09e70f173c422db466c89d283ec5b0",
+    "source": "cceb872ee846e9e60cbe48a33a889426e5ef0d98a7493116d41975437653caf0",
+    "verifier": "checks/colours/functions/verify.py"
+  },
+  "checks/colours/results.json": {
+    "result": "12b857c6ac43b511c135d60e665c86f0c05daacc5a91adbf15cb60ff416cafcb",
+    "source": "9b86c394a363193f48c48cde5224f2875bd9398594e3263a02f3e56c39449437",
+    "verifier": "checks/colours/check.py"
+  },
+  "checks/colours/second/results.json": {
+    "result": "17836315a316c1380a09886ab821d955dc4c54e1b4f12650db90c08b63c1973e",
+    "source": "e5273b5ca2b53d932fe973bfd3d72042cdaad303ce8031d1cce6c93b28f53b20",
+    "verifier": "checks/colours/second/verify.py"
+  },
+  "checks/consent/results.json": {
+    "result": "223387d630289626ac280a5a17393d41236e8bad33e12ee83f0287cfc0405527",
+    "source": "a67eb04722989d270e72f1c47b162a6c62f0898c081f3e9cf484db86f4b356c2",
+    "verifier": "checks/consent/audit.py"
+  },
+  "checks/desktop/bar/carry/results.json": {
+    "result": "1b87812598821f7b7851251ea3685a8fb354aebec424ef2a495d250d0f29f14d",
+    "source": "a10a9236749a391022638ed43455fb442510e6bb87a279fcccd0918a79d95953",
+    "verifier": "checks/desktop/bar/carry/verify.py"
+  },
+  "checks/desktop/bar/results.json": {
+    "result": "ddc947b0a5121cec3dcd355e59ba948eae0b0f02693f2168ebc8dbdfb2f7d8d1",
+    "source": "fd17afd0ff34de7a54cf710e6b91a39b3487df079c2a23c311afd4c6da9f8026",
+    "verifier": "checks/desktop/bar/check.py"
+  },
+  "checks/desktop/results.json": {
+    "result": "a88b9ae9d90a291d93bc4f2b1bdf59f8892a71160c261bafc909ab05571fdc84",
+    "source": "462b27edc1542fe78f7ddd022fbd8562a9d7210c66f4b7b4d8f2d70c36cf58a8",
+    "verifier": "checks/desktop/audit.py"
+  },
+  "checks/desktop/revision/results.json": {
+    "result": "ee066b8c3cc6728965565c88149efc5dcde3b7bdf00593fde3dc4b85f373623e",
+    "source": "697b653aeacb69a3bf6a41271e5282cdfeda49277121139ff21f8338eb4848a6",
+    "verifier": "checks/desktop/revision/check.py"
+  },
+  "checks/docked/results.json": {
+    "result": "0f28092edf0b32608ee013534f8a52bd3f182d2bda83e738b7e67b3f356ce551",
+    "source": "e7dce3d891c8d4cb4708d41d1569d73fe61ea0847a4b8554679d3a697b4c11ce",
+    "verifier": "checks/docked/check.py"
+  },
+  "checks/glcompile/results.json": {
+    "result": "437bdc491f92685c7c82bd1c746c1c31fe2e71a64e9d9b37a2a6bec2438949a5",
+    "source": "29cd67138643e38d766ff953dea7b54e855102524259f8acdac7dc4ccd5a61cd",
+    "verifier": "checks/glcompile/check.py"
+  },
+  "checks/graph-results.json": {
+    "result": "9e81dfae708785820bbce1be7dcf47f8f68599d3eb9e7fbcdf8603e4b1362a2d",
+    "source": "1820c48c958aafd92cc04d1197e92107c5539d0821437228847c2fc7df81e201",
+    "verifier": "checks/verify_audio.py"
+  },
+  "checks/headset/results.json": {
+    "result": "4bbdff347e470e01294eff65b5a90cbb3d76a92a1a9cd2725e60bc542b008580",
+    "source": "638806a660f7164f85d5ade570d9080aa772d4c2b073fecb8586bb100656997b",
+    "verifier": "checks/headset/check.py"
+  },
+  "checks/health/preview/results.json": {
+    "result": "f921f4e2e07b1eaa06f45b248a084ea896e81ba2c8e68fa1e24f599e6dc7438f",
+    "source": "85122e03d87afbeab2a8898555d16047e60d9e3741ac5cbc8569c5dfa8b92d80",
+    "verifier": "checks/health/preview/compare.py"
+  },
+  "checks/health/preview/verified.json": {
+    "result": "2a841fbe24d02f0d62c82201916e0916bae2433808a186c00ba78942c0a83d38",
+    "source": "e87daf312f2937af1497370d601f21070a354e0abb32024b99aa36c29c2fdb5a",
+    "verifier": "checks/health/preview/check.py"
+  },
+  "checks/health/results.json": {
+    "result": "5319eba50ed92538e16f58b10e083417d1c50bc78e7701309d80b88c2fefe8e6",
+    "source": "fa0a70404ca7f16c1b4066fed750a519986b7c8c33318e157bf337d54c888a83",
+    "verifier": "checks/health/check.py"
+  },
+  "checks/history/cpu/results.json": {
+    "result": "18ef7a656f29f4c0c7d220a4456f74f045e7a5f9e68ee2aa4da37f6d3362e8f1",
+    "source": "424b267c5f6bee732356add23be4c2e0a7f7c1b4d98b43ece7c964f04af41529",
+    "verifier": "checks/history/cpu/check.py"
+  },
+  "checks/history/modules.json": {
+    "result": "1bae5e0b4c603c0469ef750c063afdfbafa141e881c6c3b27f9fde23c566672f",
+    "source": "23d27ea7bd755a5cf775c8fc5cdf96d9ea6812a94c5896201713a2849af29457",
+    "verifier": "checks/history/staging.py"
+  },
+  "checks/history/native/results.json": {
+    "result": "2870b5bf715f27cd51e260492a2f157d65d832d94578138a902e737f6628c7ae",
+    "source": "210c46a36ba8fce45728a369e21fa0f25d3826b81af940b2773baa1307ade0f3",
+    "verifier": "checks/history/native/check.py"
+  },
+  "checks/history/traffic.json": {
+    "result": "0626a1712965a92218f15e99bd667dc63ed6b342bdfb63474279a436ed6ce195",
+    "source": "933d71431eba7dd7756f17d6fc151d6410f1a0b8dc4105eb632198c2e75a1d50",
+    "verifier": "checks/history/traffic.py"
+  },
+  "checks/keymap/edges/results.json": {
+    "result": "41f35da7fb22d9503677fcc44a4182201121b4e72b9d2f79c1d6f0d4b3e6f59e",
+    "source": "a9fbcc35b40e33503b30544f7ed17632722b8deedcaa51c041b4f20e3ac5655b",
+    "verifier": "checks/keymap/edges/check.py"
+  },
+  "checks/keymap/results.json": {
+    "result": "7795d40db2e0bb5ac238b7c227eebd922fa9e9f3a77d5831649aa7eff5180142",
+    "source": "241ad9159fcef67f0a255f6eac5f4c884b943c3b0f8155d03626f0c44bf9b03c",
+    "verifier": "checks/keymap/check.py"
+  },
+  "checks/keymap/seals/results.json": {
+    "result": "dab3af63ebf896b05c8db8e09cf65c24086f6ffc98c266ed6e7376d3eafb299b",
+    "source": "1b5ab6224cc785066634f48331d4bd9dd440a0907de5fb6f1df58cdb6dbee8cb",
+    "verifier": "checks/keymap/seals/check.py"
+  },
+  "checks/movies/final/bridge/results.json": {
+    "result": "08fb21e82af7ce9d4c8137178d1ba75e6f36dd4ee1df41e6ce1e61a74ef49022",
+    "source": "509f819222d867742cbbd74674a6802f0e5585f19aa73c639b4a5500a6d518bf",
+    "verifier": "checks/movies/final/bridge/replay.py"
+  },
+  "checks/movies/final/results.json": {
+    "result": "79922880053a0c1f2cbdd9780541c8ac2d62786c873d3f0ee1ecfbf0c3ecee0e",
+    "source": "5c1dbbb0f8f224cb98007460b807b66b693c846f7f12a19ae63c0e53db3ce104",
+    "verifier": "checks/movies/final/verify.py"
+  },
+  "checks/movies/results.json": {
+    "result": "f26bd121ae1b0411c97c9fb758c02b24274cefba3c4db437b19b12bd7a953341",
+    "source": "d30ec85b351b0c7bcbc6fdec25467987f134775c50c8233e4ccf740bb3e61fe7",
+    "verifier": "checks/movies/check.py"
+  },
+  "checks/open/final/results.json": {
+    "result": "5d41704f4f049b106d8eab04b9d9c0e24b5a5176430feef9027dcbe1cc3b363c",
+    "source": "e0818d4d850c8ddadc8c775f1353f6f18de4d2d46308ddbf29cd8c06d4cbb337",
+    "verifier": "checks/open/final/check.py"
+  },
+  "checks/open/package/results.json": {
+    "result": "1efbbd6872e00862680a6b9fafc160ec6a69941b6e749ddec47e0bdb4da3cde2",
+    "source": "a21422cd4c8356e3b3bc22993bfd76f928ddf687ab5e05ae662ee076d341fcfb",
+    "verifier": "checks/open/package/check_stage.py"
+  },
+  "checks/open/results.json": {
+    "result": "ee69b1542235a1a88bd6cfebb79ffa525148388a11996f66d4c4995bf08c1d38",
+    "source": "b0738360f9b30116755454aa01e972eae057264900f0e8ecee1c5caf8c7573c8",
+    "verifier": "checks/open/check.py"
+  },
+  "checks/panel/results.json": {
+    "result": "4f51e59e22a19b35565dffad73373403edbfd0e034b3877c73dd2336ed1b42de",
+    "source": "dcc34144b620016187159aacd376932061b18bfc228438bc8e52b5f5f68e9ed6",
+    "verifier": "checks/panel/check.py"
+  },
+  "checks/parking/results.json": {
+    "result": "1a69c8c776092872b857575dd9534496cad03bfe0fa69bfdb0309a383f47ab7c",
+    "source": "9005a43436bc06ae33c7a26b0a1a86e3805fd44f69e28f57897ee6868e959310",
+    "verifier": "checks/parking/check.py"
+  },
+  "checks/pinlab/results.json": {
+    "result": "3c5de0667d5f0df2c6d157448084c39051fc83c92c842ad193454ef2bcebbfb2",
+    "source": "163da93ecfd386b5559f5eb4c7dc3d8167b330619ae733333d7e950049486383",
+    "verifier": "checks/pinlab/replay.py"
+  },
+  "checks/qt_results.json": {
+    "result": "51e95b16871b54fea111b58a377ec2de486255a2767097b58ea3f02505cdae2b",
+    "source": "1dd16146602e47b2b785217aad4c3f55e3c41a17f7e5646a125e92778353a219",
+    "verifier": "checks/verify_qt.py"
+  },
+  "checks/release/results.json": {
+    "result": "1254d299e6b8f534b754e0e425085a2695d92b8a58f1f30f88eaa2b7ea5084bc",
+    "source": "686b83bb46567052b68cba382e61eb515abb376ec0b1eaaed9dc727625e7a1cf",
+    "verifier": "checks/release/check.py"
+  },
+  "checks/selector/native/results.json": {
+    "result": "9138c194b74ffe788a4e89bf7c2621ca74c813384d4fc56d0f804daea6a3115e",
+    "source": "e03c04ddaf57ea3ebeedb9452ac2aff12b7eaf4954d4e39bcc55960b9a786459",
+    "verifier": "checks/selector/native/check.py"
+  },
+  "checks/selector/results.json": {
+    "result": "9e763a6d2f3ca3668dcdb0674f2196a7f51a4b91875acbfb06105aa2063c6d4e",
+    "source": "edc6f4ec7acc11055bd12e0028c14296b03266ad73fb917bc2a1c4fbc7fcf84f",
+    "verifier": "checks/selector/check.py"
+  },
+  "checks/selector/second/results.json": {
+    "result": "58cb44a59b2f5d2f3cff3e62605443fed36cbb57165da39abe67186647551daa",
+    "source": "527e4cdffc5980a1b6cc68459c914b6a4826a7138ec5a8a44433949e415f4c50",
+    "verifier": "checks/selector/second/check.py"
+  },
+  "checks/settled/results.json": {
+    "result": "19f5a659fb3a7523f9148930054b163d6ee9f9a24da43388c018500a17ce58cc",
+    "source": "fb14ee934202c7d1c4077630edd7e90e223dcf3a78be594e9a43b10bc254e79c",
+    "verifier": "checks/settled/check.py"
+  },
+  "checks/shader/results.json": {
+    "result": "a0e081b283f232bf72c8cc21de9374c1241d52036fe330f6b9cca79bcacd4f63",
+    "source": "b3fe04e76d8bda98ecbfb84cc99e6a960e579e052b3f288fbfc5888d3cf495ac",
+    "verifier": "checks/shader/check.py"
+  },
+  "checks/startup/mixed/results.json": {
+    "result": "308ed830f518f1715c344d0cd739fa29134fbb3d42fa154021145ba36f1ff917",
+    "source": "66ee0aa7e30bd1a08f86a39a876f05cdc08659a80d6656ba6cb9629d12462cae",
+    "verifier": "checks/startup/mixed/check.py"
+  },
+  "checks/startup/recovery/results.json": {
+    "result": "dbefb016e68d418112d045182929102724fe2ae06a8443177b94fb259292d017",
+    "source": "be80d6ebc71c446bc26f06f3fa762e92b4e2269fdebf7a66ed201018aa065b04",
+    "verifier": "checks/startup/recovery/check.py"
+  },
+  "checks/startup/results.json": {
+    "result": "fac49974b72ca857ca1bfe9c27fe6ab42cc86afd1003e286dcff168fb15e1c0f",
+    "source": "03c99a9946476fce390a5c17fc3b19f2e3eac0c0a01032208da617d36091c60b",
+    "verifier": "checks/startup/check.py"
+  },
+  "energyreview/trial/precision/measured.json": {
+    "result": "20d1c24c6780569ab79b83e9395fa7ee6f3b318fa7abef71dcb319c7fd8155d3",
+    "source": "19698c071c230ed4969253c9c3a0c10813fc236cf2fd391cf61240f7a729ff59",
+    "verifier": "energyreview/trial/precision/replay.py"
+  },
+  "energyreview/trial/results.json": {
+    "result": "765ba1f2dce338ff1131f38b16221a2fcc96bc37a00f9185794b86203311d497",
+    "source": "c7877891a1841c79f7562df24dff9c283ae00e0907ed7841c67a129656dd2285",
+    "verifier": "energyreview/trial/audit.py"
+  },
+  "neural/runtime/checks.json": {
+    "result": "cc407dd87fc6ba209cf4efa0832a081860ae55f6232697e8e65f7b18d0c80d6f",
+    "source": "688303908c75aa15fee9c98c54389ae203c6bafaf7e4fe52828d185c1aab80db",
+    "verifier": "neural/runtime/scan_report.py"
+  },
+  "neural/runtime/results.json": {
+    "result": "e69eabec9d135756fa0d4cf3b2fd705833e682e79875411c3a1e33fa51535053",
+    "source": "06c68ab529e5ea0ba10d0b00d5b5198e1176a3464a106a0d93db00f3c3d8232b",
+    "verifier": "neural/runtime/report.py"
+  },
+  "neural/tiles/repair/results.json": {
+    "result": "7275c436e9d432d1e3eb313a144106e2c8cc557792e91a89be363601a71c137f",
+    "source": "a9d1a142139d7248edb6e4f8cd393d6d627a159a3fbf35b5e9ce2c3a5963f969",
+    "verifier": "neural/tiles/repair/check.py"
+  },
+  "neural/tiles/results.json": {
+    "result": "17dcf8ce01a9d14a397a7e69b5869262f1a6bc0e8b654af8994ace69fa72bd7d",
+    "source": "faf09f65df8a3929b90debb21bc5e432e9aa89c211cedf68ef91e51d7a2c638a",
+    "verifier": "neural/tiles/audit.py"
+  },
+  "tools/transition/result.json": {
+    "result": "a433ed19b946587286116ba9aa7c77a22e317287cb3f947ed557c9d590b426f6",
+    "source": "5730f9693c13776d8c4ece9d87c26ef27b33e0b5f131e438e030ed98b244e3d1",
+    "verifier": "tools/transition/compare.py"
+  },
+  "webtiming/clock/results.json": {
+    "result": "61396ed1e7f9145e197b719808e5eaedc62b455c019b97e88cff705c327773de",
+    "source": "4e13a9e874833a413e36a895e01bfb418ccc9e8c2b791ad8d4f46a66ef0ef74c",
+    "verifier": "webtiming/clock/replay.py"
+  }
+}

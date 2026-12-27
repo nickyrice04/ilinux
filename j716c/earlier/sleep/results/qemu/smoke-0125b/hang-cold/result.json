@@ -1,0 +1,5 @@
+{
+ "pass": false,
+ "error": "Timeout: ^@@ (OK|ERR) c13\\b(.*)",
+ "seconds": 85.7
+}

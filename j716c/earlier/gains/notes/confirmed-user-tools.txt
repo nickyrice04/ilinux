@@ -1,0 +1,39 @@
+{
+  "checks": [
+    "CPU services",
+    "Build cache",
+    "Native tools",
+    "Background launcher",
+    "Linux x86 launcher"
+  ],
+  "failures": [],
+  "differences": [],
+  "services": {
+    "power": "AC",
+    "selection": "adaptive",
+    "state": "work",
+    "timing": "short",
+    "wake": true,
+    "balanced": true,
+    "single_mhz": 3696,
+    "limits": [
+      2304000,
+      2304000,
+      2292000
+    ],
+    "minima": [
+      2304000,
+      2304000,
+      2292000
+    ],
+    "temperature": 48.915,
+    "restarts": {
+      "ilinux-thermald.service": 0,
+      "eyelinux-cpu.service": 0
+    }
+  },
+  "weights": {
+    "app.slice": 100,
+    "session.slice": 100
+  }
+}

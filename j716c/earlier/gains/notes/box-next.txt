@@ -1,0 +1,26 @@
+Source b1a16674c2717e300e09dc3f96ae12d2f954ea54
+/home/omarchy/Projects/eyelinux/gains/bin/translator/build-r0kfk6j1
+/home/omarchy/Projects/eyelinux/gains/runs/translator-box-8j0nrl34
+728b11e49b036354fade0d16e24b22bb0dd1796bdfae1cb11702497304ca4196
+box 0 correct True [2494026416] 
+box-sse 0 correct True [2494026416] 
+box-avx 0 correct True [2494026416] 
+box-avx 0 correct True [2494026416] 
+box 0 correct True [2494026416] 
+box-sse 0 correct True [2494026416] 
+arm arm 0 YMM operands, errors 0 of 1104
+qemu sse 0 YMM operands, errors 0 of 1104
+old sse 0 YMM operands, errors 0 of 1104
+new sse 0 YMM operands, errors 0 of 1104
+qemu v2 0 YMM operands, errors 0 of 1104
+old v2 0 YMM operands, errors 0 of 1104
+new v2 0 YMM operands, errors 0 of 1104
+qemu v3 143 YMM operands, errors 0 of 1104
+old v3 143 YMM operands, errors 432 of 1104
+new v3 143 YMM operands, errors 0 of 1104
+qemu narrow 0 YMM operands, errors 0 of 1104
+old narrow 0 YMM operands, errors 0 of 1104
+new narrow 0 YMM operands, errors 0 of 1104
+qemu scalar 0 YMM operands, errors 0 of 1104
+old scalar 0 YMM operands, errors 0 of 1104
+new scalar 0 YMM operands, errors 0 of 1104

@@ -1,0 +1,13 @@
+--- a/src/protocols/IdleNotify.cpp
++++ b/src/protocols/IdleNotify.cpp
+@@ -116,6 +116,10 @@
+ }
+ 
+ void CIdleNotifyProtocol::setInhibit(bool inhibited) {
++    // Rechecked on every focus, map, unmap and fullscreen change. Only a real change may restart the timers.
++    if (isInhibited == inhibited)
++        return;
++
+     isInhibited = inhibited;
+     for (auto const& n : m_notifications) {
+         if (n->inhibitorsAreObeyed())

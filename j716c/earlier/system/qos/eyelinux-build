@@ -1,0 +1,202 @@
+#!/usr/bin/python3 -IBS
+# SPDX-License-Identifier: MIT
+"""Apply the J716c background compile placement to one command."""
+import ctypes
+import json
+import struct
+import os
+from pathlib import Path
+import signal
+import sys
+
+
+USAGE = """Usage: eyelinux-build [--dry-run] [--allow-fast-cores 3|4|6] -- COMMAND [ARG ...]
+Run a trusted build at nice 10, keeping any lower priority. Default CPUs 0-11.
+An optional number of faster CPUs can also take work. This requests a
+per-process utilization maximum of 754, respecting lower limits. It never
+adds CPUs outside the inherited mask. Job count stays under your control.
+The command runs in this terminal. Specify workers explicitly at the top level.
+
+  eyelinux-build --dry-run -- make -j12
+  eyelinux-build -- make -j12
+  eyelinux-build --allow-fast-cores 6 -- make -j12
+  eyelinux-build -- ninja -C build -j12
+  eyelinux-build -- cmake --build build --parallel 12
+  eyelinux-build -- cargo build --jobs 12
+  eyelinux-build -- ./build-script "target with spaces"
+
+No flags or environment overrides are added. Let nested Make inherit its
+jobserver. Dry run prints a JSON preview and does not launch the command.
+"""
+TARGET = frozenset(range(12))
+CPU = Path("/sys/devices/system/cpu")
+BOARD = Path("/sys/firmware/devicetree/base/compatible")
+
+
+def profile(cpu, board, allowed, priority, count=0):
+    # Numbering and relative capacity matter here, not arbitrary CPU count.
+    if (b"apple,j716c" not in board.read_bytes().split(b"\0")
+            or any((cpu / name).read_text().strip() != "0-17" for name in ("present", "online"))):
+        raise ValueError("Expected the J716c with CPUs 0-17 online. Use the original command.")
+    if not TARGET <= allowed <= set(range(18)):
+        raise ValueError("Inherited CPU affinity excludes required CPUs. Keep the original launch policy.")
+    capacities = []
+    for index in range(18):
+        node = cpu / f"cpu{index}"
+        topology = node / "topology"
+        pair = (int((topology / "cluster_id").read_text()), int((topology / "core_id").read_text()))
+        if pair != divmod(index, 6):
+            raise ValueError("CPU cluster or core numbering changed. Recheck the placement study.")
+        capacities.append(int((node / "cpu_capacity").read_text()))
+    if not (0 < capacities[0] < capacities[12] and
+            capacities == [capacities[0]] * 12 + [capacities[12]] * 6):
+        raise ValueError("CPU capacities changed. Recheck the placement study.")
+    if count and capacities != [754] * 12 + [1024] * 6:
+        fail("This optional hint needs the tested 754/1024 CPU topology.")
+    return max(10, priority)
+
+
+# Linux sched_attr v1, build 58. Policy, flags, nice, static priority,
+# runtime and deadline are preserved across a change to uclamp.max.
+_ATTR = struct.Struct("=IIQiIQQQII")
+_KEEP_POLICY = 0x08
+_KEEP_PARAMS = 0x10
+_UTIL_MAX = 0x40
+_HINT = 754
+
+
+def fail(message):
+    raise ValueError(message)
+
+
+def get_attr(lib):
+    raw = ctypes.create_string_buffer(_ATTR.size)
+    if lib.sched_getattr(0, raw, _ATTR.size, 0) != 0:
+        raise OSError(ctypes.get_errno(), "Could not read this job's scheduling attributes")
+    a = _ATTR.unpack(raw.raw)
+    if (a[0] != _ATTR.size or a[1] not in (os.SCHED_OTHER, os.SCHED_BATCH) or a[2] or
+            not 0 <= a[-2] <= a[-1] <= 1024):
+        fail("Use an ordinary scheduler without reset-on-fork for this option.")
+    return a
+
+
+def library():
+    lib = ctypes.CDLL(None, use_errno=True)
+    if not hasattr(lib, "sched_getattr") or not hasattr(lib, "sched_setattr"):
+        fail("This libc lacks per-task scheduling attributes.")
+    return lib
+
+
+def hint(attrs):
+    if attrs[-2] > _HINT:
+        fail("The inherited minimum is above this hint. Use the original build policy.")
+    return min(_HINT, attrs[-1])
+
+
+def set_hint(lib, before, priority):
+    current = get_attr(lib)
+    expected = list(before)
+    expected[3] = priority
+    if tuple(expected) != current:
+        fail("Scheduling attributes changed before launch.")
+    target = hint(before)
+    if target != before[-1]:
+        request = list(current)
+        request[2] = _KEEP_POLICY | _KEEP_PARAMS | _UTIL_MAX
+        request[-1] = target
+        raw = _ATTR.pack(*request)
+        if lib.sched_setattr(0, raw, 0) != 0:
+            raise OSError(ctypes.get_errno(), "This job could not set uclamp.max")
+    expected[-1] = target
+    if get_attr(lib) != tuple(expected):
+        fail("Could not preserve this job's scheduling attributes.")
+    # A containing cgroup may already apply a lower maximum.
+    report = Path("/proc/self/sched").read_text()
+    high = [int(line.rsplit(":", 1)[1]) for line in report.splitlines()
+            if line.startswith("effective uclamp.max")]
+    if len(high) != 1 or not 0 <= high[0] <= target:
+        fail("The effective utilization hint could not be confirmed.")
+
+
+def extra_cpus(allowed, count):
+    if count not in (0, 3, 4, 6):
+        fail("Choose 3, 4 or 6 additional CPUs.")
+    return set(allowed).intersection(range(12 + count))
+
+
+def restore_locale():
+    # Isolated CPython can set LC_CTYPE before user code runs. Consult only
+    # this launcher process's initial environment and never emit its contents.
+    if os.getenv("LC_ALL") or os.getenv("LC_CTYPE") not in ("C.UTF-8", "C.utf8", "UTF-8"):
+        return
+    for entry in Path("/proc/self/environ").read_bytes().split(b"\0"):
+        if entry.startswith(b"LC_CTYPE="):
+            os.environb[b"LC_CTYPE"] = entry.split(b"=", 1)[1]
+            return
+    os.environb.pop(b"LC_CTYPE", None)
+
+
+def main(args):
+    if args in (["-h"], ["--help"]):
+        print(USAGE, end="")
+        return 0
+    preview = args[:1] == ["--dry-run"]
+    if preview:
+        args = args[1:]
+    count = 0
+    if args[:1] == ["--allow-fast-cores"]:
+        if len(args) < 2 or args[1] not in ("3", "4", "6"):
+            print(USAGE, file=sys.stderr, end="")
+            return 2
+        count = int(args[1])
+        args = args[2:]
+    if len(args) < 2 or args[0] != "--" or not args[1]:
+        print(USAGE, file=sys.stderr, end="")
+        return 2
+    if not os.getuid() == os.geteuid() != 0 or os.getgid() != os.getegid():
+        raise ValueError("Use a regular desktop account.")
+    argv = args[1:]
+    allowed = os.sched_getaffinity(0)
+    before = os.getpriority(os.PRIO_PROCESS, 0)
+    priority = profile(CPU, BOARD, allowed, before, count)
+    target = extra_cpus(allowed, count)
+    opt = {}
+    if count:
+        if os.uname().release != "7.3.0-1-58-ARCH":
+            fail("The additional CPU option was measured on build 58 only.")
+        lib = library()
+        attrs = get_attr(lib)
+        opt = dict(inherited_max=attrs[-1], requested_max=hint(attrs))
+    if preview:
+        print(json.dumps(dict(argv=argv, cwd=os.getcwd(), cpus=sorted(target),
+                              nice=priority, inherited_cpus=sorted(allowed), inherited_nice=before, **opt)))
+        return 0
+    if os.sched_getaffinity(0) != allowed:
+        fail("CPU placement changed while checking the build.")
+    if target != allowed:
+        os.sched_setaffinity(0, target)
+    if before != priority:
+        os.setpriority(os.PRIO_PROCESS, 0, priority)
+    if count:
+        set_hint(lib, attrs, priority)
+    if os.sched_getaffinity(0) != target or os.getpriority(os.PRIO_PROCESS, 0) != priority:
+        raise ValueError("Could not apply the requested profile. Command was not launched.")
+    restore_locale()
+    # Python ignores these by default. Restore ordinary command semantics.
+    for name in ("SIGPIPE", "SIGXFZ", "SIGXFSZ"):
+        if hasattr(signal, name):
+            signal.signal(getattr(signal, name), signal.SIG_DFL)
+    try:
+        # No shell, wrapper process, cwd change, or closing jobserver descriptors.
+        os.execvp(argv[0], argv)
+    except OSError as error:
+        print(f"eyelinux-build: {argv[0]!r}: {error.strerror}", file=sys.stderr)
+        return 127 if isinstance(error, FileNotFoundError) else 126
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except (ValueError, OSError) as error:
+        print(f"eyelinux-build: {error}", file=sys.stderr)
+        sys.exit(125)

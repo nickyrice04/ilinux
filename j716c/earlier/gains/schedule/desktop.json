@@ -1,0 +1,26 @@
+{
+  "check": {
+    "labels": [
+      "100-normal",
+      "400-normal"
+    ],
+    "test": "preflight",
+    "limit": 1
+  },
+  "regular": {
+    "labels": [
+      "100-normal",
+      "400-normal",
+      "200-normal"
+    ],
+    "test": "desktop"
+  },
+  "graphics": {
+    "labels": [
+      "100-normal",
+      "400-normal",
+      "200-normal"
+    ],
+    "test": "gpu"
+  }
+}

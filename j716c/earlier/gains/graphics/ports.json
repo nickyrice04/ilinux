@@ -1,0 +1,73 @@
+{
+  "cpucheck": {
+    "labels": [
+      "arm",
+      "box",
+      "qemu"
+    ],
+    "seconds": 2,
+    "window": 11,
+    "workers": 1,
+    "chains": 0,
+    "limit": 1
+  },
+  "gpucheck": {
+    "labels": [
+      "arm",
+      "box"
+    ],
+    "seconds": 2,
+    "window": 11,
+    "workers": 1,
+    "chains": 4,
+    "limit": 1
+  },
+  "archcheck": {
+    "labels": [
+      "box",
+      "box-sse",
+      "box-avx"
+    ],
+    "seconds": 2,
+    "window": 11,
+    "workers": 1,
+    "chains": 0,
+    "limit": 1
+  },
+  "cpu": {
+    "labels": [
+      "arm",
+      "box",
+      "qemu",
+      "box-sse"
+    ],
+    "seconds": 8,
+    "window": 17,
+    "workers": 1,
+    "chains": 0
+  },
+  "gpu": {
+    "labels": [
+      "arm",
+      "box",
+      "ordered",
+      "box-sse"
+    ],
+    "seconds": 8,
+    "window": 17,
+    "workers": 1,
+    "chains": 4
+  },
+  "targets": {
+    "labels": [
+      "arm",
+      "box",
+      "box-sse",
+      "box-avx"
+    ],
+    "seconds": 8,
+    "window": 17,
+    "workers": 1,
+    "chains": 0
+  }
+}

@@ -1,0 +1,10 @@
+[Trigger]
+Operation = Upgrade
+Operation = Remove
+Type = Package
+Target = chromium
+
+[Action]
+Description = Chromium changed: hardware video off until it has been checked again...
+When = PostTransaction
+Exec = /usr/local/lib/eyelinux-video/chromium-flags off-if-changed

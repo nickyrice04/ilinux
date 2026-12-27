@@ -1,0 +1,11 @@
+bundle: 2177 files verified
+  gates (install)              26                                       state=clean
+  install                      staged                                   state=staged
+  install again (idempotent)   already staged                           state=staged
+  power on: default            default via aurora/stage2.bin            state=staged
+  arm                          armed                                    state=armed
+  power on: trial              trial via aurora/stage2-eye100.bin       state=trial-running
+  verify-boot: PLANNED: this is the planned trial start. Continue with the qualification checklist.
+  power on: back to default    default via aurora/stage2.bin            state=consumed
+  rollback                     clean                                    state=clean
+dry run PASSED; evidence /home/omarchy/Projects/eyelinux/summit/rollout/next100/kt/evidence/dry-run-f528052c9bad-guarded-real-c6ad4a54bd22.json

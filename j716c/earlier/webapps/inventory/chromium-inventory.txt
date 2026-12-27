@@ -1,0 +1,95 @@
+# webapps inventory (packaging and system files only)
+kernel 7.3.0-1-58-ARCH  arch aarch64  page size 16384
+
+## Chromium package
+Name : chromium
+Version : 153.0.8010.36-1
+Description : A web browser built for speed, simplicity, and security
+Architecture : aarch64
+URL : https://www.chromium.org/Home
+Packager : Arch Linux ARM Build System <builder+seattle@archlinuxarm.org>
+Build Date : Sat Sep 12 07:10:20 2026
+Install Date : Fri Oct 16 23:03:26 2026
+Install Reason : Explicitly installed
+owner of /usr/bin/chromium: chromium
+/usr/bin/chromium: ELF 64-bit LSB pie executable, ARM aarch64
+launcher reads: chromium-flags.conf 
+/etc/chromium-flags.conf: absent
+chrome-sandbox: -rwsr-xr-x root
+files in /usr/lib/chromium: chrome-sandbox chrome_100_percent.pak chrome_200_percent.pak chrome_crashpad_handler chromium icudtl.dat initial_preferences libEGL.so libGLESv2.so libqt6_shim.so libvk_swiftshader.so libvulkan.so.1 resources.pak v8_context_snapshot.bin vk_swiftshader_icd.json 
+
+## ELF LOAD alignment (16K pages need >= 0x4000)
+chromium: 0x10000 
+chrome_crashpad_handler: 0x10000 
+chrome-sandbox: 0x10000 
+libEGL.so: 0x10000 
+libGLESv2.so: 0x10000 
+libvk_swiftshader.so: 0x10000 
+libvulkan.so.1: 0x10000 
+libqt6_shim.so: 0x10000 
+libgallium-26.3.0-devel.so: 0x10000 
+libvulkan_asahi.so: 0x10000 
+libEGL_mesa.so.0: 0x10000 
+libva.so.2: 0x10000 
+libdav1d.so.7: 0x10000 
+libaom.so.3: 0x10000 
+
+## Managed Chromium policies (/etc/chromium/policies/managed)
+color.json [no package]: {"BrowserThemeColor": "#111c18", "BrowserColorScheme": "device"}
+ilinux-component-updates.json [no package]: { "ComponentUpdatesEnabled": false}
+omarchy.json [no package]: { "DefaultBrowserSettingEnabled": false}
+
+## Omarchy defaults
+omarchy-dev 4.0.0.r7028.g33783b1-1
+omarchy-settings-dev 4.0.0.r7028.g33783b1-1
+/usr/share/omarchy/config/chromium-flags.conf [omarchy-settings-dev]; same as /etc/skel copy: yes
+  --ozone-platform=wayland
+  --ozone-platform-hint=wayland
+  --password-store=gnome-libsecret
+  --enable-features=TouchpadOverscrollHistoryNavigation,OverlayScrollbar
+  --load-extension=/usr/share/omarchy/default/chromium/extensions/copy-url,/usr/share/omarchy/default/chromium/extensions/yt-dlp,/usr/share/omarchy/default/chromium/extensions/whatsapp-slim
+  --no-default-browser-check
+omarchy-launch-webapp: /usr/share/omarchy/bin/omarchy-launch-webapp [omarchy-dev] sha256 3db5c233b1d9b42c
+omarchy-cmd-browser-handoff: /usr/share/omarchy/bin/omarchy-cmd-browser-handoff [omarchy-dev] sha256 792c21517d6c43ac
+omarchy-webapp-install: /usr/share/omarchy/bin/omarchy-webapp-install [omarchy-dev] sha256 544685442ef5ca17
+omarchy-webapp-remove: /usr/share/omarchy/bin/omarchy-webapp-remove [omarchy-dev] sha256 196be8ef4cd854ab
+omarchy-webapp-remove-all: /usr/share/omarchy/bin/omarchy-webapp-remove-all [omarchy-dev] sha256 e6818189c504fa56
+omarchy-launch-browser: /usr/share/omarchy/bin/omarchy-launch-browser [omarchy-dev] sha256 dc18c08d7e24897e
+
+## Graphics and media packages
+mesa-aurora 1:26.3.0_devel.202612020256.d1c183b2c39-1
+vulkan-aurora 1:26.3.0_devel.202612020256.d1c183b2c39-1
+libglvnd 1.7.0-3
+vulkan-icd-loader 1.4.363.0-1
+libva 2.24.1-1
+libvdpau 1.5-4
+ffmpeg 2:9.0.2-2
+dav1d 1.5.4-1
+libvpx 1.17.0-1
+aom 3.15.2-1
+openh264 2.6.0-2
+bubblewrap 0.13.1-1
+hyprland 0.56.2-7
+xorg-xwayland 24.1.14-1
+vulkan-tools not installed
+mesa-utils not installed
+libva-utils not installed
+
+## Mesa, VA-API and Vulkan drivers (file names only)
+DRI: apple armada-drm asahi aurora crocus exynos gm12u320 hdlcd hx8357d ili9163 ili9225 ili9341 ili9486 imx-dcss imx-drm imx-lcdif ingenic-drm iris kirin kms_swrast komeda libdril mali-dp mcde mediatek meson mi0283qt mxsfb-drm nouveau panel-mipi-dbi pl111 r300 r600 radeonsi rcar-du repaper rockchip rzg2l-du ssd130x st7586 st7735r sti stm sun4i-drm swrast udl vkms zink zynqmp-dpsub 
+VA-API: nouveau r600 radeonsi 
+Vulkan ICD asahi_icd.aarch64.json: "library_path": "/usr/lib/libvulkan_asahi.so"
+Vulkan ICD intel_hasvk_icd.aarch64.json: "library_path": "/usr/lib/libvulkan_intel_hasvk.so"
+Vulkan ICD intel_icd.aarch64.json: "library_path": "/usr/lib/libvulkan_intel.so"
+Vulkan ICD nouveau_icd.aarch64.json: "library_path": "/usr/lib/libvulkan_nouveau.so"
+Vulkan ICD radeon_icd.aarch64.json: "library_path": "/usr/lib/libvulkan_radeon.so"
+Vulkan implicit layer VkLayer_MESA_device_select.json
+EGL vendor 50_mesa.json: "library_path" : "libEGL_mesa.so.0"
+
+## DRM nodes (driver names only)
+card0: aurora crw-rw---- video
+card1: apple-drm crw-rw---- video
+renderD128: aurora crw-rw-rw- render
+
+## Video decode hardware nodes
+V4L2 decoders visible: 8 video4linux nodes (names not recorded)

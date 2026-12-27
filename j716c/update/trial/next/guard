@@ -1,0 +1,10 @@
+#!/bin/bash
+# Desktop up = Hyprland and the bar run for the owner, seen five times in a row. Otherwise save the log and restart (today's system starts).
+U=${TRIAL_USER:-omarchy}; L=${TRIAL_LIMIT:-90}; n=0; t=$SECONDS
+while (( SECONDS - t < L )); do
+  if pgrep -u "$U" -x Hyprland >/dev/null && pgrep -u "$U" -x quickshell >/dev/null; then n=$((n+1)); else n=0; fi
+  if (( n >= 5 )); then echo "desktop up after $((SECONDS - t)) s"; echo up > /var/lib/eyelinux-trial-result; exit 0; fi
+  sleep 1
+done
+echo "no desktop within $L s, returning to today's system"; echo "no desktop" > /var/lib/eyelinux-trial-result; journalctl -b --no-pager > /var/log/eyelinux-trial.log 2>&1; sync
+export SYSTEMCTL_SKIP_AUTO_SOFT_REBOOT=1; systemctl --no-block reboot; sleep 40; systemctl --force reboot; sleep 20; systemctl --force --force reboot

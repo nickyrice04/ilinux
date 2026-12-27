@@ -1,0 +1,34 @@
+{
+ "schema": "bridge79-avdlab-pins/1",
+ "package": {
+  "name": "libva-v4l2-request-avd",
+  "version": "1.3.r11-13",
+  "url": "https://github.com/aurora-silicon/alarm-aurora/releases/download/testing-20261221.8/libva-v4l2-request-avd-1.3.r11-13-aarch64.pkg.tar.xz",
+  "sha256": "f57a6357143a33d0eb32d723d662c77f7e187e80f7c7ea077086760b8f35c1f7",
+  "size": 142800,
+  "builddate": "1797828396",
+  "signature_sha256": "6d9f5ecd1c2597deee568867844f72aef34a552d8a585645ca009bd20b43cc24"
+ },
+ "keyring": {
+  "path": "keys/aurora-alarm.gpg",
+  "sha256": "27d9568d74be0d7ba37896243fff0e4c347d29ed207a14f3493dd3a8a26f6c82",
+  "fingerprint": "A33623FB30665BEFAA0FFB6DE35EC749219B20F7"
+ },
+ "driver": {
+  "member": "usr/lib/dri/v4l2_request_drv_video.so",
+  "sha256": "4e2fb3f36ca4c60118f71a75f7aab58f0373c842eead49f3d412097000950400",
+  "size": 329928
+ },
+ "source": {
+  "commit": "50a08c741eb22a7cc155b65d0c06b017fa70e506",
+  "tarball_sha256": "e401c3716c5068dfc616ec54580fd1186829e38ab27d851db22df093070d9378"
+ },
+ "not_staged": [
+  "etc/profile.d/aurora-vaapi.sh",
+  "usr/lib/dri/aurora-agx_drv_video.so",
+  "usr/lib/dri/aurora_drv_video.so",
+  "usr/lib/environment.d/60-aurora-vaapi.conf",
+  "usr/share/doc/libva-v4l2-request-avd/SUPPORT.md",
+  "usr/share/licenses/libva-v4l2-request-avd/COPYING"
+ ]
+}

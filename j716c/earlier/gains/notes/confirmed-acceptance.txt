@@ -1,0 +1,3 @@
+Verified the daily profile across 16 trials and two interactive checks.
+Quiet system watts {'H': 10.630565905048076, 'S': 10.651599665865385}
+Unattended results {'jobs': 34, 'rose_and_returned': 34, 'median_return_s': 0.2865962975010916, 'max_return_s': 0.30412950099707814, 'tail_samples': 1428, 'stock_tail_pct': 100, 'minimum300_tail_pct': 97.47899159663865, 'median_tail_W': 10.757342}

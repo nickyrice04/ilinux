@@ -1,0 +1,536 @@
+{
+  "exact1-gpu-r-projection-x1p4": {
+    "schedule": [
+      false,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false,
+      true
+    ],
+    "output_sha256": "04a6c62f74246fb024a65433b7e9b4f0ffb913ce0c1b926e9630f4fa4b4e93b1",
+    "summary": {
+      "False": {
+        "tps": 26.44,
+        "minimum": 26.31,
+        "maximum": 26.47,
+        "first_ms": 889.6965,
+        "duration_ms": 1532.6
+      },
+      "True": {
+        "tps": 41.739999999999995,
+        "minimum": 41.47,
+        "maximum": 41.93,
+        "first_ms": 340.4415,
+        "duration_ms": 748.0
+      }
+    },
+    "paired_tps_pct": [
+      58.72291904218929,
+      56.964420893262655,
+      57.612391386475245,
+      58.46560846560847
+    ]
+  },
+  "exact2-gpu-r-fill-x1": {
+    "schedule": [
+      0,
+      2,
+      1,
+      4,
+      8,
+      8,
+      4,
+      1,
+      2,
+      0
+    ],
+    "output_sha256": "04a6c62f74246fb024a65433b7e9b4f0ffb913ce0c1b926e9630f4fa4b4e93b1",
+    "summary": {
+      "0": {
+        "tps": 40.795,
+        "minimum": 40.12,
+        "maximum": 41.47,
+        "first_ms": 359.7155,
+        "duration_ms": 776.5
+      },
+      "2": {
+        "tps": 41.519999999999996,
+        "minimum": 41.36,
+        "maximum": 41.68,
+        "first_ms": 333.4415,
+        "duration_ms": 742.85
+      },
+      "1": {
+        "tps": 41.525000000000006,
+        "minimum": 41.42,
+        "maximum": 41.63,
+        "first_ms": 333.051,
+        "duration_ms": 742.45
+      },
+      "4": {
+        "tps": 41.605000000000004,
+        "minimum": 41.58,
+        "maximum": 41.63,
+        "first_ms": 341.3775,
+        "duration_ms": 750.0
+      },
+      "8": {
+        "tps": 41.375,
+        "minimum": 41.22,
+        "maximum": 41.53,
+        "first_ms": 343.501,
+        "duration_ms": 754.35
+      }
+    }
+  },
+  "exact2-gpu-r-submit-x1p4": {
+    "schedule": [
+      4,
+      0,
+      8,
+      1,
+      16,
+      2,
+      2,
+      16,
+      1,
+      8,
+      0,
+      4
+    ],
+    "output_sha256": "04a6c62f74246fb024a65433b7e9b4f0ffb913ce0c1b926e9630f4fa4b4e93b1",
+    "summary": {
+      "4": {
+        "tps": 39.975,
+        "minimum": 39.18,
+        "maximum": 40.77,
+        "first_ms": 373.37149999999997,
+        "duration_ms": 798.8
+      },
+      "0": {
+        "tps": 31.05,
+        "minimum": 29.67,
+        "maximum": 32.43,
+        "first_ms": 381.0285,
+        "duration_ms": 929.6
+      },
+      "8": {
+        "tps": 37.17,
+        "minimum": 37.03,
+        "maximum": 37.31,
+        "first_ms": 344.725,
+        "duration_ms": 802.05
+      },
+      "1": {
+        "tps": 41.04,
+        "minimum": 40.75,
+        "maximum": 41.33,
+        "first_ms": 340.96,
+        "duration_ms": 755.2
+      },
+      "16": {
+        "tps": 34.675,
+        "minimum": 34.67,
+        "maximum": 34.68,
+        "first_ms": 344.6315,
+        "duration_ms": 834.9
+      },
+      "2": {
+        "tps": 42.754999999999995,
+        "minimum": 42.68,
+        "maximum": 42.83,
+        "first_ms": 340.646,
+        "duration_ms": 738.25
+      }
+    }
+  },
+  "graph2-gpu-r-submit-a2p2": {
+    "schedule": [
+      4,
+      0,
+      8,
+      1,
+      16,
+      2,
+      2,
+      16,
+      1,
+      8,
+      0,
+      4
+    ],
+    "output_sha256": "04a6c62f74246fb024a65433b7e9b4f0ffb913ce0c1b926e9630f4fa4b4e93b1",
+    "summary": {
+      "4": {
+        "tps": 50.474999999999994,
+        "minimum": 49.79,
+        "maximum": 51.16,
+        "first_ms": 381.55600000000004,
+        "duration_ms": 718.45
+      },
+      "0": {
+        "tps": 35.31,
+        "minimum": 32.45,
+        "maximum": 38.17,
+        "first_ms": 398.73400000000004,
+        "duration_ms": 883.35
+      },
+      "8": {
+        "tps": 47.375,
+        "minimum": 47.26,
+        "maximum": 47.49,
+        "first_ms": 349.4905,
+        "duration_ms": 708.3000000000001
+      },
+      "1": {
+        "tps": 55.989999999999995,
+        "minimum": 55.83,
+        "maximum": 56.15,
+        "first_ms": 346.034,
+        "duration_ms": 649.6500000000001
+      },
+      "16": {
+        "tps": 42.370000000000005,
+        "minimum": 42.31,
+        "maximum": 42.43,
+        "first_ms": 352.846,
+        "duration_ms": 754.05
+      },
+      "2": {
+        "tps": 55.165,
+        "minimum": 55.07,
+        "maximum": 55.26,
+        "first_ms": 345.73699999999997,
+        "duration_ms": 653.9
+      }
+    }
+  },
+  "tune1-gpu-r-delta-b4": {
+    "schedule": [
+      false,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false,
+      true
+    ],
+    "output_sha256": "04a6c62f74246fb024a65433b7e9b4f0ffb913ce0c1b926e9630f4fa4b4e93b1",
+    "summary": {
+      "False": {
+        "tps": 6.945,
+        "minimum": 6.62,
+        "maximum": 7.62,
+        "first_ms": 1141.414,
+        "duration_ms": 3590.2
+      },
+      "True": {
+        "tps": 7.18,
+        "minimum": 7.14,
+        "maximum": 7.51,
+        "first_ms": 1055.712,
+        "duration_ms": 3430.9500000000003
+      }
+    },
+    "paired_tps_pct": [
+      -1.4435695538057791,
+      1.6925246826516194,
+      5.147058823529416,
+      7.85498489425982
+    ]
+  },
+  "tune1-gpu-r-gates-d4": {
+    "schedule": [
+      false,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false,
+      true
+    ],
+    "output_sha256": "04a6c62f74246fb024a65433b7e9b4f0ffb913ce0c1b926e9630f4fa4b4e93b1",
+    "summary": {
+      "False": {
+        "tps": 7.125,
+        "minimum": 6.87,
+        "maximum": 8.02,
+        "first_ms": 1080.005,
+        "duration_ms": 3461.15
+      },
+      "True": {
+        "tps": 7.17,
+        "minimum": 7.03,
+        "maximum": 7.43,
+        "first_ms": 1143.2355,
+        "duration_ms": 3473.2
+      }
+    },
+    "paired_tps_pct": [
+      -10.723192019950122,
+      5.240793201133154,
+      -0.13908205841447474,
+      2.328966521106257
+    ]
+  },
+  "tune1-gpu-r-submit-b4": {
+    "schedule": [
+      4,
+      0,
+      8,
+      1,
+      16,
+      2,
+      2,
+      16,
+      1,
+      8,
+      0,
+      4
+    ],
+    "output_sha256": "04a6c62f74246fb024a65433b7e9b4f0ffb913ce0c1b926e9630f4fa4b4e93b1",
+    "summary": {
+      "4": {
+        "tps": 7.1850000000000005,
+        "minimum": 6.89,
+        "maximum": 7.48,
+        "first_ms": 1094.0495,
+        "duration_ms": 3463.5499999999997
+      },
+      "0": {
+        "tps": 3.295,
+        "minimum": 3.2,
+        "maximum": 3.39,
+        "first_ms": 1291.1635,
+        "duration_ms": 6452.95
+      },
+      "8": {
+        "tps": 3.335,
+        "minimum": 3.3,
+        "maximum": 3.37,
+        "first_ms": 1174.908,
+        "duration_ms": 6276.3
+      },
+      "1": {
+        "tps": 25.755,
+        "minimum": 25.74,
+        "maximum": 25.77,
+        "first_ms": 945.0609999999999,
+        "duration_ms": 1605.1000000000001
+      },
+      "16": {
+        "tps": 3.4050000000000002,
+        "minimum": 3.39,
+        "maximum": 3.42,
+        "first_ms": 1140.62,
+        "duration_ms": 6136.15
+      },
+      "2": {
+        "tps": 23.345,
+        "minimum": 23.34,
+        "maximum": 23.35,
+        "first_ms": 971.0455,
+        "duration_ms": 1699.2500000000002
+      }
+    }
+  },
+  "tune2-gpu-r-blend-d1p1": {
+    "schedule": [
+      false,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false,
+      true
+    ],
+    "output_sha256": "04a6c62f74246fb024a65433b7e9b4f0ffb913ce0c1b926e9630f4fa4b4e93b1",
+    "summary": {
+      "False": {
+        "tps": 25.985,
+        "minimum": 25.87,
+        "maximum": 26.04,
+        "first_ms": 899.1855,
+        "duration_ms": 1555.0000000000002
+      },
+      "True": {
+        "tps": 26.435000000000002,
+        "minimum": 26.32,
+        "maximum": 26.45,
+        "first_ms": 899.0075,
+        "duration_ms": 1542.1499999999999
+      }
+    },
+    "paired_tps_pct": [
+      1.269719122739521,
+      2.2033243138770864,
+      1.5745007680491474,
+      1.7321016166281789
+    ]
+  },
+  "tune2-gpu-r-delta-b1p1": {
+    "schedule": [
+      false,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false,
+      true
+    ],
+    "output_sha256": "04a6c62f74246fb024a65433b7e9b4f0ffb913ce0c1b926e9630f4fa4b4e93b1",
+    "summary": {
+      "False": {
+        "tps": 25.715,
+        "minimum": 25.7,
+        "maximum": 25.73,
+        "first_ms": 900.5445,
+        "duration_ms": 1561.7
+      },
+      "True": {
+        "tps": 25.965,
+        "minimum": 25.83,
+        "maximum": 26.01,
+        "first_ms": 899.2360000000001,
+        "duration_ms": 1554.5
+      }
+    },
+    "paired_tps_pct": [
+      0.9327633113097589,
+      0.3886513797123792,
+      1.0116731517509692,
+      1.20622568093387
+    ]
+  },
+  "tune2-gpu-r-divide-b1p1": {
+    "schedule": [
+      1,
+      2,
+      4,
+      4,
+      2,
+      1,
+      2,
+      4,
+      1
+    ],
+    "output_sha256": "04a6c62f74246fb024a65433b7e9b4f0ffb913ce0c1b926e9630f4fa4b4e93b1",
+    "summary": {
+      "1": {
+        "tps": 25.58,
+        "minimum": 25.55,
+        "maximum": 25.69,
+        "first_ms": 899.995,
+        "duration_ms": 1564.4
+      },
+      "2": {
+        "tps": 25.75,
+        "minimum": 25.74,
+        "maximum": 25.75,
+        "first_ms": 935.125,
+        "duration_ms": 1595.2
+      },
+      "4": {
+        "tps": 25.33,
+        "minimum": 25.31,
+        "maximum": 25.39,
+        "first_ms": 895.758,
+        "duration_ms": 1566.8
+      }
+    }
+  },
+  "tune2-gpu-r-fill-b1": {
+    "schedule": [
+      0,
+      2,
+      1,
+      4,
+      8,
+      8,
+      4,
+      1,
+      2,
+      0
+    ],
+    "output_sha256": "04a6c62f74246fb024a65433b7e9b4f0ffb913ce0c1b926e9630f4fa4b4e93b1",
+    "summary": {
+      "0": {
+        "tps": 25.689999999999998,
+        "minimum": 25.64,
+        "maximum": 25.74,
+        "first_ms": 954.75,
+        "duration_ms": 1616.5
+      },
+      "2": {
+        "tps": 25.715,
+        "minimum": 25.64,
+        "maximum": 25.79,
+        "first_ms": 894.515,
+        "duration_ms": 1555.6000000000001
+      },
+      "1": {
+        "tps": 25.79,
+        "minimum": 25.77,
+        "maximum": 25.81,
+        "first_ms": 905.829,
+        "duration_ms": 1565.0499999999997
+      },
+      "4": {
+        "tps": 25.765,
+        "minimum": 25.7,
+        "maximum": 25.83,
+        "first_ms": 890.9075,
+        "duration_ms": 1550.7499999999998
+      },
+      "8": {
+        "tps": 25.744999999999997,
+        "minimum": 25.72,
+        "maximum": 25.77,
+        "first_ms": 911.9110000000001,
+        "duration_ms": 1572.25
+      }
+    }
+  },
+  "tune2-gpu-r-stack-d1p1": {
+    "schedule": [
+      false,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false,
+      true
+    ],
+    "output_sha256": "04a6c62f74246fb024a65433b7e9b4f0ffb913ce0c1b926e9630f4fa4b4e93b1",
+    "summary": {
+      "False": {
+        "tps": 26.009999999999998,
+        "minimum": 26.0,
+        "maximum": 26.04,
+        "first_ms": 899.4404999999999,
+        "duration_ms": 1553.0
+      },
+      "True": {
+        "tps": 25.955,
+        "minimum": 25.95,
+        "maximum": 25.98,
+        "first_ms": 899.173,
+        "duration_ms": 1553.9
+      }
+    },
+    "paired_tps_pct": [
+      -0.19230769230769162,
+      -0.3456221198156695,
+      -0.07692307692307443,
+      -0.2305918524212136
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: MIT
+# Activate Touch ID as soon as the Secure Enclave driver publishes its fingerprint node
+# (ilinux-touchid-activate.service, which does nothing unless the owner turned Touch ID on).
+ACTION=="add", SUBSYSTEM=="misc", KERNEL=="sep-bio", TAG+="systemd", ENV{SYSTEMD_WANTS}+="ilinux-touchid-activate.service"

@@ -1,0 +1,64 @@
+From: summit/sleep/external (backport, not a commit)
+Subject: [PATCH] arm64: dts: apple: t6050: let AUSS power-gate when routers are idle
+
+Backport to build 58 (84734bd09c79) of two upstream aurora-silicon/linux
+changes, both in build 71 and later:
+
+  164e76d6e "arm64: dts: apple: t6050: let AUSS power-gate when routers are
+            idle" (Erik Bourget; PR #6533): drop apple,always-on from ps_auss;
+  77dcdb878 "arm64: dts: apple: connect T6050 USB4 power domains to the
+            fabric" (Ryan Murray): its &ps_auss hunk only, giving genpd the
+            AUSS -> FAB5_SOC edge from the PMGR device table.
+
+The other hunks of both commits are for J775c/J775d and do not touch this
+board's DTB.
+
+On build 58 the PMGR driver turns AUSS on at every boot ("always-on domain
+auss is off at boot, turning it on", 15 of 15 retained boots on this J716c)
+and genpd never lets it go, while all three USB4 routers' CIO_AUSS votes stay
+suspended (59,000 s of 59,000 s this boot). Without the property AUSS keeps
+the state the boot loader left (off), and genpd raises it, after FAB5_SOC,
+whenever a router's CIO_AUSS subdomain comes on. Build 58's sleep entry
+already lowers AUSS only "if on", and its wake checks only what it lowered.
+
+Compile test (tools/dtbcheck.sh): build 58's sources rebuild the installed
+t6050-j716c.dtb byte for byte; with this patch the DTB differs only in AUSS
+(apple,always-on removed, power-domains = <&ps_fab5_soc> added).
+
+Opt-in: nothing changes until a DTB built with this patch is booted.
+---
+--- a/arch/arm64/boot/dts/apple/t6050-die0.dtsi
++++ b/arch/arm64/boot/dts/apple/t6050-die0.dtsi
+@@ -795,8 +795,9 @@
+ 
+ 	/*
+ 	 * AUSS, ADT gate 63 (+0x248), parent FAB5_SOC: the shared parent of die 0's
+-	 * router CIO_AUSS domains. Its other users are not described, so Linux never
+-	 * turns it off under them.
++	 * router CIO_AUSS domains. The boot loader leaves it power-gated, and every
++	 * enabled consumer holds it through its CIO_AUSS subdomain, so genpd powers
++	 * it on only while a USB4 router is active.
+ 	 */
+ 	ps_auss: power-controller@248 {
+ 		compatible = "apple,t6050-pmgr-pwrstate", "apple,t8103-pmgr-pwrstate";
+@@ -804,7 +805,6 @@
+ 		label = "auss";
+ 		#power-domain-cells = <0>;
+ 		#reset-cells = <0>;
+-		apple,always-on;
+ 		status = "disabled";
+ 	};
+ 
+--- a/arch/arm64/boot/dts/apple/t6050-peripherals.dtsi
++++ b/arch/arm64/boot/dts/apple/t6050-peripherals.dtsi
+@@ -384,6 +384,10 @@
+ 	power-domains = <&ps_fab5_soc>;
+ };
+ 
++&ps_auss {
++	power-domains = <&ps_fab5_soc>;
++};
++
+ &pmgr1 {
+ 	ps_ispsens0: power-controller@100 {
+ 		compatible = "apple,t6050-pmgr-pwrstate", "apple,t8103-pmgr-pwrstate";

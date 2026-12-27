@@ -1,0 +1,93 @@
+--- eyelinux-cpu-cadence.py
++++ candidate.py
+@@ -283,6 +283,53 @@
+     check(0<watts<190,'system power')
+     return watts
+ 
++"""Extra duty only for a cool, lightly powered start on AC. No new CPU ceiling.
++
++This module becomes part of the checked requester, after its independent
++health, activity, ownership, profile, lid, charger and temperature gates.
++Only the normal H + short combination is eligible. The existing higher
++single-core checks, lower thermal stages and CPU-manager interlock remain.
++"""
++
++class Reserve:
++    def __init__(self):
++        self.parallel_end=0.
++        self.rearm=0.
++        self.last=None
++
++    def parallel(self,now,busy,temp,watts,clear):
++        # One bounded window per 30 seconds. No banking unused seconds.
++        reset=(self.last is None or now-self.last>.35 or now<self.last)
++        self.last=now
++        if reset:self.parallel_end=0.
++        if not clear or busy<4 or temp>=62. or watts>=44.:
++            self.parallel_end=0.
++            return False
++        if now>=self.rearm and temp<55. and watts<37.:
++            self.parallel_end=now+5.6
++            self.rearm=now+30.
++        return now<self.parallel_end
++
++    @staticmethod
++    def single(elapsed,busy,top,temp,watts):
++        # Once a single extension ceases to qualify the stock light controller
++        # ends that burst and enforces its usual four-second recovery.
++        return (0<=elapsed<4.9 and .70<=busy<1.55 and top>=.70 and
++                temp<58. and watts<23.)
++
++RESERVE_KEY=Path('/run/eyelinux-reserve/selection')
++def reserve_active():
++    # Trial keys expire after 75 s even on process loss or a wall-clock jump.
++    try:
++        fd=safe_open(RESERVE_KEY,os.O_RDONLY,UID)
++        try:
++            key=os.pread(fd,3,0)
++            age=time.time()-os.fstat(fd).st_mtime
++            return key==b'T' and 0<=age<75 and age<CLOCK()
++        finally:os.close(fd)
++    except (OSError,RuntimeError,ValueError):
++        return False
++
+ class Light:
+     """A second gate after the normal request. Never raise an all-core policy."""
+     def __init__(self):
+@@ -315,7 +362,11 @@
+                 self.release(now,4.)
+                 return target
+             if self.start is None:self.start=now
+-            if not 0<=now-self.start<self.span:
++            allowance=self.span
++            if (allowance==2.1 and level==3696 and now-self.start>=allowance and reserve_active()
++                    and Reserve.single(now-self.start,busy,top,temperature,light_budget(hot))):
++                allowance=4.9
++            if not 0<=now-self.start<allowance:
+                 self.release(now,4.)
+                 return target
+             atomic(LIGHT_RECEIPT,json.dumps([level*1000,now,self.start]))
+@@ -361,6 +412,7 @@
+         self.policy = Demand()
+         self.prev = None
+         self.light = Light()
++        self.reserve = Reserve()
+         self.choice = None
+         self.override = self.token[0]!=BASE*1000
+         self.inhibited = False
+@@ -443,6 +495,15 @@
+                 target = min(target,2652)
+             if AC.read_bytes().strip()!=b'1':
+                 return self.normal('battery')
++            if (code==b'H' and timing==b'2' and target==2652 and self.policy.hold
++                    and self.policy.stage==0 and self.policy.busy and reserve_active()):
++                # A parallel request here uses exactly the normal work-profile
++                # level. It must never enter the single-thread allowance.
++                cool=max(temperature,raw)
++                clear=(light_control(LIGHT_WAKE)==b'1' and
++                       all(int((p/'scaling_min_freq').read_bytes())==300000 for p in POL))
++                if self.reserve.parallel(CLOCK(),busy,cool,light_budget(self.hot),clear):
++                    target=2964
+             if target==2964 and code==b'H':
+                 target=self.light.limit(CLOCK(),self.policy,target,code,busy,top,max(temperature,raw),self.hot)
+         return self.set(target, 'pinned idle' if target<BASE else

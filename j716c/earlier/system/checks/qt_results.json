@@ -1,0 +1,103 @@
+{
+  "proof": {
+    "original": {
+      "receipt": "evidence/20261222-030857-qt-base-a3a517/receipt.json",
+      "sha256": "628cd45b2a3123510429b8792e22b70ce96e409a090b61715f4c327061d8bb65",
+      "qt_tests": 15,
+      "peak_bytes": 929038336,
+      "peak_tasks": 14,
+      "peak_c": 50.981,
+      "seconds": 14.291040286996576
+    },
+    "updated": {
+      "receipt": "evidence/20261222-031535-qt-shortsuite-ab69d0/receipt.json",
+      "sha256": "71c80d7564e34be913613f6db701583ccd244aec80a86d72c0798ac35f49a98f",
+      "qt_tests": 15,
+      "peak_bytes": 930037760,
+      "peak_tasks": 14,
+      "peak_c": 53.95,
+      "seconds": 14.336371008001151
+    },
+    "extra": {
+      "receipt": "evidence/20261222-031359-qt-short-abdd14/receipt.json",
+      "sha256": "c8f5ddf8be5f1cdd8d0bb3cfe9cadba8517e9d69edeeff355080e3c8c93a37b3",
+      "qt_tests": 5,
+      "peak_bytes": 931364864,
+      "peak_tasks": 14,
+      "peak_c": 49.715,
+      "seconds": 8.030980657997134
+    },
+    "original1": {
+      "receipt": "evidence/20261222-031613-qt-fixedbase-b07ff2/receipt.json",
+      "sha256": "53f73138635664c135d55395f78b3134ee94964af23cebeef1fbd4cd9e11fa3f",
+      "qt_tests": 3,
+      "peak_bytes": 929595392,
+      "peak_tasks": 14,
+      "peak_c": 52.715,
+      "seconds": 14.082988997004577
+    },
+    "updated1": {
+      "receipt": "evidence/20261222-031635-qt-fixedshort-cd1f6d/receipt.json",
+      "sha256": "2425ab617eba4393dbadbe580d19ecb2cae1395522b30b10ae4e66d139c6fa69",
+      "qt_tests": 3,
+      "peak_bytes": 929611776,
+      "peak_tasks": 14,
+      "peak_c": 53.137,
+      "seconds": 14.093576476996532
+    },
+    "original2": {
+      "receipt": "evidence/20261222-031712-qt-fixedbase-575890/receipt.json",
+      "sha256": "8bb63aa5d4eff617d7a6b7822fcab63cd5e5445074561c702547ff1a1f338700",
+      "qt_tests": 3,
+      "peak_bytes": 932462592,
+      "peak_tasks": 14,
+      "peak_c": 50.762,
+      "seconds": 14.13849926700641
+    },
+    "updated2": {
+      "receipt": "evidence/20261222-031733-qt-fixedshort-45e9ff/receipt.json",
+      "sha256": "83b82a68d0f105e9f0ce706054d36e9bc55edc8edd69ffb2bb57852e1a31b896",
+      "qt_tests": 3,
+      "peak_bytes": 932593664,
+      "peak_tasks": 14,
+      "peak_c": 51.246,
+      "seconds": 14.345407294000324
+    }
+  },
+  "same_in_all": [
+    "ui-1.png",
+    "ui-2.png",
+    "ui-3.png",
+    "ui-4.png",
+    "ui-5.png",
+    "ui-danish.png",
+    "ui-game-file.png",
+    "ui-overview.png",
+    "ui-reader.png",
+    "ui-scrolled.png",
+    "ui-small-game-file.png",
+    "ui-small-reader.png",
+    "ui-small0.png",
+    "ui-small1.png",
+    "ui-small2.png",
+    "ui-small3.png",
+    "ui-small4.png",
+    "ui-small5.png"
+  ],
+  "varies_on_repeat": {
+    "original": [
+      "ui-game-archive.png",
+      "ui-help.png",
+      "ui-memory.png"
+    ],
+    "updated": [
+      "ui-help.png",
+      "ui-memory.png",
+      "ui-small-memory.png",
+      "ui-small-released.png"
+    ]
+  },
+  "no_cross_match": [],
+  "checks_total_unique": 18,
+  "release_authorized": false
+}

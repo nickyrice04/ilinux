@@ -1,0 +1,129 @@
+{
+ "script": "first",
+ "verdict": "PASS",
+ "boot": "19689e5a-9739-477d-8ae1-00607f255f64",
+ "kernel": "7.3.0-1-58-ARCH",
+ "started": "2026-12-26T01:12:31-0500",
+ "steps": [
+  {
+   "mark": "ok",
+   "text": "this laptop, kernel 58, its driver and the 27.2 engine firmware are what the script expects"
+  },
+  {
+   "mark": "ok",
+   "text": "camera is idle and not linked to the engine; nothing else uses the engine"
+  },
+  {
+   "mark": "ok",
+   "text": "opened the engine: interface 3, H17; its firmware is still off"
+  },
+  {
+   "mark": "ok",
+   "text": "firmware started and the addition program loaded in 19 ms"
+  },
+  {
+   "mark": "ok",
+   "text": "one addition: 128 of 128 values exact, 0.317 ms"
+  },
+  {
+   "mark": "ok",
+   "text": "counters: 1 job, engine busy 0.305 ms, not wedged"
+  },
+  {
+   "mark": "ok",
+   "text": "engine powered itself off 2.4 s after the program closed"
+  },
+  {
+   "mark": "ok",
+   "text": "camera device still there and still idle, and it logged nothing"
+  }
+ ],
+ "preflight": {
+  "state": "pre-bring-up",
+  "failures": [],
+  "firmware": {
+   "build": "27.2 26B123/26B8125",
+   "code_sha256": "9f3cc82b43c61680df6806471050c3d469d6947c6d7b9d845663ffe5891ac719",
+   "pin": "27.2 26B123"
+  },
+  "drm_version": "3.2.0",
+  "sysfs": {
+   "ane_stats": {
+    "busy_ns": "0",
+    "jobs": "0"
+   },
+   "driver": "ane_t6021",
+   "firmware_stage": "probe",
+   "of_compatible": "apple,t6050-ane",
+   "of_fullname": "/soc@200000000/neural-processor@508000000",
+   "runtime_status": "suspended",
+   "wedged": "0"
+  },
+  "ac_online": true
+ },
+ "before": {
+  "engine": {
+   "stage": "probe",
+   "wedged": "0",
+   "power": "suspended",
+   "jobs": 0,
+   "busy_ns": 0
+  },
+  "camera": {
+   "node": [
+    "video0"
+   ],
+   "power": "suspended",
+   "linked_to_engine": false
+  },
+  "counters": {
+   "recoveries": "0",
+   "recover_failures": "0",
+   "irq_wakeups": "0",
+   "irq_timeouts": "0",
+   "execute": "executes 0"
+  }
+ },
+ "doing": null,
+ "kernel_lines": [
+  "[5487.180489] <6> ane_t6021 508000000.neural-processor: ANE map: firmware heap tail at 0x1000036c000 bytes 0x14000",
+  "[5487.181157] <6> ane_t6021 508000000.neural-processor: ANE map: reserved preload, SID0 on three DARTs, DAPF verified",
+  "[5487.189846] <6> ane_t6021 508000000.neural-processor: H17 ANE: SET_SNE_PMU_BASE2 (0x29) 0x280900000 on ring IO: 0",
+  "[5487.189887] <6> ane_t6021 508000000.neural-processor: H17 ANE: first bring-up for a request: 0",
+  "[5487.190205] <6> ane_t6021 508000000.neural-processor: H17 LOAD program 0 0",
+  "[5487.190279] <6> ane_t6021 508000000.neural-processor: H17 CREATE process 0 0",
+  "[5487.305210] <6> ane_t6021 508000000.neural-processor: H17 TERMINATE and UNLOAD 0 0",
+  "[5489.677207] <6> ane_t6021 508000000.neural-processor: H17 ANE: firmware stopped, status 0x6e",
+  "[5489.677252] <6> ane_t6021 508000000.neural-processor: H17 ANE: powered down",
+  "[5489.677253] <6> ane_t6021 508000000.neural-processor: H17 ANE: idle: parked until the next request",
+  "[5489.677291] <6> ane_t6021 508000000.neural-processor: H17 ANE: DARTs off before ANE_SYS: streams were 0x0 0x0 0x0, PMGR 0x3ff"
+ ],
+ "other_kernel_lines": 0,
+ "start_ms": 19.0145,
+ "first_run_ms": 0.3168,
+ "busy_ns": 305429,
+ "park_s": 2.36,
+ "after": {
+  "engine": {
+   "stage": "program",
+   "wedged": "0",
+   "power": "suspended",
+   "jobs": 1,
+   "busy_ns": 305429
+  },
+  "camera": {
+   "node": [
+    "video0"
+   ],
+   "power": "suspended",
+   "linked_to_engine": false
+  },
+  "counters": {
+   "recoveries": "0",
+   "recover_failures": "0",
+   "irq_wakeups": "9",
+   "irq_timeouts": "105",
+   "execute": "executes 1\nphase            last_us     mean_us      min_us      max_us\nlock                 2.7         2.7         2.7         2.7\ncopy_in              0.5         0.5         0.5         0.5\nprepare              0.4         0.4         0.4         0.4\ngate_open           91.0        91.0        91.0        91.0\nsubmit_ack          19.8        19.8        19.8        19.8\nack_report         150.9       150.9       150.9       150.9\nreport_done         39.4        39.4        39.4        39.4\ngate_close           0.0         0.0         0.0         0.0\nfinish               3.5         3.5         3.5         3.5\ncopy_out             0.2         0.2         0.2         0.2\nfirmware           301.9       301.9       301.9       301.9\nioctl              311.0       311.0       311.0       311.0\npolls                 15        15.0          15          15"
+  }
+ }
+}

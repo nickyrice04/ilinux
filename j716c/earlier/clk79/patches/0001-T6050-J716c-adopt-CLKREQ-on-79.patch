@@ -1,0 +1,876 @@
+Subject: [LOCAL 79] Apple T6050: gate idle PCIe links on J716c
+
+Experimental combination for offline build and validation only.
+Original changes, authorship and licensing remain with the upstream contributors.
+Review each commit and the branch comparison in the accompanying series record.
+
+Base: https://github.com/aurora-silicon/linux/commit/eaa4888ea110be7d054c0d8c04de44b90971fc0d
+Source: https://github.com/aurora-silicon/linux/commit/520e173f368e80beb41bb8b67224023aac7aa7f8 (PR 6510)
+Source: https://github.com/aurora-silicon/linux/commit/8392bb34b0f9ad2a0f2fc350c877d519faabda7c (PR 6510)
+Source: https://github.com/aurora-silicon/linux/commit/e4022eee8891b2eb06dbfb08e16d67b2e8385ab9 (PR 6511)
+Source: https://github.com/aurora-silicon/linux/commit/6ae28f54df7b212526c058ead7edaa1b5a1a1cc3 (PR 6512)
+
+Resolved two concurrent KUnit insertions by retaining all three tests.
+No additional production edits. No change to the default boot path.
+
+---
+diff --git a/drivers/pci/controller/pcie-apple-test.c b/drivers/pci/controller/pcie-apple-test.c
+--- a/drivers/pci/controller/pcie-apple-test.c
++++ b/drivers/pci/controller/pcie-apple-test.c
+@@ -209,12 +209,58 @@
+ 	KUNIT_EXPECT_EQ(test, t8103->max_rid2sid, fallback->max_rid2sid);
+ }
+ 
++static void apple_pcie_adopted_link_up_test(struct kunit *test)
++{
++	/* CLKREQ#-capable port: L0 and ASPM L1/L1.2 (BUSY set) are live; L2 or UP=0 are not. */
++	KUNIT_EXPECT_TRUE(test, apple_pcie_adopted_link_up(true, PORT_LINKSTS_UP));
++	KUNIT_EXPECT_TRUE(test, apple_pcie_adopted_link_up(true, PORT_LINKSTS_UP |
++								 PORT_LINKSTS_BUSY));
++	KUNIT_EXPECT_FALSE(test, apple_pcie_adopted_link_up(true, PORT_LINKSTS_UP |
++								  PORT_LINKSTS_L2));
++	KUNIT_EXPECT_FALSE(test, apple_pcie_adopted_link_up(true, 0));
++	KUNIT_EXPECT_FALSE(test, apple_pcie_adopted_link_up(true, PORT_LINKSTS_BUSY));
++
++	/* Non-CLKREQ# port preserves the stricter UP-without-BUSY check. */
++	KUNIT_EXPECT_TRUE(test, apple_pcie_adopted_link_up(false, PORT_LINKSTS_UP));
++	KUNIT_EXPECT_FALSE(test, apple_pcie_adopted_link_up(false, PORT_LINKSTS_UP |
++								   PORT_LINKSTS_BUSY));
++	KUNIT_EXPECT_FALSE(test, apple_pcie_adopted_link_up(false, 0));
++}
++
++static void apple_pcie_is_t6050_n1_control_test(struct kunit *test)
++{
++	struct pci_dev *dev;
++
++	dev = kunit_kzalloc(test, sizeof(*dev), GFP_KERNEL);
++	KUNIT_ASSERT_NOT_NULL(test, dev);
++
++	dev->vendor = PCI_VENDOR_ID_APPLE;
++	dev->device = 0x1900;
++	KUNIT_EXPECT_TRUE(test, apple_pcie_is_t6050_n1_control(dev));
++
++	dev->device = 0x1901;
++	KUNIT_EXPECT_TRUE(test, apple_pcie_is_t6050_n1_control(dev));
++
++	dev->device = 0x1902;
++	KUNIT_EXPECT_FALSE(test, apple_pcie_is_t6050_n1_control(dev));
++
++	dev->vendor = 0x17a0;
++	dev->device = 0x9755;
++	KUNIT_EXPECT_FALSE(test, apple_pcie_is_t6050_n1_control(dev));
++
++	dev->vendor = 0x1234;
++	dev->device = 0x1900;
++	KUNIT_EXPECT_FALSE(test, apple_pcie_is_t6050_n1_control(dev));
++}
++
+ static struct kunit_case apple_pcie_sleep_test_cases[] = {
+ 	KUNIT_CASE(apple_pcie_remove_quiesces_neo_sleep_test),
+ 	KUNIT_CASE(apple_pcie_remove_quiesces_t6050_sleep_test),
+ 	KUNIT_CASE(apple_pcie_shutdown_quiesces_sleep_works_test),
+ 	KUNIT_CASE(apple_pcie_radio_sleep_managed_test),
+ 	KUNIT_CASE(apple_pcie_t8103_s2r_noirq_match_test),
++	KUNIT_CASE(apple_pcie_adopted_link_up_test),
++	KUNIT_CASE(apple_pcie_is_t6050_n1_control_test),
+ 	{}
+ };
+ 
+diff --git a/drivers/pci/controller/pcie-apple.c b/drivers/pci/controller/pcie-apple.c
+--- a/drivers/pci/controller/pcie-apple.c
++++ b/drivers/pci/controller/pcie-apple.c
+@@ -842,6 +842,7 @@
+ 	void __iomem		*intr2axi;	/* adopt_link: this port's */
+ 	u8			adopted_bus;	/* adopt_link: the secondary bus */
+ 	unsigned long		adopted_slots;	/* adopt_link: RID2SID slots routed (slot == SID) */
++	bool			supports_clkreq; /* adopt_link: CLKREQ# wired and muxed */
+ 	struct gpio_desc	*pwren;		/* adopt_link: endpoint power, if Linux trained */
+ 	bool			powered;	/* cold train: pwren raised, port not parked yet */
+ 	struct device		*cold_dart;	/* a parked port's DART: gated while the port is parked */
+@@ -3219,6 +3220,44 @@
+ }
+ 
+ /*
++ * T6050 links idling in ASPM L1/L1.2 report PORT_LINKSTS_BUSY alongside
++ * PORT_LINKSTS_UP, while L2 sleep sets PORT_LINKSTS_L2 and a link drop clears
++ * PORT_LINKSTS_UP. On supports-clkreq ports treat UP without L2 as live; keep
++ * the stricter UP-without-BUSY check on ports where ASPM is stripped.
++ */
++static inline bool apple_pcie_adopted_link_up(bool supports_clkreq, u32 linksts)
++{
++	if (supports_clkreq)
++		return (linksts & (PORT_LINKSTS_UP | PORT_LINKSTS_L2)) == PORT_LINKSTS_UP;
++	return (linksts & (PORT_LINKSTS_UP | PORT_LINKSTS_BUSY)) == PORT_LINKSTS_UP;
++}
++
++/*
++ * Allow APPCLK and lane reference-clock gating on an adopted T6050 port whose
++ * board wires and muxes CLKREQ# (supports-clkreq in DT). Teardown paths
++ * (port_l2, port_park, port_disable, and firmware sleep) restore CGDIS and
++ * clear REFCLKCGEN_B31 before taking the link down.
++ */
++static void apple_pcie_t6050_enable_cg(struct apple_pcie_port *port)
++{
++	if (!port->supports_clkreq)
++		return;
++
++	apple_pcie_port_rmw_clear(port, PORT_APPCLK_CGDIS, PORT_APPCLK);
++	rmw_set(PHY_LANE_CFG_REFCLKCGEN_B31, port->phy + PHY_LANE_CFG);
++}
++
++static bool apple_pcie_is_t6050_n1_control(const struct pci_dev *pdev)
++{
++	return pdev->vendor == PCI_VENDOR_ID_APPLE &&
++	       (pdev->device == 0x1900 || pdev->device == 0x1901);
++}
++
++#define APPLE_PCIE_T6050_ASPM_L1_STATES \
++	(PCIE_LINK_STATE_L1 | PCIE_LINK_STATE_L1_1 | PCIE_LINK_STATE_L1_2 | \
++	 PCIE_LINK_STATE_L1_1_PCIPM | PCIE_LINK_STATE_L1_2_PCIPM)
++
++/*
+  * Root-port reset of an adopted T6050 port, for an endpoint that must come back on a
+  * retrained link (the N1 after its ROM boot): PME_Turn_Off to L2, PERST# asserted, the
+  * port disabled, reset, enabled and configured, its routes and MSI map rewritten, then the
+@@ -3277,6 +3316,7 @@
+ 	ret = apple_pcie_t6050_port_train(port);
+ 	if (ret)
+ 		goto out;
++	apple_pcie_t6050_enable_cg(port);
+ 	/* Link interrupts stay masked after the reset table: the link is checked on access */
+ 	apple_pcie_port_writel(port, ~0, PORT_INTSTAT);
+ 	WRITE_ONCE(port->link_failed, false);
+@@ -3896,6 +3936,7 @@
+ 			}
+ 		}
+ 	} else if (pcie->hw->adopt_link) {
++		port->supports_clkreq = of_property_read_bool(np, "supports-clkreq");
+ 		ret = apple_pcie_adopt_link(port);
+ 		/* A port left down that names its endpoint's power line is trained here */
+ 		if (ret == -ENOLINK && of_property_present(np, "pwren-gpios")) {
+@@ -4536,7 +4577,7 @@
+  * Clock PM off before enabling endpoints and after host enumeration. The
+  * policy mask prevents later ASPM policy changes from re-enabling it.
+  */
+-static void apple_pcie_adopted_no_clkpm(struct pci_dev *pdev, bool locked)
++static void apple_pcie_adopted_no_clkpm(struct pci_dev *pdev, bool log)
+ {
+ 	u32 lnkcap;
+ 	int ret;
+@@ -4546,20 +4587,27 @@
+ 	if (pcie_capability_read_dword(pdev, PCI_EXP_LNKCAP, &lnkcap) ||
+ 	    !(lnkcap & PCI_EXP_LNKCAP_CLKPM))
+ 		return;
+-	ret = locked ? pci_disable_link_state_locked(pdev, PCIE_LINK_STATE_CLKPM) :
+-		       pci_disable_link_state(pdev, PCIE_LINK_STATE_CLKPM);
++	ret = pci_disable_link_state(pdev, PCIE_LINK_STATE_CLKPM);
+ 	if (ret == -EINVAL)	/* no ASPM link state: nothing turns Clock PM on */
+ 		return;
+ 	if (ret)
+ 		pci_warn(pdev, "cannot turn Clock PM off: %d\n", ret);
+-	else if (locked)
++	else if (log)
+ 		pci_info(pdev, "Clock PM off: the host does not handle CLKREQ#\n");
+ }
+ 
+-static int apple_pcie_adopted_no_clkpm_walk(struct pci_dev *pdev, void *data)
+-{
+-	apple_pcie_adopted_no_clkpm(pdev, true);
+-	return 0;
++static struct apple_pcie_port *apple_pcie_find_adopted_port(struct apple_pcie *pcie,
++							    struct pci_dev *pdev)
++{
++	struct pci_dev *rp = pcie_find_root_port(pdev);
++	struct apple_pcie_port *port;
++
++	if (!pcie->hw->adopt_link || !rp)
++		return NULL;
++	list_for_each_entry(port, &pcie->ports, entry)
++		if (port->idx == PCI_SLOT(rp->devfn))
++			return port;
++	return NULL;
+ }
+ 
+ /*
+@@ -4570,15 +4618,9 @@
+ static bool apple_pcie_adopted_link_trained_by(struct apple_pcie *pcie,
+ 					      struct pci_dev *pdev, bool bootloader)
+ {
+-	struct pci_dev *rp = pcie_find_root_port(pdev);
+-	struct apple_pcie_port *port;
+-
+-	if (!pcie->hw->adopt_link || !rp)
+-		return false;
+-	list_for_each_entry(port, &pcie->ports, entry)
+-		if (port->idx == PCI_SLOT(rp->devfn))
+-			return bootloader == !port->pwren;
+-	return false;
++	struct apple_pcie_port *port = apple_pcie_find_adopted_port(pcie, pdev);
++
++	return port && (bootloader == !port->pwren);
+ }
+ 
+ /*
+@@ -4677,10 +4719,28 @@
+ 	of_node_put(iommu_spec.np);
+ 	sid = iommu_spec.args[0];
+ 	if (pcie->hw->adopt_link) {
++		bool enable_cg = false;
++
+ 		if (READ_ONCE(port->link_failed))
+ 			return -ENODEV;
+-		apple_pcie_adopted_no_clkpm(pdev, false);
++		if (port->supports_clkreq) {
++			apple_pcie_configure_default_ltr(pdev, NULL);
++			if (apple_pcie_is_t6050_n1_control(pdev)) {
++				/* Keep N1 ROM personality out of L1 until firmware boots. */
++				pcie_aspm_sleep_disable(pdev, PCIE_LINK_STATE_L0S |
++							PCIE_LINK_STATE_L1);
++			} else if (PCI_FUNC(pdev->devfn) == 0) {
++				enable_cg = true;
++				pci_enable_link_state(pdev,
++						      APPLE_PCIE_T6050_ASPM_L1_STATES |
++						      PCIE_LINK_STATE_CLKPM);
++			}
++		} else {
++			apple_pcie_adopted_no_clkpm(pdev, false);
++		}
+ 		mutex_lock(&pcie->lock);
++		if (enable_cg)
++			apple_pcie_t6050_enable_cg(port);
+ 		err = apple_pcie_adopted_route(port, rid);
+ 		mutex_unlock(&pcie->lock);
+ 		return err;
+@@ -4902,8 +4962,9 @@
+ 				return NULL;
+ 			if (PCI_SLOT(devfn) || READ_ONCE(port->link_failed))
+ 				return NULL;
+-			if ((apple_pcie_port_readl(port, PORT_LINKSTS) &
+-			     (PORT_LINKSTS_UP | PORT_LINKSTS_BUSY)) != PORT_LINKSTS_UP) {
++			if (!apple_pcie_adopted_link_up(port->supports_clkreq,
++							apple_pcie_port_readl(port,
++									      PORT_LINKSTS))) {
+ 				WRITE_ONCE(port->link_failed, true);
+ 				return NULL;
+ 			}
+@@ -5277,20 +5338,38 @@
+ 	switch (action) {
+ 	case BUS_NOTIFY_ADD_DEVICE:
+ 		/*
+-		 * T6050 adopted ports: no ASPM at all. On the J714c the N1 in its ROM
+-		 * personality (no firmware yet) takes the SoC down 20-40 s after the link
+-		 * first idles into L1; pcie_aspm=off runs clean.
++		 * T6050 adopted ports without CLKREQ# support keep ASPM off.
++		 * Ports with supports-clkreq preserve ASPM capabilities; N1
++		 * ROM-personality endpoints are held out of L0s/L1 via
++		 * pcie_aspm_sleep_disable() until operational firmware boots.
+ 		 */
+ 		if (pcie->hw->adopt_link) {
+-			if (pci_pcie_type(pdev) == PCI_EXP_TYPE_ROOT_PORT)
+-				pcie_aspm_remove_cap(pdev, PCI_EXP_LNKCAP_ASPM_L0S |
+-						     PCI_EXP_LNKCAP_ASPM_L1);
++			if (pci_pcie_type(pdev) == PCI_EXP_TYPE_ROOT_PORT) {
++				struct apple_pcie_port *port =
++					apple_pcie_find_adopted_port(pcie, pdev);
++
++				if (!port || !port->supports_clkreq)
++					pcie_aspm_remove_cap(pdev,
++							     PCI_EXP_LNKCAP_ASPM_L0S |
++							     PCI_EXP_LNKCAP_ASPM_L1);
++			}
+ 			break;
+ 		}
+ 		pm_runtime_get_noresume(&pdev->dev);
+ 		if (pci_pcie_type(pdev) == PCI_EXP_TYPE_ROOT_PORT)
+ 			pcie_aspm_remove_cap(pdev, PCI_EXP_LNKCAP_ASPM_L1);
+ 		apple_pcie_tunnel_tune_egpu(pcie, pdev);
++		break;
++	case BUS_NOTIFY_BIND_DRIVER:
++		if (pcie->hw->adopt_link && apple_pcie_is_t6050_n1_control(pdev)) {
++			struct apple_pcie_port *port =
++				apple_pcie_find_adopted_port(pcie, pdev);
++
++			if (port && port->supports_clkreq)
++				pcie_aspm_sleep_disable(pdev,
++							PCIE_LINK_STATE_L0S |
++							PCIE_LINK_STATE_L1);
++		}
+ 		break;
+ 	case BUS_NOTIFY_DEL_DEVICE:
+ 		if (pcie->hw->adopt_link)
+@@ -7126,6 +7205,8 @@
+ 	ret = apple_pcie_t6050_port_train(port);
+ 	if (ret)
+ 		goto unlock;
++	if (!warm_reset)
++		apple_pcie_t6050_enable_cg(port);
+ 	apple_pcie_port_writel(port, ~0, PORT_INTSTAT);
+ 	apple_pcie_port_writel(port, port->saved_intmask, PORT_INTMSK);
+ 	WRITE_ONCE(port->link_failed, false);
+@@ -7393,6 +7474,45 @@
+ }
+ EXPORT_SYMBOL_GPL(apple_pcie_t6050_port_recycle);
+ 
++static void apple_pcie_adopted_configure_aspm(struct apple_pcie *pcie,
++					      struct pci_host_bridge *bridge)
++{
++	struct apple_pcie_port *port;
++
++	list_for_each_entry(port, &pcie->ports, entry) {
++		struct pci_dev *rp, *ep;
++
++		rp = pci_get_slot(bridge->bus, PCI_DEVFN(port->idx, 0));
++		if (!rp)
++			continue;
++		if (rp->subordinate) {
++			ep = pci_get_slot(rp->subordinate, 0);
++			if (ep) {
++				if (port->supports_clkreq) {
++					int states = APPLE_PCIE_T6050_ASPM_L1_STATES |
++						     PCIE_LINK_STATE_CLKPM;
++
++					apple_pcie_configure_default_ltr(ep, NULL);
++					if (apple_pcie_is_t6050_n1_control(ep)) {
++						pcie_aspm_sleep_disable(ep,
++									PCIE_LINK_STATE_L0S |
++									PCIE_LINK_STATE_L1);
++					} else {
++						mutex_lock(&pcie->lock);
++						apple_pcie_t6050_enable_cg(port);
++						mutex_unlock(&pcie->lock);
++						pci_enable_link_state(ep, states);
++					}
++				} else {
++					apple_pcie_adopted_no_clkpm(ep, true);
++				}
++				pci_dev_put(ep);
++			}
++		}
++		pci_dev_put(rp);
++	}
++}
++
+ /*
+  * An adopting host must keep the bootloader's bus numbers: the handed-over
+  * device tree's iommu-map names each adopted endpoint by the RID the
+@@ -7414,7 +7534,7 @@
+ 	ret = pci_host_common_init(pdev, bridge, &apple_pcie_cfg_ecam_ops);
+ 	if (!ret) {
+ 		if (pcie->hw->adopt_link)
+-			pci_walk_bus(bridge->bus, apple_pcie_adopted_no_clkpm_walk, NULL);
++			apple_pcie_adopted_configure_aspm(pcie, bridge);
+ 		else if (!pcie->hw->tunneled)
+ 			pci_walk_bus(bridge->bus, apple_pcie_configure_default_ltr, NULL);
+ 	}
+@@ -8762,8 +8882,8 @@
+ 			continue;
+ 		if (READ_ONCE(port->link_failed) ||
+ 		    !(apple_pcie_port_readl(port, PORT_STATUS) & PORT_STATUS_READY) ||
+-		    (apple_pcie_port_readl(port, PORT_LINKSTS) &
+-		     (PORT_LINKSTS_UP | PORT_LINKSTS_BUSY)) != PORT_LINKSTS_UP ||
++		    !apple_pcie_adopted_link_up(port->supports_clkreq,
++						apple_pcie_port_readl(port, PORT_LINKSTS)) ||
+ 		    (apple_pcie_port_readl(port, PORT_INTSTAT) & BIT(PORT_INT_LINK_DOWN)))
+ 			return -ENOLINK;
+ 	}
+diff --git a/tools/asahi/pcie-adopted-clkpm-tests.py b/tools/asahi/pcie-adopted-clkpm-tests.py
+--- a/tools/asahi/pcie-adopted-clkpm-tests.py
++++ b/tools/asahi/pcie-adopted-clkpm-tests.py
+@@ -1,84 +1,175 @@
+ #!/usr/bin/env python3
+ # SPDX-License-Identifier: GPL-2.0-only OR MIT
+-"""Exercise adopted-link Clock PM policy using the production C helpers."""
++"""Exercise adopted-link Clock PM and ASPM policy using the production C helpers."""
+ from pathlib import Path
+ import re, resource, subprocess, tempfile
+ 
+ resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+-root=Path(__file__).resolve().parents[2]
+-src=(root/'drivers/pci/controller/pcie-apple.c').read_text()
++root = Path(__file__).resolve().parents[2]
++src = (root / 'drivers/pci/controller/pcie-apple.c').read_text()
++
+ def function(name):
+-    start=re.search(r'^static (?:void|int) '+name+r'\(',src,re.M).start()
+-    end=src.index('{',start)+1;depth=1
++    start = re.search(r'^static (?:void|int|bool) ' + name + r'\(', src, re.M).start()
++    end = src.index('{', start) + 1
++    depth = 1
+     while depth:
+-        depth+=(src[end]=='{')-(src[end]=='}');end+=1
++        depth += (src[end] == '{') - (src[end] == '}')
++        end += 1
+     return src[start:end]
+-production='\n'.join(function(n) for n in ['apple_pcie_adopted_no_clkpm','apple_pcie_adopted_no_clkpm_walk','apple_pcie_host_init'])
+-fixture=r'''
++
++production = '\n'.join(function(n) for n in [
++    'apple_pcie_is_t6050_n1_control',
++    'apple_pcie_adopted_no_clkpm',
++    'apple_pcie_adopted_configure_aspm',
++    'apple_pcie_host_init',
++])
++
++fixture = r'''
+ #include <assert.h>
+ #include <stdbool.h>
+ #include <stdint.h>
+ #include <stddef.h>
+ #include <errno.h>
+ typedef uint32_t u32;
++typedef uint16_t u16;
++#define PCI_VENDOR_ID_APPLE 0x106b
+ #define PCI_EXP_LNKCAP 12
+ #define PCI_EXP_LNKCAP_CLKPM (1U << 18)
++#define PCIE_LINK_STATE_L0S (1U << 0)
++#define PCIE_LINK_STATE_L1 (1U << 1)
+ #define PCIE_LINK_STATE_CLKPM (1U << 2)
+-struct pci_bus { bool root; };
+-struct pci_dev { struct pci_bus *bus; bool pcie; };
++#define PCIE_LINK_STATE_L1_1 (1U << 3)
++#define PCIE_LINK_STATE_L1_2 (1U << 4)
++#define PCIE_LINK_STATE_L1_1_PCIPM (1U << 5)
++#define PCIE_LINK_STATE_L1_2_PCIPM (1U << 6)
++#define APPLE_PCIE_T6050_ASPM_L1_STATES \
++	(PCIE_LINK_STATE_L1 | PCIE_LINK_STATE_L1_1 | PCIE_LINK_STATE_L1_2 | \
++	 PCIE_LINK_STATE_L1_1_PCIPM | PCIE_LINK_STATE_L1_2_PCIPM)
++#define PCI_DEVFN(slot, func) ((((slot) & 0x1f) << 3) | ((func) & 0x07))
++struct list_head { struct list_head *next, *prev; };
++#define list_for_each_entry(pos, head, member) \
++	for (pos = (typeof(pos))((char *)(head)->next - offsetof(typeof(*pos), member)); \
++	     &pos->member != (head); \
++	     pos = (typeof(pos))((char *)pos->member.next - offsetof(typeof(*pos), member)))
++struct pci_dev;
++struct pci_bus { bool root; struct pci_dev *slot_dev; };
++struct pci_dev { struct pci_bus *bus; struct pci_bus *subordinate; bool pcie; u16 vendor; u16 device; };
+ struct platform_device { int unused; };
+ struct hw_info { bool adopt_link; bool tunneled; };
+-struct apple_pcie { struct hw_info *hw; };
++struct apple_pcie_port { struct list_head entry; int idx; bool supports_clkreq; };
++struct apple_pcie { struct hw_info *hw; struct list_head ports; int lock; };
+ struct pci_host_bridge { struct pci_bus *bus; struct apple_pcie *priv; bool no_reassign_bus; };
+-static int reads, disables, locks, warnings, infos, walks, ltr_calls, common_ret, disable_ret, read_ret;
++static int reads, disables, enables, sleep_disables, cg_enables, locks, warnings, infos, walks, ltr_calls;
++static int common_ret, disable_ret, read_ret, last_enable_mask, last_sleep_mask;
+ static u32 cap;
+ static int apple_pcie_cfg_ecam_ops;
++static void mutex_lock(int *m) { assert(!*m); *m = 1; }
++static void mutex_unlock(int *m) { assert(*m); *m = 0; }
+ static int apple_pcie_configure_default_ltr(struct pci_dev *p, void *data) { ltr_calls++; return 0; }
++static void apple_pcie_t6050_enable_cg(struct apple_pcie_port *port) { cg_enables++; }
+ static bool pci_is_root_bus(struct pci_bus *b) { return b->root; }
+ static bool pci_is_pcie(struct pci_dev *p) { return p->pcie; }
+ static int pcie_capability_read_dword(struct pci_dev *p, int reg, u32 *v)
+-{ assert(reg==PCI_EXP_LNKCAP); reads++; *v=cap; return read_ret; }
++{ assert(reg == PCI_EXP_LNKCAP); reads++; *v = cap; return read_ret; }
+ static int pci_disable_link_state(struct pci_dev *p, int mask)
+-{ assert(mask==PCIE_LINK_STATE_CLKPM); disables++; return disable_ret; }
++{ assert(mask == PCIE_LINK_STATE_CLKPM); disables++; return disable_ret; }
+ static int pci_disable_link_state_locked(struct pci_dev *p, int mask)
+-{ locks++; return pci_disable_link_state(p,mask); }
++{ locks++; return pci_disable_link_state(p, mask); }
++static int pci_enable_link_state(struct pci_dev *p, int mask)
++{ enables++; last_enable_mask = mask; return 0; }
++static int pcie_aspm_sleep_disable(struct pci_dev *p, int mask)
++{ sleep_disables++; last_sleep_mask = mask; return 0; }
++static struct pci_dev *pci_get_slot(struct pci_bus *b, unsigned int devfn)
++{ return b ? b->slot_dev : NULL; }
++static void pci_dev_put(struct pci_dev *p) {}
+ #define pci_warn(...) (warnings++)
+ #define pci_info(...) (infos++)
+ static struct apple_pcie *pci_host_bridge_priv(struct pci_host_bridge *b) { return b->priv; }
+ static int pci_host_common_init(struct platform_device *p, struct pci_host_bridge *b, void *ops)
+-{ assert(ops==&apple_pcie_cfg_ecam_ops); return common_ret; }
+-static void pci_walk_bus(struct pci_bus *b, int (*fn)(struct pci_dev *,void *), void *data)
+-{ struct pci_dev p={b,true}; walks++; assert(fn(&p,data)==0); }
++{ assert(ops == &apple_pcie_cfg_ecam_ops); return common_ret; }
++static void pci_walk_bus(struct pci_bus *b, int (*fn)(struct pci_dev *, void *), void *data)
++{ struct pci_dev p = { .bus = b, .pcie = true }; walks++; assert(fn(&p, data) == 0); }
+ /*PRODUCTION*/
+ static void reset(void)
+-{ reads=disables=locks=warnings=infos=walks=ltr_calls=common_ret=disable_ret=read_ret=0; cap=PCI_EXP_LNKCAP_CLKPM; }
++{
++	reads = disables = enables = sleep_disables = cg_enables = locks = warnings = infos = walks = ltr_calls = 0;
++	common_ret = disable_ret = read_ret = last_enable_mask = last_sleep_mask = 0;
++	cap = PCI_EXP_LNKCAP_CLKPM;
++}
+ int main(void)
+ {
+- struct pci_bus bus={false}; struct pci_dev dev={&bus,true};
+- reset();bus.root=true;apple_pcie_adopted_no_clkpm(&dev,false);assert(!reads&&!disables);bus.root=false;
+- reset();dev.pcie=false;apple_pcie_adopted_no_clkpm(&dev,false);assert(!reads&&!disables);dev.pcie=true;
+- reset();read_ret=-EIO;apple_pcie_adopted_no_clkpm(&dev,false);assert(reads==1&&!disables);
+- reset();cap=0;apple_pcie_adopted_no_clkpm(&dev,false);assert(reads==1&&!disables);
+- for(int locked=0;locked<2;locked++) {
+-  reset();apple_pcie_adopted_no_clkpm(&dev,locked);assert(disables==1&&locks==locked&&infos==locked&&!warnings);
+-  reset();disable_ret=-EINVAL;apple_pcie_adopted_no_clkpm(&dev,locked);assert(disables==1&&locks==locked&&!infos&&!warnings);
+-  reset();disable_ret=-EIO;apple_pcie_adopted_no_clkpm(&dev,locked);assert(disables==1&&locks==locked&&!infos&&warnings==1);
+- }
+- struct hw_info hw={false,false};struct apple_pcie pcie={&hw};struct pci_host_bridge bridge={&bus,&pcie,false};struct platform_device platform={0};
+- reset();assert(apple_pcie_host_init(&platform,&bridge)==0);assert(walks==1&&ltr_calls==1&&!disables);
+- reset();hw.tunneled=true;assert(apple_pcie_host_init(&platform,&bridge)==0);assert(!walks&&!ltr_calls&&!disables);hw.tunneled=false;
+- reset();hw.adopt_link=true;assert(apple_pcie_host_init(&platform,&bridge)==0);assert(walks==1&&!ltr_calls&&disables==1&&locks==1);
+- reset();common_ret=-EIO;assert(apple_pcie_host_init(&platform,&bridge)==-EIO);assert(!walks&&!ltr_calls&&!disables);
+- return 0;
++	struct pci_bus sub = { .root = false };
++	struct pci_dev ep = { .bus = &sub, .pcie = true, .vendor = 0x17a0, .device = 0x9755 };
++	struct pci_dev rp = { .subordinate = &sub, .pcie = true };
++	struct pci_bus root_bus = { .root = true, .slot_dev = &rp };
++	sub.slot_dev = &ep;
++
++	/* apple_pcie_adopted_no_clkpm unit cases */
++	reset(); sub.root = true; apple_pcie_adopted_no_clkpm(&ep, false); assert(!reads && !disables); sub.root = false;
++	reset(); ep.pcie = false; apple_pcie_adopted_no_clkpm(&ep, false); assert(!reads && !disables); ep.pcie = true;
++	reset(); read_ret = -EIO; apple_pcie_adopted_no_clkpm(&ep, false); assert(reads == 1 && !disables);
++	reset(); cap = 0; apple_pcie_adopted_no_clkpm(&ep, false); assert(reads == 1 && !disables);
++	for (int log = 0; log < 2; log++) {
++		reset(); apple_pcie_adopted_no_clkpm(&ep, log); assert(disables == 1 && !locks && infos == log && !warnings);
++		reset(); disable_ret = -EINVAL; apple_pcie_adopted_no_clkpm(&ep, log); assert(disables == 1 && !locks && !infos && !warnings);
++		reset(); disable_ret = -EIO; apple_pcie_adopted_no_clkpm(&ep, log); assert(disables == 1 && !locks && !infos && warnings == 1);
++	}
++
++	/* apple_pcie_host_init + apple_pcie_adopted_configure_aspm cases */
++	struct hw_info hw = { false, false };
++	struct apple_pcie_port port = { .idx = 0, .supports_clkreq = false };
++	struct apple_pcie pcie = { .hw = &hw, .lock = 0 };
++	pcie.ports.next = &port.entry; pcie.ports.prev = &port.entry;
++	port.entry.next = &pcie.ports; port.entry.prev = &pcie.ports;
++	struct pci_host_bridge bridge = { .bus = &root_bus, .priv = &pcie };
++	struct platform_device platform = { 0 };
++
++	/* Non-adopted, non-tunneled: walks bus for default LTR */
++	reset(); assert(apple_pcie_host_init(&platform, &bridge) == 0);
++	assert(walks == 1 && ltr_calls == 1 && !disables && !enables && !sleep_disables);
++
++	/* Tunneled: neither walk nor adopted config */
++	reset(); hw.tunneled = true; assert(apple_pcie_host_init(&platform, &bridge) == 0);
++	assert(!walks && !ltr_calls && !disables && !enables); hw.tunneled = false;
++
++	/* Adopted without supports-clkreq: disables Clock PM, no ASPM/CG */
++	reset(); hw.adopt_link = true; port.supports_clkreq = false;
++	assert(apple_pcie_host_init(&platform, &bridge) == 0);
++	assert(!walks && !ltr_calls && disables == 1 && !locks && !enables && !cg_enables);
++
++	/* Adopted with supports-clkreq, non-N1 endpoint: LTR + CG + L1/L1SS/ClockPM */
++	reset(); port.supports_clkreq = true; ep.vendor = 0x17a0; ep.device = 0x9755;
++	assert(apple_pcie_host_init(&platform, &bridge) == 0);
++	assert(ltr_calls == 1 && cg_enables == 1 && enables == 1 && !sleep_disables && !disables);
++	assert(last_enable_mask == (APPLE_PCIE_T6050_ASPM_L1_STATES | PCIE_LINK_STATE_CLKPM));
++
++	/* Adopted with supports-clkreq, N1 ROM control endpoint: LTR + sleep_disable hold, no CG/enable */
++	reset(); ep.vendor = PCI_VENDOR_ID_APPLE; ep.device = 0x1900;
++	assert(apple_pcie_host_init(&platform, &bridge) == 0);
++	assert(ltr_calls == 1 && sleep_disables == 1 && !enables && !cg_enables && !disables);
++	assert(last_sleep_mask == (PCIE_LINK_STATE_L0S | PCIE_LINK_STATE_L1));
++
++	/* Host init error: nothing touched */
++	reset(); common_ret = -EIO; assert(apple_pcie_host_init(&platform, &bridge) == -EIO);
++	assert(!walks && !ltr_calls && !disables && !enables && !sleep_disables);
++	return 0;
+ }
+ '''
+-variants={'production':production,'wrong-mask':production.replace('PCIE_LINK_STATE_CLKPM','1',2),'lost-host-gate':production.replace('if (pcie->hw->adopt_link)','if (pcie->hw->adopt_link || true)')}
++
++variants = {
++    'production': production,
++    'wrong-mask': production.replace('PCIE_LINK_STATE_CLKPM', '1', 2),
++    'lost-host-gate': production.replace('if (pcie->hw->adopt_link)', 'if (pcie->hw->adopt_link || true)'),
++    'lost-n1-hold': production.replace('if (apple_pcie_is_t6050_n1_control(ep))', 'if (false)'),
++}
+ with tempfile.TemporaryDirectory() as td:
+-    d=Path(td)
+-    for name,body in variants.items():
+-        c=d/(name+'.c');exe=d/name;c.write_text(fixture.replace('/*PRODUCTION*/',body))
+-        subprocess.run(['clang','-std=gnu11','-Wall','-Werror','-Wno-unused-parameter',str(c),'-o',str(exe)],check=True)
+-        r=subprocess.run([str(exe)],capture_output=True)
+-        assert (r.returncode==0)==(name=='production'),(name,r.stderr.decode())
+-        print(name,'PASS' if not r.returncode else 'negative control rejected',flush=True)
+-print('13 production cases; 2 negative controls PASS')
++    d = Path(td)
++    for name, body in variants.items():
++        c = d / (name + '.c')
++        exe = d / name
++        c.write_text(fixture.replace('/*PRODUCTION*/', body))
++        subprocess.run(['clang', '-std=gnu11', '-Wall', '-Werror', '-Wno-unused-parameter', '-Wno-unused-function', str(c), '-o', str(exe)], check=True)
++        r = subprocess.run([str(exe)], capture_output=True)
++        assert (r.returncode == 0) == (name == 'production'), (name, r.stderr.decode())
++        print(name, 'PASS' if not r.returncode else 'negative control rejected', flush=True)
++print('16 production cases; 3 negative controls PASS')
+diff --git a/tools/asahi/pciec-policy-tests.py b/tools/asahi/pciec-policy-tests.py
+--- a/tools/asahi/pciec-policy-tests.py
++++ b/tools/asahi/pciec-policy-tests.py
+@@ -10,8 +10,9 @@
+ ROOT = Path(__file__).resolve().parents[2]
+ 
+ 
+-def function(source, name):
+-    start = re.search(r'^(?:static\s+)?(?:bool|int|u16|u32|unsigned long|void)\s+' + name + r'\([^{;]*\)\s*\{',
++def function(source, name, allow_inline=False):
++    inline = r'(?:inline\s+)?' if allow_inline else ''
++    start = re.search(r'^(?:static\s+)?' + inline + r'(?:bool|int|u16|u32|unsigned long|void)\s+' + name + r'\([^{;]*\)\s*\{',
+                       source, re.M).start()
+     end = source.index('{', start) + 1
+     depth = 1
+@@ -399,6 +400,7 @@
+     unsigned int pme_irq;
+     bool pme_irq_disabled;
+     bool link_failed;
++    bool supports_clkreq;
+     u8 regs[0x900];
+ };
+ static void disable_irq(unsigned int irq) { (void)irq; }
+@@ -1182,6 +1184,17 @@
+ 
+     RESET_ADOPTED();
+     writel(PORT_LINKSTS_UP | PORT_LINKSTS_BUSY, p1.regs + PORT_LINKSTS);
++    assert(apple_pcie_prepare(&dev) == -ENOLINK && radio_prepare_calls == 0 && warn_calls == 1);
++
++    /* CLKREQ#-capable port tolerates ASPM L1 BUSY, but still refuses L2. */
++    RESET_ADOPTED();
++    p1.supports_clkreq = true;
++    writel(PORT_LINKSTS_UP | PORT_LINKSTS_BUSY, p1.regs + PORT_LINKSTS);
++    assert(apple_pcie_prepare(&dev) == 0 && radio_prepare_calls == 1 && warn_calls == 0);
++
++    RESET_ADOPTED();
++    p1.supports_clkreq = true;
++    writel(PORT_LINKSTS_UP | PORT_LINKSTS_L2, p1.regs + PORT_LINKSTS);
+     assert(apple_pcie_prepare(&dev) == -ENOLINK && radio_prepare_calls == 0 && warn_calls == 1);
+ 
+     RESET_ADOPTED();
+@@ -3232,6 +3245,7 @@
+     l1ss_structs = pci[pci.index('struct apple_pcie_hib_l1ss {'):
+                        pci.index('static int apple_pcie_cfg_read_u32(')]
+     s2idle_prod = '\n'.join((defines, info, matches, aspm_prod, l1ss_structs,
++                             function(pci, 'apple_pcie_adopted_link_up', allow_inline=True),
+                              *(function(pci, n) for n in (
+                                  'apple_pcie_pd_notify',
+                                  'apple_pcie_release_domains',
+diff --git a/drivers/net/wireless/apple/centauri/t6050/centauri_pci.c b/drivers/net/wireless/apple/centauri/t6050/centauri_pci.c
+--- a/drivers/net/wireless/apple/centauri/t6050/centauri_pci.c
++++ b/drivers/net/wireless/apple/centauri/t6050/centauri_pci.c
+@@ -513,11 +513,44 @@
+ 	return ret;
+ }
+ 
++#define CENTAURI_T6050_ASPM_STATES \
++	(PCIE_LINK_STATE_L1 | PCIE_LINK_STATE_L1_1 | PCIE_LINK_STATE_L1_2 | \
++	 PCIE_LINK_STATE_L1_1_PCIPM | PCIE_LINK_STATE_L1_2_PCIPM)
++
++static void centauri_t6050_aspm_enable(struct centauri_t6050 *c)
++{
++	struct pci_dev *bridge = c->pdev->bus->self;
++	struct device_node *np = bridge ? pci_device_to_OF_node(bridge) : NULL;
++
++	if (!np || !of_property_read_bool(np, "supports-clkreq"))
++		return;
++	if (atomic_cmpxchg(&c->aspm_enabled, 0, 1))
++		return;
++	/*
++	 * Operational firmware is up and sibling functions have been rescanned:
++	 * release the host's ROM-personality ASPM hold and enable L1/L1SS across
++	 * all functions on the link.
++	 */
++	pci_enable_link_state(c->pdev, CENTAURI_T6050_ASPM_STATES);
++	pcie_aspm_sleep_restore(c->pdev, PCIE_LINK_STATE_L0S | PCIE_LINK_STATE_L1);
++}
++
++static void centauri_t6050_aspm_disable(struct centauri_t6050 *c)
++{
++	int ret;
++
++	if (!atomic_xchg(&c->aspm_enabled, 0))
++		return;
++	ret = pcie_aspm_sleep_disable(c->pdev, PCIE_LINK_STATE_L0S | PCIE_LINK_STATE_L1);
++	if (ret)
++		pci_warn(c->pdev, "failed to suppress ASPM: %d\n", ret);
++}
++
+ static void centauri_t6050_boot_worker(struct work_struct *work)
+ {
+ 	struct centauri_t6050 *c = container_of(to_delayed_work(work), struct centauri_t6050, boot_work);
+ 	struct pci_dev *beta = NULL;
+-	bool retry = false, fault = false;
++	bool retry = false, fault = false, ready_aspm = false;
+ 	int ret;
+ 
+ 	mutex_lock(&c->boot_lock);
+@@ -536,8 +569,10 @@
+ 			break;
+ 		case CEN_BOOT_IPC:
+ 			ret = centauri_t6050_start_ipc(c, &beta);
+-			if (!ret)
++			if (!ret) {
+ 				c->boot_phase = CEN_BOOT_READY;
++				ready_aspm = true;
++			}
+ 			break;
+ 		default:
+ 			goto out;
+@@ -561,6 +596,8 @@
+ 	mutex_unlock(&c->boot_lock);
+ 	if (beta)
+ 		centauri_t6050_attach_beta(c, beta);
++	if (ready_aspm && !READ_ONCE(c->removing))
++		centauri_t6050_aspm_enable(c);
+ 	if (fault)
+ 		centauri_t6050_fault_report(c, "startup failed");
+ 	if (retry && !READ_ONCE(c->removing))
+@@ -880,6 +917,7 @@
+ 	/* Pairs with control_ready: no new consumer can attach. */
+ 	smp_store_release(&c->ready, false);
+ 	cancel_delayed_work_sync(&c->boot_work);
++	centauri_t6050_aspm_disable(c);
+ 	/* Never hold boot_lock over an HCI close or Bluetooth work cancellation. */
+ 	ret = centauri_t6050_beta_call(c->recovery, false);
+ 	mutex_lock(&c->boot_lock);
+@@ -1222,6 +1260,8 @@
+ 	struct centauri_t6050_rewake *rw = c ? c->recovery : NULL;
+ 	bool queued;
+ 
++	if (c)
++		centauri_t6050_aspm_disable(c);
+ 	if (!rw || !c->warm_reset || READ_ONCE(c->removing))
+ 		return;
+ 	guard(mutex)(&cen_recovery_lock);
+@@ -1696,6 +1736,7 @@
+ 			ret, id0, id1,
+ 			id0 == c->saved_pci_id[0] ? readl(c->bar + 0x8000) : ~0U,
+ 			id0 == c->saved_pci_id[0] ? readl(c->bar + 0x8050) : ~0U);
++		centauri_t6050_aspm_disable(c);
+ 		apple_centauri_sleep_recovery_needed(pdev, ret);
+ 		return 0;
+ 	}
+diff --git a/drivers/net/wireless/apple/centauri/t6050/centauri_pci_test.c b/drivers/net/wireless/apple/centauri/t6050/centauri_pci_test.c
+--- a/drivers/net/wireless/apple/centauri/t6050/centauri_pci_test.c
++++ b/drivers/net/wireless/apple/centauri/t6050/centauri_pci_test.c
+@@ -81,12 +81,24 @@
+ 	KUNIT_EXPECT_EQ(test, centauri_ftab_validate(buf, sizeof(buf), true, &reason), 0);
+ }
+ 
++static void centauri_t6050_aspm_disable_idempotent(struct kunit *test)
++{
++	struct centauri_t6050 c = {};
++
++	/* Calling disable when not enabled is a safe no-op without touching pdev. */
++	atomic_set(&c.aspm_enabled, 0);
++	c.pdev = NULL;
++	centauri_t6050_aspm_disable(&c);
++	KUNIT_EXPECT_EQ(test, atomic_read(&c.aspm_enabled), 0);
++}
++
+ static struct kunit_case centauri_t6050_sleep_cases[] = {
+ 	KUNIT_CASE(centauri_t6050_sleep_nothing_live),
+ 	KUNIT_CASE(centauri_t6050_sleep_released_and_drained),
+ 	KUNIT_CASE(centauri_t6050_sleep_drain_timeout_twice),
+ 	KUNIT_CASE(centauri_t6050_sleep_buffers_retained),
+ 	KUNIT_CASE(centauri_t6050_ftab_ticket_required),
++	KUNIT_CASE(centauri_t6050_aspm_disable_idempotent),
+ 	{}
+ };
+ 
+diff --git a/drivers/net/wireless/apple/centauri/t6050/centauri_t6050.h b/drivers/net/wireless/apple/centauri/t6050/centauri_t6050.h
+--- a/drivers/net/wireless/apple/centauri/t6050/centauri_t6050.h
++++ b/drivers/net/wireless/apple/centauri/t6050/centauri_t6050.h
+@@ -67,6 +67,7 @@
+ 	bool control_sleep_sent;
+ 	bool keep_alive_pme;
+ 	bool alpha_irq_wake;
++	atomic_t aspm_enabled;
+ 	u32 saved_pci_id[2];
+ 	u32 saved_memswap[2][3];
+ 	struct centauri_t6050_ipc *ipc;
+diff --git a/tools/asahi/centauri-physical-recovery-tests.c b/tools/asahi/centauri-physical-recovery-tests.c
+--- a/tools/asahi/centauri-physical-recovery-tests.c
++++ b/tools/asahi/centauri-physical-recovery-tests.c
+@@ -142,6 +142,7 @@
+ { return can_config(p) && !p->pending && !force_pending; }
+ static int work_busy(int *p) { return *p; }
+ static void cancel_delayed_work_sync(int *p) { *p = 0; boot_users = 0; }
++static void centauri_t6050_aspm_disable(struct centauri_t6050 *c) { (void)c; }
+ static void centauri_t6050_wifi_unregister(struct centauri_t6050 *c)
+ { assert(c->removing); wifi_users = 0; }
+ static int pci_irq_vector(struct pci_dev *p, int n) { (void)p; return n; }
+diff --git a/tools/asahi/centauri-recovery-tests.py b/tools/asahi/centauri-recovery-tests.py
+--- a/tools/asahi/centauri-recovery-tests.py
++++ b/tools/asahi/centauri-recovery-tests.py
+@@ -103,6 +103,7 @@
+ static bool centauri_t6050_ipc_fenced(struct centauri_t6050_ipc *p)
+ { return !p || p->fenced; }
+ static void cancel_delayed_work_sync(int *p) { (void)p; event(STOP_BOOT); }
++static void centauri_t6050_aspm_disable(struct centauri_t6050 *c) { (void)c; }
+ static int centauri_t6050_beta_call(struct centauri_t6050_rewake *r, bool release)
+ {
+     struct centauri_t6050 *c = r->control->dev.data;
+@@ -607,6 +608,7 @@
+ { (void)b; return can_recycle_val; }
+ static int centauri_t6050_quiesce(struct centauri_t6050 *c)
+ { (void)c; quiesce_calls++; return 0; }
++static void centauri_t6050_aspm_disable(struct centauri_t6050 *c) { (void)c; }
+ static void dev_warn(const void *d, const char *f, ...) { (void)d; (void)f; }
+ static void dev_info(const void *d, const char *f, ...) { (void)d; (void)f; }
+ static void pci_warn(const void *d, const char *f, ...) { (void)d; (void)f; }
+diff --git a/arch/arm64/boot/dts/apple/t6050-j716c.dts b/arch/arm64/boot/dts/apple/t6050-j716c.dts
+--- a/arch/arm64/boot/dts/apple/t6050-j716c.dts
++++ b/arch/arm64/boot/dts/apple/t6050-j716c.dts
+@@ -14,6 +14,7 @@
+ /dts-v1/;
+ 
+ #define T6050_J716C
++#include <dt-bindings/pinctrl/apple.h>
+ /* The M5 Max die-0 blocks (nub-spmi1, nub-spmi4) */
+ #include "t6050-soc-max.dtsi"
+ /* ADT /arm-io/acio2: the right port's USB4/Thunderbolt router */
+@@ -108,6 +109,8 @@
+ 	bus-range = <0 4>;
+ 	/* dart_apcie1 probes only once port 1 is up: the host must not wait for it */
+ 	post-init-providers = <&dart_apcie1>;
++	pinctrl-0 = <&wifi_clkreq_pins &sd_clkreq_pins>;
++	pinctrl-names = "default";
+ 
+ 	port00: pci@0,0 {
+ 		device_type = "pci";
+@@ -116,6 +119,7 @@
+ 		apple,link-trained-by-bootloader;
+ 		/* PERST#, driven only by the root-port reset after the N1's ROM stage */
+ 		reset-gpios = <&pinctrl_ap 80 GPIO_ACTIVE_LOW>;
++		supports-clkreq;
+ 		status = "disabled";
+ 
+ 		#address-cells = <3>;
+@@ -204,14 +208,23 @@
+ 
+ /*
+  * Pin 112's register (0x29c0001c0) takes an SError when read, so only the pins a node
+- * here names are exposed: 80 and 81 (PCIe ports 0 and 1's PERST#, ADT pci-bridge0 and
+- * pci-bridge1 function-perst), 106 and 107 (the speaker amps' fault interrupt and shutdown
+- * line), 134 and 139 (the jack codec's interrupt and reset), 136 and 137 (speaker ID) and
+- * 138 (the Touch ID sensor's data-ready line).
++ * here names are exposed: 76 and 77 (PCIe ports 0 and 1's CLKREQ#, ADT pci-bridge0 and
++ * pci-bridge1 function-clkreq), 80 and 81 (PCIe ports 0 and 1's PERST#, ADT pci-bridge0
++ * and pci-bridge1 function-perst), 106 and 107 (the speaker amps' fault interrupt and
++ * shutdown line), 134 and 139 (the jack codec's interrupt and reset), 136 and 137 (speaker
++ * ID) and 138 (the Touch ID sensor's data-ready line).
+  * A reserved line cannot be requested, so a node that names a new pin opens it here too.
+  */
+ &pinctrl_ap {
+-	gpio-reserved-ranges = <0 80>, <82 24>, <108 26>, <135 1>, <140 81>;
++	gpio-reserved-ranges = <0 76>, <78 2>, <82 24>, <108 26>, <135 1>, <140 81>;
++
++	wifi_clkreq_pins: wifi-clkreq-pins {
++		pinmux = <APPLE_PINMUX(76, 1)>;
++	};
++
++	sd_clkreq_pins: sd-clkreq-pins {
++		pinmux = <APPLE_PINMUX(77, 1)>;
++	};
+ };
+ 
+ /*
+@@ -326,6 +339,7 @@
+ /* The SD reader's power: SMC pcIO output 3 above (ADT pcie-sdreader function-sd_pwr_en) */
+ &port01 {
+ 	pwren-gpios = <&smc_pcio 3 GPIO_ACTIVE_HIGH>;
++	supports-clkreq;
+ };
+ 
+ #include "t6050-max-atc2.dtsi"

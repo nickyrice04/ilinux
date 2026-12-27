@@ -1,0 +1,157 @@
+--- a/drivers/media/platform/apple/ave/ave-drv.c
++++ b/drivers/media/platform/apple/ave/ave-drv.c
+@@ -18,10 +18,12 @@
+ #include <linux/of.h>
+ #include <linux/of_address.h>
+ #include <linux/of_device.h>
++#include <linux/of_platform.h>
+ #include <linux/platform_device.h>
+ #include <linux/pm_domain.h>
+ #include <linux/pm_runtime.h>
+ #include <linux/seq_file.h>
++#include <linux/soc/apple/pmc.h>
+ #include <linux/vmalloc.h>
+ 
+ #include "ave.h"
+@@ -707,6 +709,82 @@
+ 					    "me1", "perf" };
+ 
+ /*
++ * T6050 without a "perf" domain in the device tree. The encoder runs on the
++ * SoC fabric clock, which drops to its lowest state while the CPUs are idle:
++ * a 1080p frame then takes about 9.5 ms instead of 3.6 ms. Hold the fabric at
++ * state 2, where its clock reaches the maximum, while an encoder is in use.
++ * That is the floor-soc-max domain later device trees describe: rail 1,
++ * level 2, through the AP's voter agent, whose SoC vote nothing else uses in
++ * a kernel whose device tree has no floor domain. Only speed depends on it,
++ * so a floor that cannot be had is reported once and otherwise ignored.
++ */
++#define AVE_T6050_AP_AGENT	3
++#define AVE_T6050_SOC_RAIL	1
++#define AVE_T6050_SOC_LEVEL	2
++
++static bool soc_floor = true;
++module_param(soc_floor, bool, 0644);
++MODULE_PARM_DESC(soc_floor, "T6050: hold the SoC fabric at full clock while encoding (default: on; read when a stream starts)");
++
++/* Protects ave_floor_users and every encoder's floor_held. */
++static DEFINE_MUTEX(ave_floor_lock);
++static unsigned int ave_floor_users;
++
++static int ave_floor_write(unsigned int level)
++{
++	struct device_node *np = of_find_compatible_node(NULL, NULL, "apple,t6050-pmc");
++	struct platform_device *pmc = np ? of_find_device_by_node(np) : NULL;
++	int ret = -ENODEV;
++
++	of_node_put(np);
++	if (!pmc)
++		return ret;
++	if (!level || apple_pmc_voter_enabled(&pmc->dev, AVE_T6050_AP_AGENT, AVE_T6050_SOC_RAIL))
++		ret = apple_pmc_floor_update(&pmc->dev, AVE_T6050_AP_AGENT,
++					     APPLE_PMC_RAIL_MASK(AVE_T6050_SOC_RAIL),
++					     level << APPLE_PMC_RAIL_SHIFT(AVE_T6050_SOC_RAIL));
++	put_device(&pmc->dev);
++	return ret;
++}
++
++/*
++ * Taken before the firmware of a session starts, with a runtime PM reference
++ * held; dropped when the encoder suspends, at runtime or for system sleep,
++ * whether or not the firmware could be stopped.
++ */
++void ave_floor_set(struct ave_dev *ave, bool on)
++{
++	int ret = 0;
++
++	mutex_lock(&ave_floor_lock);
++	if (on && !ave->floor_held && ave->own_floor && soc_floor) {
++		if (!ave_floor_users)
++			ret = ave_floor_write(AVE_T6050_SOC_LEVEL);
++		if (ret) {
++			ave_floor_write(0);
++			dev_warn_once(ave->dev, "no SoC fabric floor (%d), encoding at its current clock\n",
++				      ret);
++		} else {
++			ave_floor_users++;
++			ave->floor_held = true;
++		}
++	} else if (!on && ave->floor_held) {
++		ave->floor_held = false;
++		if (!--ave_floor_users) {
++			ret = ave_floor_write(0);
++			if (ret)
++				dev_warn(ave->dev, "SoC fabric floor not released: %d\n", ret);
++		}
++	}
++	mutex_unlock(&ave_floor_lock);
++}
++
++static void ave_floor_drop(void *data)
++{
++	ave_floor_set(data, false);
++}
++
++/*
+  * Map the address filter a DART of the encoder names ("dapf"), read-only,
+  * for ave_fw_check_filter(). The loader programs it; the DART driver leaves
+  * a filter it has no ranges for untouched.
+@@ -857,6 +935,10 @@
+ 		return -ENODEV;
+ 	mutex_init(&ave->hw_lock);
+ 	platform_set_drvdata(pdev, ave);
++	ave->own_floor = !perf && of_device_is_compatible(dev->of_node, "apple,t6050-ave");
++	ret = devm_add_action_or_reset(dev, ave_floor_drop, ave);
++	if (ret)
++		return ret;
+ 
+ 	ave->codec = devm_platform_ioremap_resource_byname(pdev, "codec");
+ 	if (IS_ERR(ave->codec))
+@@ -958,6 +1040,7 @@
+ 	mutex_lock(&ave->hw_lock);
+ 	ret = ave_fw_runtime_suspend(ave);
+ 	mutex_unlock(&ave->hw_lock);
++	ave_floor_set(ave, false);
+ 	return ret;
+ }
+ 
+@@ -1006,6 +1089,9 @@
+ 		 */
+ 		dev_err(dev, "firmware cannot be stopped for sleep: %d\n", ret);
+ 		v4l2_m2m_resume(ave->m2m_dev);
++	} else {
++		/* Each session takes it again when it reopens after the sleep. */
++		ave_floor_set(ave, false);
+ 	}
+ 	return ret;
+ }
+--- a/drivers/media/platform/apple/ave/ave.h
++++ b/drivers/media/platform/apple/ave/ave.h
+@@ -338,6 +338,9 @@
+ 	void __iomem *mbox;
+ 	void __iomem *coproc;
+ 	struct dev_pm_domain_list *pd_list;
++	/* The device tree has no "perf" domain: the driver holds the SoC floor. */
++	bool own_floor;
++	bool floor_held;
+ 	struct iommu_domain *domain;
+ 	struct apple_ave_dma_faults *dma_faults;
+ 
+@@ -713,6 +716,7 @@
+ void ave_fw_halt(struct ave_dev *ave);
+ int ave_fw_shutdown(struct ave_dev *ave);
+ int ave_fw_runtime_suspend(struct ave_dev *ave);
++void ave_floor_set(struct ave_dev *ave, bool on);
+ void ave_fw_mark_broken(struct ave_dev *ave, int err, const char *what);
+ void ave_fw_lost(struct ave_dev *ave);
+ int ave_fw_check_build(struct ave_dev *ave);
+--- a/drivers/media/platform/apple/ave/ave-v4l2.c
++++ b/drivers/media/platform/apple/ave/ave-v4l2.c
+@@ -920,6 +920,7 @@
+ 				return ret;
+ 			}
+ 		}
++		ave_floor_set(ave, true);
+ 		mutex_lock(&ave->hw_lock);
+ 		ret = ave_session_attach(ctx);
+ 		mutex_unlock(&ave->hw_lock);

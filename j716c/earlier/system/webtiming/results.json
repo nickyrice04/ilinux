@@ -1,0 +1,575 @@
+{
+ "schema": "webtiming/1",
+ "note": "recorded = measured December 21 2026; replay = offline model",
+ "inputs_sha256": {
+  "trial-20261221T114700Z": "62d7eb1288f9dea8e0a301749b164d63e2d418b5c69a6c527fb9bd9578b19d46",
+  "trial-20261221T114931Z": "cb00e1ee8fefd472ccf8ca56c3560fed572ddd4505839cdc3ee8da6c4edc4d0d",
+  "trial-20261221T114942Z": "cf6569b26692d4a052c3b6f6f2b0231faf57b10c64a98cde83e6e62bada2d446",
+  "trial-20261221T115201Z": "7d9356d8c05602b1410281354ac5005185d613613b13f35dac19297dc0d4135f",
+  "trial-20261221T115212Z": "b9de7e2634909211fe205ecc107c9288d3adb63010ebe801dcccf143426ab430",
+  "trial-20261221T115510Z": "d65eb17099fb70b7da9e03ed5e2b79027c227db3847083f1c94ea92e76c4e48b",
+  "trial-20261221T115538Z": "fa23208141bed2dd13ee4b2fb957efae231a2675bba48745db9cd3af359078af",
+  "trial-20261221T115640Z": "2e1aa3474537cb5c91471cbbc058b593e5987219da791559dab7a093ce0d53ec",
+  "trial-20261221T115748Z": "d19c17167836743486e0f9343cbe2d498b77b623858c1ab1104e5f04229164e3",
+  "trial-20261221T115811Z": "ba3713ebd5f9a18031cbf25c6598291e1f56e4a3094ea4894d25da47ca4b7381",
+  "trial-20261221T115834Z": "48f1b260d7b322eed0ce8ae09600697dd6b4577f57c0a95caf5bf7e14f78af8d",
+  "trial-20261221T115859Z": "13257febf1a850a9d46e804bfbde57baeb0674608d814cad8b1bc4bd16ae5e8a",
+  "trial-20261221T115924Z": "9aabe2206d52040e18019e0736f60a19c46e31701ea408a7bb442897b7f4a147"
+ },
+ "recorded": {
+  "by_route": {
+   "headless": {
+    "clips": 24,
+    "over_two_drops": 0,
+    "dropped_per_clip": 0.5,
+    "median_ms": 33.3,
+    "mean_ms": 33.4,
+    "p95_ms": 33.5,
+    "min_ms": 33.1,
+    "max_ms": 37.58,
+    "time_lost_ms_per_clip": 3.9,
+    "share_from_long_hitches_at_most": null,
+    "callbacks_missed_per_clip": 0.12
+   },
+   "wayland gles2": {
+    "clips": 90,
+    "over_two_drops": 50,
+    "dropped_per_clip": 2.71,
+    "median_ms": 34.77,
+    "mean_ms": 34.92,
+    "p95_ms": 37.64,
+    "min_ms": 30.24,
+    "max_ms": 44.54,
+    "time_lost_ms_per_clip": 88.0,
+    "share_from_long_hitches_at_most": 0.059,
+    "callbacks_missed_per_clip": 0.21
+   },
+   "wayland gles2 120 Hz": {
+    "clips": 12,
+    "over_two_drops": 6,
+    "dropped_per_clip": 2.67,
+    "median_ms": 34.76,
+    "mean_ms": 34.82,
+    "p95_ms": 37.64,
+    "min_ms": 29.4,
+    "max_ms": 47.52,
+    "time_lost_ms_per_clip": 83.4,
+    "share_from_long_hitches_at_most": 0.077,
+    "callbacks_missed_per_clip": 0.0
+   },
+   "wayland pixman": {
+    "clips": 30,
+    "over_two_drops": 3,
+    "dropped_per_clip": 1.0,
+    "median_ms": 33.65,
+    "mean_ms": 33.97,
+    "p95_ms": 36.09,
+    "min_ms": 29.0,
+    "max_ms": 40.73,
+    "time_lost_ms_per_clip": 36.3,
+    "share_from_long_hitches_at_most": 0.072,
+    "callbacks_missed_per_clip": 0.17
+   },
+   "x11 gles2": {
+    "clips": 6,
+    "over_two_drops": 2,
+    "dropped_per_clip": 2.33,
+    "median_ms": 34.52,
+    "mean_ms": 34.85,
+    "p95_ms": 39.38,
+    "min_ms": 24.68,
+    "max_ms": 47.88,
+    "time_lost_ms_per_clip": 84.0,
+    "share_from_long_hitches_at_most": 0.164,
+    "callbacks_missed_per_clip": 0.17
+   },
+   "x11 pixman": {
+    "clips": 6,
+    "over_two_drops": 0,
+    "dropped_per_clip": 0.33,
+    "median_ms": 33.38,
+    "mean_ms": 33.47,
+    "p95_ms": 34.17,
+    "min_ms": 32.62,
+    "max_ms": 36.82,
+    "time_lost_ms_per_clip": 7.8,
+    "share_from_long_hitches_at_most": 0.0,
+    "callbacks_missed_per_clip": 0.17
+   }
+  },
+  "wayland_gles2_by_codec": {
+   "av1": {
+    "clips": 30,
+    "dropped_per_clip": 2.7,
+    "median_ms": 34.73
+   },
+   "h264": {
+    "clips": 30,
+    "dropped_per_clip": 2.7,
+    "median_ms": 34.83
+   },
+   "vp9": {
+    "clips": 30,
+    "dropped_per_clip": 2.73,
+    "median_ms": 34.76
+   }
+  },
+  "wayland_gles2_by_source": {
+   "file": {
+    "clips": 45,
+    "dropped_per_clip": 2.53,
+    "median_ms": 34.64
+   },
+   "mse": {
+    "clips": 45,
+    "dropped_per_clip": 2.89,
+    "median_ms": 34.91
+   }
+  },
+  "same_browser_with_and_without_readback": {
+   "video": {
+    "clips": 12,
+    "dropped_per_clip": 2.67,
+    "median_ms": 34.91
+   },
+   "video-events": {
+    "clips": 12,
+    "dropped_per_clip": 2.75,
+    "median_ms": 34.66
+   }
+  },
+  "wayland_gles2_shortest_interval": {
+   "under_24_ms": 1,
+   "24_to_26_ms": 6,
+   "26_ms_or_more": 83
+  },
+  "decode_ms_per_frame": {
+   "median": 0.2,
+   "slowest": 0.935,
+   "runs": 78
+  },
+  "animation_by_route": {
+   "headless": {
+    "pages": 4,
+    "median_ms": [
+     16.7,
+     16.7
+    ],
+    "p95_ms": [
+     16.7,
+     16.8
+    ],
+    "mean_ms": [
+     16.7,
+     16.7
+    ]
+   },
+   "wayland gles2": {
+    "pages": 16,
+    "median_ms": [
+     16.2,
+     16.6
+    ],
+    "p95_ms": [
+     16.5,
+     16.8
+    ],
+    "mean_ms": [
+     16.3,
+     16.6
+    ]
+   },
+   "wayland gles2 120 Hz": {
+    "pages": 2,
+    "median_ms": [
+     16.1,
+     17.9
+    ],
+    "p95_ms": [
+     20.8,
+     21.2
+    ],
+    "mean_ms": [
+     15.6,
+     18
+    ]
+   },
+   "wayland gles2, browser on CPU": {
+    "pages": 2,
+    "median_ms": [
+     16.1,
+     16.1
+    ],
+    "p95_ms": [
+     16.1,
+     16.2
+    ],
+    "mean_ms": [
+     16.1,
+     16.1
+    ]
+   },
+   "wayland pixman": {
+    "pages": 6,
+    "median_ms": [
+     16,
+     16.1
+    ],
+    "p95_ms": [
+     16.1,
+     16.2
+    ],
+    "mean_ms": [
+     16,
+     16.1
+    ]
+   },
+   "x11 gles2": {
+    "pages": 1,
+    "median_ms": [
+     16.1,
+     16.1
+    ],
+    "p95_ms": [
+     16.8,
+     16.8
+    ],
+    "mean_ms": [
+     16.1,
+     16.1
+    ]
+   },
+   "x11 pixman": {
+    "pages": 1,
+    "median_ms": [
+     16.7,
+     16.7
+    ],
+    "p95_ms": [
+     16.8,
+     16.8
+    ],
+    "mean_ms": [
+     16.8,
+     16.8
+    ]
+   }
+  }
+ },
+ "replay": {
+  "settings": {
+   "wayland gles2": {
+    "latency": 3.0,
+    "jitter": 0.25
+   },
+   "wayland pixman": {
+    "latency": 0.25,
+    "jitter": 0.5
+   }
+  },
+  "check_against_records": {
+   "wayland gles2": {
+    "dropped_per_clip": 2.78,
+    "over_two_drops": 30,
+    "clips": 60,
+    "median_ms": 34.81,
+    "mean_ms": 35.02,
+    "p95_ms": 37.62,
+    "min_ms": 31.94,
+    "max_ms": 40.82
+   },
+   "wayland gles2 120 Hz": {
+    "dropped_per_clip": 2.78,
+    "over_two_drops": 30,
+    "clips": 60,
+    "median_ms": 34.81,
+    "mean_ms": 35.02,
+    "p95_ms": 37.62,
+    "min_ms": 31.94,
+    "max_ms": 40.82
+   },
+   "wayland pixman": {
+    "dropped_per_clip": 0.1,
+    "over_two_drops": 0,
+    "clips": 60,
+    "median_ms": 33.6,
+    "mean_ms": 33.66,
+    "p95_ms": 36.03,
+    "min_ms": 30.79,
+    "max_ms": 37.05
+   },
+   "animation 60 Hz": {
+    "smooth start": {
+     "min_ms": 16.22,
+     "median_ms": 17.31,
+     "p95_ms": 19.88,
+     "mean_ms": 17.74
+    },
+    "late first frames": {
+     "min_ms": 16.2,
+     "median_ms": 16.25,
+     "p95_ms": 16.3,
+     "mean_ms": 16.32
+    }
+   },
+   "animation 120 Hz": {
+    "smooth start": {
+     "min_ms": 14.61,
+     "median_ms": 17.1,
+     "p95_ms": 20.84,
+     "mean_ms": 17.69
+    },
+    "late first frames": {
+     "min_ms": 14.69,
+     "median_ms": 17.16,
+     "p95_ms": 20.65,
+     "mean_ms": 17.72
+    }
+   }
+  },
+  "candidates_same_latency": {
+   "0-original 60 Hz": {
+    "dropped_per_clip": 2.78,
+    "over_two_drops": 30,
+    "clips": 60,
+    "median_ms": 34.81,
+    "mean_ms": 35.02,
+    "p95_ms": 37.62,
+    "min_ms": 31.94,
+    "max_ms": 40.82,
+    "animation": {
+     "smooth start": {
+      "min_ms": 16.22,
+      "median_ms": 17.31,
+      "p95_ms": 19.88,
+      "mean_ms": 17.74
+     },
+     "late first frames": {
+      "min_ms": 16.2,
+      "median_ms": 16.25,
+      "p95_ms": 16.3,
+      "mean_ms": 16.32
+     }
+    }
+   },
+   "0-original 120 Hz": {
+    "dropped_per_clip": 2.78,
+    "over_two_drops": 30,
+    "clips": 60,
+    "median_ms": 34.81,
+    "mean_ms": 35.02,
+    "p95_ms": 37.62,
+    "min_ms": 31.94,
+    "max_ms": 40.82,
+    "animation": {
+     "smooth start": {
+      "min_ms": 14.61,
+      "median_ms": 17.1,
+      "p95_ms": 20.84,
+      "mean_ms": 17.69
+     },
+     "late first frames": {
+      "min_ms": 14.69,
+      "median_ms": 17.16,
+      "p95_ms": 20.65,
+      "mean_ms": 17.72
+     }
+    }
+   },
+   "1-report-only 60 Hz": {
+    "dropped_per_clip": 2.78,
+    "over_two_drops": 30,
+    "clips": 60,
+    "median_ms": 34.81,
+    "mean_ms": 35.02,
+    "p95_ms": 37.62,
+    "min_ms": 31.94,
+    "max_ms": 40.82,
+    "animation": {
+     "smooth start": {
+      "min_ms": 16.67,
+      "median_ms": 17.67,
+      "p95_ms": 18.77,
+      "mean_ms": 17.77
+     },
+     "late first frames": {
+      "min_ms": 16.67,
+      "median_ms": 17.25,
+      "p95_ms": 17.83,
+      "mean_ms": 17.29
+     }
+    }
+   },
+   "1-report-only 120 Hz": {
+    "dropped_per_clip": 1.83,
+    "over_two_drops": 13,
+    "clips": 60,
+    "median_ms": 33.6,
+    "mean_ms": 34.34,
+    "p95_ms": 36.98,
+    "min_ms": 30.8,
+    "max_ms": 48.78,
+    "animation": {
+     "smooth start": {
+      "min_ms": 8.14,
+      "median_ms": 9.35,
+      "p95_ms": 10.07,
+      "mean_ms": 9.59
+     },
+     "late first frames": {
+      "min_ms": 7.29,
+      "median_ms": 9.25,
+      "p95_ms": 9.3,
+      "mean_ms": 9.47
+     }
+    }
+   },
+   "2-vblank-grid 60 Hz": {
+    "dropped_per_clip": 0.0,
+    "over_two_drops": 0,
+    "clips": 60,
+    "median_ms": 33.33,
+    "mean_ms": 33.33,
+    "p95_ms": 33.4,
+    "min_ms": 33.25,
+    "max_ms": 33.42,
+    "animation": {
+     "smooth start": {
+      "min_ms": 16.67,
+      "median_ms": 16.67,
+      "p95_ms": 16.67,
+      "mean_ms": 16.67
+     },
+     "late first frames": {
+      "min_ms": 16.67,
+      "median_ms": 16.67,
+      "p95_ms": 16.67,
+      "mean_ms": 16.67
+     }
+    }
+   },
+   "2-vblank-grid 120 Hz": {
+    "dropped_per_clip": 0.0,
+    "over_two_drops": 0,
+    "clips": 60,
+    "median_ms": 33.33,
+    "mean_ms": 33.33,
+    "p95_ms": 33.4,
+    "min_ms": 33.25,
+    "max_ms": 33.42,
+    "animation": {
+     "smooth start": {
+      "min_ms": 8.33,
+      "median_ms": 8.33,
+      "p95_ms": 8.33,
+      "mean_ms": 8.47
+     },
+     "late first frames": {
+      "min_ms": 8.33,
+      "median_ms": 8.33,
+      "p95_ms": 8.33,
+      "mean_ms": 8.54
+     }
+    }
+   }
+  },
+  "controls_same_latency": {
+   "browser ignores feedback, original output": {
+    "dropped_per_clip": 0.0,
+    "over_two_drops": 0,
+    "clips": 60,
+    "median_ms": 33.33,
+    "mean_ms": 33.33,
+    "p95_ms": 33.4,
+    "min_ms": 33.25,
+    "max_ms": 33.42
+   },
+   "ideal 60 Hz display": {
+    "dropped_per_clip": 0.0,
+    "over_two_drops": 0,
+    "clips": 60,
+    "median_ms": 33.33,
+    "mean_ms": 33.38,
+    "p95_ms": 33.4,
+    "min_ms": 33.25,
+    "max_ms": 36.33
+   },
+   "ideal 120 Hz display": {
+    "dropped_per_clip": 0.0,
+    "over_two_drops": 0,
+    "clips": 60,
+    "median_ms": 33.33,
+    "mean_ms": 33.38,
+    "p95_ms": 33.4,
+    "min_ms": 33.25,
+    "max_ms": 36.33
+   },
+   "59.94 Hz display": {
+    "dropped_per_clip": 0.0,
+    "over_two_drops": 0,
+    "clips": 60,
+    "median_ms": 33.37,
+    "mean_ms": 33.42,
+    "p95_ms": 33.44,
+    "min_ms": 33.28,
+    "max_ms": 36.5
+   },
+   "steady but slow 57.5 Hz display": {
+    "dropped_per_clip": 0.0,
+    "over_two_drops": 0,
+    "clips": 60,
+    "median_ms": 34.78,
+    "mean_ms": 33.19,
+    "p95_ms": 34.85,
+    "min_ms": 16.97,
+    "max_ms": 42.1,
+    "animation": {
+     "smooth start": {
+      "min_ms": 16.67,
+      "median_ms": 17.39,
+      "p95_ms": 17.39,
+      "mean_ms": 17.42
+     },
+     "late first frames": {
+      "min_ms": 16.67,
+      "median_ms": 17.39,
+      "p95_ms": 17.39,
+      "mean_ms": 17.57
+     }
+    }
+   },
+   "no per-video tick filter, original output": {
+    "dropped_per_clip": 0.0,
+    "over_two_drops": 0,
+    "clips": 60,
+    "median_ms": 34.37,
+    "mean_ms": 33.63,
+    "p95_ms": 37.19,
+    "min_ms": 16.62,
+    "max_ms": 37.63
+   }
+  },
+  "other_feedback_order_refitted": {
+   "latency": 1.25,
+   "jitter": 1.0,
+   "dropped_per_clip": 2.68,
+   "over_two_drops": 28,
+   "clips": 60,
+   "median_ms": 34.86,
+   "mean_ms": 34.91,
+   "p95_ms": 36.33,
+   "min_ms": 33.65,
+   "max_ms": 37.19
+  },
+  "real_display_with_noisy_timestamps": {
+   "60 Hz, 0.25 ms": 0.0,
+   "60 Hz, 0.5 ms": 0.0,
+   "60 Hz, 1.0 ms": 0.0,
+   "60 Hz, 2.0 ms": 0.0,
+   "120 Hz, 0.25 ms": 0.0,
+   "120 Hz, 0.5 ms": 0.0,
+   "120 Hz, 1.0 ms": 0.0,
+   "120 Hz, 2.0 ms": 0.15
+  }
+ }
+}

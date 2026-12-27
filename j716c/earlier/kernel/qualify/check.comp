@@ -1,0 +1,24 @@
+#version 450
+// One workgroup per dot product, with signed packed Q8 weights and binary16 inputs.
+layout(local_size_x=64) in;
+layout(set=0, binding=0, std430) buffer Data {
+    uint weight[32768];
+    uint activation[4096];
+    float dotp[];
+} data;
+shared float partial[64];
+void main() {
+    uint row=gl_WorkGroupID.x, token=gl_WorkGroupID.y, i=gl_LocalInvocationID.x;
+    int w=int(data.weight[row*64u+i]);
+    uint k=128u*token+2u*i;
+    vec4 x=vec4(unpackHalf2x16(data.activation[k]),unpackHalf2x16(data.activation[k+1u]));
+    vec4 q=vec4(bitfieldExtract(w,0,8),bitfieldExtract(w,8,8),
+                bitfieldExtract(w,16,8),bitfieldExtract(w,24,8));
+    partial[i]=dot(q,x);
+    barrier();
+    for (uint stride=32u; stride>0u; stride>>=1u) {
+        if (i<stride) partial[i]+=partial[i+stride];
+        barrier();
+    }
+    if (i==0u) data.dotp[16+token*512u+row]=partial[0];
+}

@@ -1,0 +1,11 @@
+{
+ "quality": {
+  "qual1-gpu-r-quality-c1p4": 20,
+  "exact2-gpu-r-quality-x1p4": 20,
+  "native1-gpu-r-quality-i1p2": 20
+ },
+ "full_128_ID_digest": "8a06978677a209a511ec074b63070a344de828fd3cd01c4e0134bc8551e9c076",
+ "matched_shapes": 6,
+ "matched_ids": 2304,
+ "controlled_text_repeats": 10
+}

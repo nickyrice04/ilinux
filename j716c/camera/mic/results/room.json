@@ -1,0 +1,845 @@
+{
+ "plain": {
+  "mic": {
+   "offset_s": 2.1,
+   "speech_db": -29.899999618530273,
+   "fan_over_speech_db": -12.899999618530273,
+   "keys_over_speech_db": -32.79999923706055,
+   "echo_over_speech_db": 0.6000000238418579,
+   "other_over_speech_db": -12.699999809265137,
+   "echo_first_2s_over_speech_db": -1.0,
+   "keys_peak_over_speech_db": -5.5,
+   "quiet_talk_over_speech_db": -14.800000190734863,
+   "peak_db": -13.399999618530273,
+   "near_talker_and_rest_db": [
+    -32.2,
+    -66.7
+   ],
+   "both_talker_and_rest_db": [
+    -31.8,
+    -31.7
+   ],
+   "fan_talk_talker_and_rest_db": [
+    -31.9,
+    -42.8
+   ]
+  },
+  "pipewire_cores": 0.0186,
+  "mic_volume": [
+   [
+    5.0,
+    1.0
+   ]
+  ]
+ },
+ "off": {
+  "mic": {
+   "offset_s": 0.052,
+   "speech_db": -29.899999618530273,
+   "fan_over_speech_db": -12.899999618530273,
+   "keys_over_speech_db": -32.79999923706055,
+   "echo_over_speech_db": 0.4000000059604645,
+   "other_over_speech_db": -12.699999809265137,
+   "echo_first_2s_over_speech_db": -1.2999999523162842,
+   "keys_peak_over_speech_db": -5.5,
+   "quiet_talk_over_speech_db": -14.800000190734863,
+   "peak_db": -13.5,
+   "near_talker_and_rest_db": [
+    -32.2,
+    -66.7
+   ],
+   "both_talker_and_rest_db": [
+    -31.7,
+    -31.8
+   ],
+   "fan_talk_talker_and_rest_db": [
+    -31.9,
+    -42.8
+   ]
+  },
+  "page": {
+   "offset_s": 2.121,
+   "speech_db": -29.899999618530273,
+   "fan_over_speech_db": -12.899999618530273,
+   "keys_over_speech_db": -32.79999923706055,
+   "echo_over_speech_db": 0.4000000059604645,
+   "other_over_speech_db": -12.699999809265137,
+   "echo_first_2s_over_speech_db": -1.2999999523162842,
+   "keys_peak_over_speech_db": -5.5,
+   "quiet_talk_over_speech_db": -14.800000190734863,
+   "peak_db": -13.5,
+   "near_talker_and_rest_db": [
+    -32.2,
+    -66.7
+   ],
+   "both_talker_and_rest_db": [
+    -31.7,
+    -31.8
+   ],
+   "fan_talk_talker_and_rest_db": [
+    -31.9,
+    -42.8
+   ]
+  },
+  "pipewire_cores": 0.0244,
+  "mic_volume": [
+   [
+    5.0,
+    1.0
+   ]
+  ]
+ },
+ "call": {
+  "mic": {
+   "offset_s": 0.041,
+   "speech_db": -29.899999618530273,
+   "fan_over_speech_db": -12.899999618530273,
+   "keys_over_speech_db": -32.70000076293945,
+   "echo_over_speech_db": 0.4000000059604645,
+   "other_over_speech_db": -12.699999809265137,
+   "echo_first_2s_over_speech_db": -1.399999976158142,
+   "keys_peak_over_speech_db": -5.300000190734863,
+   "quiet_talk_over_speech_db": -14.800000190734863,
+   "peak_db": -11.800000190734863,
+   "near_talker_and_rest_db": [
+    -32.2,
+    -66.7
+   ],
+   "both_talker_and_rest_db": [
+    -31.8,
+    -31.8
+   ],
+   "fan_talk_talker_and_rest_db": [
+    -31.9,
+    -42.8
+   ]
+  },
+  "page": {
+   "offset_s": 2.12,
+   "speech_db": -19.799999237060547,
+   "fan_over_speech_db": -31.5,
+   "keys_over_speech_db": -40.400001525878906,
+   "echo_over_speech_db": -64.30000305175781,
+   "other_over_speech_db": -4.900000095367432,
+   "echo_first_2s_over_speech_db": -51.0,
+   "keys_peak_over_speech_db": -12.0,
+   "quiet_talk_over_speech_db": -0.5,
+   "peak_db": -5.400000095367432,
+   "near_talker_and_rest_db": [
+    -22.2,
+    -42.1
+   ],
+   "both_talker_and_rest_db": [
+    -27.6,
+    -30.3
+   ],
+   "fan_talk_talker_and_rest_db": [
+    -23.4,
+    -34.8
+   ]
+  },
+  "pipewire_cores": 0.0289,
+  "mic_volume": [
+   [
+    5.0,
+    1.0
+   ]
+  ]
+ },
+ "call-2": {
+  "mic": {
+   "offset_s": 0.041,
+   "speech_db": -29.899999618530273,
+   "fan_over_speech_db": -12.899999618530273,
+   "keys_over_speech_db": -32.70000076293945,
+   "echo_over_speech_db": 0.4000000059604645,
+   "other_over_speech_db": -12.699999809265137,
+   "echo_first_2s_over_speech_db": -1.399999976158142,
+   "keys_peak_over_speech_db": -5.300000190734863,
+   "quiet_talk_over_speech_db": -14.800000190734863,
+   "peak_db": -12.300000190734863,
+   "near_talker_and_rest_db": [
+    -32.2,
+    -66.7
+   ],
+   "both_talker_and_rest_db": [
+    -31.8,
+    -31.8
+   ],
+   "fan_talk_talker_and_rest_db": [
+    -31.9,
+    -42.8
+   ]
+  },
+  "page": {
+   "offset_s": 2.11,
+   "speech_db": -19.899999618530273,
+   "fan_over_speech_db": -31.299999237060547,
+   "keys_over_speech_db": -40.20000076293945,
+   "echo_over_speech_db": -63.5,
+   "other_over_speech_db": -5.0,
+   "echo_first_2s_over_speech_db": -49.29999923706055,
+   "keys_peak_over_speech_db": -11.600000381469727,
+   "quiet_talk_over_speech_db": -0.800000011920929,
+   "peak_db": -5.400000095367432,
+   "near_talker_and_rest_db": [
+    -22.3,
+    -42.0
+   ],
+   "both_talker_and_rest_db": [
+    -28.0,
+    -29.2
+   ],
+   "fan_talk_talker_and_rest_db": [
+    -22.6,
+    -34.0
+   ]
+  },
+  "pipewire_cores": 0.0286,
+  "mic_volume": [
+   [
+    5.0,
+    1.0
+   ]
+  ]
+ },
+ "call-otherapp": {
+  "mic": {
+   "offset_s": 0.03,
+   "speech_db": -29.899999618530273,
+   "fan_over_speech_db": -12.899999618530273,
+   "keys_over_speech_db": -32.79999923706055,
+   "echo_over_speech_db": 0.6000000238418579,
+   "other_over_speech_db": -12.699999809265137,
+   "echo_first_2s_over_speech_db": -1.0,
+   "keys_peak_over_speech_db": -5.599999904632568,
+   "quiet_talk_over_speech_db": -14.800000190734863,
+   "peak_db": -12.0,
+   "near_talker_and_rest_db": [
+    -32.9,
+    -40.8
+   ],
+   "both_talker_and_rest_db": [
+    -31.7,
+    -31.7
+   ],
+   "fan_talk_talker_and_rest_db": [
+    -31.9,
+    -42.8
+   ]
+  },
+  "page": {
+   "offset_s": 2.114,
+   "speech_db": -20.700000762939453,
+   "fan_over_speech_db": -30.600000381469727,
+   "keys_over_speech_db": -38.79999923706055,
+   "echo_over_speech_db": -0.20000000298023224,
+   "other_over_speech_db": -3.299999952316284,
+   "echo_first_2s_over_speech_db": -0.20000000298023224,
+   "keys_peak_over_speech_db": -10.5,
+   "quiet_talk_over_speech_db": 0.800000011920929,
+   "peak_db": -1.2999999523162842,
+   "near_talker_and_rest_db": [
+    -23.8,
+    -31.0
+   ],
+   "both_talker_and_rest_db": [
+    -24.8,
+    -23.4
+   ],
+   "fan_talk_talker_and_rest_db": [
+    -24.3,
+    -36.5
+   ]
+  },
+  "pipewire_cores": 0.0295,
+  "mic_volume": [
+   [
+    5.0,
+    1.0
+   ]
+  ]
+ },
+ "call-loud": {
+  "mic": {
+   "offset_s": 0.041,
+   "speech_db": -29.899999618530273,
+   "fan_over_speech_db": -12.899999618530273,
+   "keys_over_speech_db": -32.79999923706055,
+   "echo_over_speech_db": 10.399999618530273,
+   "other_over_speech_db": -12.699999809265137,
+   "echo_first_2s_over_speech_db": 8.600000381469727,
+   "keys_peak_over_speech_db": -5.5,
+   "quiet_talk_over_speech_db": -14.800000190734863,
+   "peak_db": -3.9000000953674316,
+   "near_talker_and_rest_db": [
+    -32.2,
+    -66.7
+   ],
+   "both_talker_and_rest_db": [
+    -31.5,
+    -21.8
+   ],
+   "fan_talk_talker_and_rest_db": [
+    -31.9,
+    -42.8
+   ]
+  },
+  "page": {
+   "offset_s": 2.115,
+   "speech_db": -19.299999237060547,
+   "fan_over_speech_db": -32.20000076293945,
+   "keys_over_speech_db": -40.70000076293945,
+   "echo_over_speech_db": -64.80000305175781,
+   "other_over_speech_db": -5.599999904632568,
+   "echo_first_2s_over_speech_db": -19.200000762939453,
+   "keys_peak_over_speech_db": -13.0,
+   "quiet_talk_over_speech_db": -1.5,
+   "peak_db": -4.599999904632568,
+   "near_talker_and_rest_db": [
+    -21.7,
+    -38.3
+   ],
+   "both_talker_and_rest_db": [
+    -33.9,
+    -34.0
+   ],
+   "fan_talk_talker_and_rest_db": [
+    -23.8,
+    -35.9
+   ]
+  },
+  "pipewire_cores": 0.0289,
+  "mic_volume": [
+   [
+    5.0,
+    1.0
+   ]
+  ]
+ },
+ "clean": {
+  "clean": {
+   "offset_s": 2.088,
+   "speech_db": -30.0,
+   "fan_over_speech_db": -31.600000381469727,
+   "keys_over_speech_db": -39.5,
+   "echo_over_speech_db": -64.80000305175781,
+   "other_over_speech_db": -12.899999618530273,
+   "echo_first_2s_over_speech_db": -53.400001525878906,
+   "keys_peak_over_speech_db": -10.5,
+   "quiet_talk_over_speech_db": -14.800000190734863,
+   "peak_db": -18.5,
+   "near_talker_and_rest_db": [
+    -32.3,
+    -64.6
+   ],
+   "both_talker_and_rest_db": [
+    -37.1,
+    -39.2
+   ],
+   "fan_talk_talker_and_rest_db": [
+    -32.2,
+    -44.8
+   ]
+  },
+  "mic": {
+   "offset_s": 2.046,
+   "speech_db": -29.899999618530273,
+   "fan_over_speech_db": -12.899999618530273,
+   "keys_over_speech_db": -32.70000076293945,
+   "echo_over_speech_db": 0.6000000238418579,
+   "other_over_speech_db": -12.699999809265137,
+   "echo_first_2s_over_speech_db": -1.0,
+   "keys_peak_over_speech_db": -5.300000190734863,
+   "quiet_talk_over_speech_db": -14.800000190734863,
+   "peak_db": -12.899999618530273,
+   "near_talker_and_rest_db": [
+    -32.2,
+    -66.7
+   ],
+   "both_talker_and_rest_db": [
+    -31.8,
+    -31.7
+   ],
+   "fan_talk_talker_and_rest_db": [
+    -31.9,
+    -42.8
+   ]
+  },
+  "pipewire_cores": 0.0362,
+  "mic_volume": [
+   [
+    5.0,
+    1.0
+   ]
+  ]
+ },
+ "clean-2": {
+  "clean": {
+   "offset_s": 2.088,
+   "speech_db": -30.0,
+   "fan_over_speech_db": -31.600000381469727,
+   "keys_over_speech_db": -39.5,
+   "echo_over_speech_db": -64.80000305175781,
+   "other_over_speech_db": -12.899999618530273,
+   "echo_first_2s_over_speech_db": -53.400001525878906,
+   "keys_peak_over_speech_db": -10.5,
+   "quiet_talk_over_speech_db": -14.800000190734863,
+   "peak_db": -18.5,
+   "near_talker_and_rest_db": [
+    -32.3,
+    -64.6
+   ],
+   "both_talker_and_rest_db": [
+    -37.1,
+    -39.2
+   ],
+   "fan_talk_talker_and_rest_db": [
+    -32.2,
+    -44.8
+   ]
+  },
+  "mic": {
+   "offset_s": 2.046,
+   "speech_db": -29.899999618530273,
+   "fan_over_speech_db": -12.899999618530273,
+   "keys_over_speech_db": -32.70000076293945,
+   "echo_over_speech_db": 0.6000000238418579,
+   "other_over_speech_db": -12.699999809265137,
+   "echo_first_2s_over_speech_db": -1.0,
+   "keys_peak_over_speech_db": -5.300000190734863,
+   "quiet_talk_over_speech_db": -14.800000190734863,
+   "peak_db": -12.899999618530273,
+   "near_talker_and_rest_db": [
+    -32.2,
+    -66.7
+   ],
+   "both_talker_and_rest_db": [
+    -31.8,
+    -31.7
+   ],
+   "fan_talk_talker_and_rest_db": [
+    -31.9,
+    -42.8
+   ]
+  },
+  "pipewire_cores": 0.0359,
+  "mic_volume": [
+   [
+    5.0,
+    1.0
+   ]
+  ]
+ },
+ "clean-loud": {
+  "clean": {
+   "offset_s": 2.083,
+   "speech_db": -30.100000381469727,
+   "fan_over_speech_db": -31.600000381469727,
+   "keys_over_speech_db": -39.599998474121094,
+   "echo_over_speech_db": -55.70000076293945,
+   "other_over_speech_db": -12.800000190734863,
+   "echo_first_2s_over_speech_db": -44.099998474121094,
+   "keys_peak_over_speech_db": -11.899999618530273,
+   "quiet_talk_over_speech_db": -14.800000190734863,
+   "peak_db": -18.5,
+   "near_talker_and_rest_db": [
+    -32.4,
+    -63.9
+   ],
+   "both_talker_and_rest_db": [
+    -41.3,
+    -42.0
+   ],
+   "fan_talk_talker_and_rest_db": [
+    -32.4,
+    -44.7
+   ]
+  },
+  "mic": {
+   "offset_s": 2.041,
+   "speech_db": -29.899999618530273,
+   "fan_over_speech_db": -12.899999618530273,
+   "keys_over_speech_db": -32.79999923706055,
+   "echo_over_speech_db": 10.600000381469727,
+   "other_over_speech_db": -12.699999809265137,
+   "echo_first_2s_over_speech_db": 9.0,
+   "keys_peak_over_speech_db": -5.599999904632568,
+   "quiet_talk_over_speech_db": -14.800000190734863,
+   "peak_db": -4.0,
+   "near_talker_and_rest_db": [
+    -32.2,
+    -66.7
+   ],
+   "both_talker_and_rest_db": [
+    -31.3,
+    -21.7
+   ],
+   "fan_talk_talker_and_rest_db": [
+    -31.9,
+    -42.8
+   ]
+  },
+  "pipewire_cores": 0.0363,
+  "mic_volume": [
+   [
+    5.0,
+    1.0
+   ]
+  ]
+ },
+ "via": {
+  "mic": {
+   "offset_s": 0.041,
+   "speech_db": -29.899999618530273,
+   "fan_over_speech_db": -12.899999618530273,
+   "keys_over_speech_db": -32.70000076293945,
+   "echo_over_speech_db": 0.4000000059604645,
+   "other_over_speech_db": -12.699999809265137,
+   "echo_first_2s_over_speech_db": -1.2999999523162842,
+   "keys_peak_over_speech_db": -5.400000095367432,
+   "quiet_talk_over_speech_db": -14.800000190734863,
+   "peak_db": -12.199999809265137,
+   "near_talker_and_rest_db": [
+    -32.2,
+    -66.7
+   ],
+   "both_talker_and_rest_db": [
+    -31.8,
+    -31.8
+   ],
+   "fan_talk_talker_and_rest_db": [
+    -31.9,
+    -42.8
+   ]
+  },
+  "page": {
+   "offset_s": 2.173,
+   "speech_db": -19.899999618530273,
+   "fan_over_speech_db": -46.79999923706055,
+   "keys_over_speech_db": -42.79999923706055,
+   "echo_over_speech_db": -60.5,
+   "other_over_speech_db": -6.0,
+   "echo_first_2s_over_speech_db": -58.599998474121094,
+   "keys_peak_over_speech_db": -16.0,
+   "quiet_talk_over_speech_db": -0.8999999761581421,
+   "peak_db": -4.900000095367432,
+   "near_talker_and_rest_db": [
+    -22.3,
+    -42.4
+   ],
+   "both_talker_and_rest_db": [
+    -28.1,
+    -30.0
+   ],
+   "fan_talk_talker_and_rest_db": [
+    -23.7,
+    -36.0
+   ]
+  },
+  "pipewire_cores": 0.0367,
+  "mic_volume": [
+   [
+    5.0,
+    1.0
+   ]
+  ]
+ },
+ "via-otherapp": {
+  "mic": {
+   "offset_s": 0.041,
+   "speech_db": -29.899999618530273,
+   "fan_over_speech_db": -12.899999618530273,
+   "keys_over_speech_db": -32.79999923706055,
+   "echo_over_speech_db": 0.6000000238418579,
+   "other_over_speech_db": -12.699999809265137,
+   "echo_first_2s_over_speech_db": -1.0,
+   "keys_peak_over_speech_db": -5.5,
+   "quiet_talk_over_speech_db": -14.800000190734863,
+   "peak_db": -12.899999618530273,
+   "near_talker_and_rest_db": [
+    -32.2,
+    -66.7
+   ],
+   "both_talker_and_rest_db": [
+    -31.8,
+    -31.7
+   ],
+   "fan_talk_talker_and_rest_db": [
+    -31.9,
+    -42.8
+   ]
+  },
+  "page": {
+   "offset_s": 2.156,
+   "speech_db": -19.899999618530273,
+   "fan_over_speech_db": -46.79999923706055,
+   "keys_over_speech_db": -42.79999923706055,
+   "echo_over_speech_db": -62.0,
+   "other_over_speech_db": -5.400000095367432,
+   "echo_first_2s_over_speech_db": -47.900001525878906,
+   "keys_peak_over_speech_db": -13.5,
+   "quiet_talk_over_speech_db": -1.0,
+   "peak_db": -4.800000190734863,
+   "near_talker_and_rest_db": [
+    -22.3,
+    -42.1
+   ],
+   "both_talker_and_rest_db": [
+    -28.0,
+    -29.5
+   ],
+   "fan_talk_talker_and_rest_db": [
+    -23.3,
+    -35.6
+   ]
+  },
+  "pipewire_cores": 0.0378,
+  "mic_volume": [
+   [
+    5.0,
+    1.0
+   ]
+  ]
+ },
+ "volume-loud": {
+  "mic": {
+   "offset_s": 0.041,
+   "speech_db": -15.899999618530273,
+   "fan_over_speech_db": -13.0,
+   "keys_over_speech_db": -32.29999923706055,
+   "echo_over_speech_db": -13.600000381469727,
+   "other_over_speech_db": -12.699999809265137,
+   "echo_first_2s_over_speech_db": -15.199999809265137,
+   "keys_peak_over_speech_db": -5.199999809265137,
+   "quiet_talk_over_speech_db": -14.800000190734863,
+   "peak_db": -4.800000190734863,
+   "near_talker_and_rest_db": [
+    -18.3,
+    -52.5
+   ],
+   "both_talker_and_rest_db": [
+    -17.9,
+    -31.8
+   ],
+   "fan_talk_talker_and_rest_db": [
+    -17.9,
+    -28.8
+   ]
+  },
+  "page": {
+   "offset_s": 2.119,
+   "speech_db": -13.199999809265137,
+   "fan_over_speech_db": -34.20000076293945,
+   "keys_over_speech_db": -43.70000076293945,
+   "echo_over_speech_db": -52.400001525878906,
+   "other_over_speech_db": -12.100000381469727,
+   "echo_first_2s_over_speech_db": -40.5,
+   "keys_peak_over_speech_db": -16.0,
+   "quiet_talk_over_speech_db": -7.900000095367432,
+   "peak_db": 0.0,
+   "near_talker_and_rest_db": [
+    -16.2,
+    -23.9
+   ],
+   "both_talker_and_rest_db": [
+    -20.1,
+    -26.8
+   ],
+   "fan_talk_talker_and_rest_db": [
+    -18.2,
+    -30.5
+   ]
+  },
+  "pipewire_cores": 0.0285,
+  "mic_volume": [
+   [
+    5.0,
+    1.0
+   ]
+  ]
+ },
+ "volume-low": {
+  "mic": {
+   "offset_s": 0.041,
+   "speech_db": -46.400001525878906,
+   "fan_over_speech_db": -12.399999618530273,
+   "keys_over_speech_db": -32.29999923706055,
+   "echo_over_speech_db": -1.2000000476837158,
+   "other_over_speech_db": -4.5,
+   "echo_first_2s_over_speech_db": -2.799999952316284,
+   "keys_peak_over_speech_db": -5.0,
+   "quiet_talk_over_speech_db": -0.10000000149011612,
+   "peak_db": -28.899999618530273,
+   "near_talker_and_rest_db": [
+    -48.8,
+    -70.7
+   ],
+   "both_talker_and_rest_db": [
+    -47.9,
+    -47.8
+   ],
+   "fan_talk_talker_and_rest_db": [
+    -47.9,
+    -58.8
+   ]
+  },
+  "page": {
+   "offset_s": 2.115,
+   "speech_db": -23.0,
+   "fan_over_speech_db": -28.600000381469727,
+   "keys_over_speech_db": -37.5,
+   "echo_over_speech_db": -71.69999694824219,
+   "other_over_speech_db": 1.7999999523162842,
+   "echo_first_2s_over_speech_db": -50.79999923706055,
+   "keys_peak_over_speech_db": -9.899999618530273,
+   "quiet_talk_over_speech_db": 1.399999976158142,
+   "peak_db": -6.0,
+   "near_talker_and_rest_db": [
+    -25.5,
+    -37.8
+   ],
+   "both_talker_and_rest_db": [
+    -29.4,
+    -32.0
+   ],
+   "fan_talk_talker_and_rest_db": [
+    -24.3,
+    -36.6
+   ]
+  },
+  "pipewire_cores": 0.0287,
+  "mic_volume": [
+   [
+    5.0,
+    0.125
+   ],
+   [
+    19.1,
+    0.1451
+   ],
+   [
+    23.1,
+    0.1585
+   ],
+   [
+    65.3,
+    0.1691
+   ],
+   [
+    67.3,
+    0.3696
+   ],
+   [
+    71.4,
+    0.4472
+   ],
+   [
+    73.4,
+    0.5349
+   ],
+   [
+    77.4,
+    0.6688
+   ],
+   [
+    79.4,
+    0.7434
+   ],
+   [
+    81.4,
+    0.8653
+   ]
+  ]
+ },
+ "plain-2": {
+  "mic": {
+   "offset_s": 2.078,
+   "speech_db": -29.899999618530273,
+   "fan_over_speech_db": -12.899999618530273,
+   "keys_over_speech_db": -32.79999923706055,
+   "echo_over_speech_db": 0.6000000238418579,
+   "other_over_speech_db": -12.699999809265137,
+   "echo_first_2s_over_speech_db": -1.0,
+   "keys_peak_over_speech_db": -5.5,
+   "quiet_talk_over_speech_db": -14.800000190734863,
+   "peak_db": -13.399999618530273,
+   "near_talker_and_rest_db": [
+    -32.2,
+    -66.7
+   ],
+   "both_talker_and_rest_db": [
+    -31.8,
+    -31.7
+   ],
+   "fan_talk_talker_and_rest_db": [
+    -31.9,
+    -42.8
+   ]
+  },
+  "pipewire_cores": 0.02,
+  "mic_volume": [
+   [
+    5.0,
+    1.0
+   ]
+  ]
+ },
+ "clean-3": {
+  "clean": {
+   "offset_s": 2.083,
+   "speech_db": -30.0,
+   "fan_over_speech_db": -31.600000381469727,
+   "keys_over_speech_db": -39.70000076293945,
+   "echo_over_speech_db": -37.20000076293945,
+   "other_over_speech_db": -12.899999618530273,
+   "echo_first_2s_over_speech_db": -50.099998474121094,
+   "keys_peak_over_speech_db": -12.0,
+   "quiet_talk_over_speech_db": -14.800000190734863,
+   "peak_db": -18.5,
+   "near_talker_and_rest_db": [
+    -32.4,
+    -63.8
+   ],
+   "both_talker_and_rest_db": [
+    -37.4,
+    -39.6
+   ],
+   "fan_talk_talker_and_rest_db": [
+    -32.4,
+    -44.6
+   ]
+  },
+  "mic": {
+   "offset_s": 2.041,
+   "speech_db": -29.899999618530273,
+   "fan_over_speech_db": -12.899999618530273,
+   "keys_over_speech_db": -32.79999923706055,
+   "echo_over_speech_db": 0.6000000238418579,
+   "other_over_speech_db": -12.699999809265137,
+   "echo_first_2s_over_speech_db": -1.0,
+   "keys_peak_over_speech_db": -5.599999904632568,
+   "quiet_talk_over_speech_db": -14.800000190734863,
+   "peak_db": -12.899999618530273,
+   "near_talker_and_rest_db": [
+    -32.2,
+    -66.7
+   ],
+   "both_talker_and_rest_db": [
+    -31.8,
+    -31.7
+   ],
+   "fan_talk_talker_and_rest_db": [
+    -31.9,
+    -42.8
+   ]
+  },
+  "pipewire_cores": 0.0354,
+  "mic_volume": [
+   [
+    5.0,
+    1.0
+   ]
+  ]
+ }
+}

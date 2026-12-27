@@ -1,0 +1,16 @@
+Sat Dec 26 01:38:39 AM EST 2026
+tool 389e60b7b8b216babd67ca9c6f0d09a8f2e712f3566a318b1aa53d6f12a3f497
+test_ktrial.BootchainTests: Ran 5 tests in 0.026s OK exit 0
+test_ktrial.AuraModelTests: Ran 4 tests in 0.904s OK exit 0
+test_ktrial.EngineTests: Ran 10 tests in 4.755s OK exit 0
+test_ktrial.ProvenanceTests: Ran 2 tests in 0.778s OK exit 0
+test_ktrial.CandidateTests: Ran 6 tests in 0.001s OK (skipped=1) exit 0
+OK (skipped=1)
+test_ktrial.FatTests: Ran 5 tests in 4.677s OK exit 0
+test_ktrial.LegacyGpuTests: Ran 9 tests in 2.944s OK exit 0
+test_ktrial.ClkreqTests: Ran 3 tests in 0.164s OK exit 0
+test_ktrial.CliTests: Ran 1 test in 0.039s OK exit 0
+test_board58: Ran 5 tests in 0.097s OK exit 0
+test_esp_guard.HazardTests: Ran 18 tests in 0.794s OK exit 0
+test_esp_guard.EngineGuardTests: Ran 4 tests in 13.749s OK exit 0
+test_esp_guard.VfatOrderTests: Ran 5 tests in 0.062s OK exit 0

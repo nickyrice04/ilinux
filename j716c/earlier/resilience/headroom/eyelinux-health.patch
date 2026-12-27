@@ -1,0 +1,38 @@
+--- a/summit/eyelinux/src/health.py
++++ b/summit/eyelinux/src/health.py
+@@ -77,6 +77,19 @@
+     check_reference(info)
+     return info
+ 
++def headroom():
++    """One optional memory sample for --snapshot. It never adds a failure. Without it, output is unchanged."""
++    try:
++        raw=run(ROOT/'resilience/headroom/headroom.py',('--json',),1,accepted=(0,1,2))
++        need(len(raw)<=8192,'headroom size')
++        data=json.loads(raw)
++        need(type(data) is dict and data.get('schema')=='eyelinux-headroom/1' and
++             all(type(data.get(k)) is dict and all(type(v) is str for v in data[k].values())
++                 for k in ('attention','notes','unknown')),'headroom format')
++        json.dumps(data,ensure_ascii=False,allow_nan=False).encode()
++        return data
++    except (ValueError,OSError,TypeError,RecursionError,sp.SubprocessError):return None
++
+ def menu_catalog(components):
+     # Only the known, user-facing applications. Two NoDisplay project
+     # handlers are intentionally omitted. Never enumerate a user's apps.
+@@ -419,6 +432,7 @@
+             print('{"forgotten":true}' if args.json else 'Removed the saved application list.')
+             return 0
+         r=snapshot() if args.snapshot else report()
++        if args.snapshot and (memory:=headroom()):r['headroom']=memory
+         if args.remember and not r['failures']:
+             r['saved']=remember(r)
+         if args.extend and not r['failures']:
+@@ -435,6 +449,7 @@
+             for k,v in r['devices'].items():
+                 if v:print(' OK ',k)
+             for name in r['failures']:print('FAIL',name)
++            for name in r.get('headroom',{}).get('attention',{}).values():print('Note',name)
+             return int(bool(r['failures']))
+         for name in r['verified']:print(' OK ',name)
+         for name in r['failures']:print('FAIL',name)

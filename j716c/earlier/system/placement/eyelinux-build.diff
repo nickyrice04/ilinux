@@ -1,0 +1,142 @@
+--- a/eyelinux-build
++++ b/eyelinux-build
+@@ -4,13 +4,16 @@
+ import json
+ import os
+ from pathlib import Path
++import re
++import shutil
+ import signal
+ import sys
+ 
+ 
+-USAGE = """Usage: eyelinux-build [--dry-run] -- COMMAND [ARG ...]
+-Run a trusted build on CPUs 0-11 at nice 10, keeping any lower priority.
+-The command runs in this terminal. Specify workers explicitly at the top level.
++USAGE = """Usage: eyelinux-build [--dry-run] [--all-cpus] -- COMMAND [ARG ...]
++Run a trusted build in background.slice at nice 10, on the inherited part of
++CPUs 0-11. Any lower priority is kept. The command runs in this terminal.
++--all-cpus keeps every inherited CPU. Specify workers explicitly at the top level.
+ 
+   eyelinux-build --dry-run -- make -j12
+   eyelinux-build -- make -j12
+@@ -25,6 +28,11 @@
+ TARGET = frozenset(range(12))
+ CPU = Path("/sys/devices/system/cpu")
+ BOARD = Path("/sys/firmware/devicetree/base/compatible")
++CGROUP = Path("/sys/fs/cgroup")
++MEMBER = Path("/proc/self/cgroup")
++RUNNER = "/usr/bin/systemd-run"
++SLICE = "background.slice"
++JOBS = re.compile(r"(?:^|\s)(?:-j ?|--(?:jobs|parallel)[= ])(\d+)(?=\s|$)")
+ 
+ 
+ def profile(cpu, board, allowed, priority):
+@@ -32,8 +40,8 @@
+     if (b"apple,j716c" not in board.read_bytes().split(b"\0")
+             or any((cpu / name).read_text().strip() != "0-17" for name in ("present", "online"))):
+         raise ValueError("Expected the J716c with CPUs 0-17 online. Use the original command.")
+-    if not TARGET <= allowed <= set(range(18)):
+-        raise ValueError("Inherited CPU affinity excludes required CPUs. Keep the original launch policy.")
++    if not allowed or not allowed <= set(range(18)):
++        raise ValueError("Unexpected inherited CPU affinity. Use the original command.")
+     capacities = []
+     for index in range(18):
+         node = cpu / f"cpu{index}"
+@@ -45,7 +53,40 @@
+     if not (0 < capacities[0] < capacities[12] and
+             capacities == [capacities[0]] * 12 + [capacities[12]] * 6):
+         raise ValueError("CPU capacities changed. Recheck the placement study.")
+-    return max(10, priority)
++    # Narrow the inherited mask and never widen it. A parent limited to the
++    # Super cores keeps exactly what it chose.
++    return (allowed & TARGET) or allowed, max(10, priority)
++
++
++def scope(member, cgroup, runtime, uid):
++    """Return (launch prefix, reason). Nice only ranks threads inside one CPU
++    group, so the build has to leave its terminal's slice to yield to others."""
++    path = next((line[3:] for line in member.read_text().splitlines() if line.startswith("0::")), "")
++    manager = f"/user.slice/user-{uid}.slice/user@{uid}.service"
++    if not path.startswith(manager + "/"):
++        return [], "outside the user service manager"
++    if path.startswith(f"{manager}/{SLICE}/"):
++        return [], "already in " + SLICE
++    # Leaving a limited group would drop the limit someone set on this job.
++    group = cgroup / path.lstrip("/")
++    while group != cgroup / manager.lstrip("/"):
++        for name in ("memory.max", "memory.high", "memory.swap.max", "cpu.max"):
++            limit = group / name
++            if limit.exists() and limit.read_text().split()[:1] != ["max"]:
++                return [], f"kept inside an inherited {name} limit"
++        group = group.parent
++    if not runtime or not (Path(runtime) / "systemd/private").is_socket() or not os.access(RUNNER, os.X_OK):
++        return [], "user service manager unavailable"
++    return [RUNNER, "--user", "--scope", "--quiet", "--collect", "--slice=" + SLICE,
++            "--description=Eyelinux build", "--expand-environment=no", "--"], "moved to " + SLICE
++
++
++def workers(argv):
++    # Report an explicit count for known tools. Never edit the command.
++    if os.path.basename(argv[0]) not in ("make", "gmake", "ninja", "cmake", "cargo", "ctest"):
++        return None
++    found = JOBS.findall(" ".join(arg for arg in argv[1:] if " " not in arg))
++    return int(found[-1]) if found else None
+ 
+ 
+ def restore_locale():
+@@ -64,9 +105,11 @@
+     if args in (["-h"], ["--help"]):
+         print(USAGE, end="")
+         return 0
+-    preview = args[:1] == ["--dry-run"]
+-    if preview:
++    options = set()
++    while args and args[0] in ("--dry-run", "--all-cpus") and args[0] not in options:
++        options.add(args[0])
+         args = args[1:]
++    preview = "--dry-run" in options
+     if len(args) < 2 or args[0] != "--" or not args[1]:
+         print(USAGE, file=sys.stderr, end="")
+         return 2
+@@ -75,15 +118,24 @@
+     argv = args[1:]
+     allowed = os.sched_getaffinity(0)
+     before = os.getpriority(os.PRIO_PROCESS, 0)
+-    priority = profile(CPU, BOARD, allowed, before)
++    target, priority = profile(CPU, BOARD, allowed, before)
++    if "--all-cpus" in options:
++        target = allowed
++    prefix, group = scope(MEMBER, CGROUP, os.getenv("XDG_RUNTIME_DIR"), os.getuid())
++    jobs = workers(argv)
+     if preview:
+-        print(json.dumps(dict(argv=argv, cwd=os.getcwd(), cpus=sorted(TARGET),
+-                              nice=priority, inherited_cpus=sorted(allowed), inherited_nice=before)))
++        print(json.dumps(dict(argv=argv, cwd=os.getcwd(), cpus=sorted(target), nice=priority,
++                              inherited_cpus=sorted(allowed), inherited_nice=before,
++                              group=group, launch=prefix, jobs=jobs)))
+         return 0
+-    os.sched_setaffinity(0, TARGET)
++    if jobs and jobs > len(target):
++        print(f"eyelinux-build: {jobs} jobs on {len(target)} allowed CPUs", file=sys.stderr)
++    if not prefix and not group.startswith("already"):
++        print(f"eyelinux-build: {group}. Only programs in this slice get priority over the build.", file=sys.stderr)
++    os.sched_setaffinity(0, target)
+     if before != priority:
+         os.setpriority(os.PRIO_PROCESS, 0, priority)
+-    if os.sched_getaffinity(0) != TARGET or os.getpriority(os.PRIO_PROCESS, 0) != priority:
++    if os.sched_getaffinity(0) != target or os.getpriority(os.PRIO_PROCESS, 0) != priority:
+         raise ValueError("Could not apply the requested profile. Command was not launched.")
+     restore_locale()
+     # Python ignores these by default. Restore ordinary command semantics.
+@@ -92,6 +144,10 @@
+             signal.signal(getattr(signal, name), signal.SIG_DFL)
+     try:
+         # No shell, wrapper process, cwd change, or closing jobserver descriptors.
++        # systemd-run joins the scope and then replaces itself with the command.
++        # An unusable command skips it to keep the usual 126 and 127 statuses.
++        if prefix and shutil.which(argv[0]):
++            argv = prefix + argv
+         os.execvp(argv[0], argv)
+     except OSError as error:
+         print(f"eyelinux-build: {argv[0]!r}: {error.strerror}", file=sys.stderr)

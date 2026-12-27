@@ -1,0 +1,11 @@
+#!/bin/bash
+# Files > Scripts > Transcode. Pictures and videos only, one after another, as the Python extension did.
+files=() command=""
+while IFS= read -r path; do
+  [[ -f $path && ${path,,} =~ \.(jpg|jpeg|png|webp|gif|heic|avif|mp4|mov|m4v|mkv|webm|avi)$ ]] && files+=("$path")
+done <<<"${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS:-}"
+(( ${#files[@]} )) || exit 0
+if (( ${#files[@]} == 1 )); then printf -v command 'omarchy-transcode %q' "${files[0]}"; else
+  for path in "${files[@]}"; do printf -v step 'echo %q && omarchy-transcode %q || true' "Transcoding $path" "$path"; command+="${command:+; }$step"; done
+fi
+exec omarchy-launch-floating-terminal-with-presentation "$command"

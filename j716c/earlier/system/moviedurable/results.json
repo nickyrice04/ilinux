@@ -1,0 +1,103 @@
+{
+ "today, local disks": {
+  "cases": 752,
+  "shots: said saved, corrupt after a power cut": 1,
+  "shots: saved, but reported only as a failure": 87,
+  "shots: stopped during the final cleanup, so reported as cancelled": 12,
+  "studio: said saved, lost by a power cut": 14,
+  "studio: saved, but reported only as a failure": 24,
+  "studio: stopped during the final cleanup, so reported as cancelled": 12
+ },
+ "today, HFS, network and FUSE": {
+  "cases": 612,
+  "shots: said saved, lost by a power cut": 1,
+  "shots: saved, but reported only as a failure": 29,
+  "shots: stopped during the final cleanup, so reported as cancelled": 4,
+  "studio: said saved, lost by a power cut": 8,
+  "studio: saved, but reported only as a failure": 16,
+  "studio: stopped during the final cleanup, so reported as cancelled": 8
+ },
+ "three patches, local disks": {
+  "cases": 836,
+  "shots: said saved, corrupt after a power cut": 1,
+  "shots: saved, but reported only as a failure": 87,
+  "shots: stopped during the final cleanup, so reported as cancelled": 12,
+  "studio: said saved, corrupt after a power cut": 3,
+  "studio: said saved, lost by a power cut": 19,
+  "studio: saved, but reported only as a failure": 72,
+  "studio: stopped during the final cleanup, so reported as cancelled": 12
+ },
+ "three patches, HFS, network and FUSE": {
+  "cases": 668,
+  "shots: said saved, lost by a power cut": 1,
+  "shots: saved, but reported only as a failure": 29,
+  "shots: stopped during the final cleanup, so reported as cancelled": 4,
+  "studio: said saved, lost by a power cut": 17,
+  "studio: saved, but reported only as a failure": 47,
+  "studio: stopped during the final cleanup, so reported as cancelled": 8
+ },
+ "four patches, local disks": {
+  "cases": 1166,
+  "shots: stopped during the final cleanup, so reported as cancelled": 12,
+  "studio: stopped during the final cleanup, so reported as cancelled": 12
+ },
+ "four patches, HFS, network and FUSE": {
+  "cases": 826,
+  "shots: said saved, lost by a power cut": 14,
+  "shots: stopped during the final cleanup, so reported as cancelled": 4,
+  "studio: said saved, lost by a power cut": 11,
+  "studio: said saved, still in the drive's cache": 16,
+  "studio: stopped during the final cleanup, so reported as cancelled": 8
+ },
+ "whole-disk flush, local disks": {
+  "cases": 1072,
+  "shots: stopped during the final cleanup, so reported as cancelled": 12,
+  "studio: stopped during the final cleanup, so reported as cancelled": 12
+ },
+ "whole-disk flush, HFS, network and FUSE": {
+  "cases": 784,
+  "shots: said saved, lost by a power cut": 6,
+  "shots: stopped during the final cleanup, so reported as cancelled": 4,
+  "studio: said saved, lost by a power cut": 6,
+  "studio: said saved, still in the drive's cache": 10,
+  "studio: stopped during the final cleanup, so reported as cancelled": 8
+ },
+ "flushes per save": {
+  "studio, btrfs, ext4 or XFS": {
+   "today": 1,
+   "three patches": 2,
+   "four patches": 2,
+   "whole-disk flush": 3
+  },
+  "studio, FAT": {
+   "today": 1,
+   "three patches": 2,
+   "four patches": 4,
+   "whole-disk flush": 4
+  },
+  "studio, exFAT": {
+   "today": 1,
+   "three patches": 2,
+   "four patches": 4,
+   "whole-disk flush": 4
+  },
+  "shots, btrfs, ext4 or XFS": {
+   "today": 6,
+   "three patches": 6,
+   "four patches": 8,
+   "whole-disk flush": 8
+  },
+  "shots, FAT": {
+   "today": 6,
+   "three patches": 6,
+   "four patches": 8,
+   "whole-disk flush": 8
+  },
+  "shots, exFAT": {
+   "today": 6,
+   "three patches": 6,
+   "four patches": 8,
+   "whole-disk flush": 8
+  }
+ }
+}

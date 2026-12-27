@@ -1,0 +1,178 @@
+{
+ "apps_wall_max_s": {
+  "blender:gl": 5.733,
+  "blender:gl-zink": 7.016,
+  "blender:vulkan": 5.449,
+  "godot:compat": 3.606,
+  "godot:compat-zink": 3.611,
+  "godot:forward_plus": 3.756,
+  "godot:mobile": 2.737
+ },
+ "checks": {
+  "full_at_least_smoke": true,
+  "paired_entry_acts_before_kill": true,
+  "paired_scope_gone_before_kill": true,
+  "paired_slot_covers_plan": true,
+  "s2_d14_smallest": true
+ },
+ "files": {
+  "evidence_free": 8589934592,
+  "fsize": 67108864,
+  "fsize_over_largest": 7.4,
+  "largest_run_dir": {
+   "bytes": 83773717,
+   "path": "runs/instest-20261221-071254"
+  },
+  "largest_saved_file": {
+   "bytes": 9129704,
+   "path": "runs/apps-debug-nirdump-20261221-011719/000-blender_g26v20_gl-zink_ZINK_DEBUG-nobgc_AGX_MESA_DEBUG-shaders_CRASHTRACE_LINEBUF-1/stdout.txt"
+  }
+ },
+ "full": {
+  "below_basis": [],
+  "design_worst_s": 2075,
+  "memory_basis": "no saved memory measurement yet; composition: smoke plus vkqual full size, the vkqual repeat, Vulkan validation layers with synchronization validation, Godot Mobile and Compatibility; one trial at a time",
+  "memory_max": 12884901888,
+  "memory_recommended": 12884901888,
+  "plan_bound_s": 276,
+  "runtime_rule": "RuntimeMaxSec = min(design worst case, slot + tail); never below the plan bound; TimeoutStopSec 2 s",
+  "saved_runs": 0,
+  "saved_step_wall_max_s": {},
+  "saved_wall_max_s": null,
+  "steps": [
+   "S0",
+   "S1",
+   "S2-sys",
+   "S2-sys-repeat",
+   "S2-sys-full",
+   "S2-sys-validation",
+   "S3-zink",
+   "S3-native",
+   "S4-forward_plus",
+   "S4-compat-zink",
+   "S4-mobile",
+   "S4-compat",
+   "S5-vulkan",
+   "S5-gl-zink",
+   "S6-tso",
+   "S7"
+  ],
+  "tail_s": 60,
+  "tasks_basis": "no saved task count yet; composition: smoke plus vkqual full size, the vkqual repeat, Vulkan validation layers with synchronization validation, Godot Mobile and Compatibility; one trial at a time",
+  "tasks_max": 1024,
+  "tasks_recommended": 1024
+ },
+ "generated": "2026-12-21T15:24:51",
+ "gpu_clients_by_app": {
+  "blender:gl": [
+   "Xwayland",
+   "blender",
+   "weston"
+  ],
+  "blender:gl-zink": [
+   "Xwayland",
+   "blender",
+   "weston"
+  ],
+  "blender:vulkan": [
+   "Xwayland",
+   "blender",
+   "weston"
+  ],
+  "godot:compat": [
+   "godot",
+   "weston"
+  ],
+  "godot:compat-zink": [
+   "godot",
+   "weston"
+  ],
+  "godot:forward_plus": [
+   "godot",
+   "weston"
+  ],
+  "godot:mobile": [
+   "godot",
+   "weston"
+  ]
+ },
+ "paired_s2_d14": {
+  "entry_kills_own_scope_at_s": 59,
+  "outer_kill_s": 60,
+  "plan_bound_s": 47,
+  "runtime_max_s": 56,
+  "scope_gone_by_s": 58,
+  "slot_s": 56
+ },
+ "s2-d14": {
+  "below_basis": [],
+  "design_worst_s": 290,
+  "memory_basis": "no saved memory measurement yet; composition: runner, journalctl, probe, vkqual smoke on two Vulkan drivers (one bwrap trial at a time)",
+  "memory_max": 2147483648,
+  "memory_recommended": 2147483648,
+  "plan_bound_s": 47,
+  "runtime_rule": "RuntimeMaxSec = min(design worst case, slot + tail); never below the plan bound; TimeoutStopSec 2 s",
+  "saved_runs": 1,
+  "saved_step_wall_max_s": {
+   "S2-d14": 0.255,
+   "S2-sys": 0.261
+  },
+  "saved_wall_max_s": 5.0,
+  "steps": [
+   "S0",
+   "S2-sys",
+   "S2-d14",
+   "S7"
+  ],
+  "tail_s": 0,
+  "tasks_basis": "no saved task count yet; composition: runner, journalctl, probe, vkqual smoke on two Vulkan drivers (one bwrap trial at a time)",
+  "tasks_max": 256,
+  "tasks_recommended": 256
+ },
+ "smoke": {
+  "below_basis": [],
+  "design_worst_s": 1325,
+  "memory_basis": "no saved memory measurement yet; composition: s2 composition plus glmatrix (GL, Zink), Godot Forward+ and Compatibility-on-Zink under Weston, Blender Vulkan and GL-on-Zink under Weston and Xwayland, Box64 litmus; one trial at a time",
+  "memory_max": 8589934592,
+  "memory_recommended": 8589934592,
+  "plan_bound_s": 161,
+  "runtime_rule": "RuntimeMaxSec = min(design worst case, slot + tail); never below the plan bound; TimeoutStopSec 2 s",
+  "saved_runs": 1,
+  "saved_step_wall_max_s": {
+   "S1": 0.065,
+   "S2-sys": 0.316,
+   "S3-native": 1.425,
+   "S3-zink": 1.564,
+   "S4-compat-zink": 3.747,
+   "S4-forward_plus": 2.699,
+   "S5-gl-zink": 5.184,
+   "S5-vulkan": 5.423,
+   "S6-tso": 9.434000000000001
+  },
+  "saved_wall_max_s": 50.0,
+  "steps": [
+   "S0",
+   "S1",
+   "S2-sys",
+   "S3-zink",
+   "S3-native",
+   "S4-forward_plus",
+   "S4-compat-zink",
+   "S5-vulkan",
+   "S5-gl-zink",
+   "S6-tso",
+   "S7"
+  ],
+  "tail_s": 60,
+  "tasks_basis": "no saved task count yet; composition: s2 composition plus glmatrix (GL, Zink), Godot Forward+ and Compatibility-on-Zink under Weston, Blender Vulkan and GL-on-Zink under Weston and Xwayland, Box64 litmus; one trial at a time",
+  "tasks_max": 1024,
+  "tasks_recommended": 1024
+ },
+ "sources": {
+  "bridge_runs": [
+   "58-s2-d14-20261221-140732",
+   "58-smoke-20261221-140754"
+  ],
+  "lab_runs_root": "summit/graphics/runs"
+ }
+}

@@ -1,0 +1,12 @@
+#!/bin/bash
+# Plays sudo for the rehearsal. Never gains any rights. BREAK=insmod makes loading fail, BREAK=warn adds a kernel warning when the module loads.
+F=${FAKE:?}; [ "$1" = -n ] && shift
+case $1 in
+  insmod) [ "${BREAK:-}" = insmod ] && { echo "insmod: ERROR: could not insert module" >&2; exit 1; }; mkdir -p "$F/sys/module/lastwait/parameters"; cd "$F/sys/module/lastwait/parameters" || exit 1; for p in max_us scope dry bank_ms refill_ms; do echo 0 > $p; done
+    for k in waits own other useless account_empty spun_out waited_us useless_us sleeps_under_10 sleeps_from_5000; do echo "$k 0"; done > stats; [ "${BREAK:-}" = warn ] && echo "WARNING: CPU: 3 PID: 0 at made/up.c" >> "$F/dmesg"; exit 0 ;;
+  dmesg) cat "$F/dmesg" ;;
+  systemd-run) shift; exec systemd-run --user "$@" ;;
+  systemctl) shift; exec systemctl --user "$@" ;;
+  cat) [ -e "$2" ] && [[ $2 == "$F"* ]] && cat "$2" || echo "cpus 0-5 parks 0" ;;
+  *) exec "$@" ;;
+esac

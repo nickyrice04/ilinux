@@ -1,0 +1,29 @@
+test_console_only (__main__.Camera.test_console_only) ... ok
+test_live_undo_needs_the_desktop (__main__.Camera.test_live_undo_needs_the_desktop) ... ok
+test_moved_bar_blocks_every_tool (__main__.Camera.test_moved_bar_blocks_every_tool) ... ok
+test_offline_undo_versions_and_edits (__main__.Camera.test_offline_undo_versions_and_edits) ... ok
+test_order_of_undo (__main__.Camera.test_order_of_undo) ... ok
+test_replacing_sources_stops_recovery (__main__.Camera.test_replacing_sources_stops_recovery) ... ok
+test_bridge_undo_with_an_added_type (__main__.Files.test_bridge_undo_with_an_added_type) ... ok
+test_handlers_need_blender_in_place (__main__.Files.test_handlers_need_blender_in_place) ... ok
+test_patching_alone_changes_nothing_installed (__main__.Files.test_patching_alone_changes_nothing_installed) ... ok
+test_undo_works_from_either_source_version (__main__.Files.test_undo_works_from_either_source_version) ... ok
+test_current_sources (__main__.Identity.test_current_sources) ... ok
+test_drift_is_reported (__main__.Identity.test_drift_is_reported) ... ok
+test_each_patch_applies_and_reverses (__main__.Identity.test_each_patch_applies_and_reverses) ... ok
+test_earlier_drafts_refuse_on_top (__main__.Identity.test_earlier_drafts_refuse_on_top) ... ok
+test_reader_refuses_links_and_size (__main__.Identity.test_reader_refuses_links_and_size) ... ok
+test_saved_camera_files (__main__.Identity.test_saved_camera_files) ... ok
+test_health_update_also_publishes_a_rebuilt_window (__main__.Launcher.test_health_update_also_publishes_a_rebuilt_window) ... ok
+test_menu_entry_needs_a_reinstall (__main__.Launcher.test_menu_entry_needs_a_reinstall) ... ok
+test_one_release_and_one_restore (__main__.Launcher.test_one_release_and_one_restore) ... ok
+test_restore_needs_no_project_sources (__main__.Launcher.test_restore_needs_no_project_sources) ... ok
+test_restore_takes_back_the_latest_release (__main__.Launcher.test_restore_takes_back_the_latest_release) ... ok
+test_damaged_cache_and_repair (__main__.Startup.test_damaged_cache_and_repair) ... ok
+test_repair_refuses_other_changes (__main__.Startup.test_repair_refuses_other_changes) ... ok
+test_stock_must_be_removed_first (__main__.Startup.test_stock_must_be_removed_first) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 5.972s
+
+OK

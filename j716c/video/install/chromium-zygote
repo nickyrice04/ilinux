@@ -1,0 +1,7 @@
+#!/bin/sh
+# Chromium runs its two helper starters through this. The starter for web pages (and everything else) is passed on
+# untouched. The other one, from which the sandboxed video decoder process is forked, gets one small library, and only
+# with the Chromium version it was tested with. Any other version: nothing is added and video simply stays in software.
+lib=/usr/local/lib/eyelinux-video/chromium-video.so
+case " $* " in *" --no-zygote-sandbox "*) [ -r "$lib" ] && [ -d /var/lib/pacman/local/chromium-159.0.8154.112-1 ] && [ "$1" = /usr/lib/chromium/chromium ] && export LD_PRELOAD="$lib" ;; esac
+exec "$@"

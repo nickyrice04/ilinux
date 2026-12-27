@@ -1,0 +1,142 @@
+{
+  "job": {
+    "inside": {
+      "tag": "inside",
+      "pid": 291923,
+      "inode": 32347,
+      "scope": "eyeed67c5ddb9d079f6a.scope",
+      "limits": {
+        "memory.max": 268435456,
+        "memory.high": 201326592,
+        "memory.swap.max": 0,
+        "pids.max": 16,
+        "cpu.weight": 100
+      },
+      "at": 45464.430146223
+    },
+    "ready": {
+      "tag": "ready",
+      "at": 45464.468109063
+    },
+    "result": {
+      "tag": "result",
+      "start": 45464.672119282,
+      "success": true,
+      "cases": [
+        {
+          "count": 0,
+          "cap": 1024,
+          "priority": 0,
+          "profile": 0,
+          "mask_size": 18,
+          "version": "old"
+        },
+        {
+          "count": 0,
+          "cap": 1024,
+          "priority": 0,
+          "profile": 0,
+          "mask_size": 18,
+          "version": "new"
+        },
+        {
+          "count": 3,
+          "cap": 1024,
+          "priority": 0,
+          "profile": 0,
+          "mask_size": 18,
+          "version": "new"
+        },
+        {
+          "count": 4,
+          "cap": 1024,
+          "priority": 0,
+          "profile": 0,
+          "mask_size": 18,
+          "version": "new"
+        },
+        {
+          "count": 6,
+          "cap": 1024,
+          "priority": 0,
+          "profile": 0,
+          "mask_size": 18,
+          "version": "new"
+        },
+        {
+          "count": 6,
+          "cap": 590,
+          "priority": 18,
+          "profile": 0,
+          "mask_size": 14,
+          "version": "new"
+        },
+        {
+          "count": 4,
+          "cap": 1024,
+          "priority": 15,
+          "profile": 3,
+          "mask_size": 18,
+          "version": "new"
+        },
+        {
+          "count": 6,
+          "cap": 754,
+          "priority": 0,
+          "profile": 0,
+          "mask_size": 12,
+          "version": "new"
+        }
+      ],
+      "DRY": "same",
+      "invalid_options": 8,
+      "topology_refusals": 4,
+      "failures": [
+        125,
+        126,
+        127
+      ],
+      "pass_status": 37,
+      "term": true,
+      "elapsed": 0.8012816010013921
+    },
+    "finished": {
+      "tag": "finished",
+      "usage": {
+        "memory.events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        },
+        "pids.events": {
+          "max": 0
+        },
+        "cpu.stat": {
+          "usage_usec": 890694,
+          "user_usec": 804283,
+          "system_usec": 86411,
+          "nice_usec": 172076,
+          "nr_periods": 0,
+          "nr_throttled": 0,
+          "throttled_usec": 0,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "memory.peak": 38273024,
+        "pids.peak": 5
+      },
+      "at": 45465.550634083
+    }
+  },
+  "pins": {
+    "old": "7f0588841cc709e592e06e600d416001cc5d52a81777bafbb96ba6117db42a6c",
+    "new": "81e7141cedd9e4c3c3ed9d28dc04e5e4691c2dd818e398734371888784a1262a"
+  },
+  "epoch": 1797926472.5469167,
+  "profile": "balanced",
+  "peak_mC": 50321
+}

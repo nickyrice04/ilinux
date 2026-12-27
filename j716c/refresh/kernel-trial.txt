@@ -1,0 +1,102 @@
+KERNEL: NOT NOW. This file is the path for a later supervised visit. Only verify-bundle was run for this review.
+
+CHOICE
+  79      The next candidate. Same GPU driver as 58, no new Mesa, already booted here once (December 21). Has the Wi-Fi roaming and palm
+          fixes and temperature limits. Does NOT have the PCIe clock gating.
+  79-clk1 79 plus only the PCIe clock gating (upstream: 0.82 to 0.89 W less idle drain on this model). Already built and checked in
+          summit/clk79, locally signed. ktrial refuses its board file until that change is reviewed. Only after a good 79 visit.
+  94      Not a candidate. Open reports on sibling Macs: hard resets (linux #7199) and missing windows (linux #7929, this exact build).
+          It switches to a GPU driver the installed Mesa cannot use, and ktrial does not support it.
+
+WHAT MOVES TOGETHER (digests from the signed release)
+  58 stays installed and default throughout. The kernel, its modules, board file and initramfs go in as one ktrial bundle,
+  not with pacman: the package needs an "aura" package this Mac does not have as a package.
+  SET 79: alarm-aurora release testing-20261220.2, published 2026-12-20T02:49:04Z, prerelease=True
+    linux-aurora             7.3.0.aurora1-79 44102592 sha256:5e0762f460a45239fa3bf199d69f263c43e3ccee9b3008c40176af9f10b9d3a6
+    aurora-userpages         7.3.0.aurora1-79 7328 sha256:86976358056422517a8170b45609c0778276a0097857284f8c3d00b89dffc0c9
+    avd-fw                   0.1.aurora4-3 23264 sha256:bb72a7f8c490e9a6c0ab546300e6b75be6b82d34f864580f1bfa87969a1afcb9
+    speakerguardd-v2         1.0.0alpha.2-36 1457520 sha256:6220bf23e0023a8af36f51ff6799f4bb3dd5b5c05d766688bbe9b0d51686f583
+    aurora-speaker-upgrade   0.1-0.51 74464 sha256:1091fe2c4d8b8e942bbdc1af2ea1b1fe524242bc2a19454d2a8590bf8d6299f8
+    aurora-audio             4.1.aurora2-33 60968 sha256:384da487a7266eac99e0bf1816322d3a22d006a49740f3157db66f44874ac697
+    alsa-ucm-conf-aurora     10.aurora2-15 12992 sha256:a0e0c85a439ef87c0035b06a51a5ef833e105d2239a40f59c57c72f32de15a36
+    alsa-card-profiles       1_1.6.12-1.2 28380 sha256:3f930252565a610dc567bc2c7ab50a7836492f63570776a31f732d5f3d7d7dad
+    libpipewire              1_1.6.12-1.2 1342540 sha256:6000d7560b96b12bf18b76d3ce844086634697f8b5db7f9fcff655d2c055e97c
+    pipewire                 1_1.6.12-1.2 253556 sha256:2d0e64a1dd6842e1a2be2771bb313253e7de2ed30e9e182d159f918c4c3be2a5
+    pipewire-alsa            1_1.6.12-1.2 5500 sha256:4a8d36993fe1da1cda609acc4d86ec564a9e2e9a607c8463b3a7fbb29956235e
+    pipewire-audio           1_1.6.12-1.2 1121116 sha256:a1d72e516992c8db2df17fdf0c3097c942288596a340b6fbe6fb3106fce8d60c
+    pipewire-jack            1_1.6.12-1.2 145968 sha256:5726d4090740e40e9eb1bf1c2427017fcc2613bfdd611e10b694e997c40d926f
+    pipewire-pulse           1_1.6.12-1.2 203420 sha256:38347ef5ccbedc42dae123d078421437156001b29583c9af441762ad16f814c0
+    gst-plugin-pipewire      1_1.6.12-1.2 79464 sha256:2cc65924939443a69c7e9575d9c1617673e8b639108f839f796542e6b18e86ee
+    mesa-aurora              1_27.0.0_devel.202612181146.bf3dbbe67b2-1 11235380 sha256:816ee453e2ca5139e84b9d77f64bbb358089cbc0d955476b2d7f5c025073e99a
+    vulkan-aurora            1_27.0.0_devel.202612181146.bf3dbbe67b2-1 17117288 sha256:8349cb9e2b56b6515addc8f2f4839227bdb189e7b601cd32599a8d1f2677d56e
+    libdisplay-info0.3       NOT IN RELEASE
+    aura                     1.0.0b23-1 859836 sha256:ae216c0f4d0372b42c893ebf38d5144fc586351e6dacdb2404c597fa6a50a595
+  
+  SET 94: alarm-aurora release testing-20261223.12, published 2026-12-23T16:33:54Z, prerelease=True
+    linux-aurora             7.3.0.aurora1-94 44896492 sha256:4894595ecb9ce653c0cad989df964ce5cc09851f6c7035afe0332dd20401994e
+    aurora-userpages         7.3.0.aurora1-94 7372 sha256:4b6d1c75209a76e04e136ac6ff4c4503a7c5c22f0838f5a954cd4d05469e3b42
+    avd-fw                   0.1.aurora4-3 23264 sha256:bb72a7f8c490e9a6c0ab546300e6b75be6b82d34f864580f1bfa87969a1afcb9
+    speakerguardd-v2         1.0.0alpha.2-46 1464828 sha256:670e73bd20eca7ce20c9bb24cd9ecf64a3b1f8b679e5314ddd97af87639db6f2
+    aurora-speaker-upgrade   0.1-0.61 78396 sha256:de6b7026be8ccbea29c80a3124b9a57910046015381d4c0f1fbdbb730d3a064c
+    aurora-audio             4.1.aurora2-37 62888 sha256:5bdf72960ad0ca7a56f224415aba5814344f9e4a6e9cc208342f35e6efd7d949
+    alsa-ucm-conf-aurora     10.aurora2-16 13116 sha256:971fe4ab711774a32a7d39e8035f078ccb78a095d14bda058492a00bfdd2d7f2
+    alsa-card-profiles       1_1.6.12-1.2 28380 sha256:3f930252565a610dc567bc2c7ab50a7836492f63570776a31f732d5f3d7d7dad
+    libpipewire              1_1.6.12-1.2 1342540 sha256:6000d7560b96b12bf18b76d3ce844086634697f8b5db7f9fcff655d2c055e97c
+    pipewire                 1_1.6.12-1.2 253556 sha256:2d0e64a1dd6842e1a2be2771bb313253e7de2ed30e9e182d159f918c4c3be2a5
+    pipewire-alsa            1_1.6.12-1.2 5500 sha256:4a8d36993fe1da1cda609acc4d86ec564a9e2e9a607c8463b3a7fbb29956235e
+    pipewire-audio           1_1.6.12-1.2 1121116 sha256:a1d72e516992c8db2df17fdf0c3097c942288596a340b6fbe6fb3106fce8d60c
+    pipewire-jack            1_1.6.12-1.2 145968 sha256:5726d4090740e40e9eb1bf1c2427017fcc2613bfdd611e10b694e997c40d926f
+    pipewire-pulse           1_1.6.12-1.2 203420 sha256:38347ef5ccbedc42dae123d078421437156001b29583c9af441762ad16f814c0
+    gst-plugin-pipewire      1_1.6.12-1.2 79464 sha256:2cc65924939443a69c7e9575d9c1617673e8b639108f839f796542e6b18e86ee
+    mesa-aurora              1_27.0.0_devel.202612231440.11abc4b3046-1 11432048 sha256:bef0fecc1553fa7a9ecc55206ce0911063e5dad5a092aeb05f95535881d5c8a7
+    vulkan-aurora            1_27.0.0_devel.202612231440.11abc4b3046-1 17578840 sha256:f38a4aa19502545ee1dae4b1c9e36484a301ee5657d0d1fa392788810d50367a
+    libdisplay-info0.3       0.3.0-1 73552 sha256:cc44da9572aded84931c9914b7ba37d6e6b570609dc328524cb86fd318d81346
+    aura                     1.0.0b23.2-1 860076 sha256:ad9da9625291ee6b18bbd2ed6aafa1f2f97765965d17cdacc81e16563b48a108
+  
+  For 79:  the audio group (speakerguardd-v2 to gst-plugin-pipewire) is one transaction. The Mesa lines are NOT needed: installed Mesa works.
+           With the installed speakerguardd-v2 -20 the microphone is lost on 71 and later, because the sound card was renamed.
+           Aurora published this group with 79, not with 58, and nobody has reported a recording with it on this model.
+           The way back is not in the pacman cache. Save it first: release testing-20261202.3 has all the installed versions except
+           aurora-audio -24, which is in testing-20261203.1 (sha256 326ebff2...).
+  For 94:  everything listed, including Mesa 27 and both libdisplay-info packages (0.4.0-1 comes from Arch Linux ARM, not this release).
+           Installed Aura (Stage 1 b19) meets the package's stated minimum. No start of 94 is recorded on this model.
+  avd-fw (video decoder firmware) is optional on every build and would be a separate test. It was never started on this Mac.
+
+ONE-SHOT START, 58 STAYS THE DEFAULT   [root, reboot, owner present, AC, lid open, no dock, no SD card]
+  cd ~/Projects/eyelinux/summit/kernel
+  1. Clear the spent December 21 trial, using its own recovery copy:
+       B=/var/lib/eyelinux-trial79-recovery
+       sudo python3 -IB $B/ktrial.py raw-esp  $B/plan.json --live --confirm adcef525220a
+       sudo python3 -IB $B/ktrial.py status   $B/plan.json --live --confirm adcef525220a      must say consumed
+       sudo python3 -IB $B/ktrial.py rollback $B/plan.json --live --confirm adcef525220a
+  2. Plan again and read it:
+       python3 -I -B ktrial.py verify-bundle bundles/eye79                                    passed on December 23
+       python3 -I -B ktrial.py plan bundles/eye79 --policy guarded
+       python3 -I -B ktrial.py show plans/<id>-guarded.json
+       python3 -I -B ktrial.py dry-run plans/<id>-guarded.json --world real
+  3. Make the root copy in /run/ktrial, then raw-esp, status --gates install, install, status --gates arm, arm.
+     Exact commands: summit/kernel/README.md, "Supervised use". Any failed row means stop.
+  4. Restart normally. The request is spent before the trial kernel loads, so every later start is 58.
+
+AFTER THE START
+  [ ] uname -r is 7.3.0-1-79-ARCH and  python3 -I -B ktrial.py verify-boot plans/<id>-guarded.json --save  says PLANNED
+  [ ] again after 3 minutes (proves the watchdog was adopted). Restart within 15 minutes, or run: ktrial keep
+  [ ] journalctl -k -p warning: no GPU, DART, NVMe or PCIe errors beyond those on 58
+  [ ] built-in screen, brightness keys, and the renderer is the M5 GPU, not llvmpipe
+  [ ] MICROPHONE: pactl list short sources lists sgv2.mic.j716; "MacBook Pro Microphone" is the input; its level moves while you
+      speak in one ordinary app; play one recording back. A card in the list proves nothing.
+  [ ] journalctl -b | grep -i "no microphone capture PCM"  prints nothing
+  [ ] speakers pass their own safety check and play. If they stay off, leave them off
+  [ ] headphones, Wi-Fi after 10 minutes, Bluetooth, camera picture, one USB-C device, trackpad palm behaviour
+  [ ] fans follow load and return
+  Expected to be off in this start: Touch ID and the adaptive CPU clocks (both accept only 58).
+  Do not suspend. Two unresolved problems on this chip: a refused deep sleep makes the next one reset (linux #7528), and a deep sleep with
+  a Thunderbolt dock reset a 14-inch M5 Pro (linux #7845).
+
+IF IT DOES NOT START
+  Dark screen or hang: wait up to 20 minutes. The guard returns to 58 by itself. Otherwise hold the power button, then start: 58 loads.
+  Panic: restarts into 58 after 10 seconds.
+  Still armed after a restart: ktrial status, then disarm.
+  Power cut during install or arm: write nothing else to /boot/efi. Follow "If power is lost" in summit/kernel/README.md.
+  58 itself does not start: from macOS, stage-from-macos --fallback loads build 51.
+  Clean up on 58: ktrial status, then ktrial rollback.

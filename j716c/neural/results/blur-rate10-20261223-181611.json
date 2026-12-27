@@ -1,0 +1,102 @@
+{
+ "script": "blur-rate10",
+ "verdict": "PASS",
+ "boot": "24ad4b44-4e21-40d8-84a1-36131685888d",
+ "kernel": "7.3.0-1-58-ARCH",
+ "started": "2026-12-23T18:16:11-0500",
+ "steps": [],
+ "command": [
+  "env/venv/bin/python",
+  "blur/cost.py",
+  "blur/results/rate10.json",
+  "--rate",
+  "10",
+  "--arms",
+  "rest,engine",
+  "--passes",
+  "7",
+  "--reverse"
+ ],
+ "before": {
+  "engine": {
+   "stage": "program",
+   "wedged": "0",
+   "power": "suspended",
+   "jobs": 92770,
+   "busy_ns": 47925151449
+  },
+  "camera": {
+   "node": [
+    "video0"
+   ],
+   "power": "suspended",
+   "linked_to_engine": false
+  },
+  "counters": {
+   "recoveries": "0",
+   "recover_failures": "0",
+   "irq_wakeups": "253179",
+   "irq_timeouts": "368250",
+   "execute": "executes 92770\nphase            last_us     mean_us      min_us      max_us\nlock                 0.9         4.8         0.1     20440.7\ncopy_in             19.5        14.6         0.0       128.9\nprepare              0.1         0.0         0.0        16.2\ngate_open          251.2        15.3         0.0       392.9\nsubmit_ack          90.5        95.0        14.3      2177.5\nack_report           2.9         4.0         1.8       184.9\nreport_done        434.3       401.8         2.1      1550.1\ngate_close           0.0         0.0         0.0         8.0\nfinish               0.0         0.0         0.0        18.6\ncopy_out             3.0         3.8         0.0       162.5\nfirmware           779.3       516.6        83.0      2198.2\nioctl              804.2       545.9        88.2     21397.5\npolls                 16        14.0           2          22"
+  }
+ },
+ "doing": null,
+ "kernel_lines": [
+  "[12047.194981] <6> ane_t6021 508000000.neural-processor: H17 ANE: SET_SNE_PMU_BASE2 (0x29) 0x280900000 on ring IO: 0",
+  "[12047.195026] <6> ane_t6021 508000000.neural-processor: H17 ANE: up for a request",
+  "[12047.195832] <6> ane_t6021 508000000.neural-processor: H17 LOAD program 0 0",
+  "[12047.195915] <6> ane_t6021 508000000.neural-processor: H17 CREATE process 0 0",
+  "[12062.307349] <6> ane_t6021 508000000.neural-processor: H17 ANE: firmware stopped, status 0x6e",
+  "[12062.307504] <6> ane_t6021 508000000.neural-processor: H17 ANE: powered down",
+  "[12062.307513] <6> ane_t6021 508000000.neural-processor: H17 ANE: idle: parked until the next request",
+  "[12062.307657] <6> ane_t6021 508000000.neural-processor: H17 ANE: DARTs off before ANE_SYS: streams were 0x0 0x0 0x0, PMGR 0x3ff",
+  "[12086.433765] <6> ane_t6021 508000000.neural-processor: H17 ANE: SET_SNE_PMU_BASE2 (0x29) 0x280900000 on ring IO: 0",
+  "[12086.434076] <6> ane_t6021 508000000.neural-processor: H17 program replayed 0 0",
+  "[12086.434077] <6> ane_t6021 508000000.neural-processor: H17 ANE: up for a request",
+  "[12114.829615] <6> ane_t6021 508000000.neural-processor: H17 ANE: firmware stopped, status 0x6e",
+  "[12114.829773] <6> ane_t6021 508000000.neural-processor: H17 ANE: powered down",
+  "[12114.829782] <6> ane_t6021 508000000.neural-processor: H17 ANE: idle: parked until the next request",
+  "[12114.829930] <6> ane_t6021 508000000.neural-processor: H17 ANE: DARTs off before ANE_SYS: streams were 0x0 0x0 0x0, PMGR 0x3ff",
+  "[12138.539241] <6> ane_t6021 508000000.neural-processor: H17 ANE: SET_SNE_PMU_BASE2 (0x29) 0x280900000 on ring IO: 0",
+  "[12138.539556] <6> ane_t6021 508000000.neural-processor: H17 program replayed 0 0",
+  "[12138.539558] <6> ane_t6021 508000000.neural-processor: H17 ANE: up for a request",
+  "[12166.834406] <6> ane_t6021 508000000.neural-processor: H17 ANE: firmware stopped, status 0x6e",
+  "[12166.834557] <6> ane_t6021 508000000.neural-processor: H17 ANE: powered down",
+  "[12166.834565] <6> ane_t6021 508000000.neural-processor: H17 ANE: idle: parked until the next request",
+  "[12166.834710] <6> ane_t6021 508000000.neural-processor: H17 ANE: DARTs off before ANE_SYS: streams were 0x0 0x0 0x0, PMGR 0x3ff",
+  "[12190.646039] <6> ane_t6021 508000000.neural-processor: H17 ANE: SET_SNE_PMU_BASE2 (0x29) 0x280900000 on ring IO: 0",
+  "[12190.646356] <6> ane_t6021 508000000.neural-processor: H17 program replayed 0 0",
+  "[12190.646357] <6> ane_t6021 508000000.neural-processor: H17 ANE: up for a request",
+  "[12219.082725] <6> ane_t6021 508000000.neural-processor: H17 ANE: firmware stopped, status 0x6e",
+  "[12219.082876] <6> ane_t6021 508000000.neural-processor: H17 ANE: powered down",
+  "[12219.082884] <6> ane_t6021 508000000.neural-processor: H17 ANE: idle: parked until the next request",
+  "[12219.083036] <6> ane_t6021 508000000.neural-processor: H17 ANE: DARTs off before ANE_SYS: streams were 0x0 0x0 0x0, PMGR 0x3ff"
+ ],
+ "other_kernel_lines": 0,
+ "park_s": 0.0,
+ "after": {
+  "engine": {
+   "stage": "program",
+   "wedged": "0",
+   "power": "suspended",
+   "jobs": 93686,
+   "busy_ns": 48631637370
+  },
+  "camera": {
+   "node": [
+    "video0"
+   ],
+   "power": "suspended",
+   "linked_to_engine": false
+  },
+  "counters": {
+   "recoveries": "0",
+   "recover_failures": "0",
+   "irq_wakeups": "255940",
+   "irq_timeouts": "372001",
+   "execute": "executes 93686\nphase            last_us     mean_us      min_us      max_us\nlock                 4.2         5.2         0.1     20440.7\ncopy_in             22.7        14.8         0.0       153.7\nprepare              0.1         0.0         0.0        16.2\ngate_open          250.1        17.7         0.0       392.9\nsubmit_ack         140.7        95.0        14.3      2177.5\nack_report           2.5         4.0         1.8       184.9\nreport_done        380.2       401.9         2.1      1550.1\ngate_close           0.1         0.0         0.0         8.0\nfinish               0.0         0.0         0.0        18.6\ncopy_out             3.0         3.8         0.0       162.5\nfirmware           773.8       519.1        83.0      2198.2\nioctl              807.8       549.0        88.2     21397.5\npolls                 16        14.0           2          22"
+  }
+ },
+ "jobs": 916,
+ "reason": null
+}

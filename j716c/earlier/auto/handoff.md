@@ -1,0 +1,10 @@
+
+### Linux automatic CPU trial · December 12, 2026 · 22:36–22:44 UTC
+
+Same v10 session. AC, full battery at start, internal panel 240/600, 120 Hz. Stock limits verified after testing. The owner chose an on-demand AC session, not a boot change. The idle desktop and light tasks retain original limits. A sustained load of at least 2.5 active cores for about a second requests 3 GHz through iLinux. The two observed ramps reached 2,964 / 2,964 / 2,880 MHz 4.14 and 3.84 s after job start. Maximum burst 30 s, at least 20 s of stock cooldown, guarded cutoff at 85 °C. Both automatic jobs returned to stock after idle. Hotspot peak 63.53 °C. Eight offline checks passed. Physical unplug during a boost and long sessions remain untested.
+
+Four 2,400-frame 1080p30 encodes in stock / automatic / automatic / stock order. Durations 14.663 / 10.910 / 11.011 / 14.762 s. Total system energy including seven seconds after completion 543.74 / 526.65 / 505.85 / 519.54 J. All four output hashes identical. Time fell 25.5%, measured energy 2.9% lower. Two pairs, small energy difference, no general battery claim. This shorter, load-triggered protocol is separate from the earlier 4,800-frame 4 s tail fixed boost run. For the next macOS visit, prioritize a matched 2,400-frame test with 7 s tail and the normal default power mode. Use the existing longer test only as a separate result. Record FFmpeg and x264 builds and output hashes. Do not conflate default mode with the previous high-power control.
+
+`ffmpeg -nostdin -v error -f lavfi -i testsrc2=size=1920x1080:rate=30 -frames:v 2400 -c:v libx264 -threads 16 -preset medium -crf 20 -f hash -hash sha256 -`
+
+Also compared ordinary scheduling, nice +10, and nice +10 limited to CPUs 0–11 in reverse-paired runs. Pinning increased job time about 12% and worsened p95 for the synthetic 120 Hz foreground probe. Nice alone had inconsistent effects. No desktop scheduling changes. Retain the single-visit checklist for calibration, matched power, sustained performance and Metal tracing. No additional OS switch or binaries needed solely for this helper.

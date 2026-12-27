@@ -1,0 +1,69 @@
+{
+  "source": "8a95f78ea798dbe8214df86f6117c61058faaf981c0a0c14c3115404d3d76e64",
+  "epoch": 1797923599.28411,
+  "role": "guest_test.py",
+  "profile": "balanced",
+  "peak_die": 42306,
+  "peak_mib": 32.484375,
+  "job": {
+    "inside": {
+      "tag": "inside",
+      "pid": 243752,
+      "inode": 23005,
+      "scope": "eyea4421722b48b385ea.scope",
+      "limits": {
+        "memory.max": 268435456,
+        "memory.high": 201326592,
+        "memory.swap.max": 0,
+        "pids.max": 16,
+        "cpu.weight": 100
+      },
+      "at": 42591.819013176
+    },
+    "ready": {
+      "tag": "ready",
+      "at": 42591.88419874
+    },
+    "result": {
+      "tag": "result",
+      "start": 42592.089424368,
+      "at": 42592.089608348,
+      "suite": {
+        "ran": 21,
+        "errors": [],
+        "diagnostic": ""
+      }
+    },
+    "finished": {
+      "tag": "finished",
+      "usage": {
+        "memory.events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        },
+        "pids.events": {
+          "max": 0
+        },
+        "cpu.stat": {
+          "usage_usec": 236947,
+          "user_usec": 213693,
+          "system_usec": 23254,
+          "nice_usec": 0,
+          "nr_periods": 0,
+          "nr_throttled": 0,
+          "throttled_usec": 0,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "memory.peak": 34062336,
+        "pids.peak": 4
+      },
+      "at": 42592.334487139
+    }
+  }
+}

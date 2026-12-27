@@ -1,0 +1,68 @@
+#!/bin/bash
+# Pause apps while the lid is closed on battery. The Mac itself stays awake, so opening the lid resumes them at once.
+#   arm     called on lid close: start resting after a minute if nothing speaks against it
+#   run     (inside the eyelinux-rest user service) pause, watch, resume
+#   thaw    resume now; called on lid open and whenever the service ends
+#   status  what would happen now
+# Paused: application scopes and terminals. Never paused: any service (audio, speaker protection, bar, lock, network).
+# "Keep working when closed" (eyelinux-closed on) prevents the pause, until the battery is at 20% or too warm, for example in a bag.
+# Stay Awake is about an open, unattended Mac. It does not matter here.
+set -u
+BASE=/sys/fs/cgroup/user.slice/user-$UID.slice/user@$UID.service
+DELAY=${REST_DELAY:-60}; UNIT=${REST_UNIT:-eyelinux-rest}; ME=$(readlink -f "$0")
+LIST=${XDG_RUNTIME_DIR:?}/$UNIT.list
+KEEP=${REST_KEEP:-${XDG_STATE_HOME:-$HOME/.local/state}/eyelinux/work-closed}; BAT=${REST_BATTERY:-/sys/class/power_supply/macsmc-battery}; LOG=${REST_LOG:-${KEEP%/*}/lid.log}
+keep() { [ "$(cat "$KEEP" 2>/dev/null)" = on ]; }
+limit() { # why "keep working" has to end; once reached it holds until the lid opens or the charger is connected
+  [ -e "$LIST.limit" ] && { cat "$LIST.limit"; return; }
+  local c t; c=$(cat "$BAT/capacity" 2>/dev/null); t=$(cat "$BAT/temp" 2>/dev/null)
+  [ "${c:-100}" -le 20 ] && { echo "the battery was at $c%"; return; }
+  [ "${t:-0}" -ge 450 ] && echo "the battery was too warm ($((t/10)) °C)"; }
+closed() { if [ -n "${REST_LID:-}" ]; then [ "$(cat "$REST_LID")" = closed ]; else [ "$(busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager LidClosed 2>/dev/null)" = "b true" ]; fi; }
+battery() { local p; [ -n "${REST_LID:-}" ] && { [ ! -e "$REST_LID.charger" ]; return; }; for p in /sys/class/power_supply/*; do case $(cat "$p/type" 2>/dev/null) in Mains|USB) [ "$(cat "$p/online" 2>/dev/null)" = 1 ] && return 1;; esac; done; return 0; }
+why_not() { # prints the first reason not to rest
+  closed || { echo "the lid is open"; return; }
+  battery || { echo "the charger is connected"; return; }
+  [ -z "${REST_LID:-}" ] && omarchy-hw-external-monitors 2>/dev/null && { echo "an external screen is connected"; return; }
+  keep && { [ -n "$(limit)" ] || echo "keeps working with the lid closed"; return; }
+  grep -qs RUNNING /proc/asound/card*/pcm*/sub*/status && [ -z "${REST_LID:-}" ] && { echo "sound is playing or recording"; return; }
+  systemd-inhibit --list --no-legend --no-pager 2>/dev/null | awk '$NF=="block" && /sleep|idle/{f=1} END{exit !f}' && { echo "a program asked to stay awake"; return; }
+}
+groups_() { # outermost application scopes only, so nested groups are paused once; never one that holds a service
+  { find "${REST_APPS:-$BASE/app.slice}" -type d -name '*.scope' 2>/dev/null; [ -n "${REST_APPS:-}" ] || find "$BASE" -maxdepth 2 -type d -path '*/orca_*' -name '*.scope' 2>/dev/null
+    [ -n "${REST_APPS:-}" ] || find "$BASE/background.slice" -maxdepth 1 -type d -name 'yield-*.scope' 2>/dev/null; } |  # builds that eyelinux-yield moved
+    grep -vE "/$UNIT|omarchy|udiskie" | sort | awk 'p=="" || index($0,p"/")!=1 {print; p=$0}'; }
+# Hyprland offers to close apps that do not answer for six seconds. Paused apps never answer, so ask it to wait.
+anr() { hyprctl eval "hl.config({ misc = { enable_anr_dialog = $1 } })" >/dev/null 2>&1; }
+freeze_all() { local g; if hyprctl getoption misc:enable_anr_dialog 2>/dev/null | grep -q 'bool: true'; then : > "$LIST.anr"; anr false; fi; groups_ | while read -r g; do echo 1 > "$g/cgroup.freeze" 2>/dev/null && echo "$g"; done > "$LIST"; }
+energy() { echo "$EPOCHSECONDS $(cat "$BAT/capacity" 2>/dev/null) $(cat "$BAT/energy_now" 2>/dev/null)"; }
+account() { # one line per closed lid: how long, how much battery
+  local t c e t2 c2 e2 m; read -r t c e m 2>/dev/null < "$LIST.since" || return 0; read -r t2 c2 e2 <<< "$(energy)"; rm -f "$LIST.since"
+  mkdir -p "${LOG%/*}"; echo "$(date -d "@$t" '+%F %H:%M') closed $(((t2-t)/60)) min, $m: battery $c% to $c2%$([ $((t2-t)) -ge 600 ] && awk -v e="$e" -v f="$e2" -v s=$((t2-t)) 'BEGIN{printf ", %.1f W", (e-f)/1e6*3600/s}')${1:+, paused because $1}" >> "$LOG"; }
+thaw() { local g; [ -e "$LIST" ] || return 0; while read -r g; do [ -d "$g" ] && echo 0 > "$g/cgroup.freeze" 2>/dev/null; done < "$LIST"; rm -f "$LIST"; [ -e "$LIST.anr" ] && anr true && rm -f "$LIST.anr"; return 0; }
+case ${1-} in
+  arm) m=sleep-like; keep && m=working; battery || m=$m-on-charger; echo "$(energy) $m" > "$LIST.since"
+       systemctl --user reset-failed "$UNIT" 2>/dev/null
+       env=(); for v in REST_APPS REST_DELAY REST_UNIT REST_LID REST_RETRY REST_KEEP REST_BATTERY REST_LOG; do [ -n "${!v:-}" ] && env+=("--setenv=$v=${!v}"); done
+       systemd-run --user --quiet --collect --unit="$UNIT" --slice=session.slice "${env[@]}" --property=ExecStopPost="$ME thaw" --property=TimeoutStopSec=2 "$ME" run 2>/dev/null || true ;;
+  run) rm -f "$LIST.limit"; trap 'thaw; exit 0' TERM INT HUP
+       for ((i=0; i<DELAY; i+=2)); do closed || exit 0; sleep 2 & wait $!; done
+       last=; while closed; do
+         r=$(why_not)
+         if [ -n "$r" ]; then [ "$r" = "$last" ] || echo "waiting: $r"; case $r in *charger*) rm -f "$LIST.limit";; esac; last=$r; sleep "${REST_RETRY:-10}" & wait $!; continue; fi
+         if keep; then r=$(limit); echo "$r" > "$LIST.limit"; echo "no longer working: $r"; fi
+         freeze_all; last=; echo "resting: $(wc -l < "$LIST") application groups paused"
+         # Second line of defence: notice an open lid, charger or screen even if the lid event was lost.
+         # Lid and charger every 2 s, the rest every 30 s.
+         n=0; while :; do sleep 2 & wait $!; closed || { r="the lid is open"; break; }; battery || { r="the charger is connected"; break; }
+           n=$((n+1)); [ $((n%15)) = 0 ] && { r=$(why_not); [ -n "$r" ] && break; }; done
+         thaw; echo "resumed: $r"
+       done; exit 0 ;;
+  thaw) thaw
+        if [ "${2-}" = stop ]; then
+          r=$(cat "$LIST.limit" 2>/dev/null); rm -f "$LIST.limit"; account "$r"; systemctl --user stop --no-block "$UNIT" 2>/dev/null
+          [ -n "$r" ] && [ -z "${REST_LID:-}" ] && notify-send -a Eyelinux "Paused while closed" "Your apps and agents were paused because $r. They are running again." 2>/dev/null
+        fi; exit 0 ;;
+  status) r=$(why_not); if [ -e "$LIST" ]; then echo "resting, $(wc -l < "$LIST") groups paused"; else echo "awake${r:+: $r}"; fi; echo "would pause:"; groups_ | sed "s|$BASE/||" ;;
+  *) echo "usage: eyelinux-rest arm|thaw|status"; exit 2 ;;
+esac

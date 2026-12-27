@@ -1,0 +1,59 @@
+--- thermal-response
++++ thermal-light
+@@ -379,6 +379,7 @@
+             else:
+                 misses += 1
+             judged = t if t is not None else (last if misses < 3 else None)
++        requested = ey_light(REQUEST,requested,paths,t)
+         new, cool, hold_until, event = decide(judged, cap, requested, ladder, cfg, cool, hold_until, now)
+         if event:
+             events[event] = events.get(event, 0) + 1
+@@ -450,6 +451,34 @@
+     return (owner['from']==[value, request.stat().st_mtime_ns] or owner['pending']==value) and (
+             EY_POWER.read_bytes().strip()==b'1' and int(EY_PANEL.read_bytes())>0)
+ 
++# A short, root-written authorization accompanies only the one-thread requests.
++EY_LIGHT = (3240000,3696000,4044000,4308000,4608000)
++EY_RECEIPT = Path('/run/eyelinux-cpu/light-ok')
++EY_HIGH = EY_HIGH + EY_LIGHT
++
++def ey_light(request,value,paths,temp):
++    if value not in EY_LIGHT:
++        return value
++    try:
++        # Leave independent administrator requests alone. Our existing root-only
++        # ownership record covers both the pending write and the completed write.
++        if not EY_OWN.exists():
++            return value
++        owner=json.loads(EY_OWN.read_bytes())
++        if owner['from']!=[value,request.stat().st_mtime_ns] and owner['pending']!=value:
++            return value
++        if temp is None or not 1<temp<66 or not ey_enabled() or not ey_guarded(request,value):
++            return EY_BASE
++        stamp,sent,started=json.loads(EY_RECEIPT.read_bytes())
++        now=time.clock_gettime(time.CLOCK_BOOTTIME)
++        if not (value==stamp and started<=sent and 0<=now-sent<.35 and 0<=now-started<7.1):
++            return EY_BASE
++        if len(paths)!=3 or any(int((p/'scaling_min_freq').read_bytes())!=300000 for p in paths):
++            return EY_BASE
++        return value
++    except (OSError,ValueError,KeyError,TypeError,AttributeError,OverflowError):
++        return EY_BASE
++
+ class EarlyWake:
+     def __init__(self):
+         self.fd = None
+@@ -484,10 +513,10 @@
+                     current = int(request.read_bytes())
+                     if current!=requested:
+                         if ey_guarded(request,current) or (requested in EY_HIGH and current==EY_BASE):
+-                            wait = EY_INTERVAL
++                            wait = .065 if current in EY_LIGHT or requested in EY_LIGHT else EY_INTERVAL
+                         break
+-                    if cap<requested and ey_guarded(request,requested):
+-                        wait = EY_INTERVAL
++                    if (cap<requested or requested in EY_LIGHT) and ey_guarded(request,requested):
++                        wait = .065 if requested in EY_LIGHT else EY_INTERVAL
+                         break
+                     if not select.select([self.fd],[],[],max(0,start+1.-time.monotonic()))[0]:
+                         break

@@ -1,0 +1,38 @@
+{
+ "note": "Coordinator quiet intervals (local time). The harness starts no trial inside a window or within margin_s before it. margin_s applies to every window; long trials should check the time themselves. 02:15-03:03 GPU reserved for other workers, 03:05-03:40 coordinator Qwen measurements; this lab has the GPU 03:42-04:12 under the shared lock. 04:12-05:10 blocks trials until re-coordinated; 05:10-06:20 coordinator paired efficiency tests (no GPU, CPU benchmarks or disk jobs). Coordinator msg_a2e78089b751: this lab has the GPU 06:37-06:47 for the viewport determinism check; everything outside that slot stays blocked until re-coordinated. Coordinator msg_81bcb4d788e6 (task_e847cf1e4ab2): GPU slot 09:08-09:18 for glmatrix and pace, start below 60 C, stop at 75 C; everything outside it stays blocked. Coordinator msg_68373c6fc711: after the 09:08 slot finished, everything except 09:16:12-09:17:25 is blocked again; that short allowance is for the corrected copies and query/fence retest only (lock taken non-blockingly, AC, below 60 C, stop above 70 C or on any new kernel message).",
+ "margin_s": 45,
+ "windows": [
+  [
+   "2026-12-21T01:09:00",
+   "2026-12-21T01:12:30"
+  ],
+  [
+   "2026-12-21T01:30:00",
+   "2026-12-21T02:07:52"
+  ],
+  [
+   "2026-12-21T02:15:00",
+   "2026-12-21T03:42:00"
+  ],
+  [
+   "2026-12-21T04:12:00",
+   "2026-12-21T05:10:00"
+  ],
+  [
+   "2026-12-21T05:10:00",
+   "2026-12-21T06:20:00"
+  ],
+  [
+   "2026-12-21T06:20:00",
+   "2026-12-21T06:37:00"
+  ],
+  [
+   "2026-12-21T06:47:00",
+   "2026-12-21T09:16:12"
+  ],
+  [
+   "2026-12-21T09:17:25",
+   "2026-12-22T12:00:00"
+  ]
+ ]
+}

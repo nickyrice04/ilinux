@@ -1,0 +1,170 @@
+{
+  "preflight": {
+    "labels": [
+      "t6-default",
+      "t6-g5000",
+      "t6-passive",
+      "t12-default",
+      "t18-default",
+      "t9-default"
+    ],
+    "args": [
+      128,
+      48,
+      1
+    ],
+    "window": 12,
+    "limit": 1
+  },
+  "threads": {
+    "labels": [
+      "t6-default",
+      "t3-default",
+      "t9-default",
+      "t12-default",
+      "t15-default",
+      "t18-default",
+      "t6-default-spread",
+      "t12-default-twelve"
+    ],
+    "args": [
+      128,
+      256,
+      1
+    ],
+    "window": 18,
+    "limit": 2
+  },
+  "threadscan": {
+    "labels": [
+      "t18-default",
+      "t12-default",
+      "t6-default",
+      "t9-default",
+      "t15-default",
+      "t14-default",
+      "t16-default",
+      "t17-default"
+    ],
+    "args": [
+      256,
+      256,
+      1
+    ],
+    "limit": 3,
+    "window": 17
+  },
+  "queue": {
+    "labels": [
+      "t18-default",
+      "t12-default",
+      "t18-default-local",
+      "t12-default-local",
+      "t12-default-twelve",
+      "t12-default-spread"
+    ],
+    "args": [
+      256,
+      320,
+      1
+    ],
+    "limit": 3,
+    "window": 18
+  },
+  "prompt": {
+    "labels": [
+      "t18-default",
+      "t12-default",
+      "t12b18-default",
+      "t14b18-default",
+      "t16b18-default",
+      "t6-default"
+    ],
+    "args": [
+      1024,
+      32,
+      2
+    ],
+    "limit": 3,
+    "window": 19
+  },
+  "omp": {
+    "labels": [
+      "t18-default",
+      "t18-g50000",
+      "t18-g100000",
+      "t18-g10000",
+      "t18-passive",
+      "t18-g20000"
+    ],
+    "args": [
+      128,
+      288,
+      1
+    ],
+    "limit": 2,
+    "window": 20
+  },
+  "confirm": {
+    "labels": [
+      "t18-default",
+      "t14-default",
+      "t15-default",
+      "t14b18-default",
+      "t15b18-default",
+      "t14b16-default"
+    ],
+    "args": [
+      1024,
+      96,
+      2
+    ],
+    "window": 21,
+    "limit": 4
+  },
+  "shortmix": {
+    "labels": [
+      "t18-default",
+      "t14-default",
+      "t15-default",
+      "t14b18-default"
+    ],
+    "args": [
+      128,
+      192,
+      2
+    ],
+    "window": 19
+  },
+  "invariant": {
+    "labels": [
+      "t18-default",
+      "t18-default-local",
+      "t15-default",
+      "t15-default-local",
+      "t14b18-default",
+      "t14b18-default-local"
+    ],
+    "args": [
+      1024,
+      128,
+      1
+    ],
+    "window": 18,
+    "limit": 4
+  },
+  "bound": {
+    "labels": [
+      "t18-default",
+      "t18-default-local",
+      "t15-default",
+      "t15-default-local"
+    ],
+    "args": [
+      256,
+      320,
+      1
+    ],
+    "window": 18
+  }
+}

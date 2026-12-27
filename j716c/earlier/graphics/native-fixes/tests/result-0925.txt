@@ -1,0 +1,20 @@
+In file included from test_clear_buffer.c:6:
+../orig-d1c/u_transfer.c: In function ‘u_default_clear_buffer’:
+mock.h:14:25: warning: comparison of integer expressions of different signedness: ‘int’ and ‘unsigned int’ [-Wsign-compare]
+   14 | #define MIN2(a, b) ((a) < (b) ? (a) : (b))
+      |                         ^
+../orig-d1c/u_transfer.c:70:38: note: in expansion of macro ‘MIN2’
+   70 |       memcpy(map + off, clear_value, MIN2(clear_value_size, size - off));
+      |                                      ^~~~
+mock.h:14:33: warning: operand of ‘?:’ changes signedness from ‘int’ to ‘unsigned int’ due to unsignedness of other operand [-Wsign-compare]
+   14 | #define MIN2(a, b) ((a) < (b) ? (a) : (b))
+      |                                 ^~~
+../orig-d1c/u_transfer.c:70:38: note: in expansion of macro ‘MIN2’
+   70 |       memcpy(map + off, clear_value, MIN2(clear_value_size, size - off));
+      |                                      ^~~~
+{"case":"copies-failing-data","code":"d1c183b2c39","chip":"G17C","bad_words":128,"gpu_fills":1,"batch_rejected":1,"cpu_maps":0}
+{"case":"copies-failing-data","code":"patched","chip":"G17C","bad_words":0,"gpu_fills":0,"batch_rejected":0,"cpu_maps":1,"map_usage":"0x102"}
+{"case":"copies-failing-data","code":"patched","chip":"G14G","bad_words":0,"gpu_fills":1,"cpu_maps":0}
+{"case":"sweep","clears":1050,"original_lost_data":264,"patched_wrong":0,"patched_gpu_fill_on_m5":0,"routing_changed_off_m5":0}
+PASS: 0 failed expectations (G17C)
+rc=0 end 09:25:01

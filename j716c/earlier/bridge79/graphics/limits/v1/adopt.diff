@@ -1,0 +1,266 @@
+# Proposed call-site changes for limits/b79limits.py (limits/AUDIT.md). Not applied.
+# Base files (sha256):
+#   qual.py ffe2c98e394d122f6db2c0633145f18e93325d10d4995086e6b83d4d4747deae
+#   probe.py e3cccc807cb503e6dc612426f62fd73765e37f9e14f6da09e82d7f5f8662303b
+#   launch/eyelinux-gfx79 e818ab099f0f7928ab53ee88568696b1f45c4fd1ace2f7ea619625bd190a8a7b
+#   launch/test_gfx79.py 171723b94ac4e64f37fbec0b409117e0c0bcb76626583ee2a19e27b6f9e0852b
+#   tools/cpufix.py 97f61969e6d32d91d5ad27ff2e59dd9fe32a19a52cbc54226ad9f9cf6213e3ce
+#   tools/uapi_abi.py daf812dd89a672484fb23a88c78cc7e965f1af41613d60dbd2b535cc6032f1f4
+# Apply from summit/bridge79/graphics: patch -p1 < limits/adopt.diff
+--- a/qual.py
++++ b/qual.py
+@@ -441,7 +441,26 @@
+ 
+     gfx.Sampler = Guard
+     _LAB['gfx'], _LAB['Guard'] = gfx, Guard
++    limits().install(sys.modules[__name__])     # limits/AUDIT.md: tmpfs sizes, child rlimits, memory and task guard
+     return gfx
++
++
++def limits():
++    """limits/b79limits.py: the resource limits of every helper path (limits/AUDIT.md)."""
++    if 'limits' not in _LAB:
++        p = str(ROOT / 'limits')
++        if p not in sys.path:
++            sys.path.insert(0, p)
++        import b79limits
++        _LAB['limits'] = b79limits
++    return _LAB['limits']
++
++
++def output_problems(**infos):
++    """Evidence text over the read limit is a problem of its own (limits/AUDIT.md F3)."""
++    lim = limits().LIMITS
++    return [f'{k} is {v["bytes"]} bytes; only the first {lim["text_head"]} and last {lim["text_tail"]} were read'
++            for k, v in infos.items() if v['truncated']]
+ 
+ 
+ def lab_apps():
+@@ -778,16 +797,16 @@
+ 
+ 
+ def run_s0(ctx, sid='S0'):
+-    r = sp.run([sys.executable, '-IB', str(ROOT / 'probe.py')], stdout=sp.PIPE, stderr=sp.PIPE, text=True,
+-               timeout=STEPS['S0']['timeout'])
+-    d = load_json_text(r.stdout)
+-    status = {0: 'pass', 1: 'regression', 2: 'unavailable'}.get(r.returncode, 'unavailable')
+-    notes = []
++    r = limits().bounded_run([sys.executable, '-IB', str(ROOT / 'probe.py')], timeout=STEPS['S0']['timeout'])
++    d = load_json_text(r['stdout'].decode('utf-8', 'replace'))
++    rc = r['rc'] if r['status'] == 'ok' else None
++    status = {0: 'pass', 1: 'regression', 2: 'unavailable'}.get(rc, 'unavailable')
++    notes = [] if r['status'] == 'ok' else [f'probe {r["status"]} after {r["wall_s"]} s']
+     failed = set((d or {}).get('failed') or [])
+-    if r.returncode == 1 and failed == {'runtime.latest_gpu_run'}:
++    if rc == 1 and failed == {'runtime.latest_gpu_run'}:
+         # the only regression is an earlier failed GPU run of this build: the pins hold, so re-qualifying is allowed
+         status, notes = 'pass', ['an earlier GPU run of this build failed; this run re-qualifies it']
+-    return finish_step(ctx, sid, {'status': status, 'probe_exit': r.returncode, 'probe': d, 'notes': notes,
++    return finish_step(ctx, sid, {'status': status, 'probe_exit': rc, 'probe': d, 'notes': notes,
+                                   'problems': [f'probe failed: {sorted(failed)}'] if status != 'pass' else []})
+ 
+ 
+@@ -854,11 +873,13 @@
+ 
+ def eval_s2(ctx, sid, out, res, meta, refdir=None):
+     drv = ctx.drv[meta['driver']]
+-    text = (out / 'stdout.txt').read_text(errors='replace')
+-    err = (out / 'stderr.txt').read_text(errors='replace')
++    text, t_info = limits().read_bounded(out / 'stdout.txt')
++    err, e_info = limits().read_bounded(out / 'stderr.txt')
+     ref = None if ctx.soft else find_ref(ctx, meta['refkey'], so_sha=drv['sha'], refdir=refdir)
+     ev = eval_vkqual(text, res, drv, meta['size'], ref=ref, validation=meta['validation'], stderr=err,
+                      uses=tuple(meta['uses']))
++    ev['problems'] += output_problems(stdout=t_info, stderr=e_info)
++    ev['status'] = 'regression' if ev['problems'] and ev['status'] == 'pass' else ev['status']
+     same = ctx.steps.get(meta['refkey']) if meta['refkey'] != sid else None
+     if same and same.get('status') == 'pass':      # repeat inside one run: determinism
+         mism = [f'{s}: {ev["hashes"].get(s)} != {same["hashes"][s]} earlier in this run'
+@@ -925,7 +946,10 @@
+ 
+ def eval_s3(ctx, sid, out, res, kind, uses):
+     ref = None if kind == 'soft' else ref58()['glmatrix'][kind]
+-    ev = eval_glmatrix((out / 'stdout.txt').read_text(errors='replace'), res, kind, ref, uses=tuple(uses))
++    text, t_info = limits().read_bounded(out / 'stdout.txt')
++    ev = eval_glmatrix(text, res, kind, ref, uses=tuple(uses))
++    ev['problems'] += output_problems(stdout=t_info)
++    ev['status'] = 'regression' if ev['problems'] and ev['status'] == 'pass' else ev['status']
+     step = dict(ev, trial=summ(res), reference_source='refs/ref58.json' if ref else None)
+     apply_safety(step, res)
+     return finish_step(ctx, sid, step)
+@@ -967,8 +991,8 @@
+     bad = [tilde(p) for p, h in X86_SHA.items() if not p.is_file() or sha(p) != h]
+     if bad:
+         return finish_step(ctx, sid, {'status': 'unavailable', 'problems': ['changed or missing: ' + ', '.join(bad)]})
+-    r = sp.run([str(TSO_PROBE)], stdout=sp.PIPE, stderr=sp.DEVNULL, text=True, timeout=5)
+-    probe = load_json_text(r.stdout.strip())
++    r = limits().bounded_run([str(TSO_PROBE)], timeout=5, cap=64 * 1024)
++    probe = load_json_text(r['stdout'].decode('utf-8', 'replace').strip()) if r['status'] == 'ok' else None
+     mp = {}
+     trials = {}
+     if with_litmus:
+@@ -998,6 +1022,10 @@
+             'known_benign_lines': sum(1 for l in new_all if benign(l)),
+             'other_new_lines': len([l for l in new_all if not KSTOP.search(l) and not benign(l)]),
+             'problems': [f'{len(stops) or len(watched)} new kernel stop lines'] if stops or watched else []}
++    short = [s for s in (getattr(x, 'status', 'ok') for x in (*before, *after)) if s != 'ok']
++    if short and step['status'] == 'pass':
++        step['status'] = 'unavailable'
++        step['problems'].append(f'kernel journal read: {short[0]}; new lines may be missing')
+     return finish_step(ctx, sid, step)
+ 
+ 
+@@ -1026,7 +1054,8 @@
+ # ---------------------------------------------------------------------------------------------- run records
+ def tool_hashes():
+     out = {}
+-    for p in (ROOT / 'qual.py', ROOT / 'probe.py', VKQUAL, DRMPARAMS, GLMATRIX, ROOT / 'refs/ref58.json'):
++    for p in (ROOT / 'qual.py', ROOT / 'probe.py', VKQUAL, DRMPARAMS, GLMATRIX, ROOT / 'refs/ref58.json',
++              ROOT / 'limits/b79limits.py'):
+         try:
+             out[tilde(p)] = sha(p)
+         except OSError:
+@@ -1049,7 +1078,8 @@
+          'status_by_step': {k: s.get('status') for k, s in ctx.steps.items()},
+          'step_results': ctx.steps, 'tools': tool_hashes(),
+          'guards': {'start_below_C': START_C, 'stop_above_C': STOP_C, 'foreign_gpu_ms_s_below': FOREIGN_MS,
+-                    'lock': '/run/user/1000/eyelinux-v10.lock (non-blocking)', 'deadline': ctx.deadline}}
++                    'lock': '/run/user/1000/eyelinux-v10.lock (non-blocking)', 'deadline': ctx.deadline,
++                    'limits': limits().LIMITS}}
+     a, b = ctx.steps.get('S2-sys'), ctx.steps.get('S2-d14')
+     if a and b and a.get('hashes') and b.get('hashes'):
+         v['cross_driver_equal_scenes'] = sorted(s for s in VK_SCENES if a['hashes'].get(s) and
+@@ -1112,6 +1142,10 @@
+     if until - time.time() < need:
+         print(json.dumps({'verdict': 'not-ready', 'exit': 6, 'error': f'the slot ends in {until - time.time():.0f} s; '
+                           f'plan {subset} needs {need} s'}))
++        return 6
++    pre = limits().preflight(EVID)
++    if pre['problems']:
++        print(json.dumps({'verdict': 'not-ready', 'exit': 6, 'error': '; '.join(pre['problems']), 'limits': pre}))
+         return 6
+     gfx = lab()
+     lock = gfx.SharedLock()
+--- a/probe.py
++++ b/probe.py
+@@ -23,6 +23,16 @@
+ SYS = Path('/sys')
+ PR_GET_MEM_MODEL = 0x6d4d444c
+ AT_HWCAP2, HWCAP2_SME = 26, 1 << 23
++
++
++def newest(paths, n):
++    """The n most recently modified paths."""
++    def mtime(p):
++        try:
++            return p.stat().st_mtime
++        except OSError:
++            return 0
++    return sorted(paths, key=mtime, reverse=True)[:n]
+ 
+ 
+ def sha(p):
+@@ -191,8 +201,10 @@
+     def runtime(self, build, fingerprint):
+         best = None
+         if self.evidence.is_dir():
+-            for v in self.evidence.glob('*/verdict.json'):
++            for v in newest(self.evidence.glob('*/verdict.json'), 200):
+                 try:
++                    if v.stat().st_size > 1 << 20:      # a verdict is a few KiB
++                        continue
+                     d = json.loads(v.read_text())
+                 except (OSError, ValueError):
+                     continue
+--- a/launch/eyelinux-gfx79
++++ b/launch/eyelinux-gfx79
+@@ -26,8 +26,10 @@
+ import json
+ import os
+ import pwd
++import signal
+ import subprocess as sp
+ import sys
++import threading
+ from pathlib import Path
+ 
+ HERE = Path(__file__).resolve().parent
+@@ -50,11 +52,34 @@
+                 fallback=HERE / 'fallback.json')
+ 
+ 
+-def run_probe(probe):
++def run_probe(probe, timeout=5, cap=1 << 20):
++    """probe.py prints a few KiB. More than `cap`, a timeout, a signal or an error goes to the policy."""
++    def end():
++        try:
++            os.killpg(p.pid, signal.SIGKILL)
++        except OSError:
++            pass
+     try:
+-        r = sp.run([sys.executable, '-IB', str(probe)], stdout=sp.PIPE, stderr=sp.DEVNULL, text=True, timeout=5)
+-        return r.returncode, json.loads(r.stdout)
+-    except (OSError, sp.TimeoutExpired, ValueError) as e:
++        p = sp.Popen([sys.executable, '-IB', str(probe)], stdin=sp.DEVNULL, stdout=sp.PIPE, stderr=sp.DEVNULL,
++                     start_new_session=True)
++    except OSError as e:
++        return 2, {'error': f'probe: {type(e).__name__}'}
++    timer = threading.Timer(timeout, end)
++    timer.start()
++    try:
++        out = p.stdout.read(cap + 1)
++    finally:
++        timer.cancel()
++        end()
++        p.stdout.close()
++        rc = p.wait()
++    if len(out) > cap:
++        return 2, {'error': 'probe: output over the cap'}
++    if rc < 0:
++        return 2, {'error': f'probe: timeout or signal {-rc}'}
++    try:
++        return rc, json.loads(out)
++    except ValueError as e:
+         return 2, {'error': f'probe: {type(e).__name__}'}
+ 
+ 
+--- a/launch/test_gfx79.py
++++ b/launch/test_gfx79.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/python3 -IB
+-"""Tests for the eyelinux-gfx79 proposal in a scratch tree under /dev/shm (fake launchers, fake probe, fake lavapipe,
++"""Tests for the eyelinux-gfx79 proposal in a scratch tree under graphics/scratch (fake launchers, fake probe, fake lavapipe,
+ scratch HOME, minimal environment). No device, no GPU, nothing outside the scratch tree is touched.
+ 
+     python3 -IB launch/test_gfx79.py          # exit 0 when every case behaves as expected
+@@ -68,7 +68,7 @@
+ 
+ 
+ def main():
+-    t = Path(tempfile.mkdtemp(prefix='b79g-launch-', dir='/dev/shm'))
++    t = Path(tempfile.mkdtemp(prefix='b79g-launch-', dir=str(Path(__file__).resolve().parents[1] / 'scratch')))
+     rows = []
+ 
+     def check(name, ok, detail=''):
+--- a/tools/cpufix.py
++++ b/tools/cpufix.py
+@@ -433,7 +433,7 @@
+     q.lab()
+     G = q._LAB['Guard']
+     G.soft, G.kernel, G.deadline = True, None, None
+-    tmp = Path(tempfile.mkdtemp(prefix='b79g-fx-', dir='/dev/shm'))
++    tmp = Path(tempfile.mkdtemp(prefix='b79g-fx-', dir=str(q.ROOT / 'scratch')))
+     fx = Fx()
+     t0 = time.monotonic()
+     try:
+--- a/tools/uapi_abi.py
++++ b/tools/uapi_abi.py
+@@ -94,7 +94,7 @@
+     for c in sorted(set(enums) | set(defines)):
+         lines.append(f'printf("C %s %llu\\n", "{c}", (unsigned long long)({c}));')
+     lines.append('return 0;}')
+-    with tempfile.TemporaryDirectory(prefix='b79g-abi-', dir='/dev/shm') as tmp:
++    with tempfile.TemporaryDirectory(prefix='b79g-abi-', dir=str(ROOT / 'scratch')) as tmp:
+         t = Path(tmp)
+         (t / 'asahi_drm.h').write_bytes(header.read_bytes())
+         (t / 'gen.c').write_text('\n'.join(lines) + '\n')

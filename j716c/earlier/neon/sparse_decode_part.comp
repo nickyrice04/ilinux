@@ -1,0 +1,94 @@
+#version 460
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_arithmetic : require
+// Flash-Decoding split-K single-token sparse attention (Pass 1).
+// Reads ONLY the selected compact positions (<= 2051) directly from BF16 K/V caches.
+// All 8 GQA query heads per KV head share a single coalesced K/V load per selected token.
+// Zero FP32 KV expansion, zero 136 MB score/prob buffers (~58x less DRAM traffic at 32K).
+layout(local_size_x=128) in;
+layout(push_constant) uniform Params {
+    uint k_sel;     // number of selected keys (2048..2051)
+    uint m_total;   // total KV sequence length (2049..32768)
+    uint q_off;     // Q offset in uint32 words
+    uint k_off;     // K offset in uint32 words
+    uint v_off;     // V offset in uint32 words
+    uint out_off;   // Partial buffer offset in float32 words ([16, SPLITS, 258])
+} p;
+layout(set=0,binding=0,std430) readonly buffer QueryBuf { uint q_data[]; };
+layout(set=0,binding=1,std430) readonly buffer KeyBuf   { uint k_data[]; };
+layout(set=0,binding=2,std430) readonly buffer ValBuf   { uint v_data[]; };
+layout(set=0,binding=3,std430) readonly buffer PosBuf   { uint pos_data[]; };
+layout(set=0,binding=4,std430) writeonly buffer PartBuf { float part_out[]; };
+
+shared float sg_sum[8][4];
+
+vec2 unpack_bf16x2(uint w) {
+    return vec2(uintBitsToFloat(w << 16u), uintBitsToFloat(w & 0xffff0000u));
+}
+
+void main() {
+    uint tid = gl_LocalInvocationIndex; // 0..127 -> covers 256 head_dim (2 elements/thread)
+    uint sg = gl_SubgroupID;            // 0..3 (assuming 32-wide G17C subgroups)
+    uint split = gl_WorkGroupID.x;      // 0..SPLITS-1
+    uint kv_head = gl_WorkGroupID.y;    // 0..1
+
+    uint chunk = (p.k_sel + uint(SPLITS) - 1u) / uint(SPLITS);
+    uint start = split * chunk;
+    uint end = min(start + chunk, p.k_sel);
+
+    // Load all 8 GQA query heads for this KV head into registers, pre-scaled by 1/sqrt(256)=0.0625.
+    vec2 qv[8];
+    vec2 acc[8];
+    float m_max[8];
+    float l_sum[8];
+    uint q_head_base = kv_head * 8u;
+    for (uint h = 0u; h < 8u; h++) {
+        uint q_idx = p.q_off + (q_head_base + h) * 128u + tid;
+        qv[h] = unpack_bf16x2(q_data[q_idx]) * 0.0625;
+        acc[h] = vec2(0.0);
+        m_max[h] = uintBitsToFloat(0xff800000u); // -inf
+        l_sum[h] = 0.0;
+    }
+
+    uint kv_base = kv_head * p.m_total * 128u + tid;
+
+    for (uint t = start; t < end; t++) {
+        uint tok = pos_data[t];
+        if (tok >= p.m_total) continue;
+        uint tok_off = kv_base + tok * 128u;
+        vec2 kv = unpack_bf16x2(k_data[p.k_off + tok_off]);
+
+        for (uint h = 0u; h < 8u; h++) {
+            float d = fma(qv[h].x, kv.x, qv[h].y * kv.y);
+            float s = subgroupAdd(d);
+            if (subgroupElect()) {
+                sg_sum[h][sg] = s;
+            }
+        }
+        barrier();
+
+        vec2 vv = unpack_bf16x2(v_data[p.v_off + tok_off]);
+        for (uint h = 0u; h < 8u; h++) {
+            float score = (sg_sum[h][0] + sg_sum[h][1]) + (sg_sum[h][2] + sg_sum[h][3]);
+            float old_m = m_max[h];
+            float new_m = max(old_m, score);
+            float alpha = (l_sum[h] > 0.0) ? exp(old_m - new_m) : 0.0;
+            float beta = exp(score - new_m);
+            l_sum[h] = l_sum[h] * alpha + beta;
+            m_max[h] = new_m;
+            acc[h] = acc[h] * alpha + beta * vv;
+        }
+        barrier();
+    }
+
+    // Store per-split unnormalized accumulators + (m_max, l_sum) into [16, SPLITS, 258].
+    for (uint h = 0u; h < 8u; h++) {
+        uint base = p.out_off + ((q_head_base + h) * uint(SPLITS) + split) * 258u;
+        part_out[base + 2u * tid]      = acc[h].x;
+        part_out[base + 2u * tid + 1u] = acc[h].y;
+        if (tid == 0u) {
+            part_out[base + 256u] = m_max[h];
+            part_out[base + 257u] = l_sum[h];
+        }
+    }
+}

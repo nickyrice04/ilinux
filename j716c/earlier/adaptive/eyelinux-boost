@@ -1,0 +1,187 @@
+#!/usr/bin/python3 -IB
+"""Run one command during a temporary, monitored AC boost on the J716c v10 desktop."""
+import argparse, fcntl, json, os, select, signal, subprocess, sys, time
+from contextlib import contextmanager
+from pathlib import Path
+
+THERM = Path('/run/ilinux-cpu/thermal.json')
+AC = Path('/sys/class/power_supply/macsmc-ac/online')
+CPU = '/usr/local/bin/ilinux-cpu'
+ROOT = Path('/sys/devices/system/cpu/cpufreq')
+POLICIES = [ROOT/f'policy{i}' for i in (0,6,12)]
+BASE = (1992000,1992000,1980000)
+FAST = (2964000,2964000,2880000)
+LOCK = Path('/run/user') / str(os.getuid()) / 'eyelinux-v10.lock'
+LIMIT = 300  # seconds. The workload may continue at normal clocks.
+
+def ensure(ok, message):
+    if not ok:
+        raise RuntimeError(message)
+
+def policy():
+    return tuple(int((p/'scaling_max_freq').read_text()) for p in POLICIES)
+
+def state():
+    return json.loads(THERM.read_text())
+
+def service():
+    subprocess.run(['/usr/bin/systemctl','is-active','--quiet','ilinux-thermald.service'],
+                   check=True,timeout=2)
+
+def sample():
+    x=state()
+    ensure(AC.read_text().strip()=='1','AC disconnected')
+    ensure(-1<=time.time()-x['t']<=3,'thermal reading stale')
+    ensure(1<x['die_c']<88,'hotspot outside test range')
+    ensure(x['fan_assist']['status'] in ('idle','engaged') and len(x['fans_rpm'])==2
+           and all(isinstance(f,int) and f>=0 for f in x['fans_rpm']),'fan status changed')
+    ensure(not any(x['events'].get(k) for k in ('sensor-lost','hard','down')),'thermal event')
+    return x
+
+def original():
+    return state()['requested_khz']==2100000 and policy()==BASE
+
+def preflight():
+    ensure(os.getuid()!=0 and os.uname().release=='7.3.0-1-58-ARCH'
+           and b'apple,j716c' in Path('/proc/device-tree/compatible').read_bytes(),
+           'regular user on the v10 J716c only')
+    ensure(os.stat(CPU).st_uid==0 and not (os.stat(CPU).st_mode & 0o022),'unexpected controller ownership')
+    service()
+    x=sample()
+    ensure(original(),'expected original CPU profile')
+    ensure(x['die_c']<65,'wait for cooldown below 65 C')
+    return x
+
+def request(mode):
+    ensure(mode in ('3000','safe'),'unsupported profile')
+    subprocess.run(['/usr/bin/sudo','-n',CPU,mode],stdin=subprocess.DEVNULL,
+                   stdout=subprocess.DEVNULL,check=True,timeout=8)
+
+def restore():
+    for _ in range(2):
+        try:
+            request('safe')
+            if original():
+                return
+        except (OSError,ValueError,RuntimeError,KeyError,subprocess.SubprocessError):
+            time.sleep(.5)
+    raise RuntimeError('Rollback not verified. Run sudo ilinux-cpu safe in Terminal and check ilinux-cpu status')
+
+def watchdog(fd):
+    # Parent disappearance, a lost heartbeat or a hard deadline independently
+    # requests baseline. No command arguments or settings travel over this pipe.
+    stop=time.monotonic()+LIMIT+35
+    while time.monotonic()<stop:
+        if not select.select([fd],[],[],15)[0]:
+            break
+        data=os.read(fd,512)
+        if data.endswith(b'!'):
+            return
+        if not data:
+            break
+    restore()
+
+@contextmanager
+def monitored():
+    preflight()
+    rd,wr=os.pipe()
+    pid=os.fork()
+    signals=(signal.SIGHUP,signal.SIGTERM,signal.SIGINT)
+    if not pid:
+        os.close(wr)
+        try:
+            os.setsid()
+            for sig in signals: signal.signal(sig,signal.SIG_IGN)
+            watchdog(rd)
+        except BaseException:
+            os._exit(2)
+        os._exit(0)
+    os.close(rd)
+    try:
+        request('3000')
+        deadline=time.monotonic()+10
+        while True:
+            ensure(time.monotonic()<deadline,'thermal manager did not settle')
+            os.write(wr,b'.')
+            if sample()['requested_khz']==3000000 and policy()==FAST:
+                break
+            time.sleep(.3)
+        service()
+        yield wr
+    finally:
+        old={sig:signal.signal(sig,signal.SIG_IGN) for sig in signals}
+        try:
+            restore()
+            os.write(wr,b'!')
+        finally:
+            os.close(wr)
+            _,status=os.waitpid(pid,0)
+            for sig,fn in old.items(): signal.signal(sig,fn)
+        ensure(status==0 and original(),'check CPU limits with ilinux-cpu status')
+        print('Original CPU limits restored.',file=sys.stderr,flush=True)
+
+def supervise(fd, child, seconds):
+    start=time.monotonic()
+    check_at=start
+    while child is None or child.poll() is None:
+        now=time.monotonic()
+        if now-start>=seconds:
+            print('Boost interval complete.',file=sys.stderr)
+            return
+        os.write(fd,b'.')
+        x=sample()
+        ensure(x['requested_khz']==3000000 and policy()==FAST,'limit changed')
+        if now>=check_at:
+            service()
+            check_at=now+2
+        time.sleep(.5)
+
+def stop(sig,frame):
+    raise KeyboardInterrupt()
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__,epilog='Examples: eyelinux-boost -- make -j6   or   eyelinux-boost --session 120')
+    parser.add_argument('--session',type=int,help='boost the current desktop for 1 to 300 seconds, then restore')
+    parser.add_argument('--check',action='store_true',help='read-only readiness check')
+    parser.add_argument('command',nargs=argparse.REMAINDER,help='-- COMMAND [ARG ...] as the current user')
+    args=parser.parse_args()
+    command=args.command
+    if command[:1]==['--']: command=command[1:]
+    if args.check:
+        if Path('/var/lib/eyelinux-cpu/inhibit').exists():
+            sys.path.insert(0,str(Path.home()/'Projects/eyelinux/reuse'))
+            from session_lock import acquire
+            with acquire():
+                x=preflight()
+        else:
+            x=preflight()
+        print(f"Ready on AC at {x['die_c']:.1f} C. CPU limits unchanged.")
+        return 0
+    if bool(command)==(args.session is not None) or (args.session is not None and not 1<=args.session<=LIMIT):
+        parser.error('specify one command or --session SECONDS (1 to 300)')
+    ensure(sys.stdin.isatty() and 'NoNewPrivs:\t0' in Path('/proc/self/status').read_text(),
+           'start from your own Terminal without sudo')
+    child=None
+    with os.fdopen(os.open(LOCK, os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW, 0o600),'w') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        if Path('/var/lib/eyelinux-cpu/inhibit').exists():
+            sys.path.insert(0,str(Path.home()/'Projects/eyelinux/reuse'))
+            from session_lock import inhibit
+            lock.cpu_pause=inhibit()
+        for sig in (signal.SIGHUP,signal.SIGTERM): signal.signal(sig,stop)
+        with monitored() as fd:
+            print('Temporary 3 GHz request active across all CPU clusters.',file=sys.stderr,flush=True)
+            if command:
+                child=subprocess.Popen(command,close_fds=True)
+            try:
+                supervise(fd,child,args.session or LIMIT)
+            except (OSError,ValueError,TypeError,KeyError,RuntimeError,subprocess.SubprocessError) as exc:
+                print('Ending boost:',exc,file=sys.stderr)
+    # Power and thermal limits apply to the boost, never kill the user's workload.
+    return child.wait() if child is not None else 0
+
+if __name__=='__main__':
+    try: sys.exit(main())
+    except KeyboardInterrupt: sys.exit(130)
+    except (OSError,ValueError,KeyError,TypeError,RuntimeError,subprocess.SubprocessError) as exc:
+        sys.exit('Boost stopped: '+str(exc))

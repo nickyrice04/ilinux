@@ -1,0 +1,53 @@
+{
+  "probe": {
+    "labels": [
+      "free/normal/18",
+      "free/c754/18",
+      "core/normal/18",
+      "free/normal/15",
+      "free/c755/18",
+      "free/small/18"
+    ],
+    "args": [
+      128,
+      96,
+      1
+    ],
+    "window": 13,
+    "limit": 1
+  },
+  "full": {
+    "labels": [
+      "free/normal/18",
+      "free/c754/18",
+      "core/normal/18",
+      "free/normal/15",
+      "free/c755/18",
+      "free/small/18"
+    ],
+    "args": [
+      256,
+      320,
+      1
+    ],
+    "window": 18,
+    "limit": 4
+  },
+  "steps": {
+    "labels": [
+      "free/normal/18",
+      "free/c753/18",
+      "free/c754/18",
+      "free/c755/18",
+      "free/c800/18",
+      "free/c1023/18"
+    ],
+    "args": [
+      128,
+      224,
+      1
+    ],
+    "window": 16,
+    "limit": 3
+  }
+}

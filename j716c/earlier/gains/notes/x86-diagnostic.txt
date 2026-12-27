@@ -1,0 +1,12 @@
+arm {} rc 0 correct True first [2494026416] 
+box-sse {} rc 0 correct True first [2494026416] 
+box {} rc 0 correct True first [2494026416] 
+qemu-avx {} rc 0 correct True first [2494026416] 
+box-avx {} rc 0 correct False first [1201356273] 
+box-avx {'PROFILE': 'safest'} rc 0 correct False first [1201356273] 
+box-avx {'DYNAREC_BIGBLOCK': '0'} rc 0 correct False first [1201356273] 
+box-avx {'DYNAREC_NOHOSTEXT': '1'} rc 0 correct False first [1201356273] 
+box-avx {'AVX': '0'} rc 0 correct False first [1201356273] 
+box-avx {'DYNAREC': '0'} rc 0 correct True first [2494026416] 
+box-avx {} rc 0 correct False first [1201356273] 
+Translation failed the acceptance test. Keep this build out of normal use.

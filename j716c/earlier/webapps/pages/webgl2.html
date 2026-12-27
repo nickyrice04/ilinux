@@ -1,0 +1,201 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<meta charset="utf-8">
+<title>webgl2</title>
+<canvas id="c" width="256" height="256"></canvas>
+<pre id="result"></pre>
+<script src="common.js"></script>
+<script>
+'use strict';
+// WebGL 2: renderer identity, exact pixel results for clear, flat shading,
+// NEAREST texture sampling, instancing, a float render target and 4x MSAA
+// resolve, then frame pacing of an instanced scene for 120 frames.
+run(async () => {
+  const canvas = document.getElementById('c');
+  // failIfMajorPerformanceCaveat refuses a software (SwiftShader/llvmpipe) context.
+  const noCaveat = document.createElement('canvas').getContext('webgl2', {failIfMajorPerformanceCaveat: true});
+  const gl = canvas.getContext('webgl2', {antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance'});
+  T.available.webgl2 = !!gl;
+  T.available.webgl2_without_performance_caveat = !!noCaveat;
+  T.available.webgl1 = !!document.createElement('canvas').getContext('webgl');
+  if (!gl) { note('no WebGL 2 context'); return; }
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+  T.renderer = {
+    vendor: dbg ? gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR),
+    renderer: dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
+    version: gl.getParameter(gl.VERSION),
+    glsl: gl.getParameter(gl.SHADING_LANGUAGE_VERSION),
+    max_texture_size: gl.getParameter(gl.MAX_TEXTURE_SIZE),
+    max_samples: gl.getParameter(gl.MAX_SAMPLES),
+    extensions: (gl.getSupportedExtensions() || []).length,
+  };
+  T.renderer.software = /swiftshader|llvmpipe|softpipe|software/i.test(T.renderer.renderer);
+
+  const VS_TRI = `#version 300 es
+    void main() {
+      vec2 p = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0);
+      gl_Position = vec4(p, 0.0, 1.0);
+    }`;
+  function prog(vs, fs) {
+    const p = gl.createProgram();
+    for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('compile: ' + gl.getShaderInfoLog(s));
+      gl.attachShader(p, s);
+    }
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('link: ' + gl.getProgramInfoLog(p));
+    return p;
+  }
+  const read = (x, y) => { const b = new Uint8Array(4); gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); return [...b]; };
+  const near = (a, b, tol = 1) => a.every((v, i) => Math.abs(v - b[i]) <= tol);
+  gl.viewport(0, 0, 256, 256);
+
+  // 1. Clear colour.
+  gl.clearColor(0.25, 0.5, 0.75, 1);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  let p = read(128, 128);
+  check('clear colour reads back (64,128,191)', near(p, [64, 128, 191, 255]), p);
+
+  // 2. Flat colours by quadrant (gl_FragCoord), exact.
+  const quad = prog(VS_TRI, `#version 300 es
+    precision highp float; out vec4 o;
+    void main() {
+      bool r = gl_FragCoord.x >= 128.0, t = gl_FragCoord.y >= 128.0;
+      o = r ? (t ? vec4(1.0) : vec4(0.0, 0.0, 1.0, 1.0)) : (t ? vec4(0.0, 1.0, 0.0, 1.0) : vec4(1.0, 0.0, 0.0, 1.0));
+    }`);
+  gl.useProgram(quad);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  const quads = [[64, 64, [255, 0, 0, 255]], [192, 64, [0, 0, 255, 255]], [64, 192, [0, 255, 0, 255]], [192, 192, [255, 255, 255, 255]]];
+  check('quadrant colours exact', quads.every(([x, y, c]) => near(read(x, y), c, 0)), quads.map(([x, y]) => read(x, y)).join(' | '));
+
+  // 3. 4x4 texture, NEAREST, magnified to 256x256: every texel exact.
+  const texData = new Uint8Array(64);
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) texData.set([i * 64, j * 64, (i + j) * 32, 255], (j * 4 + i) * 4);
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 4, 4, 0, gl.RGBA, gl.UNSIGNED_BYTE, texData);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  const texProg = prog(VS_TRI, `#version 300 es
+    precision highp float; uniform sampler2D t; out vec4 o;
+    void main() { o = texture(t, gl_FragCoord.xy / 256.0); }`);
+  gl.useProgram(texProg);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  let texOk = true;
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
+    if (!near(read(32 + 64 * i, 32 + 64 * j), [...texData.slice((j * 4 + i) * 4, (j * 4 + i) * 4 + 4)], 0)) texOk = false;
+  }
+  check('NEAREST texture sampling exact for all 16 texels', texOk, read(96, 160));
+
+  // 4. Instancing: 16 quads of 32 px in a 64-px grid, colour from gl_InstanceID.
+  const inst = prog(`#version 300 es
+    flat out int id; uniform float spin;
+    void main() {
+      int v = gl_VertexID;
+      vec2 c = vec2(float(gl_InstanceID % 4), float(gl_InstanceID / 4));
+      vec2 q = vec2((v == 1 || v == 2 || v == 4) ? 1.0 : 0.0, (v == 2 || v == 4 || v == 5) ? 1.0 : 0.0);
+      vec2 p = c * 64.0 + q * 32.0 + vec2(spin);
+      gl_Position = vec4(p / 128.0 - 1.0, 0.0, 1.0);
+      id = gl_InstanceID;
+    }`, `#version 300 es
+    precision highp float; flat in int id; out vec4 o;
+    void main() { float f = float(id % 16) / 15.0; o = vec4(f, 1.0 - f, 0.5, 1.0); }`);
+  gl.clearColor(0, 0, 0, 1);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.useProgram(inst);
+  gl.uniform1f(gl.getUniformLocation(inst, 'spin'), 0);
+  gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, 16);
+  p = read(80, 80);
+  check('instance 5 colour (85,170,128) and gap stays clear', near(p, [85, 170, 128, 255]) && near(read(112, 112), [0, 0, 0, 255], 0), p);
+
+  // 5. Float render target (EXT_color_buffer_float): R32F holds 1.5 exactly.
+  const cbf = gl.getExtension('EXT_color_buffer_float');
+  T.available.color_buffer_float = !!cbf;
+  if (cbf) {
+    const ft = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, ft);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R32F, 4, 4);
+    const fb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, ft, 0);
+    const fp = prog(VS_TRI, `#version 300 es
+      precision highp float; out vec4 o; void main() { o = vec4(1.5, 0.0, 0.0, 1.0); }`);
+    gl.viewport(0, 0, 4, 4);
+    gl.useProgram(fp);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const f = new Float32Array(4);
+    gl.readPixels(1, 1, 1, 1, gl.RGBA, gl.FLOAT, f);
+    check('R32F render target holds 1.5', f[0] === 1.5, [...f]);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, 256, 256);
+  }
+
+  // 6. MSAA: a diagonal edge resolved from a 4x multisample renderbuffer has
+  // partially covered pixels; the interior stays exact.
+  const samples = Math.min(4, T.renderer.max_samples);
+  const rb = gl.createRenderbuffer();
+  gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
+  gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.RGBA8, 64, 64);
+  const msfb = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, msfb);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rb);
+  const edge = prog(`#version 300 es
+    void main() {
+      vec2 p[3] = vec2[3](vec2(-1.0, -1.0), vec2(1.0, -1.0), vec2(1.0, 1.0));
+      gl_Position = vec4(p[gl_VertexID], 0.0, 1.0);
+    }`, `#version 300 es
+    precision highp float; out vec4 o; void main() { o = vec4(1.0); }`);
+  gl.viewport(0, 0, 64, 64);
+  gl.clearColor(0, 0, 0, 1);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.useProgram(edge);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  const rt = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, rt);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 64, 64);
+  const rfb = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, rfb);
+  gl.framebufferTexture2D(gl.DRAW_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, rt, 0);
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, msfb);
+  gl.blitFramebuffer(0, 0, 64, 64, 0, 0, 64, 64, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, rfb);
+  const all = new Uint8Array(64 * 64 * 4);
+  gl.readPixels(0, 0, 64, 64, gl.RGBA, gl.UNSIGNED_BYTE, all);
+  let partial = 0;
+  for (let i = 0; i < 64 * 64; i++) if (all[i * 4] > 0 && all[i * 4] < 255) partial++;
+  metric('msaa_samples', samples);
+  metric('msaa_partial_pixels', partial);
+  check(`${samples}x MSAA resolve has partially covered edge pixels, exact interior`,
+    samples < 2 || (partial >= 16 && all[(4 * 64 + 60) * 4] === 255 && all[(60 * 64 + 4) * 4] === 0), `partial=${partial}`);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, 256, 256);
+  check('no GL error', gl.getError() === gl.NO_ERROR, gl.getError());
+
+  // 7. Pacing: 2000 instances plus a full-screen textured pass per frame.
+  const spin = gl.getUniformLocation(inst, 'spin');
+  const loop = await rafLoop(120, (i) => {
+    gl.useProgram(texProg);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.useProgram(inst);
+    gl.uniform1f(spin, i % 32);
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, 2000);
+    gl.flush();
+  });
+  metric('raf_interval_ms', loop.intervals);
+  metric('work_ms', loop.work_ms);
+  // Round trip: draw and read one pixel back, 20 times.
+  const rt_ms = [];
+  for (let i = 0; i < 20; i++) {
+    const b = performance.now();
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, 2000);
+    read(1, 1);
+    rt_ms.push(performance.now() - b);
+  }
+  metric('draw_readback_ms', stats(rt_ms));
+  check('120 frames rendered without context loss', !gl.isContextLost(), loop.intervals.n);
+});
+</script>

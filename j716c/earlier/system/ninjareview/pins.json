@@ -1,0 +1,48 @@
+{
+ "release": {
+  "tag": "v1.13.2",
+  "commit": "3441b633c2fe2c494e958780ba0f4227b1327634",
+  "tarball_sha256": "974d6b2f4eeefa25625d34da3cb36bdcebe7fbce40f4c16ac0835fd1c0cbae17"
+ },
+ "master": {
+  "commit": "c81aa3f9d4656974ddff6fa108705dc266b7cebf",
+  "version": "1.14.0.git",
+  "fetched": "2026-12-22",
+  "codeload_tarball_sha256": "95db888d6ca8f28c9c86c16f1d739c8eae90e2355953db8287993ef1d51be700",
+  "src/build.cc": "2d32a61d1570242fae5f142787bcce0941871e1add3ff6ad8c4462f4b3dfc22f",
+  "src/build.h": "d59b9139c025c9e1ca9f27e20672e570abe7879e1c905e9b62dd768c2f81ccf8",
+  "src/state.cc": "b721837f5cb0ada11039f646a5d4e28ffed4c784a77b8767269a21ca94e8ed1d",
+  "src/graph.h": "2ab365d82c1d9a251425abd0cb395f37a8d25fc508a39b66e2f175188840df88"
+ },
+ "upstream_commits": {
+  "67e093c8afb9465772d6d1e764f28a930b536975": "duration in the edge weight, merged by b9b400b5b9ac06338eb3ce720098217d11ee0650 (PR 2686)",
+  "97152ce81dc08d5690d3ea35c9e478813dcdfb1e": "skip ready edges when weighing (PR 2874)",
+  "9ec8b855fa22c82462958b032d8bc4733837805d": "wake up when a jobserver token appears"
+ },
+ "swift_llbuild": {
+  "commit": "8121050481549140ef72b3ffdddfaaaf6ad05cbc",
+  "lib/Basic/LaneBasedExecutionQueue.cpp": "bf60803d5f1cb14ee44a9651eeeb71d2fd96d816ea823b605c7e339cd7594b6d"
+ },
+ "patches": {
+  "log-priority.patch": "6ddb1b10e606ecbce3e643eff6382332098bb4d9d56b53db0dede1d312ddf91e",
+  "log-priority-tests.patch": "42431ab7aae0edfe02373271e7240d1e5ce434a3f894e90232844e38c6e96041"
+ },
+ "files": {
+  "src/build.cc": {
+   "v1.13.2": "afd4ececbb6462ff55aa67414dca9963d069bed338e7855548e6527f427544ae",
+   "patched": "604d96db48d94765f206f5f9353a0db6ca12306d7573a02a520d3abd3325f48f"
+  },
+  "src/build.h": {
+   "v1.13.2": "6668e22969a2d8b601b5972361ed0385cc9bf4710d933158ee6c9cfc7d114902",
+   "patched": "5ca5205dcd2f519ee334a63697885d62b7ee68402261259948810a890d132291"
+  },
+  "src/ninja.cc": {
+   "v1.13.2": "9d671f4d44eb06a548bbd97adbc9af33e49d72ef2a9ee11fb6aa59f681ab02c8",
+   "patched": "f69d1aa05aac8acccef6270d957a3670c60e4362a02183497ba9aead97634d3e"
+  },
+  "src/build_test.cc": {
+   "v1.13.2": "ddc12c4c251540745281c4ef1bfb1dad26f4ee4afef58551bbaae7c382f600cc",
+   "patched": "9f343100329d45c157425864e73da07e936c94f3d20a796f526c03238c2454f2"
+  }
+ }
+}

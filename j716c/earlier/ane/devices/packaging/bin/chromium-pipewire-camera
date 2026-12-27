@@ -1,0 +1,6 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# Reversible per-browser opt-in to Chromium's PipeWire camera: status | enable | disable.
+# Dry run unless --apply.
+here=$(dirname "$(readlink -f "$0")")
+exec python3 -I -B "$here/../libexec/device-readiness/optin/chromium_pipewire_camera.py" "$@"

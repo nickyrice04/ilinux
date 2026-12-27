@@ -1,0 +1,8 @@
+#!/bin/sh
+# mpv, and only mpv, may use the hardware video decoder. Without it, or if it fails, mpv decodes in software.
+# The driver is told exactly which device to use. Left alone it would open every video device, the camera's too, to see what it is.
+dir=/usr/local/lib/eyelinux-video/dri
+if [ -e /dev/video-dec0 ] && [ -e /dev/media-dec0 ] && [ -r "$dir/v4l2_request_drv_video.so" ] && [ -r "$dir/eyelinux_drv_video.so" ] && [ -z "$LIBVA_DRIVER_NAME$LIBVA_DRIVERS_PATH" ]; then
+  export LIBVA_DRIVERS_PATH="$dir" LIBVA_DRIVER_NAME=eyelinux LIBVA_V4L2_REQUEST_MEDIA_PATH=/dev/media-dec0 V4L2R_NO_ENCODE=1 V4L2R_NO_CONVERT=1
+fi
+exec /usr/bin/mpv "$@"

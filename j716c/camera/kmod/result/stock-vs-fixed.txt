@@ -1,0 +1,33 @@
+A result/apple-isp-stock.ko
+  286536 bytes without signature, signed: False
+B result/apple-isp-fixed.ko
+  286720 bytes without signature, signed: False
+sha256 without signature: 9e4c4d4312f8e514 601d02925f1a5ec9 files differ
+section order: same
+byte-identical sections (22): .altinstructions __jump_table .bss .data .rodata .plt .init.plt .text.ftrace_trampoline .init.text.ftrace_trampoline .comment .rela__dyndbg .data..read_mostly .init.text .exit.text .init.data .exit.data .modinfo .gnu.linkonce.this_module .note.Linux .note.gnu.property .note.GNU-stack .shstrtab
+different sections (19):
+  __bug_table                           60      60  1 bytes differ
+  .text                              74504   74540
+  .rela.text                         49944   49968  relocations by name: DIFFER
+  .rela.altinstructions               5424    5424  relocations by name: DIFFER
+  .rela__bug_table                     240     240  relocations by name: DIFFER
+  .rela.rodata                        4344    4344  relocations by name: DIFFER
+  .llvm_addrsig                        210     210  8 bytes differ
+  .rela__jump_table                   2016    2016  relocations by name: DIFFER
+  __dyndbg                            1456    1456  4 bytes differ
+  .rela.init.text                      168     168  relocations by name: same
+  .rela.exit.text                       72      72  relocations by name: same
+  .rela.init.data                       24      24  relocations by name: same
+  .rela.exit.data                       24      24  relocations by name: same
+  .rela.data                           264     264  relocations by name: DIFFER
+  .rela.gnu.linkonce.this_module        48      48  relocations by name: same
+  .note.gnu.build-id                    36      36  20 bytes differ
+  .symtab                            14736   14760
+  .strtab                            11648   11675
+  .BTF                               87462   87501
+symbols needed from the kernel and other modules: 197 197 same | from the neural engine driver: ['apple_ane_get', 'apple_ane_peer_attach', 'apple_ane_peer_detach', 'apple_ane_put', 'vb2_plane_cookie']
+functions: 205 206 only in A: [] only in B: ['apple_isp_offer_call_sizes']
+functions with the same code: 204; moved offsets only: 7
+functions with different code: [('apple_isp_probe', 'code differs, 4560 -> 4568 bytes')]
+modinfo: same
+vermagic: ['vermagic=7.3.0-1-58-ARCH SMP preempt mod_unload aarch64'] depends: ['depends=ane_t6021,videodev,appledrm,videobuf2-common,mc,videobuf2-dma-sg,videobuf2-v4l2']

@@ -1,0 +1,42 @@
+--- a/drivers/media/platform/apple/isp/isp-cam.c
++++ b/drivers/media/platform/apple/isp/isp-cam.c
+@@ -760,6 +760,16 @@
+ 	return 0;
+ }
+ 
++/*
++ * With a deferred start the video device is registered before the camera is
++ * detected. The call sizes come from the presets alone, so offer them now;
++ * the detection then finds nothing to add.
++ */
++int apple_isp_offer_call_sizes(struct apple_isp *isp)
++{
++	return isp_add_call_sizes(isp);
++}
++
+ int apple_isp_detect_camera(struct apple_isp *isp)
+ {
+ 	int err;
+--- a/drivers/media/platform/apple/isp/isp-cam.h
++++ b/drivers/media/platform/apple/isp/isp-cam.h
+@@ -13,6 +13,7 @@
+ /* The nominal capture rate, in frames per second */
+ #define ISP_FRAME_RATE_DEFAULT 30
+ 
++int apple_isp_offer_call_sizes(struct apple_isp *isp);
+ int apple_isp_detect_camera(struct apple_isp *isp);
+ bool apple_isp_init_desk_view(struct apple_isp *isp);
+ const char *apple_isp_sensor_name(struct apple_isp *isp);
+--- a/drivers/media/platform/apple/isp/isp-drv.c
++++ b/drivers/media/platform/apple/isp/isp-drv.c
+@@ -1191,6 +1191,10 @@
+ 			dev_err(dev, "failed to detect camera: %d\n", err);
+ 			goto disable_rpm;
+ 		}
++	} else {
++		err = apple_isp_offer_call_sizes(isp);
++		if (err)
++			goto disable_rpm;
+ 	}
+ 
+ 	err = apple_isp_setup_video(isp);

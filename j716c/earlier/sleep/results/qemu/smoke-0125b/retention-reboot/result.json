@@ -1,0 +1,32 @@
+{
+ "pass": true,
+ "recorder": {
+  "valid": true,
+  "classification": "record",
+  "size": 2097152,
+  "bad": 0,
+  "nr": 16382,
+  "phys": 2139996160,
+  "boot_real_s": 1797834474,
+  "state": "idle",
+  "transitions": 0,
+  "warnings": 0,
+  "release": "7.3.0",
+  "note": "",
+  "entries": 2,
+  "last_seq": 2,
+  "open": [],
+  "callbacks_done": 0,
+  "last_phase": null,
+  "notes": [
+   "note load load 7.3.0 (0)",
+   "note user stage0-marker (0)"
+  ],
+  "tail": [
+   "      1     0.469347 cpu0 pid 1: note load load 7.3.0 (0)",
+   "      2     0.471796 cpu0 pid 1: note user stage0-marker (0)"
+  ],
+  "slowest": []
+ },
+ "seconds": 5.3
+}

@@ -1,0 +1,137 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<meta charset="utf-8">
+<title>WebGPU workload</title>
+<canvas id="view" width="384" height="256"></canvas>
+<pre id="result"></pre>
+<script src="common.js"></script>
+<script>
+'use strict';
+run(async () => {
+  const wait = (p, what) => withTimeout(p, 9000, what);
+  const gpu = navigator.gpu;
+  if (!check('WebGPU interface', !!gpu)) return;
+  const adapter = await wait(gpu.requestAdapter({powerPreference: 'high-performance'}), 'adapter');
+  if (!check('device available', !!adapter)) return;
+  const info = adapter.info || {};
+  const software = !!(info.isFallbackAdapter ?? adapter.isFallbackAdapter) ||
+                   /swiftshader|llvmpipe|softpipe|lavapipe/i.test([info.vendor,info.architecture,info.description].join(' '));
+  T.adapter = {vendor: info.vendor, architecture: info.architecture, software};
+  check('hardware adapter', !software);
+  const dev = await wait(adapter.requestDevice(), 'device');
+  const errors = [];
+  let lost = false;
+  dev.addEventListener('uncapturederror', e => errors.push(e.error.message.slice(0,120)));
+  dev.lost.then(() => lost = true);
+  dev.pushErrorScope('validation');
+  const q = dev.queue;
+  const upload = (arr, usage) => {
+    const b = dev.createBuffer({size: arr.byteLength, usage: usage | GPUBufferUsage.COPY_DST});
+    q.writeBuffer(b,0,arr);
+    return b;
+  };
+  // Non-square matrices, boundary tiles and an exact integer-valued f32 dot
+  // product. The sum stays below 2^24 irrespective of contraction and ordering.
+  const H=257, W=191, K=263;
+  const A=Float32Array.from({length:H*K},(_,i)=> ((i*19 + (i%11))%29)-14);
+  const B=Float32Array.from({length:K*W},(_,i)=> ((i*7 + (i%13))%31)-15);
+  const lhs=upload(A,GPUBufferUsage.STORAGE), rhs=upload(B,GPUBufferUsage.STORAGE);
+  const dst=dev.createBuffer({size:H*W*4, usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC});
+  const map=dev.createBuffer({size:H*W*4, usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST});
+  const module=dev.createShaderModule({code: [
+    'const H = 257u; const W = 191u; const K = 263u;',
+    '@group(0) @binding(0) var<storage, read> a: array<f32>;',
+    '@group(0) @binding(1) var<storage, read> b: array<f32>;',
+    '@group(0) @binding(2) var<storage, read_write> c: array<f32>;',
+    'var<workgroup> x: array<array<f32,16>,16>;',
+    'var<workgroup> y: array<array<f32,16>,16>;',
+    '@compute @workgroup_size(16,16) fn main(@builtin(global_invocation_id) g:vec3u, @builtin(local_invocation_id) l:vec3u) {',
+    '  var dot = 0.0;',
+    '  for(var k = 0u; k < K; k+=16u) {',
+    '    x[l.y][l.x] = 0.0; y[l.y][l.x] = 0.0;',
+    '    if(g.y < H && k+l.x < K){ x[l.y][l.x] = a[g.y*K + k+l.x]; }',
+    '    if(g.x < W && k+l.y < K){ y[l.y][l.x] = b[(k+l.y)*W + g.x]; }',
+    '    workgroupBarrier();',
+    '    for(var i = 0u; i<16u; i++) { dot += x[l.y][i]*y[i][l.x]; }',
+    '    workgroupBarrier();',
+    '  }',
+    '  if(g.y < H && g.x < W) { c[g.y*W+g.x] = dot; }',
+    '}'].join('\n')});
+  const cp=await wait(dev.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'main'}}),'compile');
+  const bind=dev.createBindGroup({layout:cp.getBindGroupLayout(0),
+    entries:[lhs,rhs,dst].map((buffer,binding) => ({binding,resource:{buffer}}))});
+  const runMath = async repeat => {
+    const enc = dev.createCommandEncoder();
+    const pass = enc.beginComputePass();
+    pass.setPipeline(cp); pass.setBindGroup(0,bind);
+    for(let i=0;i<repeat;i++) pass.dispatchWorkgroups(Math.ceil(W/16),Math.ceil(H/16));
+    pass.end(); enc.copyBufferToBuffer(dst,0,map,0,H*W*4);
+    const commands = enc.finish(), start=performance.now();
+    q.submit([commands]);
+    await wait(map.mapAsync(GPUMapMode.READ),'matrix map');
+    const dt=performance.now()-start;
+    const actual=new Float32Array(map.getMappedRange().slice(0)); map.unmap();
+    return {actual,dt};
+  };
+  const cold=await runMath(1);
+  const warm=await runMath(8);
+  metric('batch_of_eight_ms',r1(warm.dt));
+  let bad=0;
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+    let v=0; for(let k=0;k<K;k++)v+=A[y*K+k]*B[k*W+x];
+    const i=y*W+x;
+    if(v!==cold.actual[i] || v!==warm.actual[i])bad++;
+  }
+  check('tiled compute, two readbacks match 49,087 CPU values each',bad===0,'mismatches '+bad);
+
+  // Near and far triangles, with the near layer drawn first. Copy the canvas
+  // through the browser into 2D on actual presented frames, including a resize.
+  const screen=document.getElementById('view'), ctx=screen.getContext('webgpu');
+  const probe=document.createElement('canvas');
+  const cpu=probe.getContext('2d',{willReadFrequently:true});
+  const format=gpu.getPreferredCanvasFormat();
+  const shader=dev.createShaderModule({code:[
+    'struct O { @builtin(position) pos:vec4f, @location(0) color:vec4f }',
+    '@vertex fn vs(@builtin(vertex_index) vi:u32, @builtin(instance_index) layer:u32)->O {',
+    '  var coords=array<vec2f,4>(vec2f(-1,-1),vec2f(1,-1),vec2f(1,1),vec2f(-1,1));',
+    '  let near=layer==0u; var o:O;',
+    '  o.pos=vec4f(coords[vi]*select(1.0,0.5,near),select(0.9,0.1,near),1.0);',
+    '  o.color=select(vec4f(0,0,1,1),vec4f(1,0,0,1),near); return o; }',
+    '@fragment fn fs(f:O)->@location(0) vec4f { return f.color; }'].join('\n')});
+  const rp=await wait(dev.createRenderPipelineAsync({layout:'auto',vertex:{module:shader,entryPoint:'vs'},
+    fragment:{module:shader,entryPoint:'fs',targets:[{format}]},
+    depthStencil:{format:'depth24plus',depthWriteEnabled:true,depthCompare:'less'}}),'depth pipeline');
+  const index=upload(new Uint16Array([0,1,2,0,2,3]),GPUBufferUsage.INDEX);
+  let depth,errors2d=0,probes=0;
+  const loop=await rafLoop(125,i=>{
+    if(i===0||i===64){
+      if(depth)depth.destroy();
+      screen.width=probe.width=i?513:384;
+      screen.height=probe.height=i?333:256;
+      ctx.configure({device:dev,format,alphaMode:'opaque'});
+      depth=dev.createTexture({size:[screen.width,screen.height],format:'depth24plus',usage:GPUTextureUsage.RENDER_ATTACHMENT});
+    }
+    const enc=dev.createCommandEncoder();
+    const p=enc.beginRenderPass({colorAttachments:[{view:ctx.getCurrentTexture().createView(),
+      loadOp:'clear',storeOp:'store',clearValue:[0,1,0,1]}],depthStencilAttachment:{
+      view:depth.createView(),depthLoadOp:'clear',depthStoreOp:'discard',depthClearValue:1}});
+    p.setPipeline(rp);p.setIndexBuffer(index,'uint16');p.drawIndexed(6,2);p.end();
+    q.submit([enc.finish()]);
+    if([4,58,69,120].includes(i)){
+      cpu.drawImage(screen,0,0);
+      for(const [x,y,r,b] of [[.06,.06,0,255],[.9,.87,0,255],[.45,.48,255,0],[.63,.52,255,0]]){
+        const px=cpu.getImageData(Math.floor(x*screen.width),Math.floor(y*screen.height),1,1).data;
+        if(px[0]!==r||px[1]!==0||px[2]!==b||px[3]!==255)errors2d++;
+        probes++;
+      }
+    }
+  });
+  metric('raf_interval_ms',loop.intervals);
+  check('indexed depth test and WebGPU to Canvas 2D after resize',probes===16 && !errors2d,'bad pixels '+errors2d);
+  await wait(q.onSubmittedWorkDone(),'queue drained');
+  const validation=await dev.popErrorScope();
+  check('no validation errors',!validation,validation && validation.message);
+  check('no uncaptured device error or loss',!lost && !errors.length,errors[0]);
+  dev.destroy();
+});
+</script>

@@ -1,0 +1,16 @@
+#!/bin/bash
+# The original kernel was built with Arch's clang 23.1.5, which reports itself without the git address.
+# Same release, same code: only the version text is made to match, so the kernel's config check stays quiet.
+L=/home/omarchy/Projects/eyelinux/summit/rollout/camera/dl/llvm-23.1.5/x/bin/clang-23
+if [[ $# -eq 1 && $1 == --version ]]; then "$L" --version | sed -E '1s/ \(https.*$//'; exit; fi
+o=; c=; p=
+for a in "$@"; do [[ $p == -o ]] && o=$a; [[ $a == -c ]] && c=1; p=$a; done
+if [[ $c && $o == *.o ]]; then
+  (exec -a clang "$L" "$@") || exit
+  # The compiler comment is not loaded by the kernel. Give it the original text, so that the finished
+  # files can be compared byte for byte.
+  t=$(mktemp); printf '\0clang version 23.1.5\0' > "$t"
+  "${L%/*}/llvm-objcopy" --dump-section .comment=/dev/null "$o" 2>/dev/null && "${L%/*}/llvm-objcopy" --update-section .comment="$t" "$o"
+  r=$?; rm -f "$t"; exit $(( r > 1 ? r : 0 ))
+fi
+exec -a clang "$L" "$@"

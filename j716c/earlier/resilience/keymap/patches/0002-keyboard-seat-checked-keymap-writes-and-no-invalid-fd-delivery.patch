@@ -1,0 +1,67 @@
+Subject: [PATCH 2/2 EXPERIMENTAL] keyboard, seat: checked keymap writes, no invalid keymap fd delivery
+
+IKeyboard::updateKeymapFD fills the keymap shm pair through MAP_SHARED mappings in the same way and
+can raise SIGBUS on a full tmpfs; it also leaks one mapping when only the other mmap fails. Use
+writeSHMFile() for both keymaps (with their trailing NULs) through the read-write descriptors before
+they are closed; on failure keep no keymap descriptor, as the existing allocation failure path does.
+
+CWLKeyboardResource::sendKeymap then sent fd -1: libwayland cannot dup it, the event fails to marshal
+and the client is disconnected. Do not send a keymap without a valid descriptor, and do not record it
+as sent, so the next keymap update is delivered. CEis::getKeymap already skips fd -1.
+---
+--- a/src/devices/IKeyboard.cpp
++++ b/src/devices/IKeyboard.cpp
+@@ -8,6 +8,7 @@
+ #include <sys/mman.h>
+ #include <aquamarine/input/Input.hpp>
+ #include <hyprutils/string/VarList.hpp>
++#include <cerrno>
+ #include <cstring>
+ 
+ using namespace Hyprutils::OS;
+@@ -171,21 +172,20 @@
+         rw.reset();
+         Log::logger->log(Log::ERR, "IKeyboard: failed to allocate shm pair for keymap V1");
+     } else {
+-        auto keymapFDDest   = mmap(nullptr, m_xkbKeymapString.length() + 1, PROT_READ | PROT_WRITE, MAP_SHARED, rw.get(), 0);
+-        auto keymapV1FDDest = mmap(nullptr, m_xkbKeymapV1String.length() + 1, PROT_READ | PROT_WRITE, MAP_SHARED, rwV1.get(), 0);
++        // Write both keymaps and their trailing NULs instead of copying them through shared mappings: on a full tmpfs
++        // the copies raise SIGBUS. On failure no keymap fd is kept, so nothing is sent.
++        const bool written = writeSHMFile(rw.get(), m_xkbKeymapString.c_str(), m_xkbKeymapString.length() + 1) &&
++            writeSHMFile(rwV1.get(), m_xkbKeymapV1String.c_str(), m_xkbKeymapV1String.length() + 1);
++        const int  err = errno;
+         rw.reset();
+         rwV1.reset();
+ 
+-        if (keymapFDDest == MAP_FAILED || keymapV1FDDest == MAP_FAILED) {
+-            Log::logger->log(Log::ERR, "IKeyboard: failed to mmap a shm pair for the keymap");
++        if (!written) {
++            Log::logger->log(Log::ERR, "IKeyboard: failed to write the keymap shm files: {}", strerror(err));
+             ro.reset();
+             roV1.reset();
+         } else {
+-            memcpy(keymapFDDest, m_xkbKeymapString.c_str(), m_xkbKeymapString.length());
+-            munmap(keymapFDDest, m_xkbKeymapString.length() + 1);
+-            m_xkbKeymapFD = std::move(ro);
+-            memcpy(keymapV1FDDest, m_xkbKeymapV1String.c_str(), m_xkbKeymapV1String.length());
+-            munmap(keymapV1FDDest, m_xkbKeymapV1String.length() + 1);
++            m_xkbKeymapFD   = std::move(ro);
+             m_xkbKeymapV1FD = std::move(roV1);
+ 
+             m_xkbKeymapFD.setFlags(m_xkbKeymapFD.getFlags() | FD_CLOEXEC);
+--- a/src/protocols/core/Seat.cpp
++++ b/src/protocols/core/Seat.cpp
+@@ -377,6 +377,13 @@
+     if (keymap == m_lastKeymap)
+         return;
+ 
++    // No keymap file (creating or writing it failed): an invalid fd cannot be marshalled and would disconnect the
++    // client. Keep the previous keymap; a later keymap update is sent normally.
++    if UNLIKELY (!fd.isValid()) {
++        LOGM(Log::ERR, "No keymap file to send (creating or writing it failed), not sending a keymap");
++        return;
++    }
++
+     m_lastKeymap = keymap;
+ 
+     const wl_keyboard_keymap_format format = keyboard ? WL_KEYBOARD_KEYMAP_FORMAT_XKB_V1 : WL_KEYBOARD_KEYMAP_FORMAT_NO_KEYMAP;

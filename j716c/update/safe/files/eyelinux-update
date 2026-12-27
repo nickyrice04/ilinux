@@ -1,0 +1,101 @@
+#!/bin/bash
+# Safety net around Omarchy's normal update. Nothing to run by hand for an update: use "omarchy update" or the update icon in the bar.
+#   eyelinux-update            what is protected, and what the last update did
+#   eyelinux-update back       return to the system and desktop settings from before the last update (asks first, needs a restart)
+#   eyelinux-update settings   which desktop settings the last update changed;  "settings back" returns only those
+# Used by hooks and at startup: before, done, startup-files, early, watch, compare
+set -uo pipefail; export LC_ALL=C.UTF-8 PATH=/usr/bin:/usr/sbin
+V=${EYELINUX_UPDATE_STATE:-/var/lib/eyelinux-update}; TOP=/run/eyelinux/top; L=/usr/local/lib/eyelinux-update; KEEP=2; LIMIT=${EYELINUX_UPDATE_LIMIT:-90}; STEADY=${EYELINUX_UPDATE_STEADY:-120}
+SET=(.config/{hypr,omarchy,foot,alacritty,kitty,ghostty,btop,fcitx5,tmux,gtk-3.0,gtk-4.0,systemd,autostart,xdg-desktop-portal,wireplumber,pipewire,launch-readahead,eyelinux,uwsm,environment.d,fontconfig,mise}
+     .config/{chromium-flags.conf,mimeapps.list,hyprland-mimeapps.list,starship.toml,user-dirs.dirs} .local/share/{applications,nautilus,vulkan} .local/bin .local/lib .local/state/omarchy/{migrations,toggles,current} .bashrc .bash_profile .profile .XCompose)
+say() { echo "eyelinux-update: $*"; }; log() { say "$*"; echo "$(date '+%F %T') $*" >> $V/log 2>/dev/null; }
+root() { [ $EUID = 0 ] || exec sudo -- "$0" "$@"; }
+owner() { [ -s $V/owner ] && cat $V/owner || echo 1000; }; U=$(owner); H=$(getent passwd "$U" | cut -d: -f6); HT=$TOP/@home/${H#/home/}   # the home folder by way of the drive: also there before /home is mounted
+top() { mountpoint -q $TOP && return; mkdir -p $TOP; mount -t btrfs -o subvolid=5 "$(findmnt -no SOURCE / | sed 's/\[.*//')" $TOP; }
+as_owner() { local r=/run/user/$U; runuser -u "$(id -nu "$U")" -- env XDG_RUNTIME_DIR=$r DBUS_SESSION_BUS_ADDRESS=unix:path=$r/bus HOME="$H" OMARCHY_PATH=/usr/share/omarchy PATH=/usr/share/omarchy/bin:/usr/bin XDG_CURRENT_DESKTOP=Hyprland \
+  HYPRLAND_INSTANCE_SIGNATURE="$(ls -t $r/hypr 2>/dev/null | head -1)" WAYLAND_DISPLAY="$(ls $r 2>/dev/null | grep -E '^wayland-[0-9]+$' | head -1)" "$@"; }
+tell() { as_owner notify-send -a Eyelinux "$1" "$2" 2>/dev/null; }
+drop() { local x; for x in $(ls -d $TOP/$1-[0-9]* 2>/dev/null | sort | head -n -"$2"); do [ "$x" = "$TOP/$(cat $V/last 2>/dev/null)" ] || grep -qsx "${x##*/}" $V/keep || ls "$x"/var/lib/aurora-sep-* >/dev/null 2>&1 || btrfs -q subvolume delete "$x"; done; }
+running() { findmnt -no FSROOT / | sed 's|.*/||'; }
+pacman_line() { tr '\0' ' ' < /proc/$PPID/cmdline 2>/dev/null; }
+packages() { ls "$1/var/lib/pacman/local" 2>/dev/null | sort | sha256sum; }
+
+before() { # last thing before pacman changes anything in a full update; an error here stops the update with nothing changed
+  local line s free; line=$(pacman_line); [[ $line =~ (^| )(-[a-zA-Z]*u|--sysupgrade) ]] || exit 0
+  mkdir -p $V; top || { say "cannot open the drive. Nothing was changed."; exit 1; }
+  [ "$(running)" = "$(cat $V/last 2>/dev/null)" ] && grep -qs updating $V/phase && [ -d $TOP/@ ] && { say "going on with the update that stopped; its copy is still good"; exit 0; }
+  [ "$(running)" = @ ] || { say "restart first: this is no longer the system the Mac starts. Nothing was changed."; exit 1; }
+  grep -q '^\[aurora\]' /etc/pacman.conf || { say "the [aurora] package source is missing from /etc/pacman.conf, speaker protection needs it. Nothing was changed."; exit 1; }
+  free=$(df --output=avail -B1G / | tail -1); [ "$free" -ge 12 ] || { say "only $free GB free, 12 are needed. Nothing was changed."; exit 1; }
+  s=$(date +%Y%m%d-%H%M%S); stat -c %u /run/user/*/hypr 2>/dev/null | head -1 > $V/owner; [ -s $V/owner ] || rm -f $V/owner; U=$(owner); H=$(getent passwd "$U" | cut -d: -f6)
+  if [ -e $V/watch ] && grep -qs done $V/phase; then say "the last update has not proved itself yet. Restart first (or wait two minutes if you just did), then update again. Nothing was changed."; exit 1; fi
+  as_owner python3 -I $L/facts.py show > $V/facts.new 2>/dev/null && mv $V/facts.new $V/facts-before.json
+  rm -f $V/{watch,tries,phase}; sync
+  btrfs -q subvolume snapshot $TOP/@ $TOP/@before-$s && btrfs -q subvolume snapshot -r $TOP/@home $TOP/@home-before-$s || { say "could not make the copies. Nothing was changed."; exit 1; }
+  rm -f $TOP/@before-$s/var/lib/pacman/db.lck $TOP/@before-$s/var/lib/aurora-sep-*.bin   # Touch ID keeps one current store, never an older copy
+  echo "@before-$s" > $V/last; echo 0 > $V/tries; mkdir -p $TOP/@before-$s/var/lib/eyelinux-update; echo "$(date '+%F %T') the update was interrupted" > $TOP/@before-$s/var/lib/eyelinux-update/returned
+  ls /var/lib/aurora-sep-*.bin >/dev/null 2>&1 && echo "@before-$s" > $TOP/@before-$s/var/lib/eyelinux-update/fetch-touchid; echo updating > $V/phase; : > $V/watch; hand_over || { rm -f $V/{watch,phase}; exit 1; }
+  drop @before $KEEP; drop @home-before $KEEP; drop @after 1; log "copy of the system and the home folder made ($s)"; }
+hand_over() { local w; w=$(cat $V/last); sync; mv --exchange --no-target-directory $TOP/@ "$TOP/$w" && sync || { say "the copy could not take over. Nothing was changed."; return 1; }; }
+works() { local p; for p in /usr/lib/systemd/systemd /usr/lib/systemd/systemd-shutdown /usr/bin/{bash,mount,mv,btrfs,greetd,Hyprland,start-hyprland,quickshell}; do [ -x $p ] || { echo "$p is missing"; return 1; }
+    [ "$(head -c4 $p | tail -c3)" = ELF ] && ldd $p 2>&1 | grep -q 'not found' && { echo "$p lacks a library"; return 1; }; done; /usr/lib/systemd/systemd --version >/dev/null && Hyprland --version >/dev/null 2>&1 && quickshell --version >/dev/null 2>&1 || { echo "a main program does not run"; return 1; }; }
+finished() { # all packages are in: the updated system becomes the one that starts, if its main programs run
+  grep -qs updating $V/phase || exit 0; [[ $(pacman_line) =~ (^| )(-[a-zA-Z]*u|--sysupgrade) ]] || exit 0; local w m; w=$(cat $V/last); [ "$(running)" = "$w" ] || exit 0; top
+  m=$(works) || { log "not taken: $m. The next start opens the system from before the update."; echo "$(date '+%F %T') after the update $m" > $TOP/@/var/lib/eyelinux-update/returned; exit 0; }
+  echo done > $V/phase; echo 0 > $V/tries; hand_over || exit 0; rm -f "$TOP/$w/var/lib/eyelinux-update/"{returned,fetch-touchid} $V/returned.seen; sync; log "packages updated, the updated system starts next"; }
+startup_files() { [ "${EYELINUX_ALLOW_STARTUP:-}" = 1 ] && exit 0; echo; echo "  This would change the Mac's kernel or startup files, which are set up by hand on this Mac:"; sed 's/^/    /' | head -8
+  echo "  Nothing was changed. Ask Claude to look at this update first."; exit 1; }
+
+settings() { # differences between the saved and the present desktop settings
+  local b=$TOP/@home-before-$(sed 's/^@before-//' $V/last)/${H#/home/} p; [ -d "$b" ] || return 1
+  for p in "${SET[@]}"; do [ -e "$b/$p" ] || [ -e "$HT/$p" ] || continue; [ "$p" = .local/state/omarchy/migrations ] && [ "${1:-}" != all ] && continue
+    diff -rq --no-dereference "$b/$p" "$HT/$p" 2>/dev/null | sed -E "s|^Files .* and $HT/(.*) differ$|changed  \1|; s|^Only in $b/?([^:]*): (.*)|removed  \1/\2|; s|^Only in $HT/?([^:]*): (.*)|new      \1/\2|; s|^File .* and.*||"
+    [ -e "$b/$p" ] || echo "new      $p"; [ -e "$HT/$p" ] || echo "removed  $p"; done | grep -vE '^$|\.bak' | sort -u; }
+settings_back() { # the present ones are kept in ~/.local/state/eyelinux-update
+  local b=$TOP/@home-before-$(sed 's/^@before-//' $V/last)/${H#/home/} o p; [ -d "$b/.config" ] || { say "no saved settings"; return 1; }
+  o=$HT/.local/state/eyelinux-update/replaced-$(date +%Y%m%d-%H%M%S); install -d -o "$U" -g "$(id -g "$U")" "${o%/*}" "$o"
+  for p in "${SET[@]}"; do diff -rq --no-dereference "$b/$p" "$HT/$p" >/dev/null 2>&1 && continue; [ -e "$b/$p" ] || [ -e "$HT/$p" ] || continue
+    [ -d "$b/$p" ] && [ -d "$HT/$p" ] && { mkdir -p "$o/$p"; rsync -a --delete --backup --backup-dir="$o/$p" "$b/$p/" "$HT/$p/"; continue; }
+    [ -e "$HT/$p" ] && { mkdir -p "$o/$(dirname "$p")"; mv "$HT/$p" "$o/$p"; }; [ -e "$b/$p" ] && cp -a --reflink=auto "$b/$p" "$HT/$p"; done; chown -R --no-dereference "$U:$(id -g "$U")" "$o"; log "desktop settings from before the update are back; the replaced ones are in $o"; }
+swap() { # one atomic step: the copy gets the name the Mac starts, the present system becomes @after-...
+  local w s; w=$(cat $V/last 2>/dev/null); s=${w#@before-}; top || return 1; [ -n "$s" ] && [ -x "$TOP/$w/usr/lib/systemd/systemd" ] || { log "no copy to return to"; return 1; }
+  if ls $TOP/@/var/lib/aurora-sep-*.bin >/dev/null 2>&1; then echo "@after-$s" > "$TOP/$w/var/lib/eyelinux-update/fetch-touchid"; elif ! ls "$TOP/$w"/var/lib/aurora-sep-*.bin >/dev/null 2>&1; then rm -f "$TOP/$w/etc/ilinux/touchid-on"; fi
+  mkdir -p "$TOP/$w/var/lib/eyelinux-update"; echo "$(date '+%F %T') $1" > "$TOP/$w/var/lib/eyelinux-update/returned"; rm -f "$TOP/$w/var/lib/eyelinux-update/"{watch,tries,phase}; settings_back
+  rm -f $V/{watch,tries}; log "returning to $w: $1"; sync; mv --exchange --no-target-directory $TOP/@ "$TOP/$w" || { log "the swap was refused"; return 1; }; mv --no-target-directory "$TOP/$w" "$TOP/@after-$s"; sync; }
+restart() { export SYSTEMCTL_SKIP_AUTO_SOFT_REBOOT=1; systemctl --no-block reboot; sleep 40; systemctl --force reboot; sleep 20; systemctl --force --force reboot; }
+
+early() { # at every start, before drivers: count unfinished tries after an update, and bring Touch ID's current store along after a return
+  if [ -s $V/fetch-touchid ]; then top; f=$TOP/$(cat $V/fetch-touchid)/var/lib
+    if [ -d /sys/module/apple_sep ]; then log "Touch ID state not moved: its driver is already loaded"
+    elif ls $f/aurora-sep-*.bin >/dev/null 2>&1 && cp -a $f/aurora-sep-*.bin /var/lib/ && { ! ls $f/apple-sep-*.bin >/dev/null 2>&1 || cp -a $f/apple-sep-*.bin /var/lib/; } && { [ ! -d $f/fprint ] || rsync -a --delete $f/fprint/ /var/lib/fprint/; } &&
+      sync && (cd $f && sha256sum a*-sep-*.bin) | (cd /var/lib && sha256sum --quiet -c -); then
+      mkdir -p -m 700 $f/aurora-sep-retired && mv $f/aurora-sep-*.bin $f/aurora-sep-retired/; rm -f "${f%/var/lib}/etc/ilinux/touchid-on"; rm $V/fetch-touchid; log "Touch ID state moved to this system"
+    else rm -f /etc/ilinux/touchid-on $V/fetch-touchid; mkdir -p -m 700 /var/lib/aurora-sep-aside; mv /var/lib/aurora-sep-*.bin /var/lib/aurora-sep-aside/ 2>/dev/null; log "Touch ID is off: its state could not be moved"; fi; sync; fi
+  [ -e $V/watch ] || exit 0
+  [ ! -e /run/eyelinux-counted ] || exit 0; : > /run/eyelinux-counted   # once per start, even if the unit runs twice
+  n=$(( $(cat $V/tries 2>/dev/null || echo 0) + 1 )); echo $n > $V/tries; sync; log "start $n after the update"
+  [ $n -lt 3 ] || { swap "two starts did not lead to a lasting desktop" && restart; }; exit 0; }
+watch() { # after an update: a desktop that stays up ends the watch; none in time means the way back
+  [ -e $V/watch ] || { returned; exit 0; }; local none=0 up=0; while :; do
+    if pgrep -u "$U" -x Hyprland >/dev/null && pgrep -u "$U" -x quickshell >/dev/null; then up=$((up+1)); none=0; else up=0; none=$((none+1)); fi
+    [ $up = 12 ] && [ ! -e /run/eyelinux-compared ] && { : > /run/eyelinux-compared; report; }
+    [ $up -ge $STEADY ] && { lock_line; rm -f $V/{watch,tries,phase}; log "the updated system is fine"; exit 0; }
+    [ $none -gt $LIMIT ] && [ ! -e /run/eyelinux-compared ] && { journalctl -b --no-pager > /var/log/eyelinux-update-failed.log 2>&1; swap "the desktop did not start" && restart; exit 0; }
+    sleep 1; done; }   # rounds, not clock time: the clock is set during the start
+lock_line() { local p=/etc/pam.d/omarchy-lock-password; [ -e /etc/ilinux/touchid-on ] && [ -f $p ] && [ -e /usr/lib/security/pam_aurora_touchid.so ] && ! grep -q pam_aurora_touchid $p && grep -q 'pam_faillock.so authsucc' $p && sed -i '/pam_faillock.so authsucc/a -auth      optional                    pam_aurora_touchid.so' $p; return 0; }
+returned() { [ -s $V/returned ] || return; local i; for i in $(seq 90); do pgrep -u "$U" -x quickshell >/dev/null && break; sleep 1; done; sleep 5; tell "The last update was taken back" "$(cut -d' ' -f3- $V/returned). System and desktop settings are as before it, your files are untouched. Tell Claude."; mv $V/returned $V/returned.seen; }
+report() { local r; [ -s $V/facts-before.json ] || return; r=$(as_owner python3 -I $L/facts.py compare $V/facts-before.json 2>&1); echo "$r" > $V/report; log "compared with before: $(head -1 <<< "$r")"
+  if grep -q '^same' <<< "$r"; then tell "Update finished" "Bar, full screen, shortcuts, browser and default apps are as before."; else tell "Update finished, something changed" "$(sed 1d <<< "$r" | head -6)
+eyelinux-update shows everything; Claude can put it back."; fi; }
+
+case ${1:-status} in
+  before) before ;; done) finished ;; startup-files) startup_files ;; early) early ;; watch) watch ;;
+  lock-line) lock_line ;;
+  compare) root "$@"; report; cat $V/report ;;
+  status) [ -s $V/returned.seen ] && echo "The last update was taken back ($(cut -c1-16 $V/returned.seen)): $(cut -d' ' -f3- $V/returned.seen)."; [ -s $V/last ] || { echo "Ready. Update with \"omarchy update\" or the icon in the bar; a copy is made by itself."; exit 0; }
+    echo "Last copy: $(sed -E 's/^@before-(....)(..)(..)-(..)(..).*/\1-\2-\3 \4:\5/' $V/last)$([ -e $V/watch ] && echo ', the update is still being watched')"; [ -s $V/report ] && sed 's/^/  /' $V/report; tail -4 $V/log 2>/dev/null | sed 's/^/  /'; echo "\"eyelinux-update back\" returns to it." ;;
+  settings) root "$@"; top; [ -s $V/last ] || { echo "no update yet"; exit 0; }; if [ "${2:-}" = back ]; then settings_back; echo "Log out and in again, or restart, to use them."; else r=$(settings); echo "${r:-no desktop setting changed}"; fi ;;
+  back) root "$@"; [ "$(running)" = @ ] || { echo "Just restart: the older system is already the one that starts."; exit 1; }; [ -s $V/last ] || { echo "nothing to return to"; exit 1; }; echo "This brings back the system and the desktop settings from $(sed -E 's/^@before-(....)(..)(..)-(..)(..).*/\1-\2-\3 \4:\5/' $V/last)."; echo "Your files, browser and projects stay as they are now. The present system is kept too."
+    [ "${2:-}" = --yes ] || { read -rp "Go back and restart now? [y/N] " a; [[ $a = [yY]* ]] || exit 1; }; swap "asked for by hand" && systemctl reboot ;;
+  *) sed -n 2,6p "$0"; exit 2 ;;
+esac

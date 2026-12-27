@@ -1,0 +1,21 @@
+--- a/complete.cpp
++++ b/complete.cpp
+@@ -1,3 +1,4 @@
++#include "greedy.h"
+ // Local, one-invocation prefix reuse on b10280. No prompt storage or server.
+ #include <llama.h>
+ #include <nlohmann/json.hpp>
+@@ -95,11 +96,8 @@
+         for (int k=0;k<limit;++k) {
+             auto l=llama_get_logits_ith(ctx,-1);
+             check(l,"missing logits");
+-            llama_token best=0;
+-            for (int i=0;i<vocab;++i) {
+-                check(std::isfinite(l[i]),"nonfinite logits");
+-                if (l[i]>l[best]) best=i;
+-            }
++            llama_token best=eyelinux::select_token(l,vocab);
++            check(best>=0,"nonfinite logits");
+             if (llama_vocab_is_eog(voc,best)) { a.stop=true; break; }
+             a.tokens.push_back(best);
+             if (k+1<limit) decode(&best,1);

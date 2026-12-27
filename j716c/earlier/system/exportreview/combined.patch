@@ -1,0 +1,268 @@
+Export and Filter only. Replaces the parity/src part of media-guards.patch and all of
+export-filter-on-guards.patch. SHA-256 of each file before and after:
+30bb42859ad2b31fa2e957172d976d7c867fcbbc2d86a3513b9aa1457fea5235  parity/src/share.py
+8810625115058139957c4a6ad9abfae0dc18a68499e24c14845000761dfbd9b3  parity/src/frame-file.py
+89a4f8f5080adba1881340e2c753ce0c01af2206f3dffc0faf71d70f22baa6f6  parity/src/share.py
+8f323ae4bc866b1cfa9bb183b6a0f1a880f79ed3ebdd05cf12a6dc443dba9f93  parity/src/frame-file.py
+
+--- a/parity/src/share.py
++++ b/parity/src/share.py
+@@ -1,6 +1,6 @@
+ #!/usr/bin/python3 -IB
+ """Create an HD or UHD SDR MP4 for sharing. Preserve the original, duration, frame count and one audio track."""
+-import os,sys,argparse,subprocess as sp,tempfile,json,stat,hashlib,time
++import os,sys,argparse,subprocess as sp,tempfile,json,stat,hashlib,time,ctypes,errno,signal,contextlib
+ from pathlib import Path
+ from fractions import Fraction
+ BASE=Path.home()/'Projects/eyelinux/cpu/codec'
+@@ -32,8 +32,84 @@
+         check(APR,APR_ID,1000)
+         args[-1]=str(APR)
+     return args
++LIBC=ctypes.CDLL(None,use_errno=True)
++LIBC.prctl.argtypes=[ctypes.c_int]+[ctypes.c_ulong]*4
++def tied():
++    """A preexec_fn. The kernel kills this child if the launcher dies, even from SIGKILL."""
++    parent=os.getpid()
++    def tie():
++        if LIBC.prctl(1,signal.SIGKILL,0,0,0) or os.getppid()!=parent:os._exit(127)
++    return tie
++QUIET=[0]
++def quiet(seconds=15):QUIET[0]=max(QUIET[0],time.monotonic()+seconds)
++def cancellable():
++    """The first stop signal cancels. Ignore repeats during cleanup, and any while the movie gets its name.
++    They work again after 15 s in case something is stuck, but not once it has the name. Respect nohup."""
++    QUIET[0]=0
++    def cancel(*_):
++        if time.monotonic()>QUIET[0]:
++            quiet()
++            raise KeyboardInterrupt
++    for sig in (signal.SIGINT,signal.SIGTERM,signal.SIGHUP):
++        if signal.getsignal(sig)!=signal.SIG_IGN:signal.signal(sig,cancel)
++@contextlib.contextmanager
++def staging(folder,prefix):
++    """A private folder beside the new movie. Report a failed cleanup without hiding the result."""
++    tmp=tempfile.TemporaryDirectory(dir=folder,prefix=prefix,ignore_cleanup_errors=True)
++    try:
++        check_storage(tmp.name)
++        yield tmp.name
++    finally:
++        quiet()
++        try:tmp.cleanup()
++        finally:
++            if os.path.lexists(tmp.name):print('Could not remove the temporary folder '+tmp.name,file=sys.stderr)
++def failure(path):
++    n=ctypes.get_errno()
++    return OSError(n,os.strerror(n),str(path))
++def settle(fd,folders):
++    """Have Linux store the movie's name. Raise unless it reports success."""
++    try:
++        for folder in folders:
++            d=os.open(folder,os.O_RDONLY|os.O_DIRECTORY|os.O_CLOEXEC)
++            try:os.fsync(d)
++            finally:os.close(d)
++    except OSError as e:
++        if e.errno not in (errno.EACCES,errno.EPERM,errno.EINVAL,errno.EOPNOTSUPP,errno.ENOSYS):raise
++        # A folder can accept files without being readable, and HFS cannot flush one. Flush the whole disk,
++        # then the movie again, because FAT and exFAT empty the drive's own cache only for the second.
++        if LIBC.syncfs(fd):raise failure(folder)
++        os.fsync(fd)
++        # Linux skips the first and still reports success if an error has made the disk read-only.
++        need(not os.fstatvfs(fd).f_flag&os.ST_RDONLY,'The disk became read-only')
++def named(fd,dest):
++    try:return os.path.samestat(os.fstat(fd),os.lstat(dest))
++    except OSError:return False
++def publish(staged,dest):
++    """Store the movie, name it without ever replacing a file, then store the name."""
++    fd=os.open(staged,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)
++    try:
++        os.fsync(fd)
++        quiet()
++        try:
++            os.link(staged,dest,follow_symlinks=False)
++            folders=[dest.parent]
++        except OSError as e:
++            if e.errno not in (errno.EPERM,errno.EOPNOTSUPP,errno.ENOSYS,errno.EMLINK):raise
++            # FAT, exFAT and HFS have no hard links. This rename also refuses to replace a file.
++            if LIBC.renameat2(-100,os.fsencode(staged),-100,os.fsencode(dest),1):raise failure(dest)
++            os.fsync(fd) # On FAT the new name leads to an empty file until this.
++            folders=[dest.parent,staged.parent]
++        quiet(float('inf')) # The movie has its name. Finish and report it.
++        settle(fd,folders)
++    except (OSError,ValueError,KeyboardInterrupt)as e:
++        if not named(fd,dest):raise
++        raise ValueError('The movie was written, but Linux could not confirm that it is stored'+(f' ({e})'if str(e)else '')+
++            f'. Check {dest} before you unplug the drive or delete the original.')from e
++    finally:
++        with contextlib.suppress(OSError):os.close(fd) # The flushes above already answered for the data.
+ def run(q,fd,**options):
+-    return sp.run([str(x)for x in q],pass_fds=(fd,),stdin=sp.DEVNULL,check=True,**options)
++    return sp.run([str(x)for x in q],pass_fds=(fd,),stdin=sp.DEVNULL,check=True,preexec_fn=tied(),**options)
+ def metadata(path,fd):
+     p=run([PROBE,'-v','error',*READ,'-show_streams','-of','json',path],fd,stdout=sp.PIPE,timeout=40)
+     streams=json.loads(p.stdout)['streams']
+@@ -76,8 +152,41 @@
+ def signature(fd):
+     x=os.fstat(fd)
+     return x.st_dev,x.st_ino,x.st_size,x.st_mtime_ns,x.st_ctime_ns
++
++
++def check_mount(fdinfo, mountinfo):
++    """Match the open directory's mount ID. An alias or a bind mount can hide tmpfs."""
++    mount_id = None
++    for line in fdinfo:
++        if line.startswith(b'mnt_id:'):
++            mount_id = line.partition(b':')[2].strip()
++            break
++    if mount_id and mount_id.isdigit():
++        for line in mountinfo:
++            if line.partition(b' ')[0] != mount_id:
++                continue
++            kind = line.partition(b' - ')[2].partition(b' ')[0]
++            if kind in {b'tmpfs', b'ramfs', b'hugetlbfs', b'devtmpfs'}:
++                raise ValueError('Choose a disk folder for the movie. This folder uses RAM.')
++            if kind and kind.strip() == kind:
++                return
++            break
++    raise ValueError('Could not verify the export filesystem. Choose a local disk folder.')
++
++
++def check_storage(folder):
++    """Call on the newly created private staging directory before writing any output."""
++    fd = os.open(folder, os.O_DIRECTORY | os.O_PATH | os.O_CLOEXEC | os.O_NOFOLLOW)
++    try:
++        with open(f'/proc/self/fdinfo/{fd}', 'rb') as info, open('/proc/self/mountinfo', 'rb') as mounts:
++            check_mount(info, mounts)
++    finally:
++        os.close(fd)
++
++
+ def main():
+     os.umask(0o077)
++    cancellable()
+     p=argparse.ArgumentParser(description=__doc__,epilog='For tagged, limited-range Rec.709 progressive 1080p or 2160p MOV or MP4 at 30 or 29.97 fps. '
+         'Strips container tags and chapters. Copies AAC or converts PCM to AAC. Use eyelinux-ffmpeg for other material.')
+     p.add_argument('source',type=Path,nargs='?')
+@@ -103,7 +212,7 @@
+         sig=signature(fd)
+         path='/proc/self/fd/'+str(fd)
+         v,a=metadata(path,fd)
+-        with tempfile.TemporaryDirectory(dir=dest.parent,prefix='.eyelinux-')as tmp:
++        with staging(dest.parent,'.eyelinux-')as tmp:
+             file=Path(tmp)/'share.mp4'
+             run(encode(q,path,file,v,a,o.preset,o.apr),fd)
+             vv,aa=metadata(file,fd)
+@@ -113,7 +222,7 @@
+             need((aa is None)==(a is None) and (a is None or (aa['codec_name']=='aac' and aa['channels']==a['channels']and
+                  aa['sample_rate']==a['sample_rate']and abs(float(a['duration'])-float(aa['duration']))<.035)),'Audio format or timing changed')
+             need(signature(fd)==sig,'Input changed while encoding')
+-            os.link(file,dest,follow_symlinks=False)
++            publish(file,dest)
+     print(f"Saved {vv['nb_frames']} frames in {time.monotonic()-start:.2f} s  ·  {o.preset}  ·  {dest}")
+ if __name__=='__main__':
+     try:main()
+--- a/parity/src/frame-file.py
++++ b/parity/src/frame-file.py
+@@ -2,7 +2,7 @@
+ """Filter a progressive Rec.709 1080p or 2160p clip and export a new H.264 MP4."""
+ from pathlib import Path
+ from fractions import Fraction
+-import os,sys,json,hashlib,tempfile,contextlib,subprocess as sp,signal,stat,runpy,argparse,time,types
++import os,sys,json,hashlib,tempfile,contextlib,subprocess as sp,stat,runpy,argparse,time,types
+ HOME=Path.home()
+ HERE=Path(__file__).resolve()
+ LOCAL=HOME/'.local/bin'
+@@ -10,7 +10,7 @@
+ WORKER=(HERE.parents[1]/'bin/frame-bounded/filter' if LAB else HOME/'.local/share/eyelinux/parity-filter/filter')
+ BASE=LOCAL/'eyelinux-export'
+ PINS={WORKER:'b3ad837bfadae661c406632b7a12eb763093f8a8ffc5d5a26dd9d33f7d3add39',
+-    BASE:'30bb42859ad2b31fa2e957172d976d7c867fcbbc2d86a3513b9aa1457fea5235',
++    BASE:'89a4f8f5080adba1881340e2c753ce0c01af2206f3dffc0faf71d70f22baa6f6',
+     Path('/usr/lib/libavfilter.so.12.1.102'):'f68b1771c50fe2257ee7894c2772c004c52d81d324b9f4a9367e5968ca93346d',
+     Path('/usr/lib/libavutil.so.61.1.102'):'5c642d7835fe74bc0015a616367064f73f7f6abf46fa691260b1aa64b8c2907d'}
+ EFFECTS={'denoise':('light','nlmeans=s=3:p=7:r=7'),'denoise-wide':('clean','nlmeans=s=3:p=7:r=15'),
+@@ -52,7 +52,7 @@
+     check=Ticks(v)
+     command=[api.PROBE,'-v','error',*api.READ,'-select_streams','v:0','-show_packets','-show_entries',
+             'packet=pts,duration,flags','-of','compact=p=0:nk=0',src]
+-    with sp.Popen(command,pass_fds=(fd,),stdin=sp.DEVNULL,stdout=sp.PIPE,env=ENV)as proc:
++    with sp.Popen(command,pass_fds=(fd,),stdin=sp.DEVNULL,stdout=sp.PIPE,env=ENV,preexec_fn=api.tied())as proc:
+         try:
+             for raw in proc.stdout:
+                 if not raw.strip():continue
+@@ -88,7 +88,7 @@
+     cmd=[api.PROBE,'-v','error',*api.READ,'-select_streams','a:0','-show_packets','-show_streams','-show_data_hash',
+          'sha256','-show_entries','packet=pts,dts,duration,flags,size,data_hash:packet_side_data=side_data_type,skip_samples,discard_padding:stream=extradata_hash,time_base',
+          '-of','compact=p=0:nk=0',src]
+-    with sp.Popen(cmd,pass_fds=(fd,),stdin=sp.DEVNULL,stdout=sp.PIPE,env=ENV)as proc:
++    with sp.Popen(cmd,pass_fds=(fd,),stdin=sp.DEVNULL,stdout=sp.PIPE,env=ENV,preexec_fn=api.tied())as proc:
+         try:
+             track=track_key(proc.stdout)
+             need(proc.wait(timeout=15)==0,'Unable to verify AAC')
+@@ -125,7 +125,7 @@
+     if a:encode+=header
+     encode+=['-map','0:v:0','-filter_threads','1','-vf','setsar=1/1,setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709']+tail
+     return [decode,filtercmd,encode]
+-def process(steps,fd,total):
++def process(api,steps,fd,total):
+     handles=[]
+     with tempfile.TemporaryFile()as notes:
+         try:
+@@ -134,7 +134,7 @@
+                 filt=idx==1 and len(steps)==3
+                 pipe=sp.Popen(cmd,stdin=prev if prev is not None else sp.DEVNULL,
+                     stdout=sp.PIPE if idx<len(steps)-1 else sp.DEVNULL,stderr=notes if filt else None,
+-                    pass_fds=()if filt else (fd,),env=ENV)
++                    pass_fds=()if filt else (fd,),env=ENV,preexec_fn=api.tied())
+                 handles.append(pipe)
+                 if prev is not None:prev.close()
+             statuses=[c.wait() for c in reversed(handles)]
+@@ -146,11 +146,15 @@
+                 if child.stdout:child.stdout.close()
+                 if child.poll()is None:
+                     with contextlib.suppress(ProcessLookupError):child.terminate()
++            # Share one grace period, and kill every codec before waiting on one that may be stuck.
++            end=time.monotonic()+3
+             for child in handles:
+-                try:child.wait(3)
+-                except sp.TimeoutExpired:child.kill();child.wait(4)
++                try:child.wait(max(0,end-time.monotonic()))
++                except sp.TimeoutExpired:child.kill()
++            for child in handles:child.wait(4)
+ def export(source,output,effect,preset,setting='auto'):
+     api,q=checked()
++    api.cancellable()
+     dest=output.absolute()
+     need(dest.suffix.lower()=='.mp4'and dest.parent.is_dir() and not os.path.lexists(dest),
+         'Choose a new .mp4 in an existing folder')
+@@ -170,10 +174,10 @@
+         else:
+             need(LAB,'Only the qualified setting is available')
+             choice=setting
+-        with tempfile.TemporaryDirectory(prefix='.eyelinux-fx-',dir=dest.parent)as tmp:
++        with api.staging(dest.parent,'.eyelinux-fx-')as tmp:
+             file=Path(tmp)/'export.mp4'
+             job=commands(api,q,path,file,v,a,effect,preset,choice)
+-            process(job,fd,int(v['nb_frames']))
++            process(api,job,fd,int(v['nb_frames']))
+             vv,aa=api.metadata(file,fd)
+             keys=('nb_frames','avg_frame_rate','width','height','sample_aspect_ratio','chroma_location','pix_fmt')
+             need(vv['codec_name']=='h264'and not vv['has_b_frames'] and all(v[k]==vv[k]for k in keys)
+@@ -184,7 +188,7 @@
+                 need(all(aa[k]==a[k]for k in ('codec_name','channels','sample_rate'))and
+                      abs(float(aa['duration'])-float(a['duration']))<.002 and sound(api,file,fd)==track,'Audio changed')
+             need(api.signature(fd)==version,'Input changed during export')
+-            os.link(file,dest,follow_symlinks=False)
++            api.publish(file,dest)
+     return dict(frames=int(v['nb_frames']),seconds=time.monotonic()-start,effect=effect,audio=bool(a))
+ def main(args):
+     os.umask(0o077)
+@@ -205,8 +209,6 @@
+     r=export(a.source,a.output,a.effect,a.preset)
+     print(f"Saved {r['frames']} frames in {r['seconds']:.2f} s  ·  {a.effect}  ·  {a.output}")
+ if __name__=='__main__':
+-    def cancel(*_):raise KeyboardInterrupt
+-    for sig in (signal.SIGINT,signal.SIGTERM,signal.SIGHUP):signal.signal(sig,cancel)
+     try:main(sys.argv[1:])
+     except KeyboardInterrupt:raise SystemExit(130)
+     except (ValueError,KeyError,TypeError,RuntimeError,ArithmeticError,OSError,sp.SubprocessError,ImportError)as e:

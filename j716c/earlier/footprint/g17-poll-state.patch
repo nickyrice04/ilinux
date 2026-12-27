@@ -1,0 +1,50 @@
+--- a/drivers/gpu/drm/asahi/g17/capacity.rs
++++ b/drivers/gpu/drm/asahi/g17/capacity.rs
+@@ -73,6 +73,7 @@
+             }
+             writeln!(f)?;
+             writeln!(f, "compute_admission_demand={}", self.0.compute_demand.load(Ordering::Acquire))?;
++            firmware.write_poll_state(f)?;
+             firmware.queues.write_capacity(f)?;
+             firmware.pool.write_capacity(f)?;
+             writeln!(f, "render_pool_ids used={} total=127", firmware.render_ids.used())?;
+--- a/drivers/gpu/drm/asahi/g17/runtime/events.rs
++++ b/drivers/gpu/drm/asahi/g17/runtime/events.rs
+@@ -398,6 +398,37 @@
+             self.rings.drain_statistics(&self.primary.state.shared.dev, &self.init, role);
+             self.observe_statistics_power();
+         }
++    }
++
++    /// Report current rescan conditions only when the capacity view is read.
++    /// Caller holds the device mutex. No firmware access, timer or queue changes.
++    /// These are independent predicates, not cumulative counts of event causes.
++    pub(in crate::g17) fn write_poll_state(
++        &self,
++        f: &mut kernel::fmt::Formatter<'_>,
++    ) -> kernel::fmt::Result {
++        let now = super::now_ns();
++        let mut retirement = 0usize;
++        let mut release = 0usize;
++        for queue in self.queues.compute.iter().flatten().filter_map(|e| e.queue.as_deref()) {
++            retirement += usize::from(queue.retirement_polling());
++            release += usize::from(queue.pool_release_pending());
++        }
++        writeln!(
++            f,
++            "poll_state render_rescan={} control={} outer={} replay_outer={} replay_consumer={} render_replay={} parked={} teardown={} exit={} compute_retirement={} compute_release={}",
++            u8::from(self.queues.render_needs_rescan()),
++            u8::from(self.render_control_backpressured()),
++            u8::from(self.init.outer_waiting()),
++            u8::from(self.queues.replay_outer_wait.is_some()),
++            u8::from(self.queues.replay_consumer_wait.is_some()),
++            u8::from(self.queues.render.replay_polling()),
++            u8::from(self.queues.render.replay_parked()),
++            u8::from(self.queues.teardown.polling(now)),
++            u8::from(self.compute_exit_polling(now)),
++            retirement,
++            release,
++        )
+     }
+ 
+     /// Non-compute checks of [`Self::runtime_polling`], reused on the single-lock fast path.

@@ -1,0 +1,25 @@
+deadline 01:35 reached; stopped after 82 cases
+{
+ "world": "real",
+ "policy": "guarded-sep",
+ "bundle": "aurora/eye100 7.3.0-1-100-ARCH",
+ "cases": 82,
+ "failures": 0,
+ "complete": false,
+ "sampling": "strata",
+ "scratch": "tmpfs /dev/shm/next100-m",
+ "storage_write_bytes": 16384,
+ "seconds": 172.0,
+ "tool_sha256": "389e60b7b8b216babd67ca9c6f0d09a8f2e712f3566a318b1aa53d6f12a3f497",
+ "finished": "2026-12-26T06:35:01Z",
+ "by_scenario": {
+  "fresh -> install": 82
+ },
+ "outcomes": {
+  "cut": 80,
+  "completed": 2
+ },
+ "next_start": {
+  "default": 82
+ }
+}

@@ -1,0 +1,81 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<meta charset="utf-8">
+<title>webcodecs</title>
+<pre id="result"></pre>
+<script src="common.js"></script>
+<script src="../fixtures/chunks.js"></script>
+<script>
+'use strict';
+// WebCodecs VideoDecoder on the same three synthetic streams (chunks.js, from
+// the IVF/Annex B fixtures). Records isConfigSupported for no-preference,
+// prefer-hardware and prefer-software, decodes with no-preference (and with
+// prefer-hardware when offered), and checks every output frame's timestamp,
+// order, index bits and colours. Reports decode throughput.
+const PREFS = ['no-preference', 'prefer-hardware', 'prefer-software'];
+
+function b64(s) {
+  const bin = atob(s);
+  const u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return u;
+}
+
+async function decodeAll(name, fx, pref) {
+  const config = {codec: fx.codec, codedWidth: 256, codedHeight: 144, hardwareAcceleration: pref};
+  if (fx.avc) config.avc = fx.avc;
+  const canvas = new OffscreenCanvas(256, 144);
+  const c = canvas.getContext('2d', {willReadFrequently: true});
+  const out = [];
+  let error = null, format = null, space = null;
+  const dec = new VideoDecoder({
+    output: (frame) => {
+      if (format === null) { format = frame.format; space = frame.colorSpace && frame.colorSpace.toJSON ? frame.colorSpace.toJSON() : null; }
+      c.drawImage(frame, 0, 0, 256, 144);
+      const f = readFrame(c.getImageData(0, 0, 256, 144));
+      out.push({ts: frame.timestamp, w: frame.displayWidth, h: frame.displayHeight, cw: frame.codedWidth, ch: frame.codedHeight, idx: f.index, ce: f.colorErr});
+      frame.close();
+    },
+    error: (e) => { error = e.message; },
+  });
+  dec.configure(config);
+  const chunks = fx.chunks.map(([ts, key, data]) => new EncodedVideoChunk({type: key ? 'key' : 'delta', timestamp: ts, data: b64(data)}));
+  const b = performance.now();
+  for (const ch of chunks) dec.decode(ch);
+  await withTimeout(dec.flush(), 10000, `${name} ${pref} flush`);
+  const ms = performance.now() - b;
+  dec.close();
+  return {out, error, ms, format, space, timestamps: fx.chunks.map((x) => x[0])};
+}
+
+run(async () => {
+  T.available.VideoDecoder = typeof VideoDecoder === 'function';
+  if (!T.available.VideoDecoder || !window.FIXTURES) { note('VideoDecoder or fixtures missing'); return; }
+  for (const name of ['vp9', 'av1', 'h264']) {
+    const fx = FIXTURES[name];
+    const support = {};
+    for (const pref of PREFS) {
+      const config = {codec: fx.codec, codedWidth: 256, codedHeight: 144, hardwareAcceleration: pref};
+      if (fx.avc) config.avc = fx.avc;
+      try { support[pref] = (await VideoDecoder.isConfigSupported(config)).supported; } catch (e) { support[pref] = 'error: ' + e.message; }
+    }
+    T.available[name] = {codec: fx.codec, ...support};
+    if (support['no-preference'] !== true) { note(`${name}: ${fx.codec} not supported`); continue; }
+    const runs = support['prefer-hardware'] === true ? ['no-preference', 'prefer-hardware'] : ['no-preference'];
+    for (const pref of runs) {
+      const r = await decodeAll(name, fx, pref);
+      const tag = `${name} ${pref}`;
+      const tsOk = r.out.length === r.timestamps.length && r.out.every((o, i) => o.ts === r.timestamps[i]);
+      const idxOk = r.out.every((o, i) => o.idx === i);
+      const maxCe = Math.max(0, ...r.out.map((o) => o.ce));
+      metric(tag, {frames: r.out.length, decode_ms: r1(r.ms), fps: r1((1000 * r.out.length) / r.ms), format: r.format,
+                   color_space: r.space, max_color_error: maxCe});
+      check(`${tag}: decoded without error`, !r.error, r.error);
+      check(`${tag}: 60 frames, timestamps in order`, tsOk, `${r.out.length} frames`);
+      check(`${tag}: frame i shows index i`, idxOk, r.out.filter((o, i) => o.idx !== i).slice(0, 3).map((o) => o.idx).join(','));
+      check(`${tag}: display size 256x144`, r.out.every((o) => o.w === 256 && o.h === 144), r.out.length && `coded ${r.out[0].cw}x${r.out[0].ch}`);
+      check(`${tag}: colour patches within 40/255`, maxCe <= 40, maxCe);
+    }
+  }
+});
+</script>

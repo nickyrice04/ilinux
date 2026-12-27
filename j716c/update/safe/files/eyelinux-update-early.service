@@ -1,0 +1,14 @@
+[Unit]
+Description=Safety net after an update: count starts, return if needed
+DefaultDependencies=no
+After=systemd-remount-fs.service
+Before=local-fs-pre.target systemd-udevd.service systemd-udev-trigger.service systemd-modules-load.service ilinux-touchid-load.service sysinit.target
+ConditionPathExists=|/var/lib/eyelinux-update/watch
+ConditionPathExists=|/var/lib/eyelinux-update/fetch-touchid
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/eyelinux-update early
+TimeoutStartSec=120
+[Install]
+WantedBy=sysinit.target

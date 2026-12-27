@@ -1,0 +1,75 @@
+#version 460
+#extension GL_EXT_shader_16bit_storage : require
+// Neighboring workgroups read the same expert. Use the permutation only
+// to schedule work. Every result is written in its original route order.
+layout(local_size_x=32) in;
+layout(push_constant) uniform Layout {
+    uint width, x0, w0, s0, b0, i0, y0, o0, count;
+} p;
+layout(set=0,binding=0,std430) readonly buffer Features {uint16_t x[];};
+layout(set=0,binding=1,std430) readonly buffer Codes {uint w[];};
+layout(set=0,binding=2,std430) readonly buffer Scales {uint16_t scales[];};
+layout(set=0,binding=3,std430) readonly buffer Offsets {uint16_t zeros[];};
+layout(set=0,binding=4,std430) readonly buffer Lookup {uint ids[];};
+layout(set=0,binding=5,std430) readonly buffer Schedule {uint order[];};
+layout(set=0,binding=6,std430) writeonly buffer Output {uint16_t result[];};
+#define READ(a) uintBitsToFloat(uint(a)<<16u)
+void put(uint index,float v) {
+    uint a=floatBitsToUint(v);
+    uint hi=(a+0x7fffu+((a>>16u)&1u))>>16u;
+    if(isnan(v))hi=(a>>16u)|64u;
+    result[p.y0+index]=uint16_t(hi);
+}
+void main(){
+    uint position=gl_WorkGroupID.y;
+    uint first=gl_WorkGroupID.x*32u+gl_LocalInvocationIndex;
+    uint route=order[p.o0+position];
+    if(route>=p.count)return;
+    uint expert=ids[p.i0+route];
+    if(expert>=256u){
+        put(route*p.width+first,uintBitsToFloat(0x7fc00000u));
+        return;
+    }
+    uint routes[T];
+    uint features[T];
+    float acc[T];
+    for(uint i=0u;i<T;i++)routes[i]=route;
+    uint used=1u;
+    if(T>1u){
+    uint span=T-position%T;
+    // Only the first item of a contiguous run within this tile computes it.
+    if(span!=T){
+        uint prev=order[p.o0+position-1u];
+        if(prev<p.count && ids[p.i0+prev]==expert)return;
+    }
+    for(uint i=1u;i<span && position+i<p.count;i++){
+        uint next=order[p.o0+position+i];
+        if(next>=p.count || ids[p.i0+next]!=expert)break;
+        routes[i]=next;
+        used++;
+    }
+    }
+    for(uint i=0u;i<T;i++){
+        features[i]=p.x0+(K==2048u ? routes[i]/8u:routes[i])*K;
+        acc[i]=0.;
+    }
+    uint row=expert*p.width+first;
+    for(uint g=0;g<K/64u;g++){
+        uint z=row*(K/64u)+g;
+        float s=READ(scales[p.s0+z]);
+        float b=READ(zeros[p.b0+z]);
+        for(uint j=0;j<16u;j++){
+            uint col=16u*g+j;
+            uint word=w[p.w0+row*(K/4u)+col];
+            for(uint a=0;a<4u;a++){
+                float val=s*float((word>>(8u*a))&255u)+b;
+                for(uint i=0u;i<T;i++){
+                    if(i<used)acc[i]+=READ(x[features[i]+4u*col+a])*val;
+                }
+            }
+        }
+    }
+    for(uint i=0u;i<T;i++){
+        if(i<used)put(routes[i]*p.width+first,acc[i]);
+    }
+}

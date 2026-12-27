@@ -1,0 +1,6 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# Hardware readiness for Apple silicon laptops: check | baseline | drift.
+# Reads driver and public metadata only; never opens a device node.
+here=$(dirname "$(readlink -f "$0")")
+exec nice -n 19 python3 -I -B "$here/../libexec/device-readiness/readiness.py" "$@"

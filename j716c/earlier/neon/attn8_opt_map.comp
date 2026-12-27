@@ -1,0 +1,63 @@
+#version 460
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_arithmetic : require
+// Optimized attn8-map.comp: replaces Astra's single-threaded 128-step serial prefix sum
+// with a 4-subgroup parallel exclusive scan while producing 100% identical block maps.
+layout(local_size_x=128) in;
+layout(push_constant) uniform Params {uint n,m,x0,x1,x2,out0;} p;
+layout(set=0,binding=0,std430) readonly buffer Mask {uint raw[];};
+layout(set=0,binding=1,std430) writeonly buffer Map {uint meta[];};
+shared uint windows[128];
+shared uint base[128];
+shared uint sg_totals[4];
+shared uint kept;
+void main(){
+    uint i = gl_LocalInvocationIndex;
+    uint row = gl_WorkGroupID.x;
+    uint src = p.x0 + row * (p.m >> 2u);
+    uint dst = p.out0 + row * 560u;
+    uint bits = 0u;
+    uint max_b = p.m >> 3u;
+    for (uint j = 0u; j < 32u; j++) {
+        uint b = i * 32u + j;
+        if (b < max_b && (raw[src + 2u * b] | raw[src + 2u * b + 1u]) != 0u) {
+            bits |= 1u << j;
+        }
+    }
+    windows[i] = bits;
+    uint cnt = bitCount(bits);
+    uint sg_off = subgroupExclusiveAdd(cnt);
+    uint sg_sum = subgroupAdd(cnt);
+    uint sg = gl_SubgroupID;
+    if (subgroupElect()) sg_totals[sg] = sg_sum;
+    barrier();
+    uint prefix = 0u;
+    for (uint k = 0u; k < sg; k++) prefix += sg_totals[k];
+    base[i] = prefix + sg_off;
+    if (i == 0u) {
+        uint total = sg_totals[0] + sg_totals[1] + sg_totals[2] + sg_totals[3];
+        kept = total <= 520u ? total : 0u;
+        meta[dst + 552u] = kept;
+    }
+    barrier();
+    if (i < 32u) {
+        uint next = 1023u;
+        uint mask_lo = (1u << i) - 1u;
+        for (uint a = 128u; a > 0u; a--) {
+            uint w = a - 1u;
+            uint f = windows[w];
+            if (((f >> i) & 1u) == 0u) continue;
+            uint rank = base[w] + bitCount(f & mask_lo);
+            if (rank >= kept) continue;
+            uint b = w * 32u + i;
+            uint left = raw[src + 2u * b], right = raw[src + 2u * b + 1u], allow = 0u;
+            for (uint t = 0u; t < 4u; t++) {
+                allow |= uint(((left >> (8u * t)) & 255u) != 0u) << t;
+                allow |= uint(((right >> (8u * t)) & 255u) != 0u) << (t + 4u);
+            }
+            meta[dst + rank] = b | (allow << 12u) | (next << 20u);
+            next = rank;
+        }
+        meta[dst + 520u + i] = next;
+    }
+}

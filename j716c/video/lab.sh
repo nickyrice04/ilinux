@@ -1,0 +1,3 @@
+#!/bin/bash
+# Runs one private browser check under the lab lock and with limits:  ./lab.sh OUT.json [options] CLIP...
+cd "$(dirname "$0")"; exec flock -w ${WAIT:-280} ../lab.lock timeout -k 10 ${LIMIT:-100} systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 -p TasksMax=600 python3 -IB lab_run.py "$@" 9>&-

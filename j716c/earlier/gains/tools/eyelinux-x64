@@ -1,0 +1,18 @@
+#!/bin/sh
+# Local opt-in only. Executed programs have this user's normal permissions.
+set -eu
+case "${1-}" in
+    ''|-h|--help)
+        printf '%s\n' 'Usage: eyelinux-x64 [--] PROGRAM [ARG ...]' \
+          'Runs a trusted x86-64 Linux executable through Box64 (b1a1667).' \
+          'A native ARM64 build is preferable. This command is not a sandbox.' \
+          'No Windows compatibility layer or guest libraries are included.'
+        test "$#" -gt 0 && exit 0
+        exit 2 ;;
+    --) shift ;;
+esac
+test "$#" -gt 0 || exit 2
+path=$(/usr/bin/realpath -- "$0")
+base=$(/usr/bin/dirname -- "$path")
+export BOX64_DYNACACHE=0
+exec "$base/bin/box64" "$@"

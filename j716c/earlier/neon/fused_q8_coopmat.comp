@@ -1,0 +1,120 @@
+#version 460
+#extension GL_KHR_cooperative_matrix : require
+#extension GL_KHR_memory_scope_semantics : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_EXT_shader_16bit_storage : require
+#extension GL_EXT_bfloat16 : require
+// Fused Q8->BF16 on-the-fly dequantization + 16x16 NAX cooperative matrix GEMM.
+// Fixes tile_front.py blindspot where mx.dequantize() wrote the entire BF16 weight
+// matrix to DRAM and eye_tiles.so immediately read it back (5 bytes/weight -> 1 byte/weight!).
+// Also replaces unnecessary workgroup barrier() during per-subgroup output narrowing with
+// subgroupMemoryBarrierShared() since each subgroup owns a disjoint 256-float scratch slice.
+// Tile shape: 64x64 output per workgroup (4 subgroups arranged 2x2, each 32x32 = 2x2 of 16x16).
+layout(local_size_x=128) in;
+layout(set=0,binding=0,std430) readonly buffer Left   { bfloat16_t a[]; };   // [M, K] row-major
+layout(set=0,binding=1,std430) readonly buffer WQuant { uint wq[]; };        // [N, K/4] packed uint8x4
+layout(set=0,binding=2,std430) readonly buffer Scales { uint16_t sc[]; };    // [N, K/G] bf16
+layout(set=0,binding=3,std430) readonly buffer Biases { uint16_t bs[]; };    // [N, K/G] bf16
+layout(set=0,binding=4,std430) writeonly buffer Result { uint y[]; };        // [M, N/2] packed bf16x2
+layout(push_constant) uniform Body {
+    uint M, N, K, groupSize, xa, xy;
+} p;
+
+#define L coopmat<bfloat16_t, gl_ScopeSubgroup, 16, 16, gl_MatrixUseA>
+#define R coopmat<bfloat16_t, gl_ScopeSubgroup, 16, 16, gl_MatrixUseB>
+#define S coopmat<float, gl_ScopeSubgroup, 16, 16, gl_MatrixUseAccumulator>
+#define RM gl_CooperativeMatrixLayoutRowMajor
+#define CM gl_CooperativeMatrixLayoutColumnMajor
+
+// Shared tile for dequantized B: 64 output cols x 16 K elements (col-major for B^T = [N, K]).
+shared bfloat16_t b_tile[64 * 16];
+// Disjoint per-subgroup FP32 staging buffer (4 subgroups x 256 floats = 4 KB).
+shared float out_tmp[4 * 256];
+
+uint nearest_bf16(float x) {
+    uint w = floatBitsToUint(x);
+    uint top = w >> 16u;
+    return isnan(x) ? (top | 64u) : ((w + 32767u + (top & 1u)) >> 16u);
+}
+
+void main() {
+    uint tx = gl_WorkGroupID.x;
+    uint ty = gl_WorkGroupID.y;
+    // Z-order curve over complete 8x8 workgroup blocks for L2 cache locality.
+    if ((gl_NumWorkGroups.x & 7u) == 0u && (gl_NumWorkGroups.y & 7u) == 0u) {
+        uint lane = ty * gl_NumWorkGroups.x + tx;
+        uint block = lane >> 6u;
+        uint blocks = gl_NumWorkGroups.x >> 3u;
+        tx = ((block % blocks) << 3u) + (lane & 1u) + ((lane >> 1u) & 2u) + ((lane >> 2u) & 4u);
+        ty = ((block / blocks) << 3u) + ((lane >> 1u) & 1u) + ((lane >> 2u) & 2u) + ((lane >> 3u) & 4u);
+    }
+
+    uint sg = gl_SubgroupID;
+    uint lid = gl_LocalInvocationIndex; // 0..127
+    uint r0 = ty * 64u + (sg >> 1u) * 32u;
+    uint c0 = tx * 64u + (sg & 1u) * 32u;
+    uint wg_c = tx * 64u;
+
+    S s00 = S(0.0), s01 = S(0.0), s10 = S(0.0), s11 = S(0.0);
+
+    uint k_words = p.K >> 2u;
+    uint n_groups = p.K / p.groupSize;
+
+    // 128 threads cooperate to load & dequantize 64 cols x 16 K = 1024 Q8 weights (256 uint32 words = 2 words/thread).
+    for (uint k = 0u; k < p.K; k += 16u) {
+        uint g = k / p.groupSize;
+        uint k_w0 = k >> 2u;
+        for (uint pass = 0u; pass < 2u; pass++) {
+            uint idx = lid + pass * 128u;   // 0..255 -> 64 rows x 4 uint32 words
+            uint col_local = idx >> 2u;     // 0..63
+            uint w_in_16 = idx & 3u;        // 0..3 (each uint32 holds 4 consecutive K weights)
+            uint col_global = wg_c + col_local;
+            uint packed = wq[col_global * k_words + k_w0 + w_in_16];
+            uint gi = col_global * n_groups + g;
+            float scale = uintBitsToFloat(uint(sc[gi]) << 16u);
+            float bias  = uintBitsToFloat(uint(bs[gi]) << 16u);
+            uvec4 q = (uvec4(packed) >> uvec4(0u, 8u, 16u, 24u)) & 255u;
+            vec4 dq = vec4(q) * scale + bias;
+            uint dst = col_local * 16u + w_in_16 * 4u;
+            b_tile[dst + 0u] = bfloat16_t(dq.x);
+            b_tile[dst + 1u] = bfloat16_t(dq.y);
+            b_tile[dst + 2u] = bfloat16_t(dq.z);
+            b_tile[dst + 3u] = bfloat16_t(dq.w);
+        }
+        barrier();
+
+        L l0, l1;
+        coopMatLoad(l0, a, p.xa + (r0 + 0u)  * p.K + k, p.K, RM);
+        coopMatLoad(l1, a, p.xa + (r0 + 16u) * p.K + k, p.K, RM);
+
+        uint b_sg_off = (sg & 1u) * 32u * 16u;
+        R r_mat0, r_mat1;
+        coopMatLoad(r_mat0, b_tile, b_sg_off + 0u,       16u, CM);
+        coopMatLoad(r_mat1, b_tile, b_sg_off + 16u * 16u, 16u, CM);
+
+        s00 = coopMatMulAdd(l0, r_mat0, s00);
+        s01 = coopMatMulAdd(l0, r_mat1, s01);
+        s10 = coopMatMulAdd(l1, r_mat0, s10);
+        s11 = coopMatMulAdd(l1, r_mat1, s11);
+        barrier();
+    }
+
+    // Narrow FP32 accumulators -> packed BF16x2 using subgroup-only synchronization (no cross-subgroup stall!).
+    uint d = sg * 256u;
+    uint slane = gl_SubgroupInvocationID;
+    #define STORE_TILE(ACC, ROFF, COFF) \
+        coopMatStore(ACC, out_tmp, d, 16u, RM); \
+        subgroupMemoryBarrierShared(); \
+        for (uint z = slane; z < 128u; z += 32u) { \
+            uint lo = d + z * 2u; \
+            uint dst = p.xy + (r0 + (ROFF) + (z >> 3u)) * p.N + c0 + (COFF) + (z & 7u) * 2u; \
+            y[dst >> 1u] = nearest_bf16(out_tmp[lo]) | (nearest_bf16(out_tmp[lo + 1u]) << 16u); \
+        } \
+        subgroupMemoryBarrierShared();
+
+    STORE_TILE(s00, 0u,  0u)
+    STORE_TILE(s01, 0u,  16u)
+    STORE_TILE(s10, 16u, 0u)
+    STORE_TILE(s11, 16u, 16u)
+    #undef STORE_TILE
+}

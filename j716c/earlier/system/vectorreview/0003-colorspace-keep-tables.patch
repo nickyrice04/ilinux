@@ -1,0 +1,41 @@
+--- a/libavfilter/vf_colorspace.c
++++ b/libavfilter/vf_colorspace.c
+@@ -419,6 +419,7 @@
+     const AVPixFmtDescriptor *in_desc  = av_pix_fmt_desc_get(in->format);
+     const AVPixFmtDescriptor *out_desc = av_pix_fmt_desc_get(out->format);
+     int m, n, o, res, fmt_identical, redo_yuv2rgb = 0, redo_rgb2yuv = 0;
++    enum AVColorTransferCharacteristic in_trc = in->color_trc;
+ 
+ #define supported_depth(d) ((d) == 8 || (d) == 10 || (d) == 12)
+ #define supported_subsampling(lcw, lch) \
+@@ -444,9 +445,16 @@
+         return AVERROR(EINVAL);
+     }
+ 
++    // Compare the curve that will be used. An override that differs from the
++    // frame's own tag would otherwise rebuild the gamma tables on every frame.
++    if (s->user_iall != CS_UNSPECIFIED)
++        in_trc = default_trc[FFMIN(s->user_iall, CS_NB)];
++    if (s->user_itrc != AVCOL_TRC_UNSPECIFIED)
++        in_trc = s->user_itrc;
++
+     if (in->color_primaries  != s->in_prm)  s->in_primaries  = NULL;
+     if (out->color_primaries != s->out_prm) s->out_primaries = NULL;
+-    if (in->color_trc        != s->in_trc)  s->in_txchr      = NULL;
++    if (in_trc               != s->in_trc)  s->in_txchr      = NULL;
+     if (out->color_trc       != s->out_trc) s->out_txchr     = NULL;
+     if (in->colorspace       != s->in_csp ||
+         in->color_range      != s->in_rng)  s->in_lumacoef   = NULL;
+@@ -516,11 +524,7 @@
+ 
+     if (!s->in_txchr) {
+         av_freep(&s->lin_lut);
+-        s->in_trc = in->color_trc;
+-        if (s->user_iall != CS_UNSPECIFIED)
+-            s->in_trc = default_trc[FFMIN(s->user_iall, CS_NB)];
+-        if (s->user_itrc != AVCOL_TRC_UNSPECIFIED)
+-            s->in_trc = s->user_itrc;
++        s->in_trc = in_trc;
+         s->in_txchr = get_transfer_characteristics(s->in_trc);
+         if (!s->in_txchr) {
+             av_log(ctx, AV_LOG_ERROR,

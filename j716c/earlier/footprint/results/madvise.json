@@ -1,0 +1,199 @@
+{
+  "page_bytes": 16384,
+  "medians": {
+    "before": {
+      "cold": {
+        "wall_ms": 209.812,
+        "cpu_ms": 206.82
+      },
+      "warm": {
+        "wall_ms": 50.249,
+        "cpu_ms": 154.487
+      }
+    },
+    "after": {
+      "cold": {
+        "wall_ms": 484.517,
+        "cpu_ms": 157.881
+      },
+      "warm": {
+        "wall_ms": 33.528,
+        "cpu_ms": 36.703
+      }
+    }
+  },
+  "samples": {
+    "before": [
+      {
+        "files": 906,
+        "entries": 2345,
+        "pages": 142068,
+        "output": "906 files, 2209 MiB, 0 listed files not found",
+        "cold": {
+          "wall_ms": 209.889,
+          "cpu_ms": 206.956
+        },
+        "warm": {
+          "wall_ms": 49.474,
+          "cpu_ms": 155.585
+        }
+      },
+      {
+        "files": 906,
+        "entries": 2345,
+        "pages": 142068,
+        "output": "906 files, 2209 MiB, 0 listed files not found",
+        "cold": {
+          "wall_ms": 209.12,
+          "cpu_ms": 208.606
+        },
+        "warm": {
+          "wall_ms": 49.38,
+          "cpu_ms": 156.132
+        }
+      },
+      {
+        "files": 906,
+        "entries": 2345,
+        "pages": 142068,
+        "output": "906 files, 2209 MiB, 0 listed files not found",
+        "cold": {
+          "wall_ms": 228.33,
+          "cpu_ms": 206.685
+        },
+        "warm": {
+          "wall_ms": 51.797,
+          "cpu_ms": 153.389
+        }
+      },
+      {
+        "files": 906,
+        "entries": 2345,
+        "pages": 142068,
+        "output": "906 files, 2209 MiB, 0 listed files not found",
+        "cold": {
+          "wall_ms": 209.735,
+          "cpu_ms": 195.67
+        },
+        "warm": {
+          "wall_ms": 47.439,
+          "cpu_ms": 146.238
+        }
+      },
+      {
+        "files": 906,
+        "entries": 2345,
+        "pages": 142068,
+        "output": "906 files, 2209 MiB, 0 listed files not found",
+        "cold": {
+          "wall_ms": 209.4,
+          "cpu_ms": 195.908
+        },
+        "warm": {
+          "wall_ms": 51.024,
+          "cpu_ms": 143.929
+        }
+      },
+      {
+        "files": 906,
+        "entries": 2345,
+        "pages": 142068,
+        "output": "906 files, 2209 MiB, 0 listed files not found",
+        "cold": {
+          "wall_ms": 212.683,
+          "cpu_ms": 223.211
+        },
+        "warm": {
+          "wall_ms": 53.847,
+          "cpu_ms": 167.521
+        }
+      }
+    ],
+    "after": [
+      {
+        "files": 906,
+        "entries": 2345,
+        "pages": 142068,
+        "output": "906 files, 2209 MiB, 0 listed files not found, 0 incomplete reads",
+        "cold": {
+          "wall_ms": 474.796,
+          "cpu_ms": 157.644
+        },
+        "warm": {
+          "wall_ms": 33.445,
+          "cpu_ms": 35.447
+        }
+      },
+      {
+        "files": 906,
+        "entries": 2345,
+        "pages": 142068,
+        "output": "906 files, 2209 MiB, 0 listed files not found, 0 incomplete reads",
+        "cold": {
+          "wall_ms": 499.231,
+          "cpu_ms": 158.883
+        },
+        "warm": {
+          "wall_ms": 33.354,
+          "cpu_ms": 36.703
+        }
+      },
+      {
+        "files": 906,
+        "entries": 2345,
+        "pages": 142068,
+        "output": "906 files, 2209 MiB, 0 listed files not found, 0 incomplete reads",
+        "cold": {
+          "wall_ms": 481.874,
+          "cpu_ms": 157.811
+        },
+        "warm": {
+          "wall_ms": 34.065,
+          "cpu_ms": 36.702
+        }
+      },
+      {
+        "files": 906,
+        "entries": 2345,
+        "pages": 142068,
+        "output": "906 files, 2209 MiB, 0 listed files not found, 0 incomplete reads",
+        "cold": {
+          "wall_ms": 478.792,
+          "cpu_ms": 143.947
+        },
+        "warm": {
+          "wall_ms": 29.863,
+          "cpu_ms": 32.25
+        }
+      },
+      {
+        "files": 906,
+        "entries": 2345,
+        "pages": 142068,
+        "output": "906 files, 2209 MiB, 0 listed files not found, 0 incomplete reads",
+        "cold": {
+          "wall_ms": 487.159,
+          "cpu_ms": 157.951
+        },
+        "warm": {
+          "wall_ms": 33.61,
+          "cpu_ms": 36.989
+        }
+      },
+      {
+        "files": 906,
+        "entries": 2345,
+        "pages": 142068,
+        "output": "906 files, 2209 MiB, 0 listed files not found, 0 incomplete reads",
+        "cold": {
+          "wall_ms": 500.751,
+          "cpu_ms": 173.925
+        },
+        "warm": {
+          "wall_ms": 42.279,
+          "cpu_ms": 46.144
+        }
+      }
+    ]
+  }
+}

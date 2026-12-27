@@ -1,0 +1,10 @@
+2026-12-26 01:42:07, read only, kernel 58
+Can the files of December 21 be taken back (trial.sh clean79)?
+tool d6e7c4ad830d
+  OK    module cleanup masked              unit -> '/dev/null', basic.target.wants link absent
+  OK    modules/.old holds nothing         empty
+  OK    modules of 7.3.0-1-58-ARCH present modules.dep found
+  OK    modules of 7.3.0-1-51-ARCH present modules.dep found
+  OK    service predictions current        analyzed scripts unchanged
+driver folder of 79: 2169 files, no difference from its bundle (diff -rq)
+boot files of 79: 4 files, same checksums as bundle and plan adcef525220a

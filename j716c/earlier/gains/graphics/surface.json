@@ -1,0 +1,82 @@
+{
+  "draws": {
+    "what": "draws",
+    "sets": 350,
+    "labels": [
+      "default",
+      "zink"
+    ],
+    "repeat": 3,
+    "window": 18
+  },
+  "draws-pre": {
+    "what": "draws",
+    "sets": 58,
+    "labels": [
+      "default",
+      "zink"
+    ],
+    "limit": 1,
+    "window": 12
+  },
+  "upload": {
+    "what": "upload",
+    "sets": 1080,
+    "labels": [
+      "default",
+      "zink"
+    ],
+    "repeat": 3,
+    "window": 18
+  },
+  "upload-pre": {
+    "what": "upload",
+    "sets": 180,
+    "labels": [
+      "default",
+      "zink"
+    ],
+    "limit": 1,
+    "window": 12
+  },
+  "fill": {
+    "what": "fill",
+    "sets": 2200,
+    "labels": [
+      "default",
+      "zink"
+    ],
+    "repeat": 3,
+    "window": 18
+  },
+  "fill-pre": {
+    "what": "fill",
+    "sets": 367,
+    "labels": [
+      "default",
+      "zink"
+    ],
+    "limit": 1,
+    "window": 12
+  },
+  "readback": {
+    "what": "readback",
+    "sets": 2000,
+    "labels": [
+      "default",
+      "zink"
+    ],
+    "repeat": 3,
+    "window": 18
+  },
+  "readback-pre": {
+    "what": "readback",
+    "sets": 333,
+    "labels": [
+      "default",
+      "zink"
+    ],
+    "limit": 1,
+    "window": 12
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "pilot": {
+    "labels": [
+      "orig-t12-default",
+      "clean-t12-default",
+      "sme-t12-default",
+      "neon-t12-default",
+      "off-t12-default"
+    ],
+    "args": [
+      256,
+      96,
+      1
+    ],
+    "limit": 1,
+    "window": 18
+  },
+  "generation": {
+    "labels": [
+      "orig-t12-default",
+      "clean-t12-default",
+      "sme-t12-default",
+      "neon-t12-default"
+    ],
+    "args": [
+      256,
+      256,
+      1
+    ],
+    "window": 18
+  },
+  "prompt": {
+    "labels": [
+      "orig-t18-default",
+      "clean-t18-default",
+      "sme-t18-default",
+      "neon-t18-default"
+    ],
+    "args": [
+      1024,
+      16,
+      2
+    ],
+    "window": 20
+  },
+  "stream": {
+    "labels": [
+      "orig-t12-default",
+      "sme-t12-default",
+      "sme-t3-default-spread",
+      "sme-t6-default-spread",
+      "sme-t9-default-spread",
+      "sme-t18-default",
+      "sme-t3-default",
+      "sme-t6-default"
+    ],
+    "args": [
+      512,
+      96,
+      1
+    ],
+    "limit": 2,
+    "window": 22
+  }
+}

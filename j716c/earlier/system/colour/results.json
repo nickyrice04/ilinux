@@ -1,0 +1,372 @@
+{
+ "basis": "arithmetic from declared encodings and an ideal P3 panel; no physical measurement",
+ "matrix": {
+  "build 58": {
+   "srgb": {
+    "drawn": "srgb",
+    "tag": "bt709",
+    "agree": true,
+    "srgb": {
+     "median": 0.0,
+     "p95": 0.0,
+     "max": 0.0,
+     "over_2_percent": 0.0
+    },
+    "p3": {
+     "median": 1.18,
+     "p95": 5.25,
+     "max": 9.8,
+     "over_2_percent": 40.7
+    }
+   },
+   "edid": {
+    "drawn": "p3",
+    "tag": "bt709",
+    "agree": false,
+    "srgb": {
+     "median": 2.82,
+     "p95": 4.07,
+     "max": 4.31,
+     "over_2_percent": 77.2
+    },
+    "p3": {
+     "median": 3.07,
+     "p95": 5.05,
+     "max": 6.86,
+     "over_2_percent": 80.7
+    }
+   },
+   "dp3": {
+    "drawn": "p3",
+    "tag": "bt709",
+    "agree": false,
+    "srgb": {
+     "median": 2.82,
+     "p95": 4.07,
+     "max": 4.31,
+     "over_2_percent": 77.2
+    },
+    "p3": {
+     "median": 3.07,
+     "p95": 5.05,
+     "max": 6.86,
+     "over_2_percent": 80.7
+    }
+   },
+   "wide": {
+    "drawn": "bt2020",
+    "tag": "bt709",
+    "agree": false,
+    "srgb": {
+     "median": 5.69,
+     "p95": 8.74,
+     "max": 10.24,
+     "over_2_percent": 93.3
+    },
+    "p3": {
+     "median": 6.41,
+     "p95": 9.94,
+     "max": 11.38,
+     "over_2_percent": 94.4
+    }
+   }
+  },
+  "A: EDID says sRGB": {
+   "srgb": {
+    "drawn": "srgb",
+    "tag": "bt709",
+    "agree": true,
+    "srgb": {
+     "median": 0.0,
+     "p95": 0.0,
+     "max": 0.0,
+     "over_2_percent": 0.0
+    },
+    "p3": {
+     "median": 1.18,
+     "p95": 5.25,
+     "max": 9.8,
+     "over_2_percent": 40.7
+    }
+   },
+   "edid": {
+    "drawn": "srgb",
+    "tag": "bt709",
+    "agree": true,
+    "srgb": {
+     "median": 0.0,
+     "p95": 0.0,
+     "max": 0.0,
+     "over_2_percent": 0.0
+    },
+    "p3": {
+     "median": 1.18,
+     "p95": 5.25,
+     "max": 9.8,
+     "over_2_percent": 40.7
+    }
+   },
+   "dp3": {
+    "drawn": "p3",
+    "tag": "bt709",
+    "agree": false,
+    "srgb": {
+     "median": 2.82,
+     "p95": 4.07,
+     "max": 4.31,
+     "over_2_percent": 77.2
+    },
+    "p3": {
+     "median": 3.07,
+     "p95": 5.05,
+     "max": 6.86,
+     "over_2_percent": 80.7
+    }
+   },
+   "wide": {
+    "drawn": "bt2020",
+    "tag": "bt709",
+    "agree": false,
+    "srgb": {
+     "median": 5.69,
+     "p95": 8.74,
+     "max": 10.24,
+     "over_2_percent": 93.3
+    },
+    "p3": {
+     "median": 6.41,
+     "p95": 9.94,
+     "max": 11.38,
+     "over_2_percent": 94.4
+    }
+   }
+  },
+  "B: follow Colorspace": {
+   "srgb": {
+    "drawn": "srgb",
+    "tag": "bt709",
+    "agree": true,
+    "srgb": {
+     "median": 0.0,
+     "p95": 0.0,
+     "max": 0.0,
+     "over_2_percent": 0.0
+    },
+    "p3": {
+     "median": 1.18,
+     "p95": 5.25,
+     "max": 9.8,
+     "over_2_percent": 40.7
+    }
+   },
+   "edid": {
+    "drawn": "p3",
+    "tag": "bt2020",
+    "agree": false,
+    "srgb": {
+     "median": 3.87,
+     "p95": 6.11,
+     "max": 7.86,
+     "over_2_percent": 79.1
+    },
+    "p3": {
+     "median": 2.87,
+     "p95": 6.16,
+     "max": 8.41,
+     "over_2_percent": 68.2
+    }
+   },
+   "dp3": {
+    "drawn": "p3",
+    "tag": "bt709",
+    "agree": false,
+    "srgb": {
+     "median": 2.82,
+     "p95": 4.07,
+     "max": 4.31,
+     "over_2_percent": 77.2
+    },
+    "p3": {
+     "median": 3.07,
+     "p95": 5.05,
+     "max": 6.86,
+     "over_2_percent": 80.7
+    }
+   },
+   "wide": {
+    "drawn": "bt2020",
+    "tag": "bt2020",
+    "agree": true,
+    "srgb": {
+     "median": 0.0,
+     "p95": 0.0,
+     "max": 0.0,
+     "over_2_percent": 0.0
+    },
+    "p3": {
+     "median": 0.0,
+     "p95": 0.0,
+     "max": 0.58,
+     "over_2_percent": 0.0
+    }
+   }
+  },
+  "B with Hyprland fix": {
+   "srgb": {
+    "drawn": "srgb",
+    "tag": "bt709",
+    "agree": true,
+    "srgb": {
+     "median": 0.0,
+     "p95": 0.0,
+     "max": 0.0,
+     "over_2_percent": 0.0
+    },
+    "p3": {
+     "median": 1.18,
+     "p95": 5.25,
+     "max": 9.8,
+     "over_2_percent": 40.7
+    }
+   },
+   "edid": {
+    "drawn": "p3",
+    "tag": "bt709",
+    "agree": false,
+    "srgb": {
+     "median": 2.82,
+     "p95": 4.07,
+     "max": 4.31,
+     "over_2_percent": 77.2
+    },
+    "p3": {
+     "median": 3.07,
+     "p95": 5.05,
+     "max": 6.86,
+     "over_2_percent": 80.7
+    }
+   },
+   "dp3": {
+    "drawn": "p3",
+    "tag": "bt709",
+    "agree": false,
+    "srgb": {
+     "median": 2.82,
+     "p95": 4.07,
+     "max": 4.31,
+     "over_2_percent": 77.2
+    },
+    "p3": {
+     "median": 3.07,
+     "p95": 5.05,
+     "max": 6.86,
+     "over_2_percent": 80.7
+    }
+   },
+   "wide": {
+    "drawn": "bt2020",
+    "tag": "bt2020",
+    "agree": true,
+    "srgb": {
+     "median": 0.0,
+     "p95": 0.0,
+     "max": 0.0,
+     "over_2_percent": 0.0
+    },
+    "p3": {
+     "median": 0.0,
+     "p95": 0.0,
+     "max": 0.58,
+     "over_2_percent": 0.0
+    }
+   }
+  }
+ },
+ "patches": {
+  "white": {
+   "as named": [
+    0.313,
+    0.329
+   ],
+   "unconverted": [
+    0.313,
+    0.329
+   ],
+   "edid preset on 58": [
+    0.313,
+    0.329
+   ],
+   "delta_e_between_readings": 0.0
+  },
+  "red": {
+   "as named": [
+    0.64,
+    0.33
+   ],
+   "unconverted": [
+    0.68,
+    0.32
+   ],
+   "edid preset on 58": [
+    0.6,
+    0.339
+   ],
+   "delta_e_between_readings": 6.8
+  },
+  "green": {
+   "as named": [
+    0.3,
+    0.6
+   ],
+   "unconverted": [
+    0.265,
+    0.69
+   ],
+   "edid preset on 58": [
+    0.319,
+    0.542
+   ],
+   "delta_e_between_readings": 5.3
+  }
+ },
+ "rounding": {
+  "srgb 8-bit": {
+   "max_delta_e": 0.0,
+   "blue_ramp_steps_of_256": 256
+  },
+  "bt2020 8-bit": {
+   "max_delta_e": 0.92,
+   "blue_ramp_steps_of_256": 245
+  },
+  "bt2020 10-bit": {
+   "max_delta_e": 0.25,
+   "blue_ramp_steps_of_256": 256
+  }
+ },
+ "faults": {
+  "58 default if firmware ignores index 2": {
+   "median": 3.07,
+   "p95": 5.05,
+   "max": 6.86,
+   "over_2_percent": 80.7
+  },
+  "firmware before 27, default": {
+   "median": 3.07,
+   "p95": 5.05,
+   "max": 6.86,
+   "over_2_percent": 80.7
+  },
+  "B, stale BT.2020 signal after return to sRGB": {
+   "median": 5.83,
+   "p95": 9.0,
+   "max": 11.09,
+   "over_2_percent": 90.8
+  },
+  "B, wide forced on a sink without BT.2020": {
+   "median": 5.69,
+   "p95": 8.74,
+   "max": 10.24,
+   "over_2_percent": 93.3
+  }
+ }
+}

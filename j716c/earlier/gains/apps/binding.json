@@ -1,0 +1,68 @@
+{
+  "check": {
+    "labels": [
+      "free/orig-t18-default",
+      "core/orig-t18-default",
+      "mix/orig-t18-default",
+      "cluster/orig-t18-default",
+      "free/orig-t12-default",
+      "mix/orig-t12-default"
+    ],
+    "args": [
+      128,
+      96,
+      1
+    ],
+    "window": 14,
+    "limit": 1
+  },
+  "distribution": {
+    "labels": [
+      "free/orig-t18-default",
+      "core/orig-t18-default",
+      "mix/orig-t18-default",
+      "cluster/orig-t18-default",
+      "free/orig-t12-default",
+      "mix/orig-t12-default"
+    ],
+    "args": [
+      256,
+      320,
+      1
+    ],
+    "window": 18,
+    "limit": 4
+  },
+  "matrix": {
+    "labels": [
+      "free/orig-t12-default",
+      "cluster/sme-t12-default",
+      "mix/sme-t3-default",
+      "mix/sme-t6-default",
+      "mix/sme-t12-default",
+      "mix/sme-t18-default"
+    ],
+    "fixed": true,
+    "args": [
+      1024,
+      32,
+      1
+    ],
+    "window": 18,
+    "limit": 3
+  },
+  "portable": {
+    "labels": [
+      "free/orig-t18-default",
+      "portable/orig-t18-default",
+      "free/orig-t15-default",
+      "free/orig-t14b18-default"
+    ],
+    "args": [
+      1024,
+      128,
+      1
+    ],
+    "window": 18
+  }
+}

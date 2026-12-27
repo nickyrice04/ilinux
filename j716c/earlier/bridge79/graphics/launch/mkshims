@@ -1,0 +1,14 @@
+#!/bin/sh
+# Proposal helper: write one shim per pinned graphics launcher into DIR (a new, empty directory), each calling
+# eyelinux-gfx79. Activate for a session with PATH="DIR:$PATH"; deactivate by removing DIR from PATH or deleting it.
+# Nothing else changes. Usage: mkshims DIR [--policy cpu|refuse|gpu]
+set -eu
+dir=${1:?usage: mkshims DIR [--policy cpu|refuse|gpu]}; shift
+here=$(cd "$(dirname "$0")" && pwd)
+[ -e "$dir" ] && [ -n "$(ls -A "$dir")" ] && { echo "mkshims: $dir is not empty" >&2; exit 2; }
+mkdir -p "$dir"
+for n in $(python3 -IB -c 'import json,sys; print(" ".join(sorted(json.load(open(sys.argv[1]))["launchers"])))' "$here/../pins.json"); do
+  printf '#!/bin/sh\nexec %s %s %s "$@"\n' "$here/eyelinux-gfx79" "$*" "$n" > "$dir/$n"
+  chmod 755 "$dir/$n"
+done
+ls "$dir"

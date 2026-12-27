@@ -1,0 +1,77 @@
+#version 460
+#extension GL_EXT_shader_16bit_storage : require
+#extension GL_KHR_shader_subgroup_arithmetic : require
+// Subgroup-32 batched lm_head (BATCH=2..4, K=2048, N=248320, groupSize=128).
+// Fixes twin.py:114 / wider.py:112 / span_look.py:129 blindspot where speculative
+// verification fell back to single-token lm_head (reading 508 MB weights 2-4x/step)
+// because closing.comp walked K sequentially instead of matching qmv's subgroup32 order.
+// Shares ONE weight read across BATCH tokens while preserving subgroup32 reduction order!
+layout(local_size_x=THREADS) in;
+layout(push_constant) uniform Info {
+    uint ncol, xbase, wbase, sbase, bbase, ybase, width, groupSize;
+} cfg;
+layout(set=0,binding=0,std430) readonly buffer Activation { uvec4 xs[]; };
+layout(set=0,binding=1,std430) readonly buffer Weights    { uvec2 ws[]; };
+layout(set=0,binding=2,std430) readonly buffer Scale      { uint16_t scale[]; };
+layout(set=0,binding=3,std430) readonly buffer Offset     { uint16_t bias[]; };
+layout(set=0,binding=4,std430) writeonly buffer Output    { uint16_t ys[]; };
+
+#define from16(v) uintBitsToFloat(uint(v) << 16u)
+uint16_t to16(float v) {
+    uint b = floatBitsToUint(v);
+    return uint16_t(isnan(v) ? ((b >> 16u) | 64u) : ((b + 32767u + ((b >> 16u) & 1u)) >> 16u));
+}
+
+void main() {
+    uint col0 = (gl_WorkGroupID.x * (uint(THREADS) / 32u) + gl_SubgroupID) * uint(COLS);
+    uint lane = gl_SubgroupInvocationID;
+    uint stride = cfg.width >> 3u;           // 2048 / 8 = 256 uvec2s per row
+    uint scales = cfg.width / cfg.groupSize; // 2048 / 128 = 16 groups per row
+    uint grp_shift = cfg.groupSize >> 3u;    // 128 / 8 = 16
+
+    precise float acc[BATCH * COLS];
+    for (uint i = 0u; i < uint(BATCH * COLS); i++) acc[i] = 0.0;
+
+    for (uint idx = lane; idx < stride; idx += 32u) {
+        uvec2 bits[COLS];
+        float mul[COLS], add[COLS];
+        uint g = idx / grp_shift;
+        for (uint r = 0u; r < uint(COLS); r++) {
+            uint c = col0 + r;
+            if (c < cfg.ncol) {
+                uint gi = c * scales + g;
+                bits[r] = ws[(cfg.wbase >> 1u) + c * stride + idx];
+                mul[r]  = from16(scale[cfg.sbase + gi]);
+                add[r]  = from16(bias[cfg.bbase + gi]);
+            } else {
+                bits[r] = uvec2(0u);
+                mul[r] = 0.0;
+                add[r] = 0.0;
+            }
+        }
+        for (uint i = 0u; i < uint(BATCH); i++) {
+            uvec4 u = xs[(cfg.xbase >> 3u) + i * stride + idx];
+            vec4 lo = uintBitsToFloat(uvec4(u.x << 16u, u.x & 0xffff0000u, u.y << 16u, u.y & 0xffff0000u));
+            vec4 hi = uintBitsToFloat(uvec4(u.z << 16u, u.z & 0xffff0000u, u.w << 16u, u.w & 0xffff0000u));
+            precise float sum = (((lo.x + lo.y) + (lo.z + lo.w)) + ((hi.x + hi.y) + (hi.z + hi.w)));
+            for (uint r = 0u; r < uint(COLS); r++) {
+                vec4 a = vec4((uvec4(bits[r].x) >> uvec4(0u, 8u, 16u, 24u)) & 255u);
+                vec4 b = vec4((uvec4(bits[r].y) >> uvec4(0u, 8u, 16u, 24u)) & 255u);
+                precise float t = lo.x * a.x;
+                t = fma(lo.y, a.y, t); t = fma(lo.z, a.z, t); t = fma(lo.w, a.w, t);
+                t = fma(hi.x, b.x, t); t = fma(hi.y, b.y, t); t = fma(hi.z, b.z, t); t = fma(hi.w, b.w, t);
+                acc[i * uint(COLS) + r] += fma(mul[r], t, add[r] * sum);
+            }
+        }
+    }
+
+    for (uint i = 0u; i < uint(BATCH); i++) {
+        for (uint r = 0u; r < uint(COLS); r++) {
+            float total = subgroupAdd(acc[i * uint(COLS) + r]);
+            uint c = col0 + r;
+            if (lane == 0u && c < cfg.ncol) {
+                ys[cfg.ybase + i * cfg.ncol + c] = to16(total);
+            }
+        }
+    }
+}

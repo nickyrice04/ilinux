@@ -1,0 +1,268 @@
+{
+ "rehearsal": false,
+ "kernel": "7.3.0-1-58-ARCH",
+ "at": 1798264216.6668644,
+ "steps": [
+  {
+   "t": 0.1,
+   "driver": {
+    "before": {
+     "current_state": "off-0",
+     "active_time": "4009359 ms",
+     "total_idle_time": "142399 ms",
+     "runtime": "unsupported"
+    },
+    "installed": false
+   }
+  },
+  {
+   "t": 0.6,
+   "driver": {
+    "kernel": "avd 2309080000.avd: using open-queue transport (15 frames in flight)",
+    "level": 6
+   }
+  },
+  {
+   "t": 0.6,
+   "driver": {
+    "bound": true
+   }
+  },
+  {
+   "t": 0.9,
+   "exact": "h264-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "why": "libva-v4l2request: detected 1 Request API decoder\nlibva-v4l2request: decoding h264 via /dev/video17 [avd] (media /dev/media1)\nlibva-v4l2request: using CAPTURE format NV12 (1920x1088)",
+   "wall": 0.37,
+   "irqs": 81
+  },
+  {
+   "t": 1.3,
+   "exact": "vp9-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "why": "libva-v4l2request: detected 1 Request API decoder\nlibva-v4l2request: decoding vp9 via /dev/video17 [avd] (media /dev/media1)\nlibva-v4l2request: using CAPTURE format NV12 (1920x1088)",
+   "wall": 0.41,
+   "irqs": 158
+  },
+  {
+   "t": 1.3,
+   "healthy": true,
+   "after": "start"
+  },
+  {
+   "t": 5.0,
+   "mpv": "play, pause, go on, two jumps",
+   "off_by": [
+    [
+     0.0,
+     1
+    ],
+    [
+     0.0,
+     0
+    ]
+   ],
+   "clip": "h264-1080p60.mp4",
+   "dropped": 0,
+   "paused": true,
+   "resumed": true,
+   "decoder": "vaapi"
+  },
+  {
+   "t": 5.6,
+   "driver": {
+    "domain": {
+     "current_state": "on",
+     "active_time": "4012686 ms",
+     "total_idle_time": "144579 ms",
+     "runtime": "active"
+    }
+   }
+  },
+  {
+   "t": 8.3,
+   "mpv": "play, pause, go on, two jumps",
+   "off_by": [
+    [
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0
+    ]
+   ],
+   "clip": "hevc-2160p60.mp4",
+   "dropped": 0,
+   "paused": true,
+   "resumed": true,
+   "decoder": "vaapi"
+  },
+  {
+   "t": 9.3,
+   "mpv": "play, pause, go on, two jumps",
+   "off_by": [],
+   "clip": "hevc10-1080p60.mp4",
+   "failed": "Stop: the charger was removed"
+  },
+  {
+   "t": 9.3,
+   "WRONG": "mpv hevc10-1080p60.mp4: Stop: the charger was removed"
+  },
+  {
+   "t": 9.3,
+   "WRONG": "mpv hevc10-1080p60.mp4: decoder None instead of vaapi"
+  },
+  {
+   "t": 9.3,
+   "WRONG": "mpv hevc10-1080p60.mp4: picture not as in software []"
+  },
+  {
+   "t": 9.5,
+   "mpv": "play, pause, go on, two jumps",
+   "off_by": [],
+   "clip": "vp9-2160p60.webm",
+   "failed": "Stop: the charger was removed"
+  },
+  {
+   "t": 9.5,
+   "WRONG": "mpv vp9-2160p60.webm: Stop: the charger was removed"
+  },
+  {
+   "t": 9.5,
+   "WRONG": "mpv vp9-2160p60.webm: decoder None instead of vaapi"
+  },
+  {
+   "t": 9.5,
+   "WRONG": "mpv vp9-2160p60.webm: picture not as in software []"
+  },
+  {
+   "t": 9.6,
+   "mpv": "play, pause, go on, two jumps",
+   "off_by": [],
+   "clip": "vp9p2-1080p60.webm",
+   "failed": "Stop: the charger was removed"
+  },
+  {
+   "t": 9.6,
+   "WRONG": "mpv vp9p2-1080p60.webm: Stop: the charger was removed"
+  },
+  {
+   "t": 9.7,
+   "WRONG": "mpv vp9p2-1080p60.webm: decoder None instead of vaapi"
+  },
+  {
+   "t": 9.7,
+   "WRONG": "mpv vp9p2-1080p60.webm: picture not as in software []"
+  },
+  {
+   "t": 9.8,
+   "mpv": "play, pause, go on, two jumps",
+   "off_by": [],
+   "clip": "av1-1080p60.webm",
+   "failed": "Stop: the charger was removed"
+  },
+  {
+   "t": 9.8,
+   "WRONG": "mpv av1-1080p60.webm: Stop: the charger was removed"
+  },
+  {
+   "t": 9.8,
+   "WRONG": "mpv av1-1080p60.webm: decoder None instead of vaapi"
+  },
+  {
+   "t": 9.8,
+   "WRONG": "mpv av1-1080p60.webm: picture not as in software []"
+  },
+  {
+   "t": 9.9,
+   "mpv": "play, pause, go on, two jumps",
+   "off_by": [],
+   "clip": "av1p10-1080p60.webm",
+   "failed": "Stop: the charger was removed"
+  },
+  {
+   "t": 9.9,
+   "WRONG": "mpv av1p10-1080p60.webm: Stop: the charger was removed"
+  },
+  {
+   "t": 9.9,
+   "WRONG": "mpv av1p10-1080p60.webm: decoder None instead of vaapi"
+  },
+  {
+   "t": 9.9,
+   "WRONG": "mpv av1p10-1080p60.webm: picture not as in software []"
+  },
+  {
+   "t": 10.0,
+   "mpv": "play, pause, go on, two jumps",
+   "off_by": [],
+   "clip": "grain-1080p60.webm",
+   "failed": "Stop: the charger was removed"
+  },
+  {
+   "t": 10.0,
+   "WRONG": "mpv grain-1080p60.webm: Stop: the charger was removed"
+  },
+  {
+   "t": 10.0,
+   "WRONG": "mpv grain-1080p60.webm: decoder None instead of no"
+  },
+  {
+   "t": 10.0,
+   "WRONG": "mpv grain-1080p60.webm: picture not as in software []"
+  },
+  {
+   "t": 10.0,
+   "stopped": "Stop: the charger was removed"
+  },
+  {
+   "t": 11.1,
+   "driver": {
+    "released": true,
+    "path_ok": true,
+    "after": {
+     "current_state": "off-0",
+     "active_time": "4015584 ms",
+     "total_idle_time": "147219 ms",
+     "runtime": "unsupported"
+    }
+   }
+  }
+ ],
+ "player_only": true,
+ "stopped": "Stop: the charger was removed",
+ "wrong": [
+  "mpv hevc10-1080p60.mp4: Stop: the charger was removed",
+  "mpv hevc10-1080p60.mp4: decoder None instead of vaapi",
+  "mpv hevc10-1080p60.mp4: picture not as in software []",
+  "mpv vp9-2160p60.webm: Stop: the charger was removed",
+  "mpv vp9-2160p60.webm: decoder None instead of vaapi",
+  "mpv vp9-2160p60.webm: picture not as in software []",
+  "mpv vp9p2-1080p60.webm: Stop: the charger was removed",
+  "mpv vp9p2-1080p60.webm: decoder None instead of vaapi",
+  "mpv vp9p2-1080p60.webm: picture not as in software []",
+  "mpv av1-1080p60.webm: Stop: the charger was removed",
+  "mpv av1-1080p60.webm: decoder None instead of vaapi",
+  "mpv av1-1080p60.webm: picture not as in software []",
+  "mpv av1p10-1080p60.webm: Stop: the charger was removed",
+  "mpv av1p10-1080p60.webm: decoder None instead of vaapi",
+  "mpv av1p10-1080p60.webm: picture not as in software []",
+  "mpv grain-1080p60.webm: Stop: the charger was removed",
+  "mpv grain-1080p60.webm: decoder None instead of no",
+  "mpv grain-1080p60.webm: picture not as in software []"
+ ],
+ "desktop": {
+  "asked": 45,
+  "worst_ms": 0.4,
+  "slower_than_100ms": 0
+ },
+ "restored": true,
+ "seconds": 11.1
+}

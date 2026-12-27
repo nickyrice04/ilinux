@@ -1,0 +1,81 @@
+From: Eyelinux local build <local@localhost>
+Subject: [PATCH] iommu/apple-dart: avoid an initial active vote for J716c AVD
+
+When apple-avd returns without enabling runtime PM (the optional firmware
+is absent on the test laptop), its only supplier link still carries the
+initial RPM_ACTIVE vote. Retain the runtime dependency, autoremove and
+driver-core probe ordering. Limit this experiment to the tested DT match.
+
+Adapted from the Aurora ProRes handling in commit
+aaf52b9d101b7260916cfd6c71e892d7103d83c7. This patch does not backport the
+ProRes change. Offline candidate, no hardware validation yet.
+
+--- a/drivers/iommu/apple-dart.c
++++ b/drivers/iommu/apple-dart.c
+@@ -4421,10 +4421,42 @@
+ static struct iommu_domain apple_dart_blocked_domain = {
+ 	.type = IOMMU_DOMAIN_BLOCKED,
+ 	.ops = &apple_dart_blocked_ops,
+ };
+ 
++static u32 apple_dart_consumer_link_flags(const struct device_node *machine,
++					  const struct device_node *consumer,
++					  const struct device_node *supplier,
++					  bool isp_host)
++{
++	u32 flags = DL_FLAG_PM_RUNTIME;
++
++	if (isp_host)
++		return flags;
++
++	flags |= DL_FLAG_AUTOREMOVE_SUPPLIER;
++
++	/*
++	 * On J716c the decoder can fail probe before enabling runtime PM
++	 * when the optional firmware is absent. Nothing then drops an
++	 * initial RPM_ACTIVE reference and avd_sys stays up. As for the
++	 * optional ProRes case, let the PM core activate the DART on
++	 * consumer resume. The driver probes with the supplier held and
++	 * uses pm_runtime_resume_and_get() before starting the firmware.
++	 * Keep other consumers and other power topologies unchanged.
++	 */
++	if (consumer && supplier && machine &&
++	    of_device_is_compatible(consumer, "apple,t6050-avd") &&
++	    of_device_is_compatible(consumer, "apple,t8142-avd") &&
++	    of_device_is_compatible(supplier, "apple,t6050-dart") &&
++	    of_device_is_compatible(supplier, "apple,t8110-dart") &&
++	    of_device_is_compatible(machine, "apple,j716c"))
++		return flags;
++
++	return flags | DL_FLAG_RPM_ACTIVE;
++}
++
+ static struct iommu_device *apple_dart_probe_device(struct device *dev)
+ {
+ 	struct apple_dart_master_cfg *cfg = dev_iommu_priv_get(dev);
+ 	struct apple_dart_stream_map *stream_map;
+ 	int i, ret;
+@@ -4459,16 +4491,17 @@
+ 	 * so return -ENODEV on link failure and let driver core purge links on
+ 	 * device unregistration while apple-isp defers probe if its IOMMU
+ 	 * domain is missing.
+ 	 */
+ 	for_each_stream_map(i, cfg, stream_map) {
+-		u32 flags = DL_FLAG_PM_RUNTIME;
+-
+-		if (!stream_map->dart->isp_host)
+-			flags |= DL_FLAG_AUTOREMOVE_SUPPLIER | DL_FLAG_RPM_ACTIVE;
+-		if (!device_link_add(dev, stream_map->dart->dev, flags) &&
+-		    stream_map->dart->isp_host) {
++		struct apple_dart *dart = stream_map->dart;
++		u32 flags;
++
++		flags = apple_dart_consumer_link_flags(of_root, dev->of_node,
++						       dart->dev->of_node,
++						       dart->isp_host);
++		if (!device_link_add(dev, dart->dev, flags) && dart->isp_host) {
+ 			ret = -ENODEV;
+ 			goto err_free_cfg;
+ 		}
+ 	}
+ 

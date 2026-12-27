@@ -1,0 +1,20 @@
+# ?* and not *: the folder /boot itself belongs to an ordinary package.
+# The kernel and startup files of this Mac are not packages. Nothing in an update may touch them.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Type = Path
+Target = boot/?*
+Target = efi/?*
+Target = usr/lib/modules/7.3.0-1-58-ARCH/?*
+Target = usr/lib/asahi-boot/?*
+Target = usr/bin/update-m1n1
+Target = usr/bin/update-aura
+
+[Action]
+Description = Protecting the kernel and startup files...
+When = PreTransaction
+Exec = /usr/local/bin/eyelinux-update startup-files
+NeedsTargets
+AbortOnFail

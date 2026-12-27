@@ -1,0 +1,48 @@
+--- a/local.py
++++ b/local.py
+@@ -36,7 +36,9 @@
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument('model',type=Path,nargs='?')
+-    parser.add_argument('--reuse',action='store_true')
++    policy = parser.add_mutually_exclusive_group()
++    policy.add_argument('--reuse',action='store_true',help='share the exact common prefix sequentially')
++    policy.add_argument('--batch',action='store_true',help='evaluate exactly four related prompts together, with whole-prompt fallback for incompatible shapes')
+     parser.add_argument('--verify',action='store_true')
+     parser.add_argument('--max-tokens',type=int,default=5)
+     parser.add_argument('--smoke',action='store_true')
+@@ -50,15 +52,16 @@
+             check(hashlib.file_digest(f,'sha256').hexdigest() ==
+                 '6e1c1553d0709e2c3f06513b3d32e2d18fbba812a0d6f884e03acfabaebb14b6',
+                 'fixture hash mismatch')
+-        args.reuse = args.verify = True
++        args.reuse, args.verify = not args.batch, True
+         payload = synthetic()
+     else:
+         check(args.model and args.model.is_file(),'supply an existing local GGUF')
+-        check(1<=args.max_tokens<=128 and (not args.verify or args.reuse),'invalid generation settings')
++        check(1<=args.max_tokens<=128 and (not args.verify or args.reuse or args.batch),'invalid generation settings')
+         payload = sys.stdin.buffer.read(2100001)
+         check(0 < len(payload) <= 2100000, 'empty or oversized batch')
+     argv = [here/'complete',args.model.resolve(),'--max-tokens',str(args.max_tokens)]
+     if args.reuse: argv.append('--reuse')
++    if args.batch: argv.append('--batch')
+     if args.verify: argv.append('--verify')
+     lock = session_lock.acquire()  # Hold until all children have exited.
+     check(sample()<65,'wait for cooldown')
+@@ -84,9 +87,13 @@
+     if args.smoke:
+         rows = [json.loads(line) for line in result.splitlines()]
+         check([x['reused_tokens'] for x in rows]==[0,1050,1050,1050], 'reuse mismatch')
+-        check(all(len(x['tokens'])==5 and not x['mismatch'] and x['compared']==bool(q)
++        check(all(len(x['tokens'])==5 and not x['mismatch'] and x['compared']==(args.batch or bool(q))
+                   for q,x in enumerate(rows)), 'verification mismatch')
+-        print('Passed 4 synthetic prompts. Follow-ups matched 15 whole-prompt token IDs.')
++        if args.batch:
++            check(all(r['strategy']=='four' for r in rows),'unexpected batch fallback')
++            print('Passed 4 synthetic prompts. All 20 batched IDs matched independent answers.')
++        else:
++            print('Passed 4 synthetic prompts. Follow-ups matched 15 whole-prompt token IDs.')
+     else:
+         sys.stdout.buffer.write(result)
+ 

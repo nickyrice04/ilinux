@@ -1,0 +1,19 @@
+file under fs/|line|text on that line|why it matters. Linux 58 source.
+fat/namei_vfat.c|969|vfat_add_entry(new_dir, &new_dentry->d_name, is_dir, 0,|FAT writes the new name without its contents
+fat/namei_vfat.c|906|mark_inode_dirty(inode);|and leaves the rest for a later write
+fat/inode.c|933|fat_set_start(raw_entry, MSDOS_I(inode)->i_logstart);|which flushing the file or folder itself performs
+fat/inode.c|503|MSDOS_I(dir)->i_start == 0|a folder without contents counts as damage
+fat/inode.c|1974|FAT_ERRORS_RO|and by default turns the disk read-only
+fat/dir.c|1090|mmb_mark_buffer_dirty(bh, &MSDOS_I(dir)->i_metadata_bhs);|the old name is removed only by flushing the old folder
+fat/file.c|201|blkdev_issue_flush|a FAT flush empties the drive cache
+exfat/namei.c|1129|*epnew = *epmov;|exFAT copies the whole entry
+exfat/file.c|649|sync_blockdev|and one flush covers every folder
+hfs/dir.c|315|hfs_dir_operations|HFS folders have no flush operation
+hfs/inode.c|716|sync_blockdev|HFS writes to the drive but never empties its cache
+sync.c|43|if (sb_rdonly(sb))|a whole-disk flush skips a read-only disk
+sync.c|44|return 0;|and reports success
+sync.c|183|return -EINVAL;|a folder flush that is not offered
+ext4/fsync.c|142|sb_rdonly|ext4 can also report success on a read-only disk
+smb/client/cifsfs.c|1668|return 0;|network folders accept a flush without acting
+fuse/dir.c|1332|err = -EINVAL;|some FUSE disks lack the safe rename
+fuse/dir.c|1948|return 0;|and some accept a folder flush without acting

@@ -1,0 +1,11 @@
+/home/omarchy/Projects/eyelinux/adaptive/runs/idle-l78pw4sw
+stock 149 mean W=8.645 heat_W=1.423 input_W=8.644 charge_A=0.000 busy=0.103 top=0.050 C=47.134 lower % 0 at max % 0
+adaptive 149 mean W=8.656 heat_W=1.410 input_W=8.657 charge_A=0.000 busy=0.094 top=0.046 C=45.762 lower % 0 at max % 0
+adaptive 149 mean W=8.634 heat_W=1.392 input_W=8.635 charge_A=0.000 busy=0.086 top=0.044 C=44.747 lower % 0 at max % 25.5
+stock 149 mean W=8.660 heat_W=1.408 input_W=8.659 charge_A=0.000 busy=0.086 top=0.045 C=44.287 lower % 0 at max % 0
+adaptive 149 mean W=8.659 heat_W=1.417 input_W=8.657 charge_A=0.000 busy=0.097 top=0.049 C=44.012 lower % 0 at max % 14.77
+stock 149 mean W=8.575 heat_W=1.381 input_W=8.572 charge_A=0.000 busy=0.074 top=0.041 C=43.444 lower % 0 at max % 0
+stock 149 mean W=8.536 heat_W=1.365 input_W=8.535 charge_A=0.000 busy=0.088 top=0.042 C=43.114 lower % 0 at max % 0
+adaptive 149 mean W=8.672 heat_W=1.432 input_W=8.672 charge_A=0.000 busy=0.117 top=0.048 C=42.969 lower % 0 at max % 0
+adaptive 596 mean W=8.655 heat_W=1.413 input_W=8.655 charge_A=0.000 busy=0.099 top=0.047 C=44.372 lower % 0 at max % 10.07
+stock 596 mean W=8.604 heat_W=1.394 input_W=8.602 charge_A=0.000 busy=0.088 top=0.045 C=44.495 lower % 0 at max % 0

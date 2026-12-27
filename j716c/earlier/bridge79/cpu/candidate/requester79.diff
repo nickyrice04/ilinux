@@ -1,0 +1,167 @@
+--- /usr/local/lib/eyelinux-cpu-cadence.py
++++ /usr/local/lib/eyelinux-cpu79.py
+@@ -1,5 +1,9 @@
+ #!/usr/bin/python3
+-"""Load-aware J716c CPU requests. The iLinux thermal manager alone owns the hardware."""
++"""Load-aware J716c CPU requests. The iLinux thermal manager alone owns the hardware.
++
++Build 79 port, stage A (summit/bridge79/cpu): exact 79 identity, the kernel CPU zone,
++fast-die limit, sensor agreement and thermal pressure as extra gates, and no request
++above 2964 MHz because 79 runs the vendor thermal manager without the receipt gate."""
+ import ctypes as ct
+ import fcntl
+ import hashlib
+@@ -15,7 +19,9 @@
+ 
+ UID = 1000
+ BASE = 2100
+-ADMITTED = frozenset((1344, 1644, BASE, 2304, 2652, 2964, 3240, 3696, 4044, 4308, 4608))
++# Stage A: the single-thread levels (3240 and up) need the thermal wrapper's receipt gate,
++# which does not run on 79. They are not admitted at all.
++ADMITTED = frozenset((1344, 1644, BASE, 2304, 2652, 2964))
+ # One byte chooses a fixed policy, never a clock, a pathname, a program, or a duration.
+ # Values are (ceiling on load, idle limit while pinned, pre-arm when not pinned).
+ MODES = {b'S': (BASE, BASE, False), b'A': (2652, BASE, False),
+@@ -33,7 +39,7 @@
+ ROOT = Path('/var/lib/eyelinux-cpu')
+ MODE = ROOT/'mode'
+ HOLD = ROOT/'inhibit'
+-RUNTIME = Path('/run/eyelinux-cpu')
++RUNTIME = Path('/run/eyelinux-cpu79')
+ OWN = RUNTIME/'owned'
+ STATUS = RUNTIME/'status'
+ TICKS = os.sysconf('SC_CLK_TCK')
+@@ -48,9 +54,82 @@
+     if not ok:
+         raise RuntimeError(msg)
+ 
++# Build 79 port (summit/bridge79/cpu, stage A). Exact identity of the one 79 build that was
++# booted on this board, from /sys/kernel/notes and the loaded drivers' GNU build-ids.
++K79 = {'release': '7.3.0-1-79-ARCH',
++       'version': '#1 SMP PREEMPT_DYNAMIC Sat, 19 Dec 2026 17:10:09 +0000',
++       'kernel': '2389aa22acac41230190e8051893809813dcfda4',
++       'modules': {'apple_soc_cpufreq': 'e5bbc27d0dc4618065ea3ce41e5535c117598932',
++                   'macsmc_hwmon': '5013d1091ab30442bc354018726699962b1cb235'}}
++THERMAL = Path('/sys/class/thermal')
++# 79's device tree CPU zone (t6050-cpu-thermal.dtsi @eaa4888ea110): one passive trip at 100 C,
++# 20 C hysteresis, step_wise, bound to the three cluster cooling devices (max states = OPPs - 1).
++CDEVS = {'cpufreq-cpu0': 15, 'cpufreq-cpu6': 15, 'cpufreq-cpu12': 20}
++
++def gnu_id(blob):
++    pos = 0
++    while pos+12 <= len(blob):
++        namesz, descsz, kind = (int.from_bytes(blob[pos+i:pos+i+4],'little') for i in (0,4,8))
++        check(namesz<=64 and descsz<=4096, 'invalid note')
++        pos += 12
++        name = blob[pos:pos+namesz].rstrip(b'\0')
++        pos += (namesz+3) & ~3
++        desc = blob[pos:pos+descsz]
++        pos += (descsz+3) & ~3
++        if name==b'GNU' and kind==3:
++            return desc.hex()
++    return None
++
++def identity79():
++    u = os.uname()
++    check(u.release==K79['release'] and u.version==K79['version'] and
++          gnu_id(Path('/sys/kernel/notes').read_bytes())==K79['kernel'] and
++          all(gnu_id(Path(f'/sys/module/{m}/notes/.note.gnu.build-id').read_bytes())==b
++              for m,b in K79['modules'].items()), 'different kernel build')
++
++def kernel_zone():
++    """The CPU zone and its cooling devices, exactly as qualified offline."""
++    zones = [z for z in THERMAL.glob('thermal_zone*') if (z/'type').read_text().strip()=='soc-die-thermal']
++    check(len(zones)==1, 'kernel CPU zone missing')
++    z, = zones
++    check((z/'policy').read_text().strip()=='step_wise' and (z/'mode').read_text().strip()=='enabled' and
++          (z/'trip_point_0_type').read_text().strip()=='passive' and
++          int((z/'trip_point_0_temp').read_text())==100000 and
++          int((z/'trip_point_0_hyst').read_text())==20000 and
++          not (z/'trip_point_1_type').exists(), 'kernel CPU zone changed')
++    # cdevN links only: sysfs also has cdevN_trip_point and cdevN_weight beside them.
++    devs = [THERMAL/os.readlink(c).split('/')[-1] for c in z.glob('cdev*') if c.name[4:].isdigit()]
++    check({(d/'type').read_text().strip(): int((d/'max_state').read_text()) for d in devs}==CDEVS and
++          len(devs)==3, 'kernel CPU cooling changed')
++    return z, tuple(devs)
++
++def kernel_quiet(devs, hot):
++    """False while the kernel throttles a cluster or the SMC reports thermal pressure."""
++    if any(int((d/'cur_state').read_bytes())!=0 for d in devs):
++        return False
++    # mTPL: present on 79 (apple,thermal-pressure-key). Unknown scale, so only 0 admits a raise.
++    return int((hot.parent/'thermal_pressure_level').read_bytes())==0
++
++def kernel_limited(cap):
++    """True while any cluster's effective ceiling is below what the manager applied for cap:
++    a kernel frequency limit (PMP fast-die fallback or effort, CPU cooling, low-power profile)."""
++    for p in POL:
++        offered = {int(w) for w in (p/'scaling_available_frequencies').read_text().split()}
++        offered.add(int((p/'cpuinfo_max_freq').read_text()))
++        chosen = max([f for f in offered if f<=cap] or [min(offered)])
++        if int((p/'scaling_max_freq').read_bytes())<chosen:
++            return True
++    return False
++
++def zone_drift(zone, raw):
++    """Fail closed when the kernel zone and the hwmon channel disagree on the same SMC key."""
++    check(abs(int((zone/'temp').read_bytes())/1000-raw)<=2, 'die sensors disagree')
++
++
+ def platform():
+-    check(os.uname().release=='7.3.0-1-58-ARCH' and
+-          b'apple,j716c' in Path('/proc/device-tree/compatible').read_bytes().split(b'\0'),
++    identity79()
++    kernel_zone()
++    check(          b'apple,j716c' in Path('/proc/device-tree/compatible').read_bytes().split(b'\0'),
+           'different board or kernel')
+     for f,digest in IDENTITY.items():
+         p = Path(f)
+@@ -361,6 +440,7 @@
+         self.policy = Demand()
+         self.prev = None
+         self.light = Light()
++        self.zone, self.cdevs = kernel_zone()
+         self.choice = None
+         self.override = self.token[0]!=BASE*1000
+         self.inhibited = False
+@@ -395,6 +475,7 @@
+             check((CPU/'online').read_text().strip()=='0-17' and
+                   all((p/'scaling_governor').read_text().strip()=='schedutil' for p in POL),
+                   'CPU policy changed')
++            self.zone, self.cdevs = kernel_zone()
+             self.next_check = now+3
+         old, self.prev = self.prev, counters()
+         if old is None:
+@@ -411,6 +492,11 @@
+             return 'ready'
+         s = json.loads(STATE.read_bytes())
+         temperature = health(s,time.time())
++        if not kernel_quiet(self.cdevs,self.hot):
++            # Like a 76 C reading: hold for 6 s and until the die is back at 61 C.
++            self.cooling = True
++            self.until = now+6
++            return self.normal('kernel cooling or pressure')
+         if now-self.last_change>2.6:
+             check(s['requested_khz']==self.token[0],'thermal acknowledgement missing')
+         if temperature>=76:
+@@ -431,6 +517,10 @@
+                 return self.normal('power saver or profile unavailable')
+             raw = int(self.hot.read_bytes())/1000
+             check(1<raw<100,'hotspot invalid')
++            zone_drift(self.zone,raw)
++            if kernel_limited(s['cap_khz']):
++                self.until = now+4
++                return self.normal('kernel limit')
+             if max(temperature,raw)>=76:
+                 self.cooling = True
+                 self.until = now+6
+@@ -443,8 +533,7 @@
+                 target = min(target,2652)
+             if AC.read_bytes().strip()!=b'1':
+                 return self.normal('battery')
+-            if target==2964 and code==b'H':
+-                target=self.light.limit(CLOCK(),self.policy,target,code,busy,top,max(temperature,raw),self.hot)
++            # Stage A: no single-thread level above 2964 (see ADMITTED).
+         return self.set(target, 'pinned idle' if target<BASE else
+                         'work' if target>BASE and self.policy.busy else
+                         'headroom' if target>BASE else 'ready')

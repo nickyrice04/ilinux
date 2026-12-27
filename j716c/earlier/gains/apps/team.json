@@ -1,0 +1,53 @@
+{
+  "probe": {
+    "labels": [
+      "50/orig-t12-default",
+      "50/clean-t12-default",
+      "50/team-t12-default",
+      "0/team-t12-default",
+      "1/team-t12-default",
+      "no/orig-t12-default"
+    ],
+    "limit": 1,
+    "args": [
+      128,
+      96,
+      1
+    ],
+    "window": 14
+  },
+  "wait": {
+    "labels": [
+      "50/orig-t12-default",
+      "50/clean-t12-default",
+      "50/team-t12-default",
+      "0/team-t12-default",
+      "1/team-t12-default",
+      "no/orig-t12-default"
+    ],
+    "limit": 3,
+    "args": [
+      256,
+      320,
+      1
+    ],
+    "window": 18
+  },
+  "width": {
+    "labels": [
+      "50/orig-t14-default",
+      "50/team-t14-default",
+      "50/team-t15-default",
+      "50/team-t9-default",
+      "50/team-t12-default",
+      "50/team-t6-default"
+    ],
+    "limit": 3,
+    "args": [
+      256,
+      320,
+      1
+    ],
+    "window": 18
+  }
+}

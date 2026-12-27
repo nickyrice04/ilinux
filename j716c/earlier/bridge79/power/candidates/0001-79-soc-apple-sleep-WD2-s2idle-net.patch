@@ -1,0 +1,510 @@
+From: summit/bridge79/power (candidate port, not built, not run)
+Subject: [PATCH 79] soc: apple: sleep: opt-in WD2 hang safety net for s2idle (lab)
+
+Rebased from summit/sleep/patches/0001-soc-apple-sleep-opt-in-WD2-hang-safety-net-for-s2idl.patch
+(build 58, 84734bd09c79) onto build 79 (aurora-silicon/linux eaa4888ea110):
+
+* sleep.c: the four hunks apply with offsets; the include site moved after
+  79's new apple_sleep_ans_m5_wd2_remaining_ms(), still after
+  apple_sleep_wdt_end() as the header requires.
+* sleep-test.c: the KUNIT_CASE table gained apple_sleep_test_t6030_spmi_parity
+  in 79; the new case is listed after apple_sleep_test_wdt_handoff again.
+* sleep-s2idle-wdt.h: 79 records apple_sleep_wd2_deadline whenever WD2 is
+  owned (apple_sleep_begin, sleep.c:8430 at eaa4888) and the ANS M5 path reads
+  it. The 58 net set the owner only, which on 79 would report 0 ms left while
+  the net is armed. The arm helper now sets the deadline too.
+
+Default off (apple_sleep.s2idle_wdt_secs=0). Needs a coordinated build slot,
+KUnit (CONFIG_APPLE_SLEEP_KUNIT_TEST) and review before any lab use.
+---
+--- a/drivers/soc/apple/sleep.c
++++ b/drivers/soc/apple/sleep.c
+@@ -3002,6 +3002,8 @@
+ }
+ EXPORT_SYMBOL_GPL(apple_sleep_ans_m5_wd2_remaining_ms);
+ 
++#include "sleep-s2idle-wdt.h"
++
+ void apple_sleep_display_quiesced(struct device *dev, bool quiesced)
+ {
+ 	struct apple_sleep *s = apple_sleep;
+@@ -8375,8 +8377,12 @@
+ 	WRITE_ONCE(sleep_debug_link_cut, false);
+ 	apple_sleep_reset_wake_state();
+ 	/* The PM core also calls .begin for s2idle when no s2idle ops are installed. */
+-	if (state != PM_SUSPEND_MEM)
++	if (state != PM_SUSPEND_MEM) {
++		/* Or ops with no .begin: the lab safety net, only when asked for at boot */
++		if (state == PM_SUSPEND_TO_IDLE && READ_ONCE(sleep_s2idle_net_ready))
++			apple_sleep_s2idle_net_begin(apple_sleep);
+ 		return 0;
++	}
+ 	/* Before the PM core takes the other CPUs down: the wake's burst starts only these. */
+ 	cpumask_copy(&sleep_cpus_awake, cpu_online_mask);
+ 
+@@ -9394,12 +9400,69 @@
+ 	s->s2idle_ans_dev = NULL;
+ }
+ 
++/* The hang safety net goes off for the idle loop only: after the lowering, before the raise. */
++static int apple_sleep_s2idle_prepare_late_net(void)
++{
++	int ret = apple_sleep_s2idle_prepare_late();
++
++	apple_sleep_s2idle_net_park(READ_ONCE(apple_sleep));
++	return ret;
++}
++
++static void apple_sleep_s2idle_restore_early_net(void)
++{
++	apple_sleep_s2idle_net_unpark(READ_ONCE(apple_sleep));
++	apple_sleep_s2idle_restore_early();
++}
++
++static void apple_sleep_s2idle_end_net(void)
++{
++	apple_sleep_s2idle_end();
++	apple_sleep_s2idle_net_end(READ_ONCE(apple_sleep));
++}
++
+ static const struct platform_s2idle_ops apple_sleep_s2idle_ops = {
+ 	.prepare_late = apple_sleep_s2idle_prepare_late,
+ 	.restore_early = apple_sleep_s2idle_restore_early,
+ 	.end = apple_sleep_s2idle_end,
+ };
+ 
++/* The same, with the lab safety net (apple_sleep.s2idle_wdt_secs) */
++static const struct platform_s2idle_ops apple_sleep_s2idle_ops_net = {
++	.prepare_late = apple_sleep_s2idle_prepare_late_net,
++	.restore_early = apple_sleep_s2idle_restore_early_net,
++	.end = apple_sleep_s2idle_end_net,
++};
++
++/*
++ * With the lab safety net, a SoC with no s2idle power work of its own gets ops for the net
++ * alone. Without them the PM core calls nothing between the last noirq suspend and the idle
++ * loop, so a net armed at .begin would still be running in the idle loop. Their .end is the
++ * one the PM core called for s2idle before, suspend_ops->end, then the net's.
++ */
++static int apple_sleep_s2idle_net_prepare_late(void)
++{
++	apple_sleep_s2idle_net_park(READ_ONCE(apple_sleep));
++	return 0;
++}
++
++static void apple_sleep_s2idle_net_restore_early(void)
++{
++	apple_sleep_s2idle_net_unpark(READ_ONCE(apple_sleep));
++}
++
++static void apple_sleep_s2idle_net_end_ops(void)
++{
++	apple_sleep_end();
++	apple_sleep_s2idle_net_end(READ_ONCE(apple_sleep));
++}
++
++static const struct platform_s2idle_ops apple_sleep_s2idle_net_ops = {
++	.prepare_late = apple_sleep_s2idle_net_prepare_late,
++	.restore_early = apple_sleep_s2idle_net_restore_early,
++	.end = apple_sleep_s2idle_net_end_ops,
++};
++
+ static int apple_sleep_read_wake_sources(struct apple_sleep *s)
+ {
+ 	struct device_node *np = s->dev->of_node;
+@@ -10850,8 +10913,20 @@
+ 	suspend_set_ops(s->soc->early_context ? &apple_sleep_early_ops : &apple_sleep_ops);
+ 	if (s->soc->s2idle_aon_auto.count || s->soc->s2idle_ps_off.count ||
+ 	    s->soc->s2idle_ps_extra.count || s->soc->s2idle_aon_off.count ||
+-	    s->apcie_phy_tunable)
+-		s2idle_set_ops(&apple_sleep_s2idle_ops);
++	    s->apcie_phy_tunable) {
++		if (apple_sleep_s2idle_net_wanted(s)) {
++			s2idle_set_ops(&apple_sleep_s2idle_ops_net);
++			WRITE_ONCE(sleep_s2idle_net_ready, true);
++		} else {
++			s2idle_set_ops(&apple_sleep_s2idle_ops);
++		}
++	} else if (apple_sleep_s2idle_net_wanted(s)) {
++		s2idle_set_ops(&apple_sleep_s2idle_net_ops);
++		WRITE_ONCE(sleep_s2idle_net_ready, true);
++	}
++	if (READ_ONCE(sleep_s2idle_net_ready))
++		dev_info(s->dev, "s2idle: lab safety net on, WD2 resets after %u s in device suspend or resume\n",
++			 clamp(sleep_s2idle_wdt_secs, WDT_S2IDLE_MIN_SECS, WDT_S2IDLE_MAX_SECS));
+ 	/*
+ 	 * Off on a binned part: there a wake has been seen to leave the SD reader and the PMP
+ 	 * down until a reboot. apple_sleep.deep=1 offers it, and s2idle stays the default.
+--- a/drivers/soc/apple/sleep-test.c
++++ b/drivers/soc/apple/sleep-test.c
+@@ -617,6 +617,163 @@
+ 	}
+ }
+ 
++/* s2idle's WD2 net: armed at .begin, off across the idle loop, apple_wdt's again at .end. */
++static void apple_sleep_test_s2idle_net(struct kunit *test)
++{
++	static const struct apple_sleep_soc wd2_soc = {}, wd1_soc = { .wdt_wd1 = true };
++	unsigned int secs_saved = sleep_s2idle_wdt_secs;
++	bool ready_saved = sleep_s2idle_net_ready;
++	struct apple_sleep_test_wdt_state *st;
++	struct apple_sleep_test_wdt_ctx ctx;
++	struct apple_sleep *s;
++	unsigned long flags;
++	u32 *aux, *wdt;
++
++	st = kunit_kzalloc(test, sizeof(*st), GFP_KERNEL);
++	s = kunit_kzalloc(test, sizeof(*s), GFP_KERNEL);
++	aux = kunit_kcalloc(test, AON_WDT_SLEEP / 4 + 1, sizeof(*aux), GFP_KERNEL);
++	KUNIT_ASSERT_NOT_NULL(test, st);
++	KUNIT_ASSERT_NOT_NULL(test, s);
++	KUNIT_ASSERT_NOT_NULL(test, aux);
++	wdt = st->fake_wdt;
++
++	/* Isolate global handoff state so a probed apple_wdt on J714S/J716C is untouched. */
++	spin_lock_irqsave(&apple_sleep_wdt_lock, flags);
++	st->saved.dev = apple_sleep_wdt_dev;
++	st->saved.restore = apple_sleep_wdt_restore;
++	st->saved.data = apple_sleep_wdt_data;
++	st->saved.owned = apple_sleep_wd2_owned;
++	apple_sleep_wdt_dev = NULL;
++	apple_sleep_wdt_restore = NULL;
++	apple_sleep_wdt_data = NULL;
++	apple_sleep_wd2_owned = false;
++	spin_unlock_irqrestore(&apple_sleep_wdt_lock, flags);
++	KUNIT_ASSERT_EQ(test,
++			kunit_add_action_or_reset(test, apple_sleep_test_wdt_restore_global,
++						  &st->saved), 0);
++	ctx = (struct apple_sleep_test_wdt_ctx){ .wdt_regs = wdt };
++	KUNIT_ASSERT_EQ(test, apple_sleep_wdt_register_matched(&st->dev1, true,
++							       apple_sleep_test_wdt_restore_cb,
++							       &ctx), 0);
++
++	s->soc = &wd2_soc;
++	s->wdt = (__force void __iomem *)wdt;
++	s->wdt_aux = (__force void __iomem *)aux;
++	/* Run-time routing off (10: the sleep commit's), and bits outside 5:4 that must stay */
++	aux[AON_WDT_SLEEP / 4] = 0x2f;
++
++	/* Only where WD2 can be routed to a reset */
++	KUNIT_EXPECT_PTR_EQ(test, apple_sleep_s2idle_route(s), s->wdt_aux + AON_WDT_SLEEP);
++	s->soc = &wd1_soc;
++	KUNIT_EXPECT_NULL(test, apple_sleep_s2idle_route(s));
++	s->soc = &wd2_soc;
++	s->wdt_aux = NULL;
++	KUNIT_EXPECT_NULL(test, apple_sleep_s2idle_route(s));
++	apple_sleep_s2idle_net_begin(s);
++	KUNIT_EXPECT_FALSE(test, apple_sleep_wdt_active(&st->dev1));
++	s->wdt_aux = (__force void __iomem *)aux;
++
++	/* Off, the default, or asked for but without the ops that park it: nothing armed or held */
++	sleep_s2idle_wdt_secs = 0;
++	KUNIT_EXPECT_FALSE(test, apple_sleep_s2idle_net_wanted(s));
++	sleep_s2idle_net_ready = true;
++	apple_sleep_s2idle_net_begin(s);
++	KUNIT_EXPECT_FALSE(test, apple_sleep_wdt_active(&st->dev1));
++	sleep_s2idle_wdt_secs = 120;
++	KUNIT_EXPECT_TRUE(test, apple_sleep_s2idle_net_wanted(s));
++	sleep_s2idle_net_ready = false;
++	apple_sleep_s2idle_net_begin(s);
++	KUNIT_EXPECT_FALSE(test, apple_sleep_wdt_active(&st->dev1));
++	KUNIT_EXPECT_EQ(test, wdt[WDT_WD2_CTL / 4], 0u);
++	KUNIT_EXPECT_EQ(test, aux[AON_WDT_SLEEP / 4], 0x2fu);
++	sleep_s2idle_net_ready = true;
++
++	/* .begin: held, routed to a cold reset, the bark at the timeout, the bite never */
++	wdt[WDT_WD2_COUNT / 4] = 77;
++	apple_sleep_s2idle_net_begin(s);
++	KUNIT_EXPECT_TRUE(test, apple_sleep_wdt_active(&st->dev1));
++	KUNIT_EXPECT_EQ(test, wdt[WDT_WD2_CTL / 4], (u32)WDT_WD2_CTL_IRQ_EN);
++	KUNIT_EXPECT_EQ(test, wdt[WDT_WD2_ALARM / 4], 120u * WDT_TICKS_PER_S);
++	KUNIT_EXPECT_EQ(test, wdt[WDT_WD2_BITE / 4], U32_MAX);
++	KUNIT_EXPECT_EQ(test, wdt[WDT_WD2_COUNT / 4], 0u);
++	KUNIT_EXPECT_EQ(test, aux[AON_WDT_SLEEP / 4], 0x1fu);
++
++	/* A second .begin before an .end leaves the running net alone */
++	wdt[WDT_WD2_COUNT / 4] = 1234;
++	apple_sleep_s2idle_net_begin(s);
++	KUNIT_EXPECT_EQ(test, wdt[WDT_WD2_COUNT / 4], 1234u);
++
++	/* The idle loop: WD2 off and the routing back, still the sleep's so apple_wdt keeps out */
++	apple_sleep_s2idle_net_park(s);
++	KUNIT_EXPECT_FALSE(test, wdt[WDT_WD2_CTL / 4] & WDT_WD2_CTL_IRQ_EN);
++	KUNIT_EXPECT_EQ(test, aux[AON_WDT_SLEEP / 4], 0x2fu);
++	KUNIT_EXPECT_TRUE(test, apple_sleep_wdt_active(&st->dev1));
++	KUNIT_EXPECT_EQ(test, ctx.calls, 0);
++	apple_sleep_s2idle_net_park(s);
++	KUNIT_EXPECT_EQ(test, aux[AON_WDT_SLEEP / 4], 0x2fu);
++
++	/* After it: armed again, with a count from zero for the resume */
++	wdt[WDT_WD2_COUNT / 4] = 999;
++	apple_sleep_s2idle_net_unpark(s);
++	KUNIT_EXPECT_EQ(test, wdt[WDT_WD2_CTL / 4], (u32)WDT_WD2_CTL_IRQ_EN);
++	KUNIT_EXPECT_EQ(test, wdt[WDT_WD2_COUNT / 4], 0u);
++	KUNIT_EXPECT_EQ(test, aux[AON_WDT_SLEEP / 4], 0x1fu);
++	apple_sleep_s2idle_net_unpark(s);
++	KUNIT_EXPECT_EQ(test, ctx.calls, 0);
++
++	/* .end: off, the routing back, apple_wdt's restore with WD2 off, then no longer held */
++	apple_sleep_s2idle_net_end(s);
++	KUNIT_EXPECT_EQ(test, ctx.calls, 1);
++	KUNIT_EXPECT_EQ(test, ctx.ctl_at_restore, 0u);
++	KUNIT_EXPECT_TRUE(test, ctx.owned_at_restore);
++	KUNIT_EXPECT_FALSE(test, apple_sleep_wdt_active(&st->dev1));
++	KUNIT_EXPECT_EQ(test, aux[AON_WDT_SLEEP / 4], 0x2fu);
++	apple_sleep_s2idle_net_end(s);
++	KUNIT_EXPECT_EQ(test, ctx.calls, 1);
++
++	/* pm_test=devices: .begin and .end, never the loop */
++	apple_sleep_s2idle_net_begin(s);
++	KUNIT_EXPECT_TRUE(test, apple_sleep_wdt_active(&st->dev1));
++	apple_sleep_s2idle_net_end(s);
++	KUNIT_EXPECT_EQ(test, ctx.calls, 2);
++	KUNIT_EXPECT_EQ(test, wdt[WDT_WD2_CTL / 4], 0u);
++	KUNIT_EXPECT_EQ(test, aux[AON_WDT_SLEEP / 4], 0x2fu);
++	KUNIT_EXPECT_FALSE(test, apple_sleep_wdt_active(&st->dev1));
++
++	/* Held by a deep sleep that never reached its .end: that net stays, and stays held */
++	spin_lock_irqsave(&apple_sleep_wdt_lock, flags);
++	apple_sleep_wd2_owned = true;
++	spin_unlock_irqrestore(&apple_sleep_wdt_lock, flags);
++	wdt[WDT_WD2_ALARM / 4] = 5;
++	apple_sleep_s2idle_net_begin(s);
++	apple_sleep_s2idle_net_park(s);
++	apple_sleep_s2idle_net_unpark(s);
++	apple_sleep_s2idle_net_end(s);
++	KUNIT_EXPECT_EQ(test, wdt[WDT_WD2_ALARM / 4], 5u);
++	KUNIT_EXPECT_EQ(test, aux[AON_WDT_SLEEP / 4], 0x2fu);
++	KUNIT_EXPECT_TRUE(test, apple_sleep_wdt_active(&st->dev1));
++	KUNIT_EXPECT_EQ(test, ctx.calls, 2);
++	spin_lock_irqsave(&apple_sleep_wdt_lock, flags);
++	apple_sleep_wd2_owned = false;
++	spin_unlock_irqrestore(&apple_sleep_wdt_lock, flags);
++
++	/* The timeout is held to what the alarm can count and a resume needs */
++	sleep_s2idle_wdt_secs = 1;
++	apple_sleep_s2idle_net_begin(s);
++	KUNIT_EXPECT_EQ(test, wdt[WDT_WD2_ALARM / 4], WDT_S2IDLE_MIN_SECS * WDT_TICKS_PER_S);
++	apple_sleep_s2idle_net_end(s);
++	sleep_s2idle_wdt_secs = 1000;
++	apple_sleep_s2idle_net_begin(s);
++	KUNIT_EXPECT_EQ(test, wdt[WDT_WD2_ALARM / 4], WDT_S2IDLE_MAX_SECS * WDT_TICKS_PER_S);
++	apple_sleep_s2idle_net_end(s);
++	KUNIT_EXPECT_EQ(test, ctx.calls, 4);
++	KUNIT_EXPECT_FALSE(test, apple_sleep_wdt_active(&st->dev1));
++
++	sleep_s2idle_wdt_secs = secs_saved;
++	sleep_s2idle_net_ready = ready_saved;
++	apple_sleep_wdt_unregister(&st->dev1);
++}
++
+ static bool apple_sleep_test_spmi_wake_armed(struct device *dev, unsigned int hwirq)
+ {
+ 	const unsigned long *armed = dev_get_drvdata(dev);
+@@ -2059,6 +2216,7 @@
+ 	KUNIT_CASE(apple_sleep_test_books),
+ 	KUNIT_CASE(apple_sleep_test_wake_names),
+ 	KUNIT_CASE(apple_sleep_test_wdt_handoff),
++	KUNIT_CASE(apple_sleep_test_s2idle_net),
+ 	KUNIT_CASE(apple_sleep_test_t6030_spmi_parity),
+ 	KUNIT_CASE(apple_sleep_test_t6050_spmi_ack),
+ 	KUNIT_CASE(apple_sleep_test_apcie_slots),
+--- /dev/null
++++ b/drivers/soc/apple/sleep-s2idle-wdt.h
+@@ -0,0 +1,196 @@
++/* SPDX-License-Identifier: GPL-2.0-only OR MIT */
++/*
++ * s2idle's hang safety net, a lab option, for a SoC whose sleep net is WD2 behind a "reconfig"
++ * routing word (T6050: wdt-aux + 0x2c, the word apple_wdt maps as "reconfig").
++ *
++ * Deep sleep arms WD2 at .begin, so from there to .end a hang in a device callback resets the
++ * machine. s2idle arms nothing: a hang in its device phases, or in a pm_test=devices run that
++ * only goes through them, stops the machine until the power button is held, and the console
++ * is suspended across them, so nothing says where it stopped.
++ *
++ * With apple_sleep.s2idle_wdt_secs=N on the command line, this arms the same kind of net for
++ * s2idle at .begin, the way apple_wdt arms WD2 to reset (the bite never, the bark at the
++ * timeout, routing bits 5:4 = 01: a run-time cold reset). It is parked across the idle loop
++ * itself, .prepare_late to .restore_early, which the PM core calls after every noirq suspend
++ * and before every noirq resume, so an s2idle can last as long as it likes. At .end WD2 goes
++ * back to apple_wdt, with its own timeout if user space runs it. A transition that comes back
++ * leaves the routing word as it found it.
++ *
++ * Off unless asked for at boot: with the parameter at 0, the default, the probe installs the
++ * same ops as without this file and nothing here runs. It is read-only after boot, because the
++ * ops that park the net are chosen at probe.
++ *
++ * Included by sleep.c after apple_sleep_wdt_end(). Nothing here sleeps.
++ */
++
++#define WDT_WD2_BITE		0x24
++#define WDT_WD2_CTL_IRQ_EN	BIT(0)
++/* AON_WDT_SLEEP's bits 5:4: 01 routes WD2's bark to a run-time cold reset (apple_wdt) */
++#define AON_WDT_ROUTE		GENMASK(5, 4)
++#define AON_WDT_ROUTE_RESET	BIT(4)
++/* At 24 MHz the 32-bit alarm holds 178 s; below 10 s a slow but healthy resume could trip it. */
++#define WDT_S2IDLE_MIN_SECS	10U
++#define WDT_S2IDLE_MAX_SECS	178U
++
++static unsigned int sleep_s2idle_wdt_secs;
++module_param_named(s2idle_wdt_secs, sleep_s2idle_wdt_secs, uint, 0444);
++MODULE_PARM_DESC(s2idle_wdt_secs,
++		 "Lab, at boot: s2idle cold-resets after N s in device suspend/resume (0: off, default; 10-178)");
++
++/*
++ * Under apple_sleep_wdt_lock. Armed from .begin to .end of one s2idle, parked across its idle
++ * loop; the timeout is the one taken at .begin, the routing word's value the one found there.
++ */
++static bool sleep_s2idle_net, sleep_s2idle_net_parked;
++/* Set once at probe, when ops that park the net are installed */
++static bool sleep_s2idle_net_ready;
++static unsigned int sleep_s2idle_net_secs;
++static u32 sleep_s2idle_route_saved;
++
++/* The routing word, where this SoC's WD2 can be routed to a reset; NULL where it can't. */
++static void __iomem *apple_sleep_s2idle_route(struct apple_sleep *s)
++{
++	if (!s || !s->wdt || !s->wdt_aux || s->soc->wdt_wd1 || s->soc->no_wd2)
++		return NULL;
++	return s->wdt_aux + AON_WDT_SLEEP;
++}
++
++/* At probe: asked for on the command line, and this SoC's WD2 can be routed to a reset. */
++static bool apple_sleep_s2idle_net_wanted(struct apple_sleep *s)
++{
++	return READ_ONCE(sleep_s2idle_wdt_secs) && apple_sleep_s2idle_route(s);
++}
++
++/* apple_wdt_wd2_arm()'s order: WD2 off, its times, the latched bark cleared, routed, then on. */
++static void apple_sleep_s2idle_net_arm(struct apple_sleep *s, void __iomem *route)
++{
++	u32 val;
++
++	writel(0, s->wdt + WDT_WD2_CTL);
++	writel(U32_MAX, s->wdt + WDT_WD2_BITE);
++	writel(0, s->wdt + WDT_WD2_COUNT);
++	writel(sleep_s2idle_net_secs * WDT_TICKS_PER_S, s->wdt + WDT_WD2_ALARM);
++	writel(WDT_WD2_CTL_IRQ_STATUS, s->wdt + WDT_WD2_CTL);
++	(void)readl(s->wdt + WDT_WD2_CTL);
++	val = readl(route);
++	sleep_s2idle_route_saved = val;
++	writel((val & ~AON_WDT_ROUTE) | AON_WDT_ROUTE_RESET, route);
++	(void)readl(route);
++	writel(WDT_WD2_CTL_IRQ_EN, s->wdt + WDT_WD2_CTL);
++	/*
++	 * Build 79 tracks WD2's deadline next to its owner for the ANS M5 path
++	 * (apple_sleep_ans_m5_wd2_remaining_ms()); keep the two in step, as
++	 * the deep sleep's .begin does. apple_sleep_wdt_end() clears both.
++	 */
++	apple_sleep_wd2_deadline = ktime_add_ms(ktime_get(),
++						(u64)sleep_s2idle_net_secs * MSEC_PER_SEC);
++}
++
++/* WD2 off and the routing word back. True if the bark had gone off and no reset came of it. */
++static bool apple_sleep_s2idle_net_disarm(struct apple_sleep *s, void __iomem *route)
++{
++	bool barked = readl(s->wdt + WDT_WD2_CTL) & WDT_WD2_CTL_IRQ_STATUS;
++
++	writel(0, s->wdt + WDT_WD2_CTL);
++	writel(WDT_WD2_CTL_IRQ_STATUS, s->wdt + WDT_WD2_CTL);
++	(void)readl(s->wdt + WDT_WD2_CTL);
++	writel(sleep_s2idle_route_saved, route);
++	(void)readl(route);
++	return barked;
++}
++
++/* From .begin of an s2idle: no device has suspended yet. */
++static void apple_sleep_s2idle_net_begin(struct apple_sleep *s)
++{
++	unsigned int secs = READ_ONCE(sleep_s2idle_wdt_secs);
++	void __iomem *route = apple_sleep_s2idle_route(s);
++	unsigned long flags;
++	bool armed = false;
++
++	if (!secs || !route || !READ_ONCE(sleep_s2idle_net_ready))
++		return;
++
++	spin_lock_irqsave(&apple_sleep_wdt_lock, flags);
++	/* Held already, by a sleep that never reached its .end: that net stays as it is. */
++	if (!apple_sleep_wd2_owned && !sleep_s2idle_net) {
++		apple_sleep_wd2_owned = true;
++		sleep_s2idle_net = true;
++		sleep_s2idle_net_parked = false;
++		sleep_s2idle_net_secs = clamp(secs, WDT_S2IDLE_MIN_SECS, WDT_S2IDLE_MAX_SECS);
++		apple_sleep_s2idle_net_arm(s, route);
++		armed = true;
++	}
++	spin_unlock_irqrestore(&apple_sleep_wdt_lock, flags);
++
++	if (armed)
++		dev_info(s->dev, "s2idle: WD2 resets the machine after %u s in device suspend or resume\n",
++			 sleep_s2idle_net_secs);
++	else
++		dev_warn(s->dev, "s2idle: WD2 is held already, no safety net for this sleep\n");
++}
++
++/* Right before the idle loop: every device is suspended, noirq included. */
++static void apple_sleep_s2idle_net_park(struct apple_sleep *s)
++{
++	void __iomem *route = apple_sleep_s2idle_route(s);
++	unsigned long flags;
++	bool barked = false;
++
++	if (!route)
++		return;
++
++	spin_lock_irqsave(&apple_sleep_wdt_lock, flags);
++	if (sleep_s2idle_net && !sleep_s2idle_net_parked) {
++		barked = apple_sleep_s2idle_net_disarm(s, route);
++		sleep_s2idle_net_parked = true;
++	}
++	spin_unlock_irqrestore(&apple_sleep_wdt_lock, flags);
++
++	if (barked)
++		dev_warn(s->dev, "s2idle: WD2 went off in device suspend, and no reset came\n");
++}
++
++/* Right after the idle loop: no device has resumed yet. A new timeout for the resume. */
++static void apple_sleep_s2idle_net_unpark(struct apple_sleep *s)
++{
++	void __iomem *route = apple_sleep_s2idle_route(s);
++	unsigned long flags;
++
++	if (!route)
++		return;
++
++	spin_lock_irqsave(&apple_sleep_wdt_lock, flags);
++	if (sleep_s2idle_net && sleep_s2idle_net_parked) {
++		apple_sleep_s2idle_net_arm(s, route);
++		sleep_s2idle_net_parked = false;
++	}
++	spin_unlock_irqrestore(&apple_sleep_wdt_lock, flags);
++}
++
++/* From .end: every device has resumed, or the sleep failed before any suspended. */
++static void apple_sleep_s2idle_net_end(struct apple_sleep *s)
++{
++	void __iomem *route = apple_sleep_s2idle_route(s);
++	bool held = false, barked = false;
++	unsigned long flags;
++
++	if (!route)
++		return;
++
++	spin_lock_irqsave(&apple_sleep_wdt_lock, flags);
++	if (sleep_s2idle_net) {
++		if (!sleep_s2idle_net_parked)
++			barked = apple_sleep_s2idle_net_disarm(s, route);
++		sleep_s2idle_net = false;
++		sleep_s2idle_net_parked = false;
++		held = true;
++	}
++	spin_unlock_irqrestore(&apple_sleep_wdt_lock, flags);
++	if (!held)
++		return;
++
++	/* WD2 off, apple_wdt's own timeout back if user space runs it, and no longer the sleep's */
++	apple_sleep_wdt_end(s->wdt);
++	if (barked)
++		dev_warn(s->dev, "s2idle: WD2 went off in device resume, and no reset came\n");
++}

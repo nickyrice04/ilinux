@@ -1,0 +1,157 @@
+{
+  "suites": {
+    "checks/build-input/test_score": {
+      "sha256": "20db5c433980982133845edce843a87b567e47ce65eaa42da3d2b79aa1650569",
+      "tests": 15
+    },
+    "checks/build-input/test_tails": {
+      "sha256": "5194567d378fd39df5ab43a563c0e3c494d0ea5f7acc07cbeb61132dc3635f8d",
+      "tests": 7
+    },
+    "checks/cachebuild/hints/peaks/test_score": {
+      "sha256": "e8ae647ecc17d41671958748a7675029dbcfa40f5379dce454a8cf9f71e998f6",
+      "tests": 10
+    },
+    "checks/cachebuild/hints/test_hints": {
+      "sha256": "5983dfedb0db23154e4b8b185c7049505651d0ef0dcfca2dd9d90c9df6095671",
+      "tests": 12
+    },
+    "checks/cachebuild/test_check": {
+      "sha256": "79489ff864eac0f0a3191e75bbf56d1e7af8e76f69e961d55794dc809d40633a",
+      "tests": 12
+    },
+    "checks/colours/functions/test_verification": {
+      "sha256": "7d4f1e16d098f83d8b72b33da95f1e3ad5e1b5b9761aa49ff7aae92380afc32b",
+      "tests": 12
+    },
+    "checks/colours/test_colours": {
+      "sha256": "b95fe2225486c1ce7905dc9607076eb179427b1bb2c6f4418a1ad0563a1f1bf2",
+      "tests": 20
+    },
+    "checks/desktop/bar/test_check": {
+      "sha256": "d30b68b293f542684037bb9068dca3e44cefab49ec4105dba2f7555163d1dee4",
+      "tests": 6
+    },
+    "checks/desktop/test_audit": {
+      "sha256": "81066324e8c4cb23215b8ba5529f683f1c6938e8b97876f3a85b27ad437fc0a7",
+      "tests": 14
+    },
+    "checks/glcompile/test_inputs": {
+      "sha256": "574773761ec94861432468499b10241c4b84609b8e4d0639fb9c24e8529d74b1",
+      "tests": 3
+    },
+    "checks/headset/test_check": {
+      "sha256": "9f25b31f0483e010624753d5188f0199337237fc6f4813e6bfbf4a18646fc14c",
+      "tests": 15
+    },
+    "checks/health/preview/test_preview": {
+      "sha256": "21e0158ec7522d65ecb56ad78f37e4b9b9737277ce716d1c7a94eed284c665a3",
+      "tests": 16
+    },
+    "checks/health/test_check": {
+      "sha256": "a18d617b893aef5716097d93c1a55badc25b6d411d99d6659000407f62559c5a",
+      "tests": 9
+    },
+    "checks/history/test_history": {
+      "sha256": "70739cd1b5d539b053e986d08127582ab436c40e53c174efca4b934de560de76",
+      "tests": 11
+    },
+    "checks/keymap/edges/test_edges": {
+      "sha256": "5643baa4144e3d9cc58d48307394e21c291055ea23fd87a4e8c861f7ab3fbf41",
+      "tests": 8
+    },
+    "checks/keymap/seals/test_seals": {
+      "sha256": "2a683e53de83d2429b995853184beeb74c909b2280e79d8eefdc31053b68a007",
+      "tests": 10
+    },
+    "checks/keymap/test_checks": {
+      "sha256": "7cdb0e95923e4ae6434c46896a237d99d20b4fad4f4911e5ec649c5a6e4e2a4c",
+      "tests": 10
+    },
+    "checks/movies/test_check": {
+      "sha256": "d959ae3665a9fb7b430f6eb30d22fb050f8f088acfd62c42dafe4a4af31fd24c",
+      "tests": 13
+    },
+    "checks/open/final/test_final": {
+      "sha256": "dee323c6be5c1b2c405acbcda46c06b140177579db6ae2c6d2f6a184cf3190b8",
+      "tests": 9
+    },
+    "checks/open/test_open": {
+      "sha256": "75ffb848344d20f9846c7592b66b8ab238efbe45490b450b6deaf3d930917e92",
+      "tests": 11
+    },
+    "checks/panel/test_followup": {
+      "sha256": "6a50369ba190bf707a5bbb170a5729de5eef8ae55eb859876099b36d8ef2331c",
+      "tests": 17
+    },
+    "checks/panel/test_panel": {
+      "sha256": "1d770927a0e725065856b35ee79d73e0a7666cc92ff760847798ceeef2649c0b",
+      "tests": 32
+    },
+    "checks/parking/test_parking": {
+      "sha256": "14a6ac83ea9efaada013523ca636f44c9e1f8243af4f4a9af140bbb25ee9e3a3",
+      "tests": 10
+    },
+    "checks/pinlab/test_replay": {
+      "sha256": "c3267de38afff0b576a1ca1314c638434392430349f21f934c44e9d9b11c4a32",
+      "tests": 21
+    },
+    "checks/release/test_release": {
+      "sha256": "9b557d54f33d3948038e5896db6450935f2fd7f90ea227a0723ffcf45838db0e",
+      "tests": 15
+    },
+    "checks/selector/test_check": {
+      "sha256": "384c4502e9786ec8668cb2ac65ed6ff648b060db62591e2670c866449ebcbeff",
+      "tests": 20
+    },
+    "checks/settled/test_protocol": {
+      "sha256": "2d5eb40b5ffffc5925c92fb9709ae2ab944d8f86662f15af18e73a0aa980de8c",
+      "tests": 4
+    },
+    "checks/shader/test_shader": {
+      "sha256": "e574081ae3d1e8ee955bc9aca205522d0b226ad10f84d6fb635b62c2b85cd03a",
+      "tests": 4
+    },
+    "checks/startup/mixed/test_mix": {
+      "sha256": "ea9449b156086d323c40dd27264b16c07184a03dcdab392ac66957e0abd742c8",
+      "tests": 20
+    },
+    "checks/startup/test_startup": {
+      "sha256": "567482cd4228b583a55412d531be9054285b7cdb293e5731245ea75ed02b12dc",
+      "tests": 9
+    },
+    "checks/test_audio_replay": {
+      "sha256": "5db7b178d682dd703104b57f55538f2cc0f27e584c071d086791048681973192",
+      "tests": 14
+    },
+    "dispatch/test_archive": {
+      "sha256": "effd07cd1187597f6179b3b5710d6cafd1f15c164890a167f262fe84d78d6101",
+      "tests": 11
+    },
+    "energyreview/trial/precision/test_timing": {
+      "sha256": "030f88efa97387017bfaf6a11657b810d8ff8ba9796ad3d572ccc9de1896b38e",
+      "tests": 13
+    },
+    "energyreview/trial/test_collect": {
+      "sha256": "88259c724dd75cebd5532240da7840b3219e0f3ddd18adc6fcbe9486cd87c913",
+      "tests": 8
+    },
+    "neural/tiles/test_tiles": {
+      "sha256": "0e5dc42cca0566e370b683e6911cc6d1b601312168c396c388e6e81a66843cd8",
+      "tests": 22
+    },
+    "qos/ninja/project/budget/test_evidence": {
+      "sha256": "1eb0a6058204b9a9647e62cfb0d5d021479050b5731da4f47e5b3bb45faff0ea",
+      "tests": 20
+    },
+    "tools/transition/test_compare": {
+      "sha256": "efca78968b0766290d3efb0f222e27c37a524c1140c984eed303a17aa478af05",
+      "tests": 10
+    },
+    "webtiming/clock/test_clock": {
+      "sha256": "bb35a32ffb0ad554f57c213f42eea9d6a759bbd07dbbfa79e332d5c6c76afb60",
+      "tests": 13
+    }
+  },
+  "verified": 486
+}

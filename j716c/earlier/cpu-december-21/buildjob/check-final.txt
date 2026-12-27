@@ -1,0 +1,6 @@
+PASS topology, capacity, numbering, priority floor
+PASS owner installation, conflicts, idempotence
+PASS exact argv, environment, working directory, PID, preview, affinity, nice, statuses and signals
+PASS recursive GNU Make, pipe and FIFO jobservers, single-leaf C builds
+PASS CMake and Ninja single-leaf C builds match Make object bytes a5bf520a400393433d5b059f22600bf3253a62ad6c8ec0b81e2c4d8aa8c22d20
+PASS edited files, hard links, unsafe directories, symlinks, clean rollback, parent unchanged

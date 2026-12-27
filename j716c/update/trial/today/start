@@ -1,0 +1,23 @@
+#!/bin/bash
+# Called once at startup by eyelinux-trial.service. Any problem: say so and let today's system start as usual.
+S=/var/lib/eyelinux-trial
+# A folder left at /run/nextroot would turn a later ordinary restart into a switch without these checks: always take it away again.
+away() { echo 0 > /proc/sys/kernel/panic; umount -R /run/nextroot 2>/dev/null || umount -R -l /run/nextroot 2>/dev/null; rmdir /run/nextroot 2>/dev/null; [ ! -e /run/nextroot/usr ] || echo "eyelinux-trial: /run/nextroot is still there"; }
+stay() { echo "eyelinux-trial: $1, starting today's system"; echo "$1" > $S/last; sync; away; exit 0; }
+if [ "${1:-}" = after ]; then [ "$(systemctl is-system-running)" = stopping ] || { [ ! -d /run/nextroot ] || away; }; exit 0; fi   # also after a time-out or crash of this script, but not during a switch
+rm -f $S/once; sync -f $S; [ -e $S/once ] && stay "could not clear the one-time mark"   # first of all: the next start is a normal one, whatever happens now
+[ -d /sys/module/apple_sep ] && stay "the Touch ID driver is already loaded"
+mkdir -p /run/nextroot; read -r how what < $S/source || stay "no source set"
+case $how in
+  subvol) dev=$(findmnt -no SOURCE /); mount -t btrfs -o "noatime,compress=zstd,subvol=$what" "${dev%%[*}" /run/nextroot || stay "could not open $what" ;;
+  folder) mount --rbind "$what" /run/nextroot || stay "could not open $what" ;;
+  *) stay "unknown source" ;;
+esac
+[ -x /run/nextroot/usr/lib/systemd/systemd ] && [ -e /run/nextroot/etc/eyelinux-trial ] || stay "the copy is not prepared"
+[ -d "/run/nextroot/usr/lib/modules/$(uname -r)" ] || stay "the copy has no drivers for this kernel"
+[ -n "$(ls /run/nextroot/var/lib/aurora-sep-*.bin 2>/dev/null)" ] && stay "the copy holds Touch ID files"
+[ -e /run/nextroot/etc/ilinux/touchid-on ] && stay "Touch ID is on in the copy"
+echo "switched" > $S/last; sync; echo "eyelinux-trial: starting the updated system"
+echo 10 > /proc/sys/kernel/panic   # in the trial a kernel crash restarts into today's system instead of standing still
+systemctl --no-block soft-reboot || stay "the switch was refused"
+sleep 12; stay "the switch did not happen"   # hold back everything else until the switch; normally this is stopped long before

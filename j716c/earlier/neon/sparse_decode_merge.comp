@@ -1,0 +1,53 @@
+#version 460
+// Flash-Decoding split-K single-token sparse attention (Pass 2: exact log-sum-exp merge).
+// Combines SPLITS partial accumulators per query head into final BF16 [1, 16, 1, 256] output.
+layout(local_size_x=128) in;
+layout(push_constant) uniform Params {
+    uint k_sel;
+    uint m_total;
+    uint in_off;    // Partial buffer offset in float32 words ([16, SPLITS, 258])
+    uint unused1;
+    uint unused2;
+    uint out_off;   // Final output offset in uint32 words (128 uints per head = 256 bf16)
+} p;
+layout(set=0,binding=0,std430) readonly buffer PartBuf { float part_in[]; };
+layout(set=0,binding=1,std430) writeonly buffer OutBuf { uint y_out[]; };
+
+uint nearest_bf16(float x) {
+    uint w = floatBitsToUint(x);
+    uint top = w >> 16u;
+    return isnan(x) ? (top | 64u) : ((w + 32767u + (top & 1u)) >> 16u);
+}
+
+void main() {
+    uint tid = gl_LocalInvocationIndex; // 0..127 -> 2 output dims
+    uint head = gl_WorkGroupID.x;       // 0..15
+
+    uint head_base = p.in_off + head * uint(SPLITS) * 258u;
+
+    float g_max = uintBitsToFloat(0xff800000u);
+    for (uint s = 0u; s < uint(SPLITS); s++) {
+        float l = part_in[head_base + s * 258u + 257u];
+        if (l > 0.0) {
+            g_max = max(g_max, part_in[head_base + s * 258u + 256u]);
+        }
+    }
+
+    float g_sum = 0.0;
+    vec2 acc = vec2(0.0);
+    for (uint s = 0u; s < uint(SPLITS); s++) {
+        uint sb = head_base + s * 258u;
+        float l = part_in[sb + 257u];
+        if (l > 0.0) {
+            float m = part_in[sb + 256u];
+            float w = exp(m - g_max);
+            g_sum += l * w;
+            acc.x += part_in[sb + 2u * tid] * w;
+            acc.y += part_in[sb + 2u * tid + 1u] * w;
+        }
+    }
+
+    float inv = (g_sum > 0.0) ? (1.0 / g_sum) : uintBitsToFloat(0x7fc00000u);
+    vec2 res = acc * inv;
+    y_out[p.out_off + head * 128u + tid] = nearest_bf16(res.x) | (nearest_bf16(res.y) << 16u);
+}

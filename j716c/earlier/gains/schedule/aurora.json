@@ -1,0 +1,27 @@
+{
+  "release": "testing-20261210.1",
+  "source": "https://github.com/aurora-silicon/alarm-aurora/blob/testing-20261210.1/sources.json",
+  "manifest_blob": "57cef61ce71750c0edd3728128123f769e1c2a54",
+  "pin": {
+    "repository": "https://github.com/aurora-silicon/linux",
+    "commit": "84734bd09c79f298a478c7483a1ba611621d6964",
+    "version": "7.3.0",
+    "source_url": "https://codeload.github.com/aurora-silicon/linux/tar.gz/84734bd09c79f298a478c7483a1ba611621d6964",
+    "archive_root": "linux-84734bd09c79f298a478c7483a1ba611621d6964",
+    "sha256": "ddc1e83db78b519c3943e244291c19902ee2a5baaed073a70f0516fb0558941b"
+  },
+  "scheduler": {
+    "fair": {
+      "url": "https://github.com/aurora-silicon/linux/blob/84734bd09c79f298a478c7483a1ba611621d6964/kernel/sched/fair.c",
+      "blob": "1df6efd41a8aa30da0da36009c398697696d92ec"
+    },
+    "core": {
+      "url": "https://github.com/aurora-silicon/linux/blob/84734bd09c79f298a478c7483a1ba611621d6964/kernel/sched/core.c",
+      "blob": "2b30a9901e0c2dd615133d2ebbdf4b4144c1f96f"
+    },
+    "feat": {
+      "url": "https://github.com/aurora-silicon/linux/blob/84734bd09c79f298a478c7483a1ba611621d6964/kernel/sched/features.h",
+      "blob": "a6def9a19c001e35a717936508f7e6b183274986"
+    }
+  }
+}

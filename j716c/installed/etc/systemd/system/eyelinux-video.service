@@ -1,0 +1,12 @@
+[Unit]
+Description=Hardware video decoder
+After=local-fs.target systemd-udevd.service
+ConditionPathExists=/usr/local/lib/eyelinux-video/decoder-start
+
+[Service]
+Type=exec
+ExecStart=/usr/local/lib/eyelinux-video/decoder-start
+TimeoutStopSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,45 @@
+{
+  "preflight": {
+    "labels": [
+      "normal",
+      "strong",
+      "early",
+      "normal-session"
+    ],
+    "limit": 1,
+    "window": 17,
+    "hz": 120,
+    "gpu": 0,
+    "tiles": 1680
+  },
+  "desktop": {
+    "labels": [
+      "normal",
+      "strong",
+      "early",
+      "normal-session",
+      "gentle",
+      "hybrid"
+    ],
+    "limit": 3,
+    "window": 17,
+    "hz": 120,
+    "gpu": 0,
+    "tiles": 1740
+  },
+  "gpu": {
+    "labels": [
+      "normal",
+      "strong",
+      "early",
+      "normal-session",
+      "gentle",
+      "hybrid"
+    ],
+    "limit": 3,
+    "window": 18,
+    "hz": 120,
+    "gpu": 1,
+    "tiles": 1650
+  }
+}

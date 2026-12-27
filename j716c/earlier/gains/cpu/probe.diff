@@ -1,0 +1,40 @@
+--- cpubench.c
++++ diagnostic.c
+@@ -280,7 +280,9 @@
+ };
+ 
+ // ------------------------------------------------------------- threading --
++#include "meter.h"
+ struct targ {
++    struct trace detail;
+     const struct kernel *k;
+     uint64_t iters;
+     const char *qos;
+@@ -318,8 +320,10 @@
+ static void *worker(void *p) {
+     struct targ *a = p;
+     apply_placement(a->qos, a->pin_cpu);
++    measure_setup(&a->detail);
+     atomic_fetch_add(a->ready, 1);
+     while (!atomic_load(a->go)) { }
++    measure_start(&a->detail);
+     a->cpu_before = cur_cpu();
+     a->t0 = now();
+     if (!a->chunk) {
+@@ -334,6 +338,8 @@
+     }
+     a->t1 = now();
+     a->cpu_after = cur_cpu();
++    measure_stop(&a->detail);
++    a->detail.checksum=g_sink;
+     if (a->finished) atomic_fetch_add(a->finished, 1);
+     return NULL;
+ }
+@@ -408,6 +414,7 @@
+         double tmin = 1e300, tmax = 0, sum_rate = 0;
+         for (int i = 0; i < threads; i++) {
+             pthread_join(th[i], NULL);
++            print_trace(&ta[i].detail,ta[i].t0,ta[i].t1,ta[i].cpu_before,ta[i].cpu_after,iters);
+             if (ta[i].t0 < tmin) tmin = ta[i].t0;
+             if (ta[i].t1 > tmax) tmax = ta[i].t1;
+             sum_rate += iters * k->work_per_iter / (ta[i].t1 - ta[i].t0);

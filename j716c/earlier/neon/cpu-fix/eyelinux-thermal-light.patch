@@ -1,0 +1,79 @@
+--- a/usr/local/lib/eyelinux-thermal-light.py
++++ b/usr/local/lib/eyelinux-thermal-light.py
+@@ -456,6 +456,67 @@
+ EY_RECEIPT = Path('/run/eyelinux-cpu/light-ok')
+ EY_HIGH = EY_HIGH + EY_LIGHT
+ 
++# Independent fail-closed detector for sustained scaling_min_freq elevation.
++EY_FLOOR_IDLE = 300000
++EY_FLOOR_MAX = 5000000
++EY_FLOOR_STREAK = 4
++EY_FLOOR_SPAN_S = .175
++EY_FLOOR_GAP_S = .30
++EY_FLOOR_WINDOW_S = .60
++EY_FLOOR_MAX_VOTES = 6
++EY_FLOOR_HOLD_S = .50
++
++class FloorGuard:
++    """Distinguish brief kernel floor pulses (~20-37 ms) from sustained floor pressure."""
++    def __init__(self,streak_limit=EY_FLOOR_STREAK,span_s=EY_FLOOR_SPAN_S,
++                 gap_s=EY_FLOOR_GAP_S,window_s=EY_FLOOR_WINDOW_S,
++                 max_votes=EY_FLOOR_MAX_VOTES,hold_s=EY_FLOOR_HOLD_S):
++        self.streak_limit=streak_limit
++        self.span_s=span_s
++        self.gap_s=gap_s
++        self.window_s=window_s
++        self.max_votes=max_votes
++        self.hold_s=hold_s
++        self.streak=0
++        self.first_seen=None
++        self.last_seen=None
++        self.last_now=None
++        self.recent=[]
++        self.hold_until=0.
++
++    def sustained(self,now,paths):
++        if self.last_now is not None and now<self.last_now:
++            self.hold_until=max(self.hold_until,now+self.hold_s)
++            return True
++        self.last_now=now
++        cutoff=now-self.window_s
++        self.recent=[t for t in self.recent if t>=cutoff]
++        if len(paths)!=3:
++            self.hold_until=max(self.hold_until,now+self.hold_s)
++            return True
++        vals=tuple(int((p/'scaling_min_freq').read_bytes()) for p in paths)
++        if not all(EY_FLOOR_IDLE<=v<=EY_FLOOR_MAX for v in vals):
++            self.hold_until=max(self.hold_until,now+self.hold_s)
++            return True
++        if all(v==EY_FLOOR_IDLE for v in vals):
++            self.streak=0
++            self.first_seen=None
++            return now<self.hold_until
++        if self.first_seen is None or self.last_seen is None or now-self.last_seen>self.gap_s:
++            self.streak=1
++            self.first_seen=now
++        else:
++            self.streak+=1
++        self.last_seen=now
++        self.recent.append(now)
++        if ((self.streak>=self.streak_limit and now-self.first_seen>=self.span_s) or
++                len(self.recent)>=self.max_votes or now<self.hold_until):
++            self.hold_until=max(self.hold_until,now+self.hold_s)
++            return True
++        return False
++
++ey_floor = FloorGuard()
++
+ def ey_light(request,value,paths,temp):
+     if value not in EY_LIGHT:
+         return value
+@@ -473,7 +534,7 @@
+         now=time.clock_gettime(time.CLOCK_BOOTTIME)
+         if not (value==stamp and started<=sent and 0<=now-sent<.35 and 0<=now-started<7.1):
+             return EY_BASE
+-        if len(paths)!=3 or any(int((p/'scaling_min_freq').read_bytes())!=300000 for p in paths):
++        if ey_floor.sustained(now,paths):
+             return EY_BASE
+         return value
+     except (OSError,ValueError,KeyError,TypeError,AttributeError,OverflowError):

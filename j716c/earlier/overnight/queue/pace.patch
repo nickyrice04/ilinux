@@ -1,0 +1,52 @@
+--- a/pace.c
++++ b/pace.c
+@@ -11,9 +11,11 @@
+ #elif defined(PACE_CPU_ONLY)
+ #include "submit/mock.c"
+ #else
++#define MATCH_TILES 4
+ #include "submit/vulkan.c"
+ #endif
+ #undef main
++#include "queue.h"
+ #include <errno.h>
+ #include <pthread.h>
+ #include <stdatomic.h>
+@@ -203,6 +205,7 @@
+         expect[k]=block(inputs[k],ROW);
+         small[k]=block(inputs[k],ROW/8);
+     }
++    if(chains==4)prepare_group(dev,info.mapping,reference,words);
+     Worker workers[MAX_WORKERS]={0};
+     pthread_t threads[MAX_WORKERS];
+     for (unsigned c=0;c<ncpu;c++) {
+@@ -236,7 +239,10 @@
+             unsigned k=tick%VARIANTS;
+             if (block(inputs[k],ROW/8)!=small[k]) fail("foreground work mismatch");
+             uint64_t elapsed=0;
+-            for (unsigned i=0;i<chains;++i) {
++            if(chains==4) {
++                elapsed=perform_group(dev,info.mapping,reference,words,serviced%2,tick);
++                submitted+=4;
++            } else for (unsigned i=0;i<chains;++i) {
+                 unsigned v=submitted%2;
+                 Params p=make_params(words,100+v);
+                 memcpy(info.mapping+p.offset,reference[v]+p.offset,words*sizeof(uint32_t));
+@@ -261,7 +267,8 @@
+         uint64_t t=monotonic(),total=0;
+         if (sec+1==seconds) atomic_store(&halt,true);
+         for (unsigned c=0;c<ncpu;c++) total+=atomic_load(&workers[c].blocks);
+-        if (chains && submitted) verify(reference[(submitted-1)%2],info.mapping,words);
++        if (chains==4 && serviced)verify(reference[1],slot(info.mapping,words,3,(serviced-1)%2),words);
++        else if (chains && submitted) verify(reference[(submitted-1)%2],info.mapping,words);
+         if (!count) fail("no serviced ticks");
+         printf("{\"type\":\"rate\",\"s\":%u,\"t_ns\":%" PRIu64 ",\"dt_ns\":%" PRIu64
+                ",\"blocks\":%" PRIu64 ",\"ticks\":%u,\"miss\":%u,\"skipped\":%u}\n",
+@@ -276,6 +283,7 @@
+         for (uint64_t j=0;j<runs;j++) digest=digest*16777619u ^ expect[(j+c)%VARIANTS];
+         if (!runs || workers[c].result!=digest) fail("worker checksum");
+     }
++    if(chains==4 && serviced)verify_group(info.mapping,reference,words,(serviced-1)%2);
+     if (dev) close_device(dev);
+     free(reference[0]);free(reference[1]);
+     printf("{\"type\":\"complete\",\"serviced\":%u,\"skipped\":%u,\"miss\":%u,\"chains\":%u,"

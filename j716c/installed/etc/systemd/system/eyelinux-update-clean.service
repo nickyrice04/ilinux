@@ -1,0 +1,11 @@
+# 4: a normal restart or shutdown with the desktop up is no failed start; only a forced power-off counts
+[Unit]
+Description=Safety net after an update: a clean end is not a failed start
+ConditionPathExists=/var/lib/eyelinux-update/watch
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/true
+ExecStop=/usr/bin/sh -c '[ ! -e /run/eyelinux-compared ] || rm -f /var/lib/eyelinux-update/tries'
+[Install]
+WantedBy=multi-user.target

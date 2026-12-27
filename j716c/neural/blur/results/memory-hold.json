@@ -1,0 +1,78 @@
+{
+ "rest 30/s": {
+  "samples": 217,
+  "memory state": {
+   "0": 216,
+   "5": 1
+  },
+  "low byte / all": [
+   [
+    "0x0",
+    216
+   ],
+   [
+    "0x25",
+    1
+   ]
+  ],
+  "engine named as reason": 0.0,
+  "held after work": 0.0
+ },
+ "engine 5/s": {
+  "samples": 109,
+  "memory state": {
+   "6": 17,
+   "0": 63,
+   "5": 29
+  },
+  "low byte / all": [
+   [
+    "0x0",
+    63
+   ],
+   [
+    "0x25",
+    29
+   ],
+   [
+    "0x26",
+    17
+   ]
+  ],
+  "engine named as reason": 0.04,
+  "held after work": 0.14
+ },
+ "engine 30/s": {
+  "samples": 109,
+  "memory state": {
+   "6": 94,
+   "5": 15
+  },
+  "low byte / all": [
+   [
+    "0x26",
+    94
+   ],
+   [
+    "0x25",
+    15
+   ]
+  ],
+  "engine named as reason": 0.13,
+  "held after work": 0.74
+ },
+ "cpu 30/s": {
+  "samples": 109,
+  "memory state": {
+   "0": 109
+  },
+  "low byte / all": [
+   [
+    "0x0",
+    109
+   ]
+  ],
+  "engine named as reason": 0.0,
+  "held after work": 0.0
+ }
+}

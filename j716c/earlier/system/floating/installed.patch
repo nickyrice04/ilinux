@@ -1,0 +1,35 @@
+--- a/summit/cutout/cutout.lua
++++ b/summit/cutout/cutout.lua
+@@ -14,6 +14,17 @@
+   if tagged(w, name) ~= enabled then
+     hl.dispatch(dsp.tag({window = w, tag = (enabled and "+" or "-") .. name}))
+   end
++end
++-- Omarchy's floating workspaces bring a maximized window back to its own size
++-- when another one opens. Ours is maximized only inside Hyprland, and stock
++-- full screen ignores that request.
++local fullscreen = dsp.fullscreen
++dsp.fullscreen = function(t)
++  if type(t) == "table" and t.mode == "maximized" and t.action == "unset"
++    and t.window and type(t.window) ~= "string" and tagged(t.window, TAG) then
++    return function() end
++  end
++  return fullscreen(t)
+ end
+ local function panel(w)
+   local m = w.monitor
+@@ -136,6 +147,14 @@
+ end
+ 
+ o.window({tag = TAG}, {border_size = 0, rounding = 0, decorate = false, no_shadow = true})
++-- Omarchy's titlebars keep their height even when they are not drawn. Browsers
++-- have a titlebar rule of their own, which Hyprland would drop with our tag.
++if hl.plugin and hl.plugin.hyprbars then
++  hl.window_rule({
++    match = {tag = TAG, class = o.chromium_browsers and "negative:" .. o.chromium_browsers},
++    ["hyprbars:no_bar"] = true
++  })
++end
+ hl.layer_rule({match = {namespace = "^eyelinux-cutout$"}, no_anim = true, animation = "none"})
+ hl.on("window.fullscreen", defer)
+ hl.on("window.open", defer)

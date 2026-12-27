@@ -1,0 +1,177 @@
+--- ../clock/clockd.c	2026-12-23 19:30:56.030623307 -0500
++++ clock/clockd.c	2026-12-24 18:38:56.557800895 -0500
+@@ -15,6 +15,10 @@
+  *   /var/lib/eyelinux-cpu/inhibit  while another program locks it, the safe ceiling is held
+  *   /run/eyelinux-cpu/status       short state for eyelinux-status and the lock clients
+  * Whatever ends this program, the unit runs --restore-safe.
++ *
++ * Next kernels: the profiles apply only on a kernel and machine this program was checked against
++ * (KERNELS, unfamiliar()). On anything else it holds the safe ceiling and says why. Where the kernel has a
++ * heat limit of its own for the CPU (79: 100 C), the profiles steer just under it (yield_to_kernel()).
+  */
+ #define _GNU_SOURCE
+ #include <errno.h>
+@@ -46,6 +50,9 @@
+ #define MAXF 64
+ #define MAXL 128
+ #define FAN_WRITE_STEP 10
++#ifndef SETTLE_S /* a test build is less patient */
++#define SETTLE_S 20 /* drivers may still be loading; say nothing until then */
++#endif
+ #define FAN_RENEW_S 45.0 /* the kernel drops a fan target not repeated within 120 s */
+ 
+ struct cfg {
+@@ -234,6 +241,52 @@
+ 	return &TABLE[ac][profile == 'l' ? P_SAVE : profile == 'p' ? P_PERF : P_BAL];
+ }
+ 
++/*
++ * 79 slows the CPU by itself from 100 C. It takes another step whenever it sees more than 101 C and rising,
++ * and gives steps back only below 97 C. Steering for 102 C, as on 58, would leave the kernel holding the clocks
++ * for the whole of a long job. So steer for one degree under its limit: in the heat model that is as fast
++ * (3.90 against 3.89 GHz) and the kernel almost never has to act. trip is 0 on a kernel without a limit (58),
++ * which changes nothing.
++ */
++struct cfg yield_to_kernel(struct cfg c, double trip)
++{
++	double over = trip > 0 ? c.high - (trip + 1) : 0;
++	if (over <= 0) return c;
++	c.high -= over; c.low -= over; c.setpoint = fmin(c.setpoint, c.low);
++	return c;
++}
++
++/* What the machine showed at the last look, and whether that is a combination this program knows. trip: 0 when none was found. */
++#define TOP_M 4380000L
++#define TOP_P 4608000L
++struct seen { const char *release; int policies, others, strange, sensors, fans; double trip; };
++/* The releases checked, and the CPU heat limit each kernel is known to have. */
++static const struct { const char *release; double trip; } KERNELS[] = {
++	{ "7.3.0-1-58-ARCH", 0 }, { "7.3.0-1-79-ARCH", 100 }, { "7.3.0-1-79-clk1-ARCH", 100 },
++};
++#define LOWEST_TRIP 90
++static size_t kernel(const char *name)
++{
++	size_t k = 0;
++	while (k < sizeof KERNELS / sizeof *KERNELS && strcmp(KERNELS[k].release, name)) k++;
++	return k;
++}
++const char *unfamiliar(const struct seen *m)
++{
++	if (kernel(m->release) == sizeof KERNELS / sizeof *KERNELS) return "unknown kernel";
++	if (m->policies != 3 || m->others || m->strange) return "unknown CPU clocks";
++	if (m->sensors != 1) return m->sensors ? "more than one hot spot sensor" : "no hot spot sensor";
++	if (m->fans != 2) return "unknown fans";
++	if (m->trip && m->trip < LOWEST_TRIP) return "unknown kernel heat limit";
++	return 0;
++}
++/* The kernel's own limit: what it shows, else what this release is known to have. */
++double kernel_trip(const struct seen *m)
++{
++	size_t k = kernel(m->release);
++	return m->trip ? m->trip : k < sizeof KERNELS / sizeof *KERNELS ? KERNELS[k].trip : 0;
++}
++
+ #ifndef CLOCKD_LIB
+ /* ---- machine ----------------------------------------------------------------------------- */
+ 
+@@ -257,6 +310,8 @@
+ static int written[4];
+ static double sent[4];
+ static volatile sig_atomic_t stopping;
++static struct seen seen;
++static char release[80];
+ 
+ static double mono(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec + t.tv_nsec / 1e9; }
+ static double boot(void) { struct timespec t; clock_gettime(CLOCK_BOOTTIME, &t); return t.tv_sec + t.tv_nsec / 1e9; }
+@@ -309,13 +364,18 @@
+ 	glob_t g; char b[1024], p[256], *w, *save; long v; size_t i; int k;
+ 
+ 	npol = nlad = nfan = 0; *sensor = 0;
++	if (!*release && get("/proc/sys/kernel/osrelease", release, sizeof release) <= 0) strcpy(release, "?");
++	seen = (struct seen){ .release = release };
+ 	if (!glob(CPUFREQ "/policy*", 0, 0, &g)) for (i = 0; i < g.gl_pathc && npol < MAXP; i++) {
+ 		pol[npol].n = 0; snprintf(pol[npol].dir, sizeof pol[0].dir, "%s", g.gl_pathv[i]);
+ 		snprintf(p, sizeof p, "%s/scaling_available_frequencies", g.gl_pathv[i]);
+ 		if (get(p, b, sizeof b) > 0) for (w = strtok_r(b, " ", &save); w; w = strtok_r(0, " ", &save))
+ 			if (pol[npol].n < MAXF - 1) pol[npol].f[pol[npol].n++] = atol(w);
+ 		snprintf(p, sizeof p, "%s/cpuinfo_max_freq", g.gl_pathv[i]);
+-		if (num(p, &v)) pol[npol].f[pol[npol].n++] = v;
++		if (num(p, &v)) pol[npol].f[pol[npol].n++] = v; else v = 0;
++		if (v != TOP_M && v != TOP_P) seen.strange++;
++		snprintf(p, sizeof p, "%s/scaling_driver", g.gl_pathv[i]);
++		if (get(p, b, sizeof b) <= 0 || strcmp(b, "apple-cpufreq")) seen.others++;
+ 		if (pol[npol].n) npol++;
+ 	}
+ 	globfree(&g);
+@@ -325,8 +385,21 @@
+ 	for (i = k = 0; (int)i < nlad; i++) if (!k || lad[i] != lad[k - 1]) lad[k++] = lad[i];
+ 	nlad = k;
+ 	if (!glob("/sys/class/hwmon/hwmon*/temp*_label", 0, 0, &g)) for (i = 0; i < g.gl_pathc; i++)
+-		if (get(g.gl_pathv[i], b, sizeof b) > 0 && strcasestr(b, "TCMb"))
+-			snprintf(sensor, sizeof sensor, "%.*sinput", (int)strlen(g.gl_pathv[i]) - 5, g.gl_pathv[i]);
++		if (get(g.gl_pathv[i], b, sizeof b) > 0 && strcasestr(b, "TCMb")) {
++			/* The plain name wins over a label that only contains it. */
++			if (!seen.sensors++ || !strcmp(b, "TCMb")) snprintf(sensor, sizeof sensor, "%.*sinput", (int)strlen(g.gl_pathv[i]) - 5, g.gl_pathv[i]);
++		}
++	globfree(&g);
++	/* The lowest temperature at which the kernel slows the CPU: a zone with a passive trip tied to a CPU cooling device. */
++	if (!glob("/sys/class/thermal/thermal_zone*/cdev*/type", 0, 0, &g)) for (i = 0; i < g.gl_pathc; i++) {
++		char *end; long trip;
++		if (get(g.gl_pathv[i], b, sizeof b) <= 0 || strncmp(b, "cpufreq-", 8)) continue;
++		snprintf(p, sizeof p, "%.*s", (int)(strlen(g.gl_pathv[i]) - 5), g.gl_pathv[i]);
++		end = p + strlen(p); snprintf(end, p + sizeof p - end, "_trip_point");
++		if (!num(p, &trip) || trip < 0) continue;
++		end = strstr(p, "/cdev"); snprintf(end, p + sizeof p - end, "/trip_point_%ld_temp", trip);
++		if (num(p, &v) && v > 0 && (!seen.trip || v / 1000.0 < seen.trip)) seen.trip = v / 1000.0;
++	}
+ 	globfree(&g);
+ 	if (!glob("/sys/class/hwmon/hwmon*/fan*_target", 0, 0, &g)) for (i = 0; i < g.gl_pathc && nfan < 4; i++) {
+ 		struct stat st;
+@@ -334,6 +407,7 @@
+ 			snprintf(fanp[nfan++], sizeof fanp[0], "%.*s", (int)strlen(g.gl_pathv[i]) - 7, g.gl_pathv[i]);
+ 	}
+ 	globfree(&g);
++	seen.policies = npol; seen.fans = nfan;
+ 	return npol && *sensor;
+ }
+ 
+@@ -441,6 +515,7 @@
+ 	enum ev was = E_NONE; unsigned events[E_COUNT] = { 0 }, trims = 0, engaged = 0, releases = 0;
+ 	long token, tokmt, modemt; int misses = 0, ino, lk, i; double last = NAN, scanned; char mode = 'H';
+ 	bool override = false, was_locked = false, fans_ok = true, ready = false; char prev_status[256] = "";
++	const char *odd = 0, *said = 0; double began = mono(); bool settled;
+ 	struct sigaction sa = { .sa_handler = on_term };
+ 
+ 	if (geteuid()) { fprintf(stderr, "run as root\n"); return 1; }
+@@ -466,7 +541,11 @@
+ 		enum ev e; int lo[4], hi[4], rpm[4] = { 0 }, n;
+ 		const char *state;
+ 
+-		if ((!npol || !*sensor || misses >= 3) && now - scanned >= 5) { scan(); scanned = now; }
++		/* Drivers can appear after this program. Look again while something is missing, and once a minute if it stays so. */
++		if ((!npol || !*sensor || misses >= 3 || odd) && now - scanned >= (odd && *sensor && misses < 3 && now - began > 120 ? 60 : 5)) { scan(); scanned = now; }
++		odd = unfamiliar(&seen);
++		settled = now - began > SETTLE_S;
++		if (settled && odd != said) { printf("%s: %s\n", release, odd ? odd : "known again"); said = odd; }
+ 		if (*sensor && num(sensor, &raw)) { t = last = raw / 1000.0; misses = 0; if (t <= 1 || t >= 130) t = last = NAN; }
+ 		else misses += tick;
+ 		judged = !isnan(t) ? t : misses < 3 ? last : NAN;
+@@ -490,6 +569,10 @@
+ 		else if (mode == 'S') { eff = SAFE; state = "stock selected"; }
+ 		else if (eff.khz > CHAT_KHZ && chat_waiting()) { eff.khz = CHAT_KHZ; state = "work"; }
+ 		if (!*sensor && eff.khz > SAFE_KHZ) eff.khz = SAFE_KHZ;
++		/* Not even an explicit request lifts the safe ceiling on a machine this program does not know. */
++		if (odd && eff.khz > SAFE_KHZ) { eff.khz = SAFE_KHZ; if (settled) { eff = SAFE; state = "stock selected"; } } /* a name older readers know */
++		/* The safe ceiling keeps its qualified limits: chats and tests read a cut there as a fault. */
++		if (eff.khz > SAFE_KHZ) eff.c = yield_to_kernel(eff.c, kernel_trip(&seen));
+ 
+ 		n = nlad ? 1 : 0;
+ 		if (n) {
+@@ -551,6 +634,7 @@
+ 			publish(STATE, b);
+ 		}
+ 		snprintf(b, sizeof b, "{\"profile\": \"%c\", \"state\": \"%s\", \"policy\": \"%s\", \"request_khz\": %ld", mode, state, want->name, eff.khz);
++		if (odd && settled) snprintf(b + strlen(b), sizeof b - strlen(b), ", \"unfamiliar\": \"%s\"", odd);
+ 		if (strcmp(b, prev_status) || want != shown) {
+ 			char full[320], msg[200]; strcpy(prev_status, b); shown = want;
+ 			snprintf(full, sizeof full, "%.255s, \"since\": %.3f}\n", b, boot()); publish(STATUS, full);

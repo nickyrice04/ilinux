@@ -1,0 +1,128 @@
+{
+ "when": "2026-12-24 18:55:11",
+ "kernel": "7.3.0-1-58-ARCH",
+ "frames": 1440,
+ "rate": "10M",
+ "runs": [
+  {
+   "group": "ref265",
+   "case": "chip",
+   "run": 0,
+   "s": 12.562,
+   "fps": 114.6,
+   "J_plus4": 168.8,
+   "idle_W": 25.85,
+   "mbps": 10.0,
+   "sha": "fdfd51e6e3a2b96e",
+   "J_job": -259.3
+  },
+  {
+   "group": "ref265",
+   "case": "chip+clock",
+   "run": 0,
+   "s": 6.226,
+   "fps": 231.3,
+   "J_plus4": 144.9,
+   "idle_W": 9.2,
+   "mbps": 10.0,
+   "sha": "fdfd51e6e3a2b96e",
+   "J_job": 50.8
+  },
+  {
+   "group": "ref265",
+   "case": "x265-ultrafast",
+   "run": 0,
+   "s": 4.83,
+   "fps": 298.1,
+   "J_plus4": 384.5,
+   "idle_W": 8.03,
+   "mbps": 10.1,
+   "sha": "1582151508a4af30",
+   "J_job": 313.6
+  },
+  {
+   "group": "ref265",
+   "case": "x265-superfast",
+   "run": 0,
+   "s": 6.642,
+   "fps": 216.8,
+   "J_plus4": 554.2,
+   "idle_W": 8.89,
+   "mbps": 10.09,
+   "sha": "2c4bdc14ce5fb72c",
+   "J_job": 459.6
+  },
+  {
+   "group": "ref265",
+   "case": "x265-medium",
+   "run": 0,
+   "s": 20.171,
+   "fps": 71.4,
+   "J_plus4": 934.8,
+   "idle_W": 9.07,
+   "mbps": 10.11,
+   "sha": "6fb542ee6a334756",
+   "J_job": 715.7
+  },
+  {
+   "group": "ref265",
+   "case": "x265-medium",
+   "run": 1,
+   "s": 19.332,
+   "fps": 74.5,
+   "J_plus4": 930.7,
+   "idle_W": 8.87,
+   "mbps": 10.11,
+   "sha": "6fb542ee6a334756",
+   "J_job": 723.6
+  },
+  {
+   "group": "ref265",
+   "case": "x265-superfast",
+   "run": 1,
+   "s": 6.676,
+   "fps": 215.7,
+   "J_plus4": 524.1,
+   "idle_W": 9.19,
+   "mbps": 10.09,
+   "sha": "2c4bdc14ce5fb72c",
+   "J_job": 426.0
+  },
+  {
+   "group": "ref265",
+   "case": "x265-ultrafast",
+   "run": 1,
+   "s": 4.452,
+   "fps": 323.4,
+   "J_plus4": 394.1,
+   "idle_W": 8.86,
+   "mbps": 10.1,
+   "sha": "1582151508a4af30",
+   "J_job": 319.2
+  },
+  {
+   "group": "ref265",
+   "case": "chip+clock",
+   "run": 1,
+   "s": 6.07,
+   "fps": 237.2,
+   "J_plus4": 152.4,
+   "idle_W": 9.05,
+   "mbps": 10.0,
+   "sha": "fdfd51e6e3a2b96e",
+   "J_job": 61.3
+  },
+  {
+   "group": "ref265",
+   "case": "chip",
+   "run": 1,
+   "s": 13.52,
+   "fps": 106.5,
+   "J_plus4": 170.5,
+   "idle_W": 8.82,
+   "mbps": 10.0,
+   "sha": "fdfd51e6e3a2b96e",
+   "J_job": 16.0
+  }
+ ]
+}

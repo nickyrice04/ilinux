@@ -1,0 +1,25 @@
+--- a/eyelinux-thermal-light.py
++++ b/eyelinux-thermal-light.py
+@@ -99,11 +99,19 @@
+     return None
+ 
+ 
++def listed(folder, start, end=""):
++    """Sorted names in a sysfs folder, as Path.glob(start + "*" + end) finds them. No cache."""
++    try:
++        return sorted(n for n in os.listdir(folder) if n.startswith(start) and n.endswith(end))
++    except OSError:
++        return []
++
++
+ def fans():
+     found = []
+-    for hw in sorted(Path("/sys/class/hwmon").glob("hwmon*")):
+-        for path in sorted(hw.glob("fan*_input")):
+-            value = read(path)
++    for hw in listed("/sys/class/hwmon", "hwmon"):
++        for name in listed(f"/sys/class/hwmon/{hw}", "fan", "_input"):
++            value = read(f"/sys/class/hwmon/{hw}/{name}")
+             if value is not None and value.lstrip("-").isdigit():
+                 found.append(int(value))
+     return found

@@ -1,0 +1,30 @@
+--- a/adaptive/eyelinux-boost
++++ b/adaptive/eyelinux-boost
+@@ -163,7 +163,11 @@
+            'start from your own Terminal without sudo')
+     child=None
+     with os.fdopen(os.open(LOCK, os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW, 0o600),'w') as lock:
+-        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
++        try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
++        except BlockingIOError:
++            raise RuntimeError('another Eyelinux boost, test or local model session holds the shared lock. '
++                               'Nothing was started. Finish or close it, then run this again. '
++                               'If you paused it with Ctrl+Z, run fg in its terminal first.') from None
+         if Path('/var/lib/eyelinux-cpu/inhibit').exists():
+             sys.path.insert(0,str(Path.home()/'Projects/eyelinux/reuse'))
+             from session_lock import inhibit
+--- a/auto/client.py
++++ b/auto/client.py
+@@ -165,7 +165,11 @@
+     check(os.getuid()!=0,'run as regular user')
+     if args.session is not None:check(15<=args.session<=1798,'choose 15 to 1798 seconds')
+     with os.fdopen(os.open(LOCK,os.O_RDWR|os.O_CREAT|os.O_NOFOLLOW,0o600),'r+') as lock:
+-        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
++        try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
++        except BlockingIOError:
++            raise RuntimeError('another Eyelinux boost, test or local model session holds the shared lock. '
++                               'Nothing was started. Finish or close it, then run this again. '
++                               'If you paused it with Ctrl+Z, run fg in its terminal first.') from None
+         if Path('/var/lib/eyelinux-cpu/inhibit').exists():
+             sys.path.insert(0,str(Path.home()/'Projects/eyelinux/reuse'))
+             from session_lock import inhibit

@@ -1,0 +1,102 @@
+{
+ "script": "blur-rate1",
+ "verdict": "PASS",
+ "boot": "24ad4b44-4e21-40d8-84a1-36131685888d",
+ "kernel": "7.3.0-1-58-ARCH",
+ "started": "2026-12-23T18:02:46-0500",
+ "steps": [],
+ "command": [
+  "env/venv/bin/python",
+  "blur/cost.py",
+  "blur/results/rate1.json",
+  "--rate",
+  "1",
+  "--arms",
+  "rest,engine",
+  "--passes",
+  "6"
+ ],
+ "before": {
+  "engine": {
+   "stage": "program",
+   "wedged": "0",
+   "power": "suspended",
+   "jobs": 92225,
+   "busy_ns": 47508872419
+  },
+  "camera": {
+   "node": [
+    "video0"
+   ],
+   "power": "suspended",
+   "linked_to_engine": false
+  },
+  "counters": {
+   "recoveries": "0",
+   "recover_failures": "0",
+   "irq_wakeups": "251486",
+   "irq_timeouts": "365806",
+   "execute": "executes 92225\nphase            last_us     mean_us      min_us      max_us\nlock                 0.6         3.8         0.1     20440.7\ncopy_in              9.8        14.5         0.0        50.5\nprepare              0.0         0.0         0.0        16.2\ngate_open            0.0        13.9         0.0       283.0\nsubmit_ack          79.5        95.0        14.3      2177.5\nack_report           2.3         4.0         1.8       184.9\nreport_done        461.1       401.7         2.1      1550.1\ngate_close           0.0         0.0         0.0         8.0\nfinish               0.0         0.0         0.0        18.6\ncopy_out             2.5         3.8         0.0       162.5\nfirmware           543.1       515.1        83.0      2198.2\nioctl              561.5       543.3        88.2     21397.5\npolls                 13        14.0           2          22"
+  }
+ },
+ "doing": null,
+ "kernel_lines": [
+  "[11242.111781] <6> ane_t6021 508000000.neural-processor: H17 ANE: SET_SNE_PMU_BASE2 (0x29) 0x280900000 on ring IO: 0",
+  "[11242.111827] <6> ane_t6021 508000000.neural-processor: H17 program lost across sleep, released 0 0",
+  "[11242.111835] <6> ane_t6021 508000000.neural-processor: H17 ANE: up for a request",
+  "[11242.112895] <6> ane_t6021 508000000.neural-processor: H17 LOAD program 0 0",
+  "[11242.112982] <6> ane_t6021 508000000.neural-processor: H17 CREATE process 0 0",
+  "[11244.473130] <6> ane_t6021 508000000.neural-processor: H17 ANE: firmware stopped, status 0x6e",
+  "[11244.473314] <6> ane_t6021 508000000.neural-processor: H17 ANE: powered down",
+  "[11244.473315] <6> ane_t6021 508000000.neural-processor: H17 ANE: idle: parked until the next request",
+  "[11244.473371] <6> ane_t6021 508000000.neural-processor: H17 ANE: DARTs off before ANE_SYS: streams were 0x0 0x0 0x0, PMGR 0x3ff",
+  "[11255.314111] <6> ane_t6021 508000000.neural-processor: H17 ANE: SET_SNE_PMU_BASE2 (0x29) 0x280900000 on ring IO: 0",
+  "[11255.314452] <6> ane_t6021 508000000.neural-processor: H17 program replayed 0 0",
+  "[11255.314454] <6> ane_t6021 508000000.neural-processor: H17 ANE: up for a request",
+  "[11282.712691] <6> ane_t6021 508000000.neural-processor: H17 ANE: firmware stopped, status 0x6e",
+  "[11282.712877] <6> ane_t6021 508000000.neural-processor: H17 ANE: powered down",
+  "[11282.712885] <6> ane_t6021 508000000.neural-processor: H17 ANE: idle: parked until the next request",
+  "[11282.712966] <6> ane_t6021 508000000.neural-processor: H17 ANE: DARTs off before ANE_SYS: streams were 0x0 0x0 0x0, PMGR 0x3ff",
+  "[11307.419053] <6> ane_t6021 508000000.neural-processor: H17 ANE: SET_SNE_PMU_BASE2 (0x29) 0x280900000 on ring IO: 0",
+  "[11307.419437] <6> ane_t6021 508000000.neural-processor: H17 program replayed 0 0",
+  "[11307.419440] <6> ane_t6021 508000000.neural-processor: H17 ANE: up for a request",
+  "[11334.953036] <6> ane_t6021 508000000.neural-processor: H17 ANE: firmware stopped, status 0x6e",
+  "[11334.953188] <6> ane_t6021 508000000.neural-processor: H17 ANE: powered down",
+  "[11334.953196] <6> ane_t6021 508000000.neural-processor: H17 ANE: idle: parked until the next request",
+  "[11334.953344] <6> ane_t6021 508000000.neural-processor: H17 ANE: DARTs off before ANE_SYS: streams were 0x0 0x0 0x0, PMGR 0x3ff",
+  "[11359.524351] <6> ane_t6021 508000000.neural-processor: H17 ANE: SET_SNE_PMU_BASE2 (0x29) 0x280900000 on ring IO: 0",
+  "[11359.524662] <6> ane_t6021 508000000.neural-processor: H17 program replayed 0 0",
+  "[11359.524666] <6> ane_t6021 508000000.neural-processor: H17 ANE: up for a request",
+  "[11387.065208] <6> ane_t6021 508000000.neural-processor: H17 ANE: firmware stopped, status 0x6e",
+  "[11387.065274] <6> ane_t6021 508000000.neural-processor: H17 ANE: powered down",
+  "[11387.065275] <6> ane_t6021 508000000.neural-processor: H17 ANE: idle: parked until the next request",
+  "[11387.065382] <6> ane_t6021 508000000.neural-processor: H17 ANE: DARTs off before ANE_SYS: streams were 0x0 0x0 0x0, PMGR 0x3ff"
+ ],
+ "other_kernel_lines": 0,
+ "park_s": 0.0,
+ "after": {
+  "engine": {
+   "stage": "program",
+   "wedged": "0",
+   "power": "suspended",
+   "jobs": 92309,
+   "busy_ns": 47572493903
+  },
+  "camera": {
+   "node": [
+    "video0"
+   ],
+   "power": "suspended",
+   "linked_to_engine": false
+  },
+  "counters": {
+   "recoveries": "0",
+   "recover_failures": "0",
+   "irq_wakeups": "251783",
+   "irq_timeouts": "366213",
+   "execute": "executes 92309\nphase            last_us     mean_us      min_us      max_us\nlock                 4.5         4.2         0.1     20440.7\ncopy_in             23.3        14.6         0.0       121.8\nprepare              0.4         0.0         0.0        16.2\ngate_open          268.4        14.2         0.0       365.8\nsubmit_ack          82.3        95.0        14.3      2177.5\nack_report          10.6         4.0         1.8       184.9\nreport_done        435.6       401.7         2.1      1550.1\ngate_close           0.1         0.0         0.0         8.0\nfinish               0.0         0.0         0.0        18.6\ncopy_out             7.7         3.8         0.0       162.5\nfirmware           797.7       515.3        83.0      2198.2\nioctl              841.2       544.0        88.2     21397.5\npolls                 15        14.0           2          22"
+  }
+ },
+ "jobs": 84,
+ "reason": null
+}

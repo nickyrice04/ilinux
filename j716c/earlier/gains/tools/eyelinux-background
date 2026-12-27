@@ -1,0 +1,17 @@
+#!/bin/sh
+# Start one ordinary job in a lower-weight user scope. No persistent scheduling changes.
+set -eu
+case "${1-}" in
+    -h|--help|'')
+        printf '%s\n' 'Usage: eyelinux-background [--] PROGRAM [ARG ...]' \
+          'Stay connected to a job while giving competing desktop work more CPU time.' \
+          'Uses the current terminal and directory. Waits until PROGRAM exits.' \
+          'Relative CPU weight 25, nice adjustment +10. No hard CPU limit.'
+        test "$#" -gt 0 && exit 0
+        exit 2 ;;
+    --) shift ;;
+esac
+test "$#" -gt 0 || exit 2
+exec /usr/bin/systemd-run --user --scope --quiet --collect --slice=app.slice \
+    --description='Eyelinux background job' --expand-environment=no --property=CPUWeight=25 \
+    -- /usr/bin/nice -n 10 -- "$@"

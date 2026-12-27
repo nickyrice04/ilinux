@@ -1,0 +1,86 @@
+{
+  "filter-try": {
+    "labels": [
+      "default",
+      "g5000",
+      "passive"
+    ],
+    "reps": 3,
+    "window": 13,
+    "limit": 1
+  },
+  "ocr-try": {
+    "labels": [
+      "default",
+      "g5000",
+      "passive"
+    ],
+    "reps": 1,
+    "window": 13,
+    "limit": 1
+  },
+  "filter-screen": {
+    "labels": [
+      "default",
+      "g5000",
+      "g50000",
+      "passive",
+      "limit12",
+      "limit16"
+    ],
+    "reps": 20,
+    "window": 17,
+    "limit": 3
+  },
+  "ocr-screen": {
+    "labels": [
+      "default",
+      "g50000",
+      "g100000",
+      "limit1",
+      "limit2",
+      "limit3"
+    ],
+    "reps": 3,
+    "window": 18,
+    "limit": 3
+  },
+  "filter-local": {
+    "labels": [
+      "default",
+      "default-local",
+      "limit15",
+      "limit15-local"
+    ],
+    "reps": 20,
+    "window": 18
+  },
+  "ocr-local": {
+    "labels": [
+      "default",
+      "default-local"
+    ],
+    "reps": 3,
+    "window": 18,
+    "repeat": 2
+  },
+  "filter-bind": {
+    "labels": [
+      "default",
+      "bind",
+      "bind+g5000",
+      "bind+g50000"
+    ],
+    "reps": 20,
+    "window": 18
+  },
+  "ocr-bind": {
+    "labels": [
+      "default",
+      "bind"
+    ],
+    "repeat": 2,
+    "reps": 3,
+    "window": 17
+  }
+}

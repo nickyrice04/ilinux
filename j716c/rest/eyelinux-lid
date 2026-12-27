@@ -1,0 +1,42 @@
+#!/bin/bash
+# Apple SMC lid switch on J716c. Preserve Omarchy's docked display handling.
+set -u
+panel() (
+  # Keep a reopen dispatch from slipping between the final check and panel off.
+  exec 9>"${XDG_RUNTIME_DIR:?}/eyelinux-lid.lock" || exit 1
+  flock -w 2 9 || exit 1
+  case "$1" in
+    close)
+      omarchy-hw-laptop-closed || exit 0
+      hyprctl dispatch 'hl.dsp.dpms({ action = "disable", monitor = "eDP-1" })' >/dev/null
+      ;;
+    open)
+      hyprctl dispatch 'hl.dsp.dpms({ action = "enable", monitor = "eDP-1" })' >/dev/null
+      ;;
+  esac
+)
+case "${1-}" in
+  close)
+    # Request the lock directly from the switch event. On this Mac the lock
+    # surface can wake a display blanked before the session becomes secure.
+    if ! omarchy-hw-external-monitors; then
+      omarchy-system-lock
+      # Stop polling as soon as the lock is secure. A broken IPC connection
+      # must not prevent the panel-off request or block another lid event.
+      for ((i=0; i<12; i++)); do
+        reply=$(timeout -k .1s .3s omarchy-shell lock status 2>/dev/null) || break
+        jq -e '.secure == true' >/dev/null 2>&1 <<<"$reply" && break
+        sleep .08
+      done
+    fi
+    panel close
+    # On battery with Stay Awake off, pause apps after a minute. Undo: summit/rollout/rest/undo.sh
+    command -v eyelinux-rest >/dev/null && eyelinux-rest arm
+    ;;
+  open)
+    command -v eyelinux-rest >/dev/null && eyelinux-rest thaw stop
+    panel open
+    ;;
+  *) exit 2 ;;
+esac
+exec omarchy-hyprland-monitor-clamshell

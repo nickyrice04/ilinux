@@ -1,0 +1,9 @@
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = *
+
+[Action]
+Description = Marking the update as complete...
+When = PostTransaction
+Exec = /usr/local/bin/eyelinux-update done

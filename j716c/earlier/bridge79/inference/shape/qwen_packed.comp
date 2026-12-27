@@ -1,0 +1,52 @@
+#version 450
+
+// Synthetic inputs only. One 256-value activation row selects a permuted expert.
+// All factors are small multiples of 1/16 to make the FP32 sums bit-exact.
+layout(local_size_x=64) in;
+layout(std430, binding=0) buffer Data { uint words[]; } data;
+shared vec4 scratch[64];
+
+uint octet(uint base, uint i) {
+    return bitfieldExtract(data.words[base + i / 4u], int((i % 4u) * 8u), 8);
+}
+
+vec2 kscale(uint base, uint g) {
+    if (g < 4u) {
+        return vec2(octet(base,g) & 63u, octet(base,g+4u) & 63u);
+    }
+    uint low = octet(base, g + 4u);
+    return vec2((low & 15u) | ((octet(base,g-4u) >> 6) << 4),
+                (low >> 4) | ((octet(base,g) >> 6) << 4));
+}
+
+void main() {
+    uint token = gl_WorkGroupID.x;
+    uint lane = gl_LocalInvocationID.x;
+    uint src = 176u * token;
+    uint w = 176u * ((token * 13u + 5u) % 37u);
+    vec2 superblock = unpackHalf2x16(data.words[w]);
+    vec4 result = vec4(0.0);
+    for (uint i=lane; i<256u; i+=64u) {
+        float x = float(bitfieldExtract(int(data.words[src+104u+i/4u]), int((i%4u)*8u), 8));
+        vec2 factors = kscale(w+1u, i/32u) * superblock;
+        uint pair = octet(w+4u, (i/64u)*32u + i%32u);
+        float nibble = float((pair >> ((i/32u & 1u)*4u)) & 15u);
+        float q4 = factors.x * nibble - factors.y;
+        float q8 = float(octet(w+40u, i));
+        vec2 a = unpackHalf2x16(data.words[w+36u+i/64u]);
+        vec2 b = unpackHalf2x16(data.words[w+36u+i/128u]);
+        result += x * vec4(q4, q8*a.x+a.y, q8*b.x+b.y, 1.0);
+    }
+    scratch[lane] = result;
+    for (uint step=32u; step>0u; step>>=1u) {
+        barrier();
+        if (lane < step) {
+            scratch[lane] += scratch[lane+step];
+        }
+    }
+    if (lane == 0u) {
+        for (uint k=0u; k<4u; ++k) {
+            data.words[src+168u+k] = floatBitsToUint(scratch[0][k]);
+        }
+    }
+}

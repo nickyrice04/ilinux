@@ -1,0 +1,51 @@
+{
+  "AppleT6050CLPC": {
+    "bl_crosscheck": 1,
+    "group_preference_parameters": true,
+    "paths": {
+      "send": {
+        "calls": 2,
+        "limitations": 4,
+        "unnamed": 2
+      },
+      "update": {
+        "calls": 6,
+        "limitations": 5,
+        "unnamed": 0
+      }
+    },
+    "sha256": "a14918a7232a0e645e42f9482cdf3aa3cd98b8371a69833059a89a0471f1e79f",
+    "update_calls_send": 1,
+    "uuid": "7c381b12b0c03d71af023fbad045388a"
+  },
+  "craft": "0.7.0/stdio",
+  "powerd": {
+    "calls": 44,
+    "limitations": 4,
+    "matching_imports": [
+      "dispatch_source_create",
+      "dispatch_source_set_event_handler",
+      "dispatch_source_set_timer",
+      "dispatch_resume",
+      "dispatch_time",
+      "notify_register_dispatch",
+      "IOPSDrawingUnlimitedPower"
+    ],
+    "sha256": "a9d209005840db02c5c1512815e61cd8dc7bec2b5e370dfcbbe6f2987470a673",
+    "uuid": "40214d4798d53957aeac7a37a645381d"
+  },
+  "scope": "static evidence only",
+  "thermalmonitord": {
+    "calls": 77,
+    "limitations": 5,
+    "matching_imports": [
+      "dispatch_source_create",
+      "dispatch_source_set_event_handler",
+      "dispatch_source_set_timer",
+      "dispatch_resume",
+      "dispatch_time"
+    ],
+    "sha256": "bf03ded43dbc41485d9548be59f31cc1307a0c94312ddaa4028e49b2a9abbd12",
+    "uuid": "15fc152b3bc63020bff28d717c6fc007"
+  }
+}

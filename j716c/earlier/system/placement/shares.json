@@ -1,0 +1,202 @@
+{
+ "concur": {
+  "ordinary": {
+   "browser": {
+    "shared_cpu": 50.0,
+    "all_cpus": 64.9
+   },
+   "compositor": {
+    "shared_cpu": 50.0,
+    "all_cpus": 64.9
+   },
+   "same terminal": {
+    "shared_cpu": 50.0,
+    "all_cpus": 64.9
+   }
+  },
+  "nice 10 only": {
+   "browser": {
+    "shared_cpu": 50.0,
+    "all_cpus": 64.9
+   },
+   "compositor": {
+    "shared_cpu": 50.0,
+    "all_cpus": 64.9
+   },
+   "same terminal": {
+    "shared_cpu": 90.3,
+    "all_cpus": 93.2
+   }
+  },
+  "eyelinux-build now": {
+   "browser": {
+    "shared_cpu": 50.0,
+    "all_cpus": 70.2
+   },
+   "compositor": {
+    "shared_cpu": 50.0,
+    "all_cpus": 70.2
+   },
+   "same terminal": {
+    "shared_cpu": 90.3,
+    "all_cpus": 94.2
+   }
+  },
+  "eyelinux-background now": {
+   "browser": {
+    "shared_cpu": 80.0,
+    "all_cpus": 86.0
+   },
+   "compositor": {
+    "shared_cpu": 50.0,
+    "all_cpus": 64.9
+   },
+   "same terminal": {
+    "shared_cpu": 50.0,
+    "all_cpus": 64.9
+   }
+  },
+  "candidate": {
+   "browser": {
+    "shared_cpu": 76.9,
+    "all_cpus": 86.3
+   },
+   "compositor": {
+    "shared_cpu": 76.9,
+    "all_cpus": 86.3
+   },
+   "same terminal": {
+    "shared_cpu": 76.9,
+    "all_cpus": 86.3
+   }
+  },
+  "candidate --all-cpus": {
+   "browser": {
+    "shared_cpu": 76.9,
+    "all_cpus": 83.8
+   },
+   "compositor": {
+    "shared_cpu": 76.9,
+    "all_cpus": 83.8
+   },
+   "same terminal": {
+    "shared_cpu": 76.9,
+    "all_cpus": 83.8
+   }
+  },
+  "candidate, slice weight 10": {
+   "browser": {
+    "shared_cpu": 90.9,
+    "all_cpus": 94.6
+   },
+   "compositor": {
+    "shared_cpu": 90.9,
+    "all_cpus": 94.6
+   },
+   "same terminal": {
+    "shared_cpu": 90.9,
+    "all_cpus": 94.6
+   }
+  }
+ },
+ "smp": {
+  "ordinary": {
+   "browser": {
+    "shared_cpu": 92.3,
+    "all_cpus": 57.9
+   },
+   "compositor": {
+    "shared_cpu": 92.3,
+    "all_cpus": 57.9
+   },
+   "same terminal": {
+    "shared_cpu": 50.0,
+    "all_cpus": 64.9
+   }
+  },
+  "nice 10 only": {
+   "browser": {
+    "shared_cpu": 92.3,
+    "all_cpus": 57.9
+   },
+   "compositor": {
+    "shared_cpu": 92.3,
+    "all_cpus": 57.9
+   },
+   "same terminal": {
+    "shared_cpu": 90.3,
+    "all_cpus": 93.2
+   }
+  },
+  "eyelinux-build now": {
+   "browser": {
+    "shared_cpu": 92.3,
+    "all_cpus": 64.3
+   },
+   "compositor": {
+    "shared_cpu": 92.3,
+    "all_cpus": 64.3
+   },
+   "same terminal": {
+    "shared_cpu": 90.3,
+    "all_cpus": 94.2
+   }
+  },
+  "eyelinux-background now": {
+   "browser": {
+    "shared_cpu": 98.0,
+    "all_cpus": 80.8
+   },
+   "compositor": {
+    "shared_cpu": 92.3,
+    "all_cpus": 57.9
+   },
+   "same terminal": {
+    "shared_cpu": 92.3,
+    "all_cpus": 57.9
+   }
+  },
+  "candidate": {
+   "browser": {
+    "shared_cpu": 97.6,
+    "all_cpus": 81.5
+   },
+   "compositor": {
+    "shared_cpu": 97.6,
+    "all_cpus": 81.5
+   },
+   "same terminal": {
+    "shared_cpu": 97.6,
+    "all_cpus": 81.5
+   }
+  },
+  "candidate --all-cpus": {
+   "browser": {
+    "shared_cpu": 97.6,
+    "all_cpus": 78.2
+   },
+   "compositor": {
+    "shared_cpu": 97.6,
+    "all_cpus": 78.2
+   },
+   "same terminal": {
+    "shared_cpu": 97.6,
+    "all_cpus": 78.2
+   }
+  },
+  "candidate, slice weight 10": {
+   "browser": {
+    "shared_cpu": 99.2,
+    "all_cpus": 92.3
+   },
+   "compositor": {
+    "shared_cpu": 99.2,
+    "all_cpus": 92.3
+   },
+   "same terminal": {
+    "shared_cpu": 99.2,
+    "all_cpus": 92.3
+   }
+  }
+ }
+}

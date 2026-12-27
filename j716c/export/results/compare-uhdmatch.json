@@ -1,0 +1,68 @@
+{
+ "when": "2026-12-24 19:10:07",
+ "kernel": "7.3.0-1-58-ARCH",
+ "frames": 240,
+ "rate": null,
+ "runs": [
+  {
+   "group": "uhdmatch",
+   "case": "omarchy-4k",
+   "run": 0,
+   "s": 31.606,
+   "fps": 7.6,
+   "J_plus4": 2435.4,
+   "idle_W": 14.02,
+   "mbps": 17.28,
+   "sha": "c62c8f315b270341",
+   "J_job": 1936.2
+  },
+  {
+   "group": "uhdmatch",
+   "case": "chip-24M+clock",
+   "run": 0,
+   "s": 3.52,
+   "fps": 68.2,
+   "J_plus4": 102.6,
+   "idle_W": 9.74,
+   "mbps": 24.04,
+   "sha": "7e9b2aa46f01edb0",
+   "J_job": 29.4
+  },
+  {
+   "group": "uhdmatch",
+   "case": "chip-30M+clock",
+   "run": 0,
+   "s": 3.616,
+   "fps": 66.4,
+   "J_plus4": 105.4,
+   "idle_W": 8.82,
+   "mbps": 29.99,
+   "sha": "8f233be820213723",
+   "J_job": 38.3
+  },
+  {
+   "group": "uhdmatch",
+   "case": "chip-40M+clock",
+   "run": 0,
+   "s": 3.754,
+   "fps": 63.9,
+   "J_plus4": 107.5,
+   "idle_W": 8.43,
+   "mbps": 39.99,
+   "sha": "b7f4d2841b0cfa7d",
+   "J_job": 42.1
+  },
+  {
+   "group": "uhdmatch",
+   "case": "chip264-45M+clock",
+   "run": 0,
+   "s": 3.772,
+   "fps": 63.6,
+   "J_plus4": 110.3,
+   "idle_W": 8.32,
+   "mbps": 45.17,
+   "sha": "a26fa9b09d38fb1c",
+   "J_job": 45.7
+  }
+ ]
+}

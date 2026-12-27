@@ -1,0 +1,109 @@
+--- cpu-response
++++ cpu-light
+@@ -15,7 +15,7 @@
+ 
+ UID = 1000
+ BASE = 2100
+-ADMITTED = frozenset((1344, 1644, BASE, 2304, 2652, 2964))
++ADMITTED = frozenset((1344, 1644, BASE, 2304, 2652, 2964, 3240, 3696, 4044, 4308, 4608))
+ # One byte chooses a fixed policy, never a clock, a pathname, a program, or a duration.
+ # Values are (ceiling on load, idle limit while pinned, pre-arm when not pinned).
+ MODES = {b'S': (BASE, BASE, False), b'A': (2652, BASE, False),
+@@ -255,12 +255,80 @@
+         s.settimeout(.3)
+         s.sendto(body.encode('ascii'),('\0'+name[1:]) if name.startswith('@') else name)
+ 
++# Included in the pinned requester, after the original safeguards.
++LIGHT_SWITCH = Path('/var/lib/eyelinux-light/level')
++LIGHT_WAKE = Path('/var/lib/eyelinux-response/active')
++LIGHT_RECEIPT = RUNTIME/'light-ok'
++LIGHT_LEVELS = {b'1':3240,b'2':3696,b'3':4044,b'4':4308,b'5':4608}
++
++def light_control(path):
++    fd=safe_open(path,os.O_RDONLY,UID)
++    try:
++        word=os.pread(fd,2,0)
++        if path==LIGHT_SWITCH and len(word)==1 and word in b'abcde':
++            # A benchmark writes a short lease. A killed lab cannot select a
++            # new permanent level, including after a reboot or a long pause.
++            stamp=os.fstat(fd).st_mtime
++            if not 0<=time.time()-stamp<110 or time.time()-stamp> CLOCK():
++                return b'0'
++            return bytes([word[0]-48])
++        return word
++    finally:
++        os.close(fd)
++
++def light_budget(hot):
++    label=hot.parent/'power1_label'
++    check(label.read_text().strip()=='Total System Power','power label')
++    watts=int((hot.parent/'power1_input').read_bytes())/1e6
++    check(0<watts<190,'system power')
++    return watts
++
++class Light:
++    """A second gate after the normal request. Never raise an all-core policy."""
++    def __init__(self):
++        self.start=None
++        self.until=0
++    def release(self,now,rest):
++        if self.start is not None:
++            self.until=max(self.until,now+rest)
++        self.start=None
++    def limit(self,now,policy,target,code,busy,top,temperature,hot):
++        if code!=b'H' or target!=2964 or policy.hold or not policy.busy or now<self.until:
++            self.release(now,1.)
++            return target
++        try:
++            level=LIGHT_LEVELS.get(light_control(LIGHT_SWITCH))
++            if not level or light_control(LIGHT_WAKE)!=b'1':
++                self.release(now,1.)
++                return target
++            running=self.start is not None
++            # Ignore an occasional single-thread migration, never a second busy CPU.
++            eligible=(.70<=busy<1.85 and top>=(.48 if running else .78) and
++                      (running or policy.confirm>=2) and
++                      all(int((p/'scaling_min_freq').read_bytes())==300000 for p in POL))
++            if not eligible:
++                self.release(now,.6)
++                return target
++            if temperature>=(66 if running else 60) or light_budget(hot)>=(31 if running else 24):
++                self.release(now,4.)
++                return target
++            if self.start is None:self.start=now
++            if not 0<=now-self.start<7.:
++                self.release(now,4.)
++                return target
++            atomic(LIGHT_RECEIPT,json.dumps([level*1000,now,self.start]))
++            return level
++        except (OSError,ValueError,TypeError,RuntimeError,OverflowError):
++            self.release(now,4.)
++            return target
++
+ class Governor:
+     def __init__(self,fd,inhibit,hot):
+         self.fd, self.inhibit, self.hot = fd, inhibit, hot
+         self.token = request(fd)
+         self.policy = Demand()
+         self.prev = None
++        self.light = Light()
+         self.choice = None
+         self.override = self.token[0]!=BASE*1000
+         self.inhibited = False
+@@ -270,6 +338,7 @@
+         self.last_change = CLOCK()
+ 
+     def set(self, target, reason):
++        if target<=2964:self.light.release(CLOCK(),.6)
+         if self.token[0] != target*1000:
+             self.token = change(self.fd,self.token,target)
+             self.last_change = CLOCK()
+@@ -335,6 +404,8 @@
+                 target = min(target,2652)
+             if AC.read_bytes().strip()!=b'1':
+                 return self.normal('battery')
++            if target==2964 and code==b'H':
++                target=self.light.limit(CLOCK(),self.policy,target,code,busy,top,max(temperature,raw),self.hot)
+         return self.set(target, 'pinned idle' if target<BASE else
+                         'work' if target>BASE and self.policy.busy else
+                         'headroom' if target>BASE else 'ready')

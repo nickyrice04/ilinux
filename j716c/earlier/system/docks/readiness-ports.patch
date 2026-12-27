@@ -1,0 +1,57 @@
+--- a/summit/ane/devices/readiness.py
++++ b/summit/ane/devices/readiness.py
+@@ -226,6 +226,27 @@
+     return rep
+ 
+ 
++def port_usb_buses(r, port):
++    """USB buses on the controller this port is wired to, or None if the device tree doesn't say."""
++    try:
++        node = Path(os.path.realpath(r.p(f"sys/class/typec/{port}/device/of_node")))
++        wire = (node / "connector/ports/port@0/endpoint/remote-endpoint").read_bytes()
++        ends = [e for e in r.p("sys/firmware/devicetree/base").glob("soc*/usb@*/port/endpoint/phandle")
++                if e.read_bytes() == wire]
++    except OSError:
++        return None
++    if len(ends) != 1:
++        return None
++    controller = ends[0].parts[-4].split("@")[1] + ".usb"
++    return sum(controller in os.path.realpath(r.p(f"sys/bus/usb/devices/{b}")).split("/")
++               for b in r.ls("sys/bus/usb/devices") if b.startswith("usb"))
++
++
++def port_has_display(r, port):
++    mate = f"sys/class/typec/{port}-partner"
++    return any(r.read(f"{mate}/{a}/svid") == "ff01" and r.read(f"{mate}/{a}/active") == "yes" for a in r.ls(mate))
++
++
+ def usb_report(r, issues):
+     soc = [d for d in r.ls("sys/firmware/devicetree/base") if d.startswith("soc")]
+     dt = []
+@@ -258,11 +279,22 @@
+             ports.append({"port": p, "driver": r.link_name(f"sys/class/typec/{p}/device/driver"),
+                           "partner": os.path.exists(r.p(f"sys/class/typec/{p}-partner")),
+                           "data_role": r.read(f"sys/class/typec/{p}/data_role"),
+-                          "power_role": r.read(f"sys/class/typec/{p}/power_role")})
+-    host_partner = [p for p in ports if p["partner"] and "[host]" in (p["data_role"] or "")]
+-    if host_partner and not buses:
++                          "power_role": r.read(f"sys/class/typec/{p}/power_role"),
++                          "liquid": r.read(f"sys/class/typec/{p}/contaminant"),
++                          "usb_buses": port_usb_buses(r, p), "display": port_has_display(r, p)})
++    # Each port has its own controller, so a working port must not hide a dead one. A plain display
++    # adapter also makes the Mac the host, without any USB.
++    host_partner = [p for p in ports if p["partner"] and "[host]" in (p["data_role"] or "") and not p["display"]]
++    if any(not (len(buses) if p["usb_buses"] is None else p["usb_buses"]) for p in host_partner):
+         issues.append({"id": "usb_host_without_bus", "severity": "warn",
+-                       "detail": "a Type-C partner is attached in host role but no USB bus exists"})
++                       "detail": "a Type-C partner is attached in host role but its port has no USB bus"})
++    # Info, not warn: bridge79/io/probe.py turns a USB warning into a reason to leave the running build.
++    for p in ports:
++        if p["liquid"] not in (None, "none"):
++            issues.append({"id": "usb_port_off", "severity": "info", "port": p["port"],
++                           "detail": "liquid detected: the port is off and hides whatever is plugged in"
++                                     if p["liquid"] == "liquid" else
++                                     "the liquid check has not finished: the port is off until it does"})
+     unbound_if = [c for c in classes if not c["driver"]]
+     if unbound_if:
+         issues.append({"id": "usb_interface_without_driver", "severity": "info",

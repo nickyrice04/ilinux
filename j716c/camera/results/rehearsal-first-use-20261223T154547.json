@@ -1,0 +1,1376 @@
+{
+ "what": "first use",
+ "rehearsal": true,
+ "started": "2026-12-23 15:44:20",
+ "complete": true,
+ "steps": [
+  "15:44:20  camera light should be OFF  asking the driver which sizes it has",
+  "15:44:20  camera light should be OFF  a headless page insists on 1280x720, which should be refused",
+  "15:44:22  camera light should be OFF  idle for 13 s",
+  "15:44:35  camera light should be ON   1920x1080 for 20 s",
+  "15:44:56  camera light should be OFF  stopped",
+  "15:44:56  camera light should be OFF  idle for 13 s",
+  "15:45:09  camera light should be ON   1280x720 for 14 s",
+  "15:45:24  camera light should be OFF  stopped",
+  "15:45:24  camera light should be ON   640x480 for 2.5 s",
+  "15:45:27  camera light should be OFF  stopped",
+  "15:45:27  camera light should be ON   1080x1080 for 2.5 s",
+  "15:45:30  camera light should be OFF  stopped",
+  "15:45:30  camera light should be ON   640x360 for 2.5 s",
+  "15:45:33  camera light should be OFF  stopped",
+  "15:45:33  camera light should be OFF  idle for 11 s",
+  "15:45:44  camera light should be ON   the same strict page again, about 2 s",
+  "15:45:46  camera light should be OFF  finished"
+ ],
+ "windows": {
+  "idle_1": {
+   "seconds": 9.5,
+   "samples": 20,
+   "watts_mean": 13.801,
+   "watts_median": 14.394,
+   "watts_sd": 3.858,
+   "busy_cores": 0.583
+  },
+  "first_1080p": {
+   "seconds": 16.5,
+   "samples": 34,
+   "watts_mean": 9.029,
+   "watts_median": 8.97,
+   "watts_sd": 0.204,
+   "busy_cores": 0.067
+  },
+  "idle_2": {
+   "seconds": 9.5,
+   "samples": 20,
+   "watts_mean": 8.609,
+   "watts_median": 8.414,
+   "watts_sd": 0.559,
+   "busy_cores": 0.047
+  },
+  "then_720p": {
+   "seconds": 9.5,
+   "samples": 20,
+   "watts_mean": 8.67,
+   "watts_median": 8.566,
+   "watts_sd": 0.573,
+   "busy_cores": 0.077
+  },
+  "idle_3": {
+   "seconds": 7.5,
+   "samples": 16,
+   "watts_mean": 13.429,
+   "watts_median": 14.225,
+   "watts_sd": 2.077,
+   "busy_cores": 0.144
+  }
+ },
+ "kernel_notes": [],
+ "first_use_still_ahead": true,
+ "power_before": null,
+ "before": {
+  "ok": true,
+  "driver": "apple-isp",
+  "card": "MacBook Pro Camera",
+  "sizes": [
+   {
+    "fourcc": "NV12",
+    "width": 1920,
+    "height": 1080,
+    "fps": [
+     30,
+     25,
+     24,
+     20,
+     15
+    ]
+   }
+  ],
+  "current": {
+   "width": 1920,
+   "height": 1080,
+   "stride": 1920,
+   "size": 3110400,
+   "fourcc": "NV12"
+  },
+  "fps": 30,
+  "asked_1280x720_got": {
+   "width": 1920,
+   "height": 1080,
+   "stride": 1920,
+   "size": 3110400,
+   "fourcc": "NV12"
+  },
+  "controls": {
+   "Power Line Frequency": {
+    "id": 9963800,
+    "value": 1,
+    "default": 1,
+    "min": 0,
+    "max": 2,
+    "flags": 0
+   },
+   "Exposure, Dynamic Framerate": {
+    "id": 10094851,
+    "value": 1,
+    "default": 1,
+    "min": 0,
+    "max": 1,
+    "flags": 0
+   }
+  }
+ },
+ "browser_before": {
+  "cameras": 1,
+  "opened_ms": 1,
+  "settings": {
+   "width": 1280,
+   "height": 720,
+   "frameRate": 20,
+   "resizeMode": "none"
+  },
+  "first_frame_ms": 57,
+  "ok": true
+ },
+ "questions_woke_camera": false,
+ "power_after_questions": null,
+ "first_1080p": {
+  "asked": [
+   1920,
+   1080,
+   30
+  ],
+  "got": {
+   "width": 1920,
+   "height": 1080,
+   "stride": 1920,
+   "size": 3110400,
+   "fourcc": "NV12"
+  },
+  "rate": 30,
+  "frames": 477,
+  "open_ms": 0.1,
+  "start_ms": 900.2,
+  "first_frame_ms": 1103.3,
+  "stop_ms": 0.0,
+  "cpu_ms": 875.7,
+  "stats_cpu_ms": 155.4,
+  "copy_ms": 0.035,
+  "timing": {
+   "fps": 24.0,
+   "gap_ms_median": 41.67,
+   "gap_ms_p99": 41.67,
+   "gap_ms_max": 41.67,
+   "lost": 0,
+   "bad": 0
+  },
+  "capture_cores": 0.0344,
+  "start": {
+   "measured_frames": 2,
+   "gain": 1024.0,
+   "exposure_100us": 416.0,
+   "y": 125.18,
+   "p05": 93.0,
+   "p50": 120.0,
+   "p95": 184.0,
+   "clip_hi": 0.0,
+   "clip_lo": 0.0,
+   "cb": 126.0,
+   "cr": 126.0,
+   "noise_space": 1.9105,
+   "noise_time": 2.29,
+   "sharp": 4.554,
+   "bands": 2.6802
+  },
+  "settled": {
+   "measured_frames": 54,
+   "gain": 1024.0,
+   "exposure_100us": 416.0,
+   "y": 125.07,
+   "p05": 93.0,
+   "p50": 120.0,
+   "p95": 184.0,
+   "clip_hi": 0.0,
+   "clip_lo": 0.0,
+   "cb": 126.0,
+   "cr": 126.0,
+   "noise_space": 1.913,
+   "noise_time": 1.972,
+   "sharp": 4.558,
+   "bands": 0.0616
+  },
+  "brightness_by_time": [
+   [
+    0,
+    125.3,
+    1024,
+    416
+   ],
+   [
+    42,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    625,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    667,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    1250,
+    125.0,
+    1024,
+    416
+   ],
+   [
+    1292,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    1875,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    1917,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    2500,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    2542,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    3125,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    3167,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    3750,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    3792,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    4375,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    4417,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    5000,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    5042,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    5625,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    5667,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    6250,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    6292,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    6875,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    6917,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    7500,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    7542,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    8125,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    8167,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    8750,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    8792,
+    125.0,
+    1024,
+    416
+   ],
+   [
+    9375,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    9417,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    10000,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    10042,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    10625,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    10667,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    11250,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    11292,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    11875,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    11917,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    12500,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    12542,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    13125,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    13167,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    13750,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    13792,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    14375,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    14417,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    15000,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    15042,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    15625,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    15667,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    16250,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    16292,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    16875,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    16917,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    17500,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    17542,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    18125,
+    125.1,
+    1024,
+    416
+   ],
+   [
+    18167,
+    125.1,
+    1024,
+    416
+   ]
+  ]
+ },
+ "camera_power_off_after_s": null,
+ "after": {
+  "ok": true,
+  "driver": "apple-isp",
+  "card": "MacBook Pro Camera",
+  "sizes": [
+   {
+    "fourcc": "NV12",
+    "width": 1920,
+    "height": 1080,
+    "fps": [
+     30,
+     25,
+     24,
+     20,
+     15
+    ]
+   },
+   {
+    "fourcc": "NV12",
+    "width": 640,
+    "height": 480,
+    "fps": [
+     30,
+     25,
+     24,
+     20,
+     15
+    ]
+   },
+   {
+    "fourcc": "NV12",
+    "width": 1280,
+    "height": 720,
+    "fps": [
+     30,
+     25,
+     24,
+     20,
+     15
+    ]
+   },
+   {
+    "fourcc": "NV12",
+    "width": 1080,
+    "height": 1080,
+    "fps": [
+     30,
+     25,
+     24,
+     20,
+     15
+    ]
+   },
+   {
+    "fourcc": "NV12",
+    "width": 640,
+    "height": 360,
+    "fps": [
+     30,
+     25,
+     24,
+     20,
+     15
+    ]
+   }
+  ],
+  "current": {
+   "width": 1920,
+   "height": 1080,
+   "stride": 1920,
+   "size": 3110400,
+   "fourcc": "NV12"
+  },
+  "fps": 30,
+  "asked_1280x720_got": {
+   "width": 1280,
+   "height": 720,
+   "stride": 1280,
+   "size": 1382400,
+   "fourcc": "NV12"
+  },
+  "controls": {
+   "Power Line Frequency": {
+    "id": 9963800,
+    "value": 1,
+    "default": 1,
+    "min": 0,
+    "max": 2,
+    "flags": 0
+   },
+   "Exposure, Dynamic Framerate": {
+    "id": 10094851,
+    "value": 1,
+    "default": 1,
+    "min": 0,
+    "max": 1,
+    "flags": 0
+   }
+  }
+ },
+ "then_720p": {
+  "asked": [
+   1280,
+   720,
+   30
+  ],
+  "got": {
+   "width": 1280,
+   "height": 720,
+   "stride": 1280,
+   "size": 1382400,
+   "fourcc": "NV12"
+  },
+  "rate": 30,
+  "frames": 333,
+  "open_ms": 0.1,
+  "start_ms": 150.2,
+  "first_frame_ms": 352.4,
+  "stop_ms": 0.0,
+  "cpu_ms": 291.2,
+  "stats_cpu_ms": 48.7,
+  "copy_ms": 0.014,
+  "timing": {
+   "fps": 24.0,
+   "gap_ms_median": 41.67,
+   "gap_ms_p99": 41.67,
+   "gap_ms_max": 41.67,
+   "lost": 0,
+   "bad": 0
+  },
+  "capture_cores": 0.0171,
+  "start": {
+   "measured_frames": 2,
+   "gain": 1024.0,
+   "exposure_100us": 416.0,
+   "y": 124.415,
+   "p05": 92.0,
+   "p50": 119.0,
+   "p95": 183.5,
+   "clip_hi": 0.0,
+   "clip_lo": 0.0,
+   "cb": 126.0,
+   "cr": 126.0,
+   "noise_space": 1.913,
+   "noise_time": 2.207,
+   "sharp": 4.5055,
+   "bands": 2.6875
+  },
+  "settled": {
+   "measured_frames": 36,
+   "gain": 1024.0,
+   "exposure_100us": 416.0,
+   "y": 124.4,
+   "p05": 92.0,
+   "p50": 119.0,
+   "p95": 183.0,
+   "clip_hi": 0.0,
+   "clip_lo": 0.0,
+   "cb": 126.0,
+   "cr": 126.0,
+   "noise_space": 1.915,
+   "noise_time": 1.972,
+   "sharp": 4.517,
+   "bands": 0.0741
+  },
+  "brightness_by_time": [
+   [
+    0,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    42,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    625,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    667,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    1250,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    1292,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    1875,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    1917,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    2500,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    2542,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    3125,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    3167,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    3750,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    3792,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    4375,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    4417,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    5000,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    5042,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    5625,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    5667,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    6250,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    6292,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    6875,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    6917,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    7500,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    7542,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    8125,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    8167,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    8750,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    8792,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    9375,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    9417,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    10000,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    10042,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    10625,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    10667,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    11250,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    11292,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    11875,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    11917,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    12500,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    12542,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    13125,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    13167,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    13750,
+    124.4,
+    1024,
+    416
+   ],
+   [
+    13792,
+    124.4,
+    1024,
+    416
+   ]
+  ]
+ },
+ "then_640x480": {
+  "asked": [
+   640,
+   480,
+   30
+  ],
+  "got": {
+   "width": 640,
+   "height": 480,
+   "stride": 640,
+   "size": 460800,
+   "fourcc": "NV12"
+  },
+  "rate": 30,
+  "frames": 57,
+  "open_ms": 0.1,
+  "start_ms": 150.2,
+  "first_frame_ms": 351.8,
+  "stop_ms": 0.0,
+  "cpu_ms": 20.0,
+  "stats_cpu_ms": 2.8,
+  "copy_ms": 0.005,
+  "timing": {
+   "fps": 24.0,
+   "gap_ms_median": 41.67,
+   "gap_ms_p99": 41.67,
+   "gap_ms_max": 41.67,
+   "lost": 0,
+   "bad": 0
+  },
+  "capture_cores": 0.0064,
+  "start": {
+   "measured_frames": 2,
+   "gain": 1024.0,
+   "exposure_100us": 416.0,
+   "y": 123.175,
+   "p05": 91.0,
+   "p50": 118.0,
+   "p95": 182.5,
+   "clip_hi": 0.0,
+   "clip_lo": 0.0,
+   "cb": 126.0,
+   "cr": 126.0,
+   "noise_space": 1.9075,
+   "noise_time": 2.359,
+   "sharp": 4.535,
+   "bands": 3.0044
+  },
+  "settled": {
+   "measured_frames": 0,
+   "gain": null,
+   "exposure_100us": null,
+   "y": null,
+   "p05": null,
+   "p50": null,
+   "p95": null,
+   "clip_hi": null,
+   "clip_lo": null,
+   "cb": null,
+   "cr": null,
+   "noise_space": null,
+   "noise_time": null,
+   "sharp": null,
+   "bands": null
+  },
+  "brightness_by_time": [
+   [
+    0,
+    123.3,
+    1024,
+    416
+   ],
+   [
+    42,
+    123.1,
+    1024,
+    416
+   ],
+   [
+    625,
+    123.1,
+    1024,
+    416
+   ],
+   [
+    667,
+    123.1,
+    1024,
+    416
+   ],
+   [
+    1250,
+    123.1,
+    1024,
+    416
+   ],
+   [
+    1292,
+    123.1,
+    1024,
+    416
+   ],
+   [
+    1875,
+    123.1,
+    1024,
+    416
+   ],
+   [
+    1917,
+    123.1,
+    1024,
+    416
+   ]
+  ]
+ },
+ "then_1080x1080": {
+  "asked": [
+   1080,
+   1080,
+   30
+  ],
+  "got": {
+   "width": 1080,
+   "height": 1080,
+   "stride": 1088,
+   "size": 1762560,
+   "fourcc": "NV12"
+  },
+  "rate": 30,
+  "frames": 57,
+  "open_ms": 0.1,
+  "start_ms": 150.1,
+  "first_frame_ms": 352.5,
+  "stop_ms": 0.0,
+  "cpu_ms": 66.5,
+  "stats_cpu_ms": 11.0,
+  "copy_ms": 0.019,
+  "timing": {
+   "fps": 24.0,
+   "gap_ms_median": 41.67,
+   "gap_ms_p99": 41.67,
+   "gap_ms_max": 41.67,
+   "lost": 0,
+   "bad": 0
+  },
+  "capture_cores": 0.0207,
+  "start": {
+   "measured_frames": 2,
+   "gain": 1024.0,
+   "exposure_100us": 416.0,
+   "y": 124.945,
+   "p05": 92.5,
+   "p50": 120.0,
+   "p95": 184.0,
+   "clip_hi": 0.0,
+   "clip_lo": 0.0,
+   "cb": 126.0,
+   "cr": 126.0,
+   "noise_space": 1.909,
+   "noise_time": 2.245,
+   "sharp": 4.563,
+   "bands": 2.6211
+  },
+  "settled": {
+   "measured_frames": 0,
+   "gain": null,
+   "exposure_100us": null,
+   "y": null,
+   "p05": null,
+   "p50": null,
+   "p95": null,
+   "clip_hi": null,
+   "clip_lo": null,
+   "cb": null,
+   "cr": null,
+   "noise_space": null,
+   "noise_time": null,
+   "sharp": null,
+   "bands": null
+  },
+  "brightness_by_time": [
+   [
+    0,
+    125.2,
+    1024,
+    416
+   ],
+   [
+    42,
+    124.7,
+    1024,
+    416
+   ],
+   [
+    625,
+    124.7,
+    1024,
+    416
+   ],
+   [
+    667,
+    124.7,
+    1024,
+    416
+   ],
+   [
+    1250,
+    124.7,
+    1024,
+    416
+   ],
+   [
+    1292,
+    124.7,
+    1024,
+    416
+   ],
+   [
+    1875,
+    124.7,
+    1024,
+    416
+   ],
+   [
+    1917,
+    124.7,
+    1024,
+    416
+   ]
+  ]
+ },
+ "then_640x360": {
+  "asked": [
+   640,
+   360,
+   30
+  ],
+  "got": {
+   "width": 640,
+   "height": 360,
+   "stride": 640,
+   "size": 345600,
+   "fourcc": "NV12"
+  },
+  "rate": 30,
+  "frames": 57,
+  "open_ms": 0.1,
+  "start_ms": 150.2,
+  "first_frame_ms": 351.7,
+  "stop_ms": 0.0,
+  "cpu_ms": 16.9,
+  "stats_cpu_ms": 2.1,
+  "copy_ms": 0.004,
+  "timing": {
+   "fps": 24.0,
+   "gap_ms_median": 41.67,
+   "gap_ms_p99": 41.67,
+   "gap_ms_max": 41.67,
+   "lost": 0,
+   "bad": 0
+  },
+  "capture_cores": 0.0055,
+  "start": {
+   "measured_frames": 2,
+   "gain": 1024.0,
+   "exposure_100us": 416.0,
+   "y": 123.62,
+   "p05": 91.0,
+   "p50": 119.0,
+   "p95": 183.0,
+   "clip_hi": 0.0,
+   "clip_lo": 0.0,
+   "cb": 126.0,
+   "cr": 126.0,
+   "noise_space": 1.9135,
+   "noise_time": 2.203,
+   "sharp": 4.1175,
+   "bands": 1.535
+  },
+  "settled": {
+   "measured_frames": 0,
+   "gain": null,
+   "exposure_100us": null,
+   "y": null,
+   "p05": null,
+   "p50": null,
+   "p95": null,
+   "clip_hi": null,
+   "clip_lo": null,
+   "cb": null,
+   "cr": null,
+   "noise_space": null,
+   "noise_time": null,
+   "sharp": null,
+   "bands": null
+  },
+  "brightness_by_time": [
+   [
+    0,
+    122.6,
+    1024,
+    416
+   ],
+   [
+    42,
+    124.6,
+    1024,
+    416
+   ],
+   [
+    625,
+    124.7,
+    1024,
+    416
+   ],
+   [
+    667,
+    124.6,
+    1024,
+    416
+   ],
+   [
+    1250,
+    124.7,
+    1024,
+    416
+   ],
+   [
+    1292,
+    124.7,
+    1024,
+    416
+   ],
+   [
+    1875,
+    124.7,
+    1024,
+    416
+   ],
+   [
+    1917,
+    124.6,
+    1024,
+    416
+   ]
+  ]
+ },
+ "browser_after": {
+  "cameras": 1,
+  "opened_ms": 1,
+  "settings": {
+   "width": 1280,
+   "height": 720,
+   "frameRate": 20,
+   "resizeMode": "none"
+  },
+  "first_frame_ms": 57,
+  "ok": true
+ },
+ "restored": {
+  "width": 1920,
+  "height": 1080,
+  "stride": 1920,
+  "size": 3110400,
+  "fourcc": "NV12"
+ }
+}

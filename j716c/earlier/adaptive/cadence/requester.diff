@@ -1,0 +1,89 @@
+--- eyelinux-cpu-light.py
++++ eyelinux-cpu-cadence.py
+@@ -288,6 +288,8 @@
+     def __init__(self):
+         self.start=None
+         self.until=0
++        self.span=7.
++        self.maximum=4608
+     def release(self,now,rest):
+         if self.start is not None:
+             self.until=max(self.until,now+rest)
+@@ -298,7 +300,7 @@
+             return target
+         try:
+             level=LIGHT_LEVELS.get(light_control(LIGHT_SWITCH))
+-            if not level or light_control(LIGHT_WAKE)!=b'1':
++            if not level or level>self.maximum or light_control(LIGHT_WAKE)!=b'1':
+                 self.release(now,1.)
+                 return target
+             running=self.start is not None
+@@ -313,7 +315,7 @@
+                 self.release(now,4.)
+                 return target
+             if self.start is None:self.start=now
+-            if not 0<=now-self.start<7.:
++            if not 0<=now-self.start<self.span:
+                 self.release(now,4.)
+                 return target
+             atomic(LIGHT_RECEIPT,json.dumps([level*1000,now,self.start]))
+@@ -321,6 +323,36 @@
+         except (OSError,ValueError,TypeError,RuntimeError,OverflowError):
+             self.release(now,4.)
+             return target
++
++# The early step is an optional *lower* stage of the same adaptive policy.
++# All gates for a higher light-thread request are unchanged.
++CADENCE = Path('/var/lib/eyelinux-cadence/active')
++
++def cadence():
++    fd=safe_open(CADENCE,os.O_RDONLY,UID)
++    try:
++        key=os.pread(fd,2,0)
++        if key in (b'a',b'b'):
++            age=time.time()-os.fstat(fd).st_mtime
++            if not 0<=age<100 or age>CLOCK():return b'0'
++            return b'1' if key==b'a' else b'2'
++        check(key in (b'0',b'1',b'2'),'invalid cadence option')
++        return key
++    finally:
++        os.close(fd)
++
++def early_step(token,hot,thermal):
++    # Only after the usual AC, display, cooldown, telemetry and ownership
++    # checks. The ordinary power-profile and direct hotspot checks still run.
++    if thermal>=60 or light_control(LIGHT_WAKE)!=b'1':
++        return BASE
++    if not all(int((p/'scaling_min_freq').read_bytes())==300000 for p in POL):
++        return BASE
++    raw=int(hot.read_bytes())/1000
++    check(1<raw<100,'hotspot invalid')
++    if raw>=60 or light_budget(hot)>=24:return BASE
++    # Only the first step can be requested after one active sample.
++    return 2964 if token[0] in (2304000,2964000) else 2304
+ 
+ class Governor:
+     def __init__(self,fd,inhibit,hot):
+@@ -368,7 +400,11 @@
+         if old is None:
+             return self.set(BASE,'observing')
+         busy, top = utilization(old,self.prev)
+-        if self.token[0]==BASE*1000 and not self.policy.busy and not self.cooling and (
++        timing = cadence() if code==b'H' and (busy>=.70 or self.token[0]>BASE*1000) else b'0'
++        self.light.span = 2.1 if timing==b'2' else 7.
++        self.light.maximum = 3696 if timing!=b'0' else 4608
++        early = timing!=b'0' and .89<=busy<1.85 and top>=.65
++        if not early and self.token[0]==BASE*1000 and not self.policy.busy and not self.cooling and (
+                 code in (b'A',b'E',b'F',b'H',b'J') and busy<1.8 and top<.8):
+             self.policy.confirm = self.policy.parallel = 0
+             self.policy.hold = max(0,self.policy.hold-1)
+@@ -384,6 +420,9 @@
+             return self.normal('cooling')
+         self.cooling = False
+         target = self.policy.choose(code,busy,top,pinned(),temperature)
++        if (target==BASE and early and not self.policy.stage and not self.policy.hold
++                and not self.policy.busy and self.token[0]<=2964000):
++            target=early_step(self.token,self.hot,temperature)
+         if target>BASE:
+             if now>=self.next_profile:
+                 self.profile_ok = balanced()

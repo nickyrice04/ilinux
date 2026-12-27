@@ -1,0 +1,1048 @@
+--- a/summit/media/frames.py
++++ b/summit/media/frames.py
+@@ -1,4 +1,6 @@
+ """One trusted, finished Blender or Godot PNG sequence, with no shell or filename expansion."""
++from array import array
++from itertools import product
+ import os
+ from pathlib import Path
+ import re
+@@ -57,22 +59,71 @@
+     return info
+ 
+ 
++SIGNATURE = struct.Struct('=QQQqq')  # runtime.signature in 40 bytes
++MAX_FRAMES = 2_000_000
++
++
++def pack_signature(before):
++    try:
++        return SIGNATURE.pack(*before)
++    except (struct.error, OverflowError):
++        need(False, 'The frame identity or its timestamps are outside the supported range.')
++
++
++class Listing:
++    """One numbered sequence at eight bytes per frame. Exact paths are rebuilt on demand."""
++    def __init__(self, directory, prefix, kind):
++        self.directory, self.prefix = directory, prefix
++        self.spellings = tuple(map(''.join, product(*((c, c.upper()) for c in kind))))
++        self.rows = array('Q')
++
++    def add(self, digits, suffix):
++        # Frame number, then four bits of zero-padded width and three of suffix case.
++        self.rows.append(int(digits) << 7 | len(digits) << 3 | self.spellings.index(suffix))
++
++    def order(self):
++        """Sort by frame number in place. False means a missing or duplicate number."""
++        first = min(self.rows) >> 7
++        codes = bytearray(len(self.rows))
++        for row in self.rows:
++            i = (row >> 7) - first
++            if i >= len(codes) or codes[i]:
++                return False
++            codes[i] = row & 127
++        for i, code in enumerate(codes):
++            self.rows[i] = (first + i) << 7 | code
++        return True
++
++    def __len__(self):
++        return len(self.rows)
++
++    def __getitem__(self, i):
++        row = self.rows[i]
++        number, width = row >> 7, row >> 3 & 15
++        return number, self.directory / f'{self.prefix}{number:0{width}}.{self.spellings[row & 7]}'
++
++    def __eq__(self, other):
++        return ((self.directory, self.prefix, self.spellings, self.rows) ==
++                (other.directory, other.prefix, other.spellings, other.rows))
++
++
+ def sequence(directory):
+-    names = sorted(p.name for p in directory.iterdir() if p.suffix.lower() == '.png')
+-    need(1 <= len(names) <= 2_000_000, 'Choose a folder with one numbered PNG sequence.')
+-    rows = []
+-    prefix = None
+-    for name in names:
+-        match = re.fullmatch(r'(.*?)([0-9]{1,10})\.[pP][nN][gG]', name)
+-        need(match, 'Every PNG filename must end in a frame number.')
+-        if prefix is None:
+-            prefix = match[1]
+-        need(match[1] == prefix, 'Use one filename prefix per PNG folder.')
+-        rows.append((int(match[2]), directory / name))
+-    rows.sort()
+-    need(all(n == rows[0][0] + i for i,(n,_) in enumerate(rows)),
+-         'A PNG frame number is missing or duplicated.')
+-    return rows
++    found = None
++    # Path.iterdir() builds a list of the whole folder first. scandir can stop at the limit.
++    with os.scandir(directory) as entries:
++        for entry in entries:
++            if os.path.splitext(entry.name)[1].lower() != '.png':
++                continue
++            match = re.fullmatch(r'(.*?)([0-9]{1,10})\.([pP][nN][gG])', entry.name)
++            need(match, 'Every PNG filename must end in a frame number.')
++            if found is None:
++                found = Listing(directory, match[1], 'png')
++            need(match[1] == found.prefix, 'Use one filename prefix per PNG folder.')
++            need(len(found) < MAX_FRAMES, f'Use up to {MAX_FRAMES:,} frames per PNG folder.')
++            found.add(match[2], match[3])
++    need(found, 'Choose a folder with one numbered PNG sequence.')
++    need(found.order(), 'A PNG frame number is missing or duplicated.')
++    return found
+ 
+ 
+ class Sequence:
+@@ -80,7 +131,7 @@
+         self.directory = directory.absolute()
+         self.assume_srgb = assume_srgb
+         self.discard_alpha = discard_alpha
+-        self.items = []
++        self.status = bytearray()
+         self.info = None
+         self.initial = sequence(self.directory)
+         for _, path in self.initial:
+@@ -89,9 +140,14 @@
+                 if self.info is None:
+                     self.info = info
+                 need(info == self.info, 'The sequence changes size or pixel format.')
+-                self.items.append((path, source.before))
++                self.status += pack_signature(source.before)
+         self.size = self.info[:2]
+-        self.count = len(self.items)
++        self.count = len(self.initial)
++
++    @property
++    def items(self):
++        """Paths and signatures in frame order, created one at a time."""
++        return ((path, sig) for (_, path), sig in zip(self.initial, SIGNATURE.iter_unpack(self.status)))
+ 
+     def verify(self):
+         need(sequence(self.directory) == self.initial,
+--- a/summit/media/runtime.py
++++ b/summit/media/runtime.py
+@@ -1,12 +1,16 @@
+ """Executable provenance and ephemeral media device selection for Eyelinux Studio."""
++from contextlib import contextmanager
+ import ctypes
+ import errno
+ import hashlib
+ import os
+ from pathlib import Path
+ import re
++import select
++import signal
+ import stat
+ import subprocess as sp
++import time
+ 
+ FFMPEG = Path('/usr/bin/ffmpeg')
+ PROBE = Path('/usr/bin/ffprobe')
+@@ -138,22 +142,179 @@
+         os.close(self.fd)
+ 
+ 
++LIBC = ctypes.CDLL(None, use_errno=True)
++LIBC.prctl.argtypes = [ctypes.c_int] + [ctypes.c_ulong] * 4
++PR_SET_PDEATHSIG = 1
++CLEANUP_S = 15
++
++
++def tied():
++    """A preexec_fn. The kernel kills this child if the launcher dies, even from SIGKILL.
++
++    Linux tracks the thread that started the child, so start children from the main thread."""
++    parent = os.getpid()
++
++    def tie():
++        # The second check covers a launcher that died before the request was in place.
++        if LIBC.prctl(PR_SET_PDEATHSIG, signal.SIGKILL, 0, 0, 0) or os.getppid() != parent:
++            os._exit(127)
++    return tie
++
++
++def cancellable():
++    """The first stop signal cancels the job. Repeats must not interrupt its cleanup.
++
++    Closing a terminal can send SIGHUP twice, and the Files guide follows Ctrl+C with SIGTERM.
++    A repeat after CLEANUP_S still works, in case cleanup is stuck. Signals that were already
++    ignored stay ignored, for nohup."""
++    last = None
++
++    def cancel(*_):
++        nonlocal last
++        now = time.monotonic()
++        if last is None or now - last > CLEANUP_S:
++            last = now
++            raise KeyboardInterrupt
++    for number in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
++        if signal.getsignal(number) != signal.SIG_IGN:
++            signal.signal(number, cancel)
++
++
++def wait_any(children, seconds):
++    """Sleep until a running child exits or the next check is due. Popen.wait polls every 50 ms."""
++    ready, fds = select.poll(), []
++    try:
++        for child in children:
++            if child.poll() is None:
++                fds.append(os.pidfd_open(child.pid))
++                ready.register(fds[-1], select.POLLIN)
++        if fds:
++            ready.poll(seconds * 1000)
++    finally:
++        for fd in fds:
++            os.close(fd)
++
++
++def stop(children, grace=3):
++    """End every child. One that is stuck in the kernel cannot shield the others."""
++    live = [child for child in children if child and child.poll() is None]
++    for child in live:
++        child.terminate()
++    end = time.monotonic() + grace
++    while any(child.poll() is None for child in live) and time.monotonic() < end:
++        wait_any(live, max(0, end - time.monotonic()))
++    for child in live:
++        child.kill()
++    try:
++        for child in live:
++            child.wait(3)
++    except sp.TimeoutExpired:
++        raise Error('A media process has not exited. Check the disk or media device before another export.') from None
++
++
++def settle(fd, folders):
++    """Have Linux store a new name in these folders. Raise unless it reports success."""
++    try:
++        for folder in folders:
++            parent = os.open(folder, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
++            try:
++                os.fsync(parent)
++            finally:
++                os.close(parent)
++    except OSError as e:
++        if e.errno not in (errno.EACCES, errno.EPERM, errno.EINVAL, errno.EOPNOTSUPP, errno.ENOSYS):
++            raise
++        # The folder is unreadable, or cannot be flushed (HFS). Flush the whole disk instead, then fd,
++        # because syncfs can leave FAT and exFAT changes in the drive's own cache.
++        if LIBC.syncfs(fd):
++            number = ctypes.get_errno()
++            raise OSError(number, os.strerror(number))
++        os.fsync(fd)
++    # A disk that has turned read-only can report success without writing.
++    need(not os.fstatvfs(fd).f_flag & os.ST_RDONLY, 'the disk became read-only')
++
++
++@contextmanager
++def publishing(fd, dest, kind):
++    """Once fd is at dest, a failure must not read as if nothing was saved."""
++    try:
++        yield
++    except (OSError, ValueError, KeyboardInterrupt) as e:
++        try:
++            there = os.path.samestat(os.fstat(fd), os.lstat(dest))
++        except OSError:
++            there = False
++        if not there:
++            raise
++        reason = 'cancelled' if isinstance(e, KeyboardInterrupt) else e
++        raise Error(f'The {kind} was written, but Linux could not confirm that it is stored ({reason}). '
++                    f'Check {dest} before you unplug the drive or delete the original.') from e
++
++
+ def publish(staged, dest):
+-    """Commit within one filesystem. Neither operation can replace an existing name."""
++    """Commit within one filesystem and store the name. Neither operation can replace an existing name."""
+     with staged.open('rb') as file:
+-        os.fsync(file.fileno())
+-    try:
+-        os.link(staged, dest, follow_symlinks=False)
+-    except OSError as e:
+-        if e.errno not in (errno.EPERM, errno.EOPNOTSUPP, errno.ENOSYS, errno.EMLINK):
+-            raise
+-        # USB volumes often lack hard links. Linux renameat2 provides no-replace semantics.
+-        try:
+-            rename = ctypes.CDLL(None, use_errno=True).renameat2
+-        except AttributeError as error:
+-            raise Error('This filesystem needs renameat2 or hard link support.') from error
+-        rename.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
+-        rename.restype = ctypes.c_int
+-        if rename(-100, os.fsencode(staged), -100, os.fsencode(dest), 1):
+-            number = ctypes.get_errno()
+-            raise OSError(number, os.strerror(number), str(dest))
++        fd = file.fileno()
++        os.fsync(fd)
++        with publishing(fd, dest, 'movie'):
++            folders = [dest.parent]
++            try:
++                os.link(staged, dest, follow_symlinks=False)
++            except OSError as e:
++                if e.errno not in (errno.EPERM, errno.EOPNOTSUPP, errno.ENOSYS, errno.EMLINK):
++                    raise
++                # USB volumes often lack hard links. Linux renameat2 provides no-replace semantics.
++                try:
++                    rename = ctypes.CDLL(None, use_errno=True).renameat2
++                except AttributeError as error:
++                    raise Error('This filesystem needs renameat2 or hard link support.') from error
++                rename.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
++                rename.restype = ctypes.c_int
++                if rename(-100, os.fsencode(staged), -100, os.fsencode(dest), 1):
++                    number = ctypes.get_errno()
++                    raise OSError(number, os.strerror(number), str(dest))
++                os.fsync(fd)  # FAT leaves the new entry empty until the file is flushed again.
++                folders.append(staged.parent)  # A leftover old entry would share the movie's space.
++            settle(fd, folders)
++
++
++def check_mount(fdinfo, mountinfo):
++    """Match the open directory's mount ID. An alias or a bind mount can hide tmpfs."""
++    mount_id = None
++    for line in fdinfo:
++        if line.startswith(b'mnt_id:'):
++            mount_id = line.partition(b':')[2].strip()
++            break
++    if mount_id and mount_id.isdigit():
++        for line in mountinfo:
++            if line.partition(b' ')[0] != mount_id:
++                continue
++            kind = line.partition(b' - ')[2].partition(b' ')[0]
++            if kind in {b'tmpfs', b'ramfs', b'hugetlbfs', b'devtmpfs'}:
++                raise Error('Choose a disk folder for the movie. This folder uses RAM.')
++            if kind and kind.strip() == kind:
++                return
++            break
++    raise Error('Could not verify the export filesystem. Choose a local disk folder.')
++
++
++def check_storage(folder):
++    """Call on the newly created private staging directory before writing any output."""
++    fd = os.open(folder, os.O_DIRECTORY | os.O_PATH | os.O_CLOEXEC | os.O_NOFOLLOW)
++    try:
++        with open(f'/proc/self/fdinfo/{fd}', 'rb') as info, open('/proc/self/mountinfo', 'rb') as mounts:
++            check_mount(info, mounts)
++    finally:
++        os.close(fd)
++
++
++def read_sidecar(source, limit):
++    """Read from the exact descriptor held by runtime.Source, never reopen the name."""
++    size = source.before[2]
++    if not 0 < size <= limit:
++        raise Error('Unexpected project metadata size.')
++    data = os.pread(source.fd, size, 0)
++    if len(data) != size:
++        raise Error('Truncated project metadata.')
++    source.verify()
++    return data
+--- a/summit/media/shots/encode.py
++++ b/summit/media/shots/encode.py
+@@ -123,19 +123,6 @@
+     return cmd
+ 
+ 
+-def stop(procs):
+-    for p in procs:
+-        if p and p.poll() is None:
+-            p.terminate()
+-    for p in procs:
+-        if p:
+-            try:
+-                p.wait(3)
+-            except sp.TimeoutExpired:
+-                p.kill()
+-                p.wait(3)
+-
+-
+ def capture(file):
+     file.seek(0)
+     return file.read(4800).decode(errors='replace').strip()
+@@ -196,10 +183,11 @@
+         try:
+             progress=Progress(job.clip.frames,status,show)
+             writer=sp.Popen(cmd,stdin=sp.PIPE,stdout=status,stderr=err,env=rt.ENV,
+-                            pass_fds=(wave.fd,) if wave else ())
++                            pass_fds=(wave.fd,) if wave else (),preexec_fn=rt.tied())
+             try:
+                 size=pipe_window(writer.stdin,4*math.prod(job.clip.size))
+-                reader=sp.Popen(converter,stdin=manifest,stdout=writer.stdin,stderr=conversion_err,env=native.ENV)
++                reader=sp.Popen(converter,stdin=manifest,stdout=writer.stdin,stderr=conversion_err,env=native.ENV,
++                                preexec_fn=rt.tied())
+             finally:
+                 writer.stdin.close()
+             while reader.poll() is None:
+@@ -207,19 +195,11 @@
+                     break
+                 available(base)
+                 progress.check()
+-                try:
+-                    reader.wait(.5)
+-                except sp.TimeoutExpired:
+-                    pass
+-            if writer.poll() is None:
+-                while True:
+-                    available(base)
+-                    progress.check()
+-                    try:
+-                        writer.wait(.5)
+-                        break
+-                    except sp.TimeoutExpired:
+-                        pass
++                rt.wait_any((reader,writer),.5)
++            while writer.poll() is None:
++                available(base)
++                progress.check()
++                rt.wait_any((writer,),.5)
+             if reader.poll() is None:
+                 reader.wait(5)
+             conv_log,video_log=capture(conversion_err),capture(err)
+@@ -235,21 +215,29 @@
+                  'The frame converter handed off an unexpected byte count.')
+             return stats
+         finally:
+-            stop((reader,writer))
++            rt.stop((reader,writer))
+             if show and writer and time.monotonic()-progress.t0>=2:
+                 print('',file=sys.stderr)
+ 
+ 
+-def validate(job,base,details,audio_digest):
++def validate(job,base,details,audio_digest,copied,seal):
+     for mode,p in job.plans.items():
+         info=details['outputs'][mode]
+         path=base/info['file']
+         expected=(None,audio_digest) if p.audio_copy else None
++        identity=rt.signature(path.lstat())  # Before FFprobe, so the last check covers all that follows.
++        seal.add(identity)
+         info['bytes']=studio.verify_result(path,p,job.clip,expected)
++        prior=copied.get(mode)
++        if prior and identity==prior['identity']:
++            info['sha256']=prior['sha256']  # Already hashed, and nothing has touched the file since.
++            continue
+         info['sha256']=native.sha(path)
+-
+-
+-def execute(job,base,details,reuse,show=False):
++        need(info['sha256']==prior['sha256'] if prior else rt.signature(path.lstat())==identity,
++             'A movie changed before it was saved.')
++
++
++def execute(job,base,details,reuse,seal,show=False):
+     begin=time.monotonic()
+     shot=job.shot
+     with ExitStack() as stack:
+@@ -265,7 +253,7 @@
+             details['processing']=convert(job,base,wave,show)
+             details['reused']=False
+         details['conversion_s']=round(time.monotonic()-begin,5)
+-        validate(job,base,details,audio_digest)
++        validate(job,base,details,audio_digest,reuse.checked if reuse else {},seal)
+         if wave:
+             wave.verify()
+     details['total_s']=round(time.monotonic()-begin,5)
+--- a/summit/media/shots/inputs.py
++++ b/summit/media/shots/inputs.py
+@@ -10,10 +10,13 @@
+ import struct
+ 
+ import native
+-from frames import read_header
++from frames import Listing,SIGNATURE,pack_signature,read_header
+ import movie
+ from runtime import Source, need, signature
+ 
++# Fail at a limit while listing. Never shorten a shot or a batch.
++PATH_MAX_BYTES,SHOT_PATH_BYTES=4095,128<<20
++MAX_FRAMES,MAX_SHOTS,MAX_BATCH=1_000_000,9_999,4_000_000
+ PATTERN=re.compile(r'^(.*?)([0-9]{1,10})\.(exr|png)$',re.I|re.S)
+ LOOKS={'none':'None','punchy':'AgX - Punchy','greyscale':'AgX - Greyscale','very-high':'AgX - Very High Contrast',
+        'high':'AgX - High Contrast','medium-high':'AgX - Medium High Contrast',
+@@ -47,16 +50,25 @@
+     return values
+ 
+ 
+-def enumerate_folder(path):
++def enumerate_folder(path,wanted=None,*,listed=0,sequences=0):
++    """List every shot, or only the wanted ones. Call order() on a listing before using its frames."""
+     groups={}
+-    for member in path.iterdir():
+-        m=PATTERN.fullmatch(member.name)
+-        if not m:
+-            continue
+-        key=(m[1],m[3].lower())
+-        groups.setdefault(key,[]).append((int(m[2]),member))
+-    for items in groups.values():
+-        items.sort()
++    total=0
++    with os.scandir(path) as entries:
++        for entry in entries:
++            m=PATTERN.fullmatch(entry.name)
++            if not m:
++                continue
++            key=(m[1],m[3].lower())
++            if wanted is not None and key not in wanted:
++                continue
++            if key not in groups:
++                need(sequences+len(groups)<MAX_SHOTS,f'Use up to {MAX_SHOTS:,} shots per batch.')
++                groups[key]=Listing(path,*key)
++            need(len(groups[key])<MAX_FRAMES,f'Use up to {MAX_FRAMES:,} frames per shot.')
++            need(listed+total<MAX_BATCH,f'Use up to {MAX_BATCH:,} frames per batch. Split this selection across exports.')
++            groups[key].add(m[2],m[3])
++            total+=1
+     return groups
+ 
+ 
+@@ -85,8 +97,30 @@
+ 
+     def record(self):
+         raw=os.fsencode(self.path)
+-        need(1<len(raw)<4096,'A frame path is too long.')
++        need(1<len(raw)<=PATH_MAX_BYTES,'A frame path is too long.')
+         return struct.pack('<QQQqqI',*self.before,len(raw))+raw
++
++
++class FrameTable:
++    """An ordered listing with packed signatures. Each Frame exists only while it is in use."""
++    def __init__(self,listing):
++        self.listing=listing
++        self.status=bytearray()
++        used=0
++        for _,path in listing:
++            n=len(os.fsencode(path))
++            need(1<n<=PATH_MAX_BYTES,'A frame path is too long.')
++            used+=n
++            need(used<=SHOT_PATH_BYTES,
++                 'Frame paths exceed 128 MiB for one shot. Use a shorter folder name or split the shot.')
++            self.status+=pack_signature(checked_status(path))
++
++    def __len__(self):
++        return len(self.listing)
++
++    def __getitem__(self,i):
++        i=range(len(self))[i]
++        return Frame(*self.listing[i],SIGNATURE.unpack_from(self.status,i*SIGNATURE.size))
+ 
+ 
+ @dataclass
+@@ -96,7 +130,7 @@
+     parent:Path
+     prefix:str
+     kind:str
+-    frames:list
++    frames:FrameTable
+     spec:dict
+     view:str
+     look:str
+@@ -149,7 +183,7 @@
+ 
+     def verify(self,groups):
+         after=groups.get((self.prefix,self.kind))
+-        need(after and len(after)==len(self.frames),'The frame list changed during export.')
++        need(after and len(after)==len(self.frames) and after.order(),'The frame list changed during export.')
+         for (number,path),frame in zip(after,self.frames):
+             need(number==frame.number and path==frame.path and frame.before==checked_status(path),
+                  'A source frame changed during export.')
+@@ -184,29 +218,42 @@
+     seen=set()
+     shots=[]
+     grouped={}
++    picks=[]
++    wanted={}
++    listed=sequences=0
+     for arg in opt.inputs:
+         src=direct(arg)
+         is_folder=src.is_dir()
+         parent=src if is_folder else src.parent
+         need(parent.is_dir() and parent.resolve()==parent,'Choose direct frame paths without directory links.')
+-        if parent not in grouped:
+-            grouped[parent]=enumerate_folder(parent)
+-        groups=grouped[parent]
+-        keys=sorted(groups,key=lambda k:(natural(k[0]),k[0],k[1]))
++        key=None
+         if not is_folder:
+             m=PATTERN.fullmatch(src.name)
+             need(m and src.exists(),'Choose a numbered EXR or PNG frame, or a sequence folder.')
+-            keys=[(m[1],m[3].lower())]
++            key=(m[1],m[3].lower())
++        need(len(picks)<MAX_SHOTS,f'Use up to {MAX_SHOTS:,} shots per batch.')
++        picks.append((parent,key,is_folder))
++        wanted.setdefault(parent,set()).add(key)
++    for parent,key,is_folder in picks:
++        if parent not in grouped:
++            chosen=wanted[parent]
++            table=enumerate_folder(parent,None if None in chosen else chosen,
++                                   listed=listed,sequences=sequences)
++            grouped[parent]=table
++            listed+=sum(len(rows) for rows in table.values())
++            sequences+=len(table)
++        groups=grouped[parent]
++        keys=sorted(groups,key=lambda k:(natural(k[0]),k[0],k[1])) if is_folder else [key]
+         need(keys,'No numbered PNG or EXR sequences found.')
+         for key in keys:
+             prefix,kind=key
+             need((parent,key) not in seen,'A shot was selected more than once.')
+             seen.add((parent,key))
+-            rows=groups[key]
+-            need(0<len(rows)<=1_000_000,'Use up to 1,000,000 frames per shot.')
+-            need(all(n==rows[0][0]+i for i,(n,_) in enumerate(rows)),
+-                 f'Missing or duplicate frame number in {prefix!r}.')
+-            frames=[Frame(number,path,checked_status(path)) for number,path in rows]
++            rows=groups.get(key)
++            need(rows,'The selected sequence disappeared during the scan.')
++            need(rows.order(),f'Missing or duplicate frame number in {prefix!r}.')
++            need(len(shots)<MAX_SHOTS,f'Use up to {MAX_SHOTS:,} shots per batch.')
++            frames=FrameTable(rows)
+             spec=get_spec(frames,kind,opt)
+             movie.geometry((spec['width'],spec['height']))
+             label=label_for(prefix,parent)
+@@ -232,7 +279,6 @@
+                     f.verify()
+             shots.append(shot)
+     need(shots,'No render sequences selected.')
+-    need(len(shots)<=9999,'Use up to 9,999 shots per batch.')
+     if not any(s.kind=='exr' for s in shots):
+         need(opt.space=='auto' and opt.layer=='@auto' and not opt.straight_exr and opt.exposure==0
+              and opt.look=='none' and opt.view=='agx',
+@@ -256,9 +302,13 @@
+ 
+ 
+ def verify_shots(shots):
+-    latest={directory:enumerate_folder(directory) for directory in {s.parent for s in shots}}
++    folders={}
+     for shot in shots:
+-        shot.verify(latest[shot.parent])
+-    for directory in {shot.parent for shot in shots if shot.folder_selected}:
+-        keys={(s.prefix,s.kind) for s in shots if s.parent==directory}
+-        need(set(latest[directory])==keys,'A new sequence appeared during export.')
++        folders.setdefault(shot.parent,[]).append(shot)
++    for directory,members in folders.items():
++        whole=any(shot.folder_selected for shot in members)
++        keys={(shot.prefix,shot.kind) for shot in members}
++        latest=enumerate_folder(directory,None if whole else keys)
++        for shot in members:
++            shot.verify(latest)
++        need(set(latest)==keys,'A new sequence appeared during export.')
+--- a/summit/media/shots/ledger.py
++++ b/summit/media/shots/ledger.py
+@@ -11,9 +11,10 @@
+ import shutil
+ 
+ import encode
++from frames import SIGNATURE, pack_signature
+ import native
+ import movie
+-from runtime import Source, Error, need
++from runtime import Source, Error, need, publishing, read_sidecar, settle, signature
+ import timeline
+ 
+ VERSION = 1
+@@ -33,7 +34,7 @@
+     need(base.is_dir() and base.resolve()==base,'Choose a previous output directory without symlinks.')
+     with Source(base/'shots.json') as src:
+         need(src.before[2]<=64<<20,'Unexpected receipt size.')
+-        data=json.loads(os.pread(src.fd,src.before[2],0))
++        data=json.loads(read_sidecar(src,64<<20))
+         src.verify()
+     need(isinstance(data,dict) and data['tool']=='eyelinux-shots' and data['version']==VERSION and
+          isinstance(data['variants'],list) and isinstance(data['shots'],list) and
+@@ -79,6 +80,8 @@
+                 with os.fdopen(os.dup(src.fd),'rb') as f:
+                     shutil.copyfileobj(f,out,4<<20)
+         src.verify()
++    # Taken before hashing, so any later write makes it stale. encode.validate then reads the copy again.
++    info['identity']=signature(dest.lstat())
+     need(native.sha(dest)==info['sha256'],'A prior delivery failed SHA-256 verification.')
+     return 'clone' if cloned else 'copy'
+ 
+@@ -86,18 +89,43 @@
+ class Reuse:
+     def __init__(self,base):
+         self.base=base.absolute()
+-        self.index={s['fingerprint']:s for s in read_batch(self.base)['shots']}
++        self.index={}
++        for shot in read_batch(self.base)['shots']:
++            self.index[shot['fingerprint']]={mode:(row['file'],row['bytes'],row['sha256'])
++                                             for mode,row in shot['outputs'].items()}
+ 
+     def __call__(self,record,staged):
++        self.checked={}
+         old=self.index.get(record['fingerprint'])
+         if not old:
+             return None
+-        need(set(old['outputs'])==set(record['outputs']),'Prior variants do not match.')
++        need(set(old)==set(record['outputs']),'Prior variants do not match.')
+         methods={}
+         for variant,item in record['outputs'].items():
+-            src=old['outputs'][variant]
++            name,size,digest=old[variant]
++            src={'file':name,'bytes':size,'sha256':digest}
+             methods[variant]=checked_copy(self.base/src['file'],staged/item['file'],src)
++            self.checked[variant]=src
+         return dict(frames=record['count'],recovered=methods)
++
++
++class Seal:
++    """The identity of every finished movie, 40 bytes each, in receipt order. Never saved."""
++    def __init__(self):
++        self.rows=bytearray()
++
++    def add(self,identity):
++        self.rows+=pack_signature(identity)
++
++    def check(self,base,data):
++        """Look at each movie once more. Read only those that something has touched."""
++        movies=(info for shot in data['shots'] for info in shot['outputs'].values())
++        for info,row in zip(movies,SIGNATURE.iter_unpack(self.rows),strict=True):
++            path=base/info['file']
++            if signature(path.lstat())!=row:
++                with Source(path) as src:
++                    need(native.sha(path)==info['sha256'],'A finished movie changed before the batch was saved: '+info['file'])
++                    src.verify()
+ 
+ 
+ def verify(base):
+@@ -118,9 +146,9 @@
+         with Source(path) as src:
+             need(native.sha(path)==data['artifacts'][name],'Modified project file at '+name)
+             if name.endswith('.otio'):
+-                timeline.validate(json.loads(path.read_bytes()),data,path.stem,base)
++                timeline.check_file(src,data,path.stem,base)
+             elif name.endswith('.m3u'):
+-                lines=path.read_text(encoding='utf-8').splitlines()
++                lines=read_sidecar(src,1<<20).decode('utf-8').splitlines()
+                 need(lines==[shot['outputs'][path.stem]['file'] for shot in data['shots']],
+                      'Unexpected playlist entries.')
+             src.verify()
+@@ -137,7 +165,7 @@
+         f.write('\n')
+ 
+ 
+-def publish(base,dest):
++def publish(base,dest,check=None):
+     # Generated contents only. Keep a crash or collision from exposing half a batch.
+     for dirpath,dirs,names in os.walk(base,topdown=False):
+         for name in names:
+@@ -154,11 +182,15 @@
+         raise Error('This system needs renameat2 to publish a batch safely.') from error
+     rename.argtypes=[ctypes.c_int,ctypes.c_char_p,ctypes.c_int,ctypes.c_char_p,ctypes.c_uint]
+     rename.restype=ctypes.c_int
+-    if rename(-100,os.fsencode(base),-100,os.fsencode(dest),1):
+-        value=ctypes.get_errno()
+-        raise OSError(value,os.strerror(value),str(dest))
+-    fd=os.open(dest.parent,os.O_RDONLY|os.O_DIRECTORY|os.O_CLOEXEC)
++    fd=os.open(base,os.O_RDONLY|os.O_DIRECTORY|os.O_CLOEXEC)
+     try:
+-        os.fsync(fd)
++        if check:
++            check()  # After the slow writes to disk, right before the rename.
++        with publishing(fd,dest,'batch'):
++            if rename(-100,os.fsencode(base),-100,os.fsencode(dest),1):
++                value=ctypes.get_errno()
++                raise OSError(value,os.strerror(value),str(dest))
++            os.fsync(fd)  # FAT shows an empty folder at dest until the folder itself is flushed again.
++            settle(fd,(dest.parent,base.parent))
+     finally:
+         os.close(fd)
+--- a/summit/media/shots/shots.py
++++ b/summit/media/shots/shots.py
+@@ -6,7 +6,6 @@
+ import json
+ import os
+ from pathlib import Path
+-import signal
+ import subprocess as sp
+ import sys
+ import tempfile
+@@ -158,7 +157,10 @@
+     started=time.monotonic()
+     data,jobs=plan(opt)
+     shots=[job.shot for job in jobs]
+-    with tempfile.TemporaryDirectory(dir=dest.parent,prefix='.eyelinux-shots-') as folder:
++    seal=ledger.Seal()
++    # A failed cleanup must not hide what happened to the batch.
++    with tempfile.TemporaryDirectory(dir=dest.parent,prefix='.eyelinux-shots-',ignore_cleanup_errors=True) as folder:
++        rt.check_storage(folder)
+         base=Path(folder)/'payload'
+         base.mkdir(mode=0o700)
+         for mode in opt.make:
+@@ -166,7 +168,7 @@
+         for index,(job,details) in enumerate(zip(jobs,data['shots']),1):
+             if not opt.json:
+                 print(f'[{index}/{len(jobs)}] {job.shot.name} · {job.clip.frames:,} frames',file=sys.stderr,flush=True)
+-            encode.execute(job,base,details,reuse,show=not opt.json and sys.stderr.isatty())
++            encode.execute(job,base,details,reuse,seal,show=not opt.json and sys.stderr.isatty())
+         inputs.verify_shots(shots)
+         timeline.write(data,base)
+         if opt.vse:
+@@ -174,7 +176,7 @@
+         data['elapsed_s']=round(time.monotonic()-started,5)
+         ledger.receipt(base,data)
+         inputs.verify_shots(shots)
+-        ledger.publish(base,dest)
++        ledger.publish(base,dest,lambda:seal.check(base,data))
+     return data
+ 
+ 
+@@ -204,13 +206,9 @@
+             print('Checked all movie and project hashes and the timeline references.')
+ 
+ 
+-def interrupted(*_):
+-    raise KeyboardInterrupt
+-
+-
+ def main(args):
+     os.umask(0o077)
+-    signal.signal(signal.SIGTERM,interrupted)
++    rt.cancellable()
+     opt=arguments(args)
+     hold=None
+     try:
+--- a/summit/media/shots/timeline.py
++++ b/summit/media/shots/timeline.py
+@@ -1,10 +1,16 @@
+ """Frame-exact editorial interchange, including 29.97 and 59.94 drop-frame boundaries."""
+ from fractions import Fraction
+ import json
++import os
+ import re
+ 
+ import movie
+-from runtime import need
++from runtime import Source, need, read_sidecar
++
++LIMIT=128<<20
++ENCODER=json.JSONEncoder(indent=2,ensure_ascii=True,allow_nan=False)
++SLOT='clips'
++ROW='\n'+' '*10
+ 
+ 
+ def timecode_frame(code,rate):
+@@ -46,38 +52,50 @@
+                 effects=[],markers=[],enabled=True,**fields)
+ 
+ 
+-def timeline(batch,variant):
++def make_clip(shot,variant,fps):
++    output=shot['outputs'][variant]
++    frames=shot['count']
++    src=timecode_frame(output['timecode'],fps) if output['timecode'] else 0
++    duration=span(src,frames,fps)
++    def reference(mode):
++        return dict(OTIO_SCHEMA='ExternalReference.1',target_url=shot['outputs'][mode]['file'],
++                    available_range=duration,metadata={'eyelinux':{'variant':mode}},name=shot['name'])
++    references={'DEFAULT_MEDIA':reference(variant)}
++    other={'edit':'proxy','proxy':'edit'}.get(variant)
++    if other in shot['outputs']:
++        need(shot['outputs'][other]['timecode']==output['timecode'],'Incompatible alternate clip timecode.')
++        references[other.upper()]=reference(other)
++    clip=item('Clip.2',shot['title'],duration,media_references=references,
++              active_media_reference_key='DEFAULT_MEDIA')
++    clip['metadata']['eyelinux']={'id':shot['name'],'first_image':shot['first'],'last_image':shot['last'],
++                                 'display':'Rec.1886','profile':output.get('profile')}
++    return clip
++
++
++class Clips:
++    def __init__(self,shots,variant,fps,audio):
++        self.shots,self.variant,self.fps,self.audio=shots,variant,fps,audio
++
++    def __len__(self):
++        return len(self.shots)
++
++    def __iter__(self):
++        for shot in self.shots:
++            if self.audio and not shot['wav']:
++                yield item('Gap.1','Silence',span(0,shot['count'],self.fps))
++            else:
++                yield make_clip(shot,self.variant,self.fps)
++
++
++def timeline(batch,variant,*,stream=False):
+     fps=Fraction(batch['fps'])
+     first=timecode_frame(batch['start_tc'],fps) if batch.get('start_tc') else 0
+-    video=[]
+-    audio=[]
+-    any_audio=False
+-    for shot in batch['shots']:
+-        output=shot['outputs'][variant]
+-        frames=shot['count']
+-        src=timecode_frame(output['timecode'],fps) if output['timecode'] else 0
+-        duration=span(src,frames,fps)
+-        def reference(mode):
+-            return dict(OTIO_SCHEMA='ExternalReference.1',target_url=shot['outputs'][mode]['file'],
+-                        available_range=duration,metadata={'eyelinux':{'variant':mode}},name=shot['name'])
+-        references={'DEFAULT_MEDIA':reference(variant)}
+-        other={'edit':'proxy','proxy':'edit'}.get(variant)
+-        if other in shot['outputs']:
+-            need(shot['outputs'][other]['timecode']==output['timecode'],'Incompatible alternate clip timecode.')
+-            references[other.upper()]=reference(other)
+-        clip=item('Clip.2',shot['title'],duration,media_references=references,
+-                  active_media_reference_key='DEFAULT_MEDIA')
+-        clip['metadata']['eyelinux']={'id':shot['name'],'first_image':shot['first'],'last_image':shot['last'],
+-                                     'display':'Rec.1886','profile':output.get('profile')}
+-        video.append(clip)
+-        if shot['wav']:
+-            any_audio=True
+-            audio.append(clip)
+-        else:
+-            audio.append(item('Gap.1','Silence',span(0,frames,fps)))
+-    tracks=[item('Track.1','Picture',kind='Video',children=video)]
+-    if any_audio:
+-        tracks.append(item('Track.1','Sound',kind='Audio',children=audio))
++    def children(audio):
++        clips=Clips(batch['shots'],variant,fps,audio)
++        return clips if stream else list(clips)
++    tracks=[item('Track.1','Picture',kind='Video',children=children(False))]
++    if any(shot['wav'] for shot in batch['shots']):
++        tracks.append(item('Track.1','Sound',kind='Audio',children=children(True)))
+     data=dict(OTIO_SCHEMA='Timeline.1',name='Eyelinux '+variant.title(),global_start_time=timestamp(first,fps),
+               metadata={'eyelinux':dict(numerator=fps.numerator,denominator=fps.denominator,
+                                          variant=variant,start_timecode=batch.get('start_tc'))},
+@@ -87,6 +105,10 @@
+ 
+ def validate(data,batch,variant,base):
+     need(data==timeline(batch,variant),'Unexpected track, source range or movie settings in OTIO timeline.')
++    check_tracks(data,batch,variant,base)
++
++
++def check_tracks(data,batch,variant,base):
+     rate=Fraction(batch['fps'])
+     tracks=data['tracks']['children']
+     expect=['Video','Audio'] if any(s['wav'] for s in batch['shots']) else ['Video']
+@@ -111,13 +133,54 @@
+         need(cursor==batch['total_frames'],'OTIO duration mismatch.')
+ 
+ 
++def pieces(data):
++    """The exact bytes of a timeline file, one clip at a time."""
++    tracks=data['tracks']['children']
++    outline={**data,'tracks':{**data['tracks'],'children':[{**t,'children':[SLOT]} for t in tracks]}}
++    head,*tails=(ENCODER.encode(outline)+'\n').split(ENCODER.encode(SLOT))
++    need(len(tails)==len(tracks),'Unexpected timeline outline.')
++    yield head.encode('ascii')
++    for track,tail in zip(tracks,tails):
++        gap=''
++        for clip in track['children']:
++            # JSON escapes line breaks inside names, so each one here starts an indented row.
++            yield (gap+ENCODER.encode(clip).replace('\n',ROW)).encode('ascii')
++            gap=','+ROW
++        yield tail.encode('ascii')
++
++
++def same_file(src,data):
++    offset=0
++    for piece in pieces(data):
++        if os.pread(src.fd,len(piece),offset)!=piece:
++            return False
++        offset+=len(piece)
++    return not os.pread(src.fd,1,offset)
++
++
++def check_file(src,batch,variant,base):
++    """Compare a timeline as text without parsing it. Parse only a file that is written differently."""
++    need(0<src.before[2]<=LIMIT,'Unexpected project metadata size.')
++    expected=timeline(batch,variant,stream=True)
++    if same_file(src,expected):
++        check_tracks(expected,batch,variant,base)
++        return
++    del expected
++    validate(json.loads(read_sidecar(src,LIMIT)),batch,variant,base)
++
++
+ def write(batch,base):
+     for variant in batch['variants']:
+         path=base/(variant+'.otio')
+-        encoded=json.dumps(timeline(batch,variant),indent=2,ensure_ascii=True,allow_nan=False)+'\n'
+-        with path.open('x',encoding='utf8') as f:
+-            f.write(encoded)
+-        validate(json.loads(path.read_bytes()),batch,variant,base)
++        with path.open('xb') as f:
++            length=0
++            for piece in pieces(timeline(batch,variant,stream=True)):
++                length+=len(piece)
++                need(length<=LIMIT,'Unexpected project metadata size.')
++                need(f.write(piece)==len(piece),'Incomplete timeline write.')
++        with Source(path) as src:
++            check_file(src,batch,variant,base)
++            src.verify()
+         playlist=base/(variant+'.m3u')
+         with playlist.open('x',encoding='utf8') as f:
+             for shot in batch['shots']:
+--- a/summit/media/shots/vse.py
++++ b/summit/media/shots/vse.py
+@@ -8,7 +8,7 @@
+ import zipfile
+ 
+ import native
+-from runtime import need, regular
++from runtime import need, regular, tied
+ 
+ PINNED={
+     'usr/bin/blender':'486cb57f2eb6ad2afa6a7e16ef8eb19c6886c2572921e47608a9e301a5f20704',
+@@ -58,7 +58,7 @@
+         data.write_text(json.dumps(spec,ensure_ascii=True))
+         cmd,env=invocation(module,private,script,[data,variant])
+         result=sp.run(cmd,stdin=sp.DEVNULL,stdout=sp.PIPE,stderr=sp.STDOUT,cwd=base,env=env,
+-                      timeout=45+len(spec['shots'])*3)
++                      timeout=45+len(spec['shots'])*3,preexec_fn=tied())
+         text=result.stdout.decode(errors='replace')
+         proof=[line.split('EYE_PROJECT ',1)[1] for line in text.splitlines() if line.startswith('EYE_PROJECT {')]
+         need(result.returncode==0 and len(proof)==1 and (base/'Sequence.blend').is_file(),
+--- a/summit/media/studio.py
++++ b/summit/media/studio.py
+@@ -10,7 +10,6 @@
+ from pathlib import Path
+ import resource
+ import shutil
+-import signal
+ import subprocess as sp
+ import sys
+ import tempfile
+@@ -187,7 +186,7 @@
+             i = cmd.index('-nostdin')
+             cmd[i:i] = ['-progress','pipe:1','-stats_period','0.6']
+         proc = sp.Popen(cmd, stdin=sp.PIPE if seq else sp.DEVNULL, stderr=errors, env=rt.ENV,
+-                        stdout=sp.PIPE if progress else sp.DEVNULL, pass_fds=fds)
++                        stdout=sp.PIPE if progress else sp.DEVNULL, pass_fds=fds, preexec_fn=rt.tied())
+         thread = None
+         try:
+             if progress:
+@@ -206,13 +205,7 @@
+                 hint = ' Retry with --engine cpu if the media engine is unavailable.' if p.accelerated else ''
+                 raise Error('FFmpeg stopped.'+hint+' '+ascii(message))
+         finally:
+-            if proc.poll() is None:
+-                proc.terminate()
+-                try:
+-                    proc.wait(timeout=5)
+-                except sp.TimeoutExpired:
+-                    proc.kill()
+-                    proc.wait()
++            rt.stop((proc,),5)
+             if thread:
+                 thread.join(timeout=1)
+                 proc.stdout.close()
+@@ -298,7 +291,9 @@
+         free = shutil.disk_usage(dest.parent).free
+         limit = free - (256 << 20)
+         need(limit > 0, 'Leave at least 256 MiB of space on the destination volume.')
+-        with tempfile.TemporaryDirectory(dir=dest.parent,prefix='.eyelinux-studio-') as folder:
++        # A failed cleanup must not hide what happened to the movie.
++        with tempfile.TemporaryDirectory(dir=dest.parent,prefix='.eyelinux-studio-',ignore_cleanup_errors=True) as folder:
++            rt.check_storage(folder)
+             staged = Path(folder) / ('output'+ext)
+             cmd = command(p,m,video,wave,staged,options.threads,limit)
+             fds = tuple(s.fd for s in (video,wave) if s)
+@@ -354,9 +349,7 @@
+ def main(argv):
+     os.umask(0o077)
+     resource.setrlimit(resource.RLIMIT_CORE,(0,0))
+-    def cancel(*_):
+-        raise KeyboardInterrupt
+-    signal.signal(signal.SIGTERM,cancel)
++    rt.cancellable()
+     options = arguments(argv)
+     try:
+         rt.verify_host()

@@ -1,0 +1,15 @@
+# Runs only when armed. Switches to the updated copy before drivers, Touch ID, sound or the screen start. Every later start is today's system.
+[Unit]
+Description=Start the updated system once
+DefaultDependencies=no
+ConditionPathExists=/var/lib/eyelinux-trial/once
+After=systemd-remount-fs.service
+Before=local-fs-pre.target systemd-udevd.service systemd-udev-trigger.service systemd-modules-load.service sysinit.target
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/eyelinux-trial/start
+ExecStopPost=-/usr/local/lib/eyelinux-trial/start after
+TimeoutStartSec=25
+StandardOutput=journal+console
+[Install]
+WantedBy=sysinit.target

@@ -1,0 +1,342 @@
+{
+ "rehearsal": true,
+ "kernel": "7.3.0-1-58-ARCH",
+ "at": 1798265098.9322062,
+ "steps": [
+  {
+   "t": 0.0,
+   "driver": {
+    "before": {
+     "current_state": "on"
+    }
+   }
+  },
+  {
+   "t": 0.4,
+   "driver": {
+    "bound": true
+   }
+  },
+  {
+   "t": 0.8,
+   "exact": "h264-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "wall": 0.39
+  },
+  {
+   "t": 1.2,
+   "exact": "vp9-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "wall": 0.39
+  },
+  {
+   "t": 1.2,
+   "healthy": true,
+   "after": "start"
+  },
+  {
+   "t": 1.4,
+   "damaged": "cut-h264.ts",
+   "ended": true,
+   "seconds": 0.16,
+   "complaints": 1,
+   "kernel": [],
+   "why": ""
+  },
+  {
+   "t": 1.5,
+   "damaged": "cut-vp9.webm",
+   "ended": true,
+   "seconds": 0.16,
+   "complaints": 1,
+   "kernel": [],
+   "why": ""
+  },
+  {
+   "t": 1.8,
+   "damaged": "bad-h264.mp4",
+   "ended": true,
+   "seconds": 0.23,
+   "complaints": 6,
+   "kernel": [],
+   "why": ""
+  },
+  {
+   "t": 1.9,
+   "damaged": "bad-hevc.mp4",
+   "ended": true,
+   "seconds": 0.16,
+   "complaints": 4,
+   "kernel": [],
+   "why": ""
+  },
+  {
+   "t": 2.2,
+   "damaged": "bad-vp9.webm",
+   "ended": true,
+   "seconds": 0.23,
+   "complaints": 2,
+   "kernel": [],
+   "why": ""
+  },
+  {
+   "t": 2.3,
+   "damaged": "bad-av1.webm",
+   "ended": true,
+   "seconds": 0.18,
+   "complaints": 2,
+   "kernel": [],
+   "why": ""
+  },
+  {
+   "t": 2.7,
+   "exact": "h264-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "wall": 0.39
+  },
+  {
+   "t": 3.1,
+   "exact": "vp9-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "wall": 0.39
+  },
+  {
+   "t": 3.1,
+   "healthy": true,
+   "after": "damaged clips"
+  },
+  {
+   "t": 4.6,
+   "killed": "ffmpeg in the middle of 4K60 VP9"
+  },
+  {
+   "t": 5.0,
+   "exact": "h264-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "wall": 0.39
+  },
+  {
+   "t": 5.4,
+   "exact": "vp9-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "wall": 0.39
+  },
+  {
+   "t": 5.4,
+   "healthy": true,
+   "after": "a killed program"
+  },
+  {
+   "t": 5.5,
+   "driver": {
+    "domain": {
+     "current_state": "off-0"
+    }
+   }
+  },
+  {
+   "t": 7.5,
+   "exact": "h264-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "wall": 0.39
+  },
+  {
+   "t": 7.9,
+   "exact": "vp9-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "wall": 0.39
+  },
+  {
+   "t": 7.9,
+   "healthy": true,
+   "after": "another program that stopped responding"
+  },
+  {
+   "t": 9.4,
+   "stopped": "ffmpeg, then continued",
+   "alive": true
+  },
+  {
+   "t": 10.9,
+   "driver": {
+    "domain": {
+     "current_state": "off-0"
+    }
+   }
+  },
+  {
+   "t": 13.5,
+   "mpv": "damaged bad-h264.mp4",
+   "clip": "bad-h264.mp4",
+   "during": {
+    "frame-drop-count": 0,
+    "decoder-frame-drop-count": 0,
+    "mistimed-frame-count": 0,
+    "vo-delayed-frame-count": 0
+   },
+   "fps": 60.0,
+   "display_fps": null,
+   "hwdec-current": "no",
+   "current-vo": "gpu-next"
+  },
+  {
+   "t": 15.5,
+   "driver": {
+    "domain": {
+     "current_state": "off-0"
+    }
+   }
+  },
+  {
+   "t": 17.1,
+   "mpv": "damaged bad-av1.webm",
+   "clip": "bad-av1.webm",
+   "during": {
+    "frame-drop-count": 0,
+    "decoder-frame-drop-count": 0,
+    "mistimed-frame-count": 0,
+    "vo-delayed-frame-count": 0
+   },
+   "fps": 60.000002,
+   "display_fps": null,
+   "hwdec-current": "no",
+   "current-vo": "gpu-next"
+  },
+  {
+   "t": 20.5,
+   "driver": {
+    "domain": {
+     "current_state": "off-0"
+    }
+   }
+  },
+  {
+   "t": 20.8,
+   "mpv": "damaged bad-hevc.mp4",
+   "clip": "bad-hevc.mp4",
+   "during": {
+    "frame-drop-count": 0,
+    "decoder-frame-drop-count": 0,
+    "mistimed-frame-count": 0,
+    "vo-delayed-frame-count": 0
+   },
+   "fps": 60.0,
+   "display_fps": null,
+   "hwdec-current": "no",
+   "current-vo": "gpu-next"
+  },
+  {
+   "t": 24.5,
+   "mpv": "damaged cut-vp9.webm",
+   "clip": "cut-vp9.webm",
+   "during": {
+    "frame-drop-count": 0,
+    "decoder-frame-drop-count": 0,
+    "mistimed-frame-count": 0,
+    "vo-delayed-frame-count": 0
+   },
+   "fps": 60.000002,
+   "display_fps": null,
+   "hwdec-current": "no",
+   "current-vo": "gpu-next"
+  },
+  {
+   "t": 24.9,
+   "exact": "h264-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "wall": 0.41
+  },
+  {
+   "t": 25.4,
+   "exact": "vp9-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "wall": 0.41
+  },
+  {
+   "t": 25.4,
+   "healthy": true,
+   "after": "damaged clips in mpv"
+  },
+  {
+   "t": 25.5,
+   "driver": {
+    "domain": {
+     "current_state": "off-0"
+    }
+   }
+  },
+  {
+   "t": 25.8,
+   "exact": "h264-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "wall": 0.41
+  },
+  {
+   "t": 26.2,
+   "exact": "vp9-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "wall": 0.41
+  },
+  {
+   "t": 26.2,
+   "healthy": true,
+   "after": "everything"
+  },
+  {
+   "t": 26.2,
+   "driver": {
+    "released": true,
+    "path_ok": true,
+    "after": {
+     "current_state": "on"
+    }
+   }
+  }
+ ],
+ "player_only": true,
+ "complete": true,
+ "wrong": [],
+ "desktop": {
+  "asked": 105,
+  "worst_ms": 0.3,
+  "slower_than_100ms": 0
+ },
+ "restored": true,
+ "seconds": 26.2
+}

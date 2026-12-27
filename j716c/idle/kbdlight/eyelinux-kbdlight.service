@@ -1,0 +1,16 @@
+[Unit]
+Description=Keyboard light off after 60 seconds without input
+PartOf=graphical-session.target
+After=graphical-session-pre.target wayland-session-waitenv.service
+ConditionEnvironment=WAYLAND_DISPLAY
+ConditionPathExists=/sys/class/leds/kbd_backlight/brightness
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/eyelinux-kbdlight --apply --timeout 60
+TimeoutStopSec=8
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

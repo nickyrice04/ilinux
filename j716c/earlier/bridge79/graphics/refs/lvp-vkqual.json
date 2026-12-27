@@ -1,0 +1,25 @@
+{
+ "cpu": {
+  "burst": "72a3480c15e5a18f",
+  "compute_chain": "716e6a92b28ea7bf",
+  "copies": "751d38c16a6ce2e1",
+  "cross_queue": "def08963c6db3626",
+  "indirect": "bee4c795b98d910c",
+  "msaa": "24e55fbfc4aae361",
+  "partial_render": "a04bdc244a462325",
+  "render_rects": "7d58ae664ff8dc3b",
+  "timestamps": null
+ },
+ "driver_info": "Mesa 27.0.0-devel (git-53d0ae50e0) (LLVM 23.1.7)",
+ "smoke": {
+  "burst": "72a3480c15e5a18f",
+  "compute_chain": "73bf350fce222dfc",
+  "copies": "751d38c16a6ce2e1",
+  "cross_queue": "f4fa1332cb917ced",
+  "indirect": "bee4c795b98d910c",
+  "msaa": "24e55fbfc4aae361",
+  "partial_render": "fa8289a45d622325",
+  "render_rects": "7d58ae664ff8dc3b",
+  "timestamps": null
+ }
+}

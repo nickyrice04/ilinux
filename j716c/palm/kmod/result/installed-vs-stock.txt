@@ -1,0 +1,15 @@
+A /usr/lib/modules/7.3.0-1-58-ARCH/kernel/drivers/hid/hid-magicmouse.ko
+  87824 bytes without signature, signed: True
+B result/hid-magicmouse-original-rebuilt.ko
+  87824 bytes without signature, signed: False
+sha256 without signature: 09d68d9693141f4c 2e1e8c899a7e67f8 files differ
+section order: same
+byte-identical sections (39): .altinstructions __jump_table .text .bss .data .rodata .plt .init.plt .text.ftrace_trampoline .init.text.ftrace_trampoline .rela.text .init.text .rela.init.text .exit.text .rela.exit.text .rela.altinstructions .rela__jump_table .rela.rodata .rela.data __param .rela__param .modinfo .init.data .rela.init.data .exit.data .rela.exit.data __dyndbg .rela__dyndbg .comment .llvm_addrsig .gnu.linkonce.this_module .rela.gnu.linkonce.this_module .note.Linux .note.gnu.property .note.GNU-stack .symtab .shstrtab .strtab .BTF
+different sections (1):
+  .note.gnu.build-id                    36      36  20 bytes differ
+symbols needed from the kernel and other modules: 88 88 same | from the neural engine driver: []
+functions: 55 55 only in A: [] only in B: []
+functions with the same code: 55; moved offsets only: 0
+functions with different code: none
+modinfo: same
+vermagic: ['vermagic=7.3.0-1-58-ARCH SMP preempt mod_unload aarch64'] depends: ['depends=hid-apple-mtp-haptic']

@@ -1,0 +1,13 @@
+test_costs (__main__.Behaviour.test_costs) ... ok
+test_named (__main__.Behaviour.test_named) ... ok
+test_random_as_reviewed (__main__.Behaviour.test_random_as_reviewed) ... ok
+test_random_floating_workspace (__main__.Behaviour.test_random_floating_workspace) ... ok
+test_random_normal_workspace (__main__.Behaviour.test_random_normal_workspace) ... ok
+test_each_part_is_needed (__main__.Faults.test_each_part_is_needed) ... ok
+test_patches (__main__.Files.test_patches) ... ok
+test_reproduces_saved_cpp_results (__main__.Port.test_reproduces_saved_cpp_results) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 22.160s
+
+OK

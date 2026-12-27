@@ -1,0 +1,25 @@
+{
+ "pass": true,
+ "secs": 20,
+ "hang": "suspend",
+ "mode": "delay",
+ "ready_at_load": 1,
+ "suspend_s": 13.4,
+ "status": {
+  "ready": 1,
+  "secs": 20,
+  "net": 0,
+  "parked": 0,
+  "owned": 0,
+  "ctl": 0,
+  "alarm": 480000000,
+  "count": 319200000,
+  "route": 47,
+  "begins": 1,
+  "ends": 1,
+  "barks": 0
+ },
+ "status_text": "ready 1 secs 20 net 0 parked 0 owned 0\nctl 0x0 alarm 480000000 count 319200000 route 0x2f\nbegins 1 ends 1 barks 0\n",
+ "reset": false,
+ "seconds": 14.1
+}

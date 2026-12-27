@@ -1,0 +1,90 @@
+--- a/bin/omarchy-hyprland-monitor-watch
++++ b/bin/omarchy-hyprland-monitor-watch
+@@ -8,7 +8,7 @@
+ 
+ sync_clamshell() {
+   (
+-    flock -n 9 || exit 0
++    flock -n 9 || exit 75
+     omarchy-hyprland-monitor-clamshell
+     omarchy-system-lid-inhibit
+   ) 9>"$LOCK"
+@@ -61,10 +61,52 @@
+   ) 9>"$MODELESS_LOCK" &
+ }
+ 
++# Reads everything a sync acts on into $inputs, for the poll to compare. This
++# costs one compositor query and one lid query; a sync launches dozens of
++# processes to reach the same answer. Fails when the compositor cannot say.
++read_clamshell_inputs() {
++  local drm_path="${OMARCHY_DRM_PATH:-/sys/class/drm}"
++  local toggles="$HOME/.local/state/omarchy/toggles/hypr"
++  local inhibitor="/sys/fs/cgroup/user.slice/user-$UID.slice/user@$UID.service/app.slice/omarchy-lid-inhibit.service"
++  local file text
++
++  inputs=$(hyprctl monitors all -j 2>/dev/null) && [[ -n $inputs ]] || return 1
++
++  if omarchy-hw-laptop-closed; then inputs+=$'\nlid closed'; fi
++  if [[ -d $inhibitor ]]; then inputs+=$'\nlid inhibited'; fi
++
++  for file in "$drm_path"/card*-*/status "$toggles"/internal-monitor-* "$HOME/.config/hypr/monitors.lua"; do
++    [[ -r $file ]] || continue
++    text=""
++    IFS= read -rd "" text 2>/dev/null <"$file"
++    inputs+=$'\n'"$file"$'\n'"$text"
++  done
++}
++
++# Look every two seconds, but only sync when something a sync reads has changed.
++# The inputs are read before the sync, so a sync that changes one of them is
++# followed by another until they settle. Each change gets a second sync at the
++# next look, in case the compositor refused the first. Sync regardless when the
++# compositor gives no answer, when the last sync was skipped or failed, and once
++# a minute for anything the comparison does not cover.
+ poll_clamshell_state() {
++  local inputs="" synced="" same=0 never
++
++  # Nothing ever arrives here, so a timed read waits without launching sleep.
++  exec {never}<> <(:)
++
+   while true; do
+-    sleep 2
+-    sync_clamshell
++    # Above 128 is the timeout. Anything else must not turn this into a spin.
++    read -rt 2 -u "$never" || (( $? > 128 )) || sleep 2
++
++    if read_clamshell_inputs && [[ $inputs == "$synced" ]]; then
++      (( ++same == 1 || same % 30 == 0 )) || continue
++    else
++      same=0
++    fi
++
++    synced=""
++    sync_clamshell && synced=$inputs
+   done
+ }
+ 
+@@ -91,6 +133,17 @@
+ sync_poll_state
+ recover_modeless
+ 
++# Hyprland sends every event to every listener: four for each title change of the
++# focused window. Bash reads a pipe one byte per system call, so let grep read
++# the socket and pass on only the lines handled below. nofork makes socat become
++# that grep once it has connected, leaving no relay process, and fdout keeps
++# grep's output away from the socket. The signal stops grep if this script dies,
++# since it may not write, and so notice, for days.
++monitor_events() {
++  exec setpriv --pdeathsig TERM socat "UNIX-CONNECT:$SOCKET" \
++    EXEC:"grep --line-buffered -a -e ^monitoradded -e ^monitorremoved -e ^configreloaded",nofork,fdout=3
++}
++
+ # Process substitution (not a pipe) keeps this loop in the main shell, so
+ # sync_poll_state can start and stop the background poll as monitors come and go.
+ while read -r event; do
+@@ -112,4 +165,4 @@
+       recover_modeless
+       ;;
+   esac
+-done < <(socat -U - "UNIX-CONNECT:$SOCKET")
++done < <(monitor_events)

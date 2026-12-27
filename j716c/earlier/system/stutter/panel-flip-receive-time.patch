@@ -1,0 +1,89 @@
+--- a/drivers/gpu/drm/apple/dcp.c
++++ b/drivers/gpu/drm/apple/dcp.c
+@@ -1029,6 +1029,31 @@
+ 
+ static int dcp_external_disconnect(struct apple_dcp *dcp, bool physical);
+ 
++/*
++ * When a flip on an internal firmware 27 panel is reported to have happened.
++ * 0: when its completion callback ran, less a correction that depends on how
++ * late the swap was submitted. 1: when the completion message arrived, as is,
++ * as on the firmware 26.6 panels.
++ */
++static bool panel_flip_receive_time;
++module_param(panel_flip_receive_time, bool, 0644);
++MODULE_PARM_DESC(panel_flip_receive_time,
++		 "Internal firmware 27 panel: stamp a flip with its completion message's arrival (default 0)");
++
++static bool dcp_panel_receive_time(struct apple_dcp *dcp)
++{
++	return READ_ONCE(panel_flip_receive_time) &&
++	       dcp->fw_compat == DCP_FIRMWARE_V_27_0 && dcp_has_panel(dcp);
++}
++
++/* The time of the swap completion being handled. */
++ktime_t dcp_swap_complete_time(struct apple_dcp *dcp)
++{
++	if (dcp->iomfb_rx_ns && dcp_panel_receive_time(dcp))
++		return ns_to_ktime(dcp->iomfb_rx_ns);
++	return ktime_get();
++}
++
+ /* copied and simplified from drm_vblank.c */
+ static void send_vblank_event(struct drm_device *dev,
+ 		struct drm_pending_vblank_event *e,
+@@ -1239,7 +1264,9 @@
+ 	spin_lock_irqsave(&crtc->base.dev->event_lock, flags);
+ 	if (crtc->event) {
+ 		if (crtc->event->event.base.type == DRM_EVENT_FLIP_COMPLETE)
+-			dcp_crtc_send_page_flip_event(crtc, crtc->event, now, dcp->swap_start);
++			dcp_crtc_send_page_flip_event(crtc, crtc->event, now,
++						      dcp_panel_receive_time(dcp) ?
++						      KTIME_MIN : dcp->swap_start);
+ 		else
+ 			drm_crtc_send_vblank_event(&crtc->base, crtc->event);
+ 		crtc->event = NULL;
+@@ -2160,7 +2187,12 @@
+ 
+ 	if (dcp_is_ext26(dcp) && endpoint == IOMFB_ENDPOINT)
+ 		dcp->ext26_rx_ns = received_ns;
++	/* The receive queue is ordered: this message's callbacks run below. */
++	if (endpoint == IOMFB_ENDPOINT)
++		dcp->iomfb_rx_ns = received_ns;
+ 	dcp_recv_msg(cookie, endpoint, message);
++	if (endpoint == IOMFB_ENDPOINT)
++		dcp->iomfb_rx_ns = 0;
+ }
+ 
+ static void dcp_rtk_crashed(void *cookie, const void *crashlog, size_t crashlog_size)
+--- a/drivers/gpu/drm/apple/dcp-internal.h
++++ b/drivers/gpu/drm/apple/dcp-internal.h
+@@ -1046,6 +1046,8 @@
+ 	u32 lost_swap_id;
+ 	bool swap_lost;
+ 	ktime_t swap_start;
++	/* Arrival of the IOMFB message being handled, 0 outside of one. */
++	u64 iomfb_rx_ns;
+ 	u64 swap_submit_timestamp;
+ 
+ 	/* Current display mode */
+@@ -1921,6 +1923,7 @@
+ s32 dcp_ext_backlight_value(struct apple_dcp *dcp);
+ bool dcp_ext_backlight_nits(struct apple_dcp *dcp, u64 *nits);
+ bool dcp_has_panel(struct apple_dcp *dcp);
++ktime_t dcp_swap_complete_time(struct apple_dcp *dcp);
+ bool dcp_paced_rates(struct apple_dcp *dcp);
+ bool dcp_paced_fastset(struct apple_dcp *dcp, const struct drm_display_mode *old,
+ 		       const struct drm_display_mode *new);
+--- a/drivers/gpu/drm/apple/iomfb_template.c
++++ b/drivers/gpu/drm/apple/iomfb_template.c
+@@ -963,7 +963,8 @@
+ /* Only the swap id of a swap_complete record is used. */
+ static void dcp_swap_complete_id(struct apple_dcp *dcp, u32 swap_id, bool shown)
+ {
+-	ktime_t now = dcp_is_ext26(dcp) ? ns_to_ktime(dcp->ext26_rx_ns) : ktime_get();
++	ktime_t now = dcp_is_ext26(dcp) ? ns_to_ktime(dcp->ext26_rx_ns) :
++					  dcp_swap_complete_time(dcp);
+ 	trace_iomfb_swap_complete(dcp, swap_id);
+ 	dcp_note_swap_complete(dcp, swap_id, shown);
+ #if (DCP_FW_H17(DCP_FW_VER) && DCP_FW_VER >= DCP_FW_VERSION(27, 0, 0))

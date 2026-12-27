@@ -1,0 +1,85 @@
+{
+  "render-trial": {
+    "choices": [
+      "base",
+      "t12"
+    ],
+    "limit": 1,
+    "window": 20,
+    "params": {
+      "size": 768,
+      "samples": 72
+    }
+  },
+  "game-trial": {
+    "choices": [
+      "base",
+      "t12"
+    ],
+    "limit": 1,
+    "window": 20,
+    "params": {
+      "rounds": 2025
+    }
+  },
+  "game-screen": {
+    "choices": [
+      "base",
+      "local",
+      "control",
+      "t12",
+      "t16",
+      "t18",
+      "background",
+      "work"
+    ],
+    "limit": 2,
+    "window": 19,
+    "params": {
+      "rounds": 1200
+    }
+  },
+  "render-screen": {
+    "choices": [
+      "base",
+      "local",
+      "control",
+      "t12",
+      "t16",
+      "passive",
+      "background",
+      "work"
+    ],
+    "limit": 2,
+    "window": 19,
+    "params": {
+      "size": 768,
+      "samples": 72
+    }
+  },
+  "render-policy": {
+    "choices": [
+      "base",
+      "stock",
+      "low",
+      "work"
+    ],
+    "window": 19,
+    "params": {
+      "size": 768,
+      "samples": 72
+    }
+  },
+  "game-policy": {
+    "choices": [
+      "base",
+      "stock",
+      "low",
+      "local"
+    ],
+    "window": 19,
+    "params": {
+      "rounds": 1200
+    }
+  }
+}

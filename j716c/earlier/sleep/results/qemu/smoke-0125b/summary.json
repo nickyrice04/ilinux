@@ -1,0 +1,7 @@
+{
+ "stall-probe": true,
+ "oops-async-panic": true,
+ "spin-irqsoff-panic": true,
+ "hang-cold": false,
+ "retention-reboot": true
+}

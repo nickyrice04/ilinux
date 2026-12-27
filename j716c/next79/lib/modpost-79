@@ -1,0 +1,3 @@
+#!/bin/bash
+# modpost with the signed headers package's symbol list for this exact kernel.
+exec scripts/mod/modpost -i /home/omarchy/Projects/eyelinux/summit/rollout/next79/dl/headers/x/usr/lib/modules/7.3.0-1-79-ARCH/build/Module.symvers "$@"

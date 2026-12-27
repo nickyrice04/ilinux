@@ -1,0 +1,8 @@
+
+### AC buzz follow-up • 2026-12-12
+
+The owner hears a very faint fluctuating buzz close to the keyboard at idle. On this Linux boot, no speaker lease had been granted for over 24 minutes before testing. Speaker playback devices were closed at every sample. Both fans read 0 RPM when checked. No amplifier fault reported. The shared enable control remains asserted, so the actual analog source cannot be inferred from the playback state.
+
+With permission, the built-in processed mono mic measured three 10-second intervals, AC / battery / AC, with power state verified each time. Median 5860 Hz bin levels were −112.1 / −124.2 / −111.6 dBFS. Summing the three bins centered on 5860 Hz gave −109.2 / −118.3 / −107.9 dBFS. These are relative digital levels, not calibrated sound pressure. FFT at 48 kHz, 12000-sample Hann window, 4 Hz bins, discard first 0.5 seconds in each 2.5-second block, median power per bin over eight windows, then median of four block dB values. No audio retained. Separate lighting check showed no consistent disappearance with keyboard light off or display halved. Both settings restored. The low-frequency hum near 60 Hz did not show the same AC pattern.
+
+This isolates an AC-associated component in the mic signal. It could include interference in the recording path. The acoustic source and relationship to the perceived noise remain unconfirmed. No audio, amplifier, or power changes made. Compare a different compatible power path on Linux if available. For the next already-planned macOS visit, compare the same charger, cable, port and idle setup on AC and battery, with a listening check first. Only measure with mic permission. Compare within-OS changes around 5.86 kHz because mic gain and processing may differ between systems.

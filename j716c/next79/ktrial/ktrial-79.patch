@@ -1,0 +1,83 @@
+diff -u a/summit/kernel/ktrial/bootchain.py b/summit/kernel/ktrial/bootchain.py
+--- a/summit/kernel/ktrial/bootchain.py	2026-12-21 08:19:36.445462229 -0500
++++ b/summit/kernel/ktrial/bootchain.py	2026-12-24 18:53:07.767114977 -0500
+@@ -228,6 +228,8 @@
+              "Waits for the withheld driver at every boot."),
+ )
+ _SEP_GUARD = "module_blacklist=apple_sep"
++_SEP_WORDS = (_SEP_GUARD, "systemd.mask=aurora-sep-host-state-repair.service", "systemd.mask=ilinux-touchid-load.service",
++              "systemd.mask=aurora-touchid-boot.service")
+ 
+ POLICIES: dict[str, tuple[Edit, ...]] = {
+     # Exactly the reviewed build 71 loader from kernel/loaders-58-71: only the three payload paths change.
+@@ -235,6 +237,10 @@
+     # Recommended for a first supervised start of an unqualified kernel. Every word applies to that one
+     # start only (it lives in the trial's Stage 2) and each is read back by `ktrial verify-boot`.
+     "guarded": _GUARDED,
++    # guarded, but Touch ID's driver may load, as on build 58 today. Kernel 79 refuses every deep sleep on the J716c
++    # without it (sleep.c, "SEP has no prepared irreversible sleep request"). Its files in /var/lib keep build 58's
++    # format (summit/rollout/next79). Back them up before arming; the driver writes to them, as build 58's does.
++    "guarded-sep": tuple(e for e in _GUARDED if e.new not in _SEP_WORDS),
+     # guarded, keeping today's GPU driver (drm/asahi) and so today's Mesa on a build that also ships
+     # drm/aurora. Restricted to LEGACY_GPU_RELEASES (RESTRICTED_POLICIES).
+     "guarded-legacy": tuple(
+diff -u a/summit/kernel/ktrial/payload.py b/summit/kernel/ktrial/payload.py
+--- a/summit/kernel/ktrial/payload.py	2026-12-21 08:19:36.446931044 -0500
++++ b/summit/kernel/ktrial/payload.py	2026-12-24 18:53:07.767400738 -0500
+@@ -128,6 +128,13 @@
+ # Clock PM and REFCLK gating there (#6510, #6511). Accepted for exactly these packages and exactly this delta;
+ # everything else must still equal build 58's reviewed wiring (research/kernel-84-legacy.md section 4).
+ CLKREQ_PACKAGES = {"7.3.0-1-84-ARCH": "2285c4bd7eb19206a3eb2016bf52b745f15a194bc4bbb3b9c83cef2d8759773b"}
++# One local build may carry the same delta: summit/clk79, pinned by every input, so nothing else can use this path.
++LOCAL_CLKREQ = {"7.3.0-1-79-clk1-ARCH": {
++    "dtb": "5bcfc3c98ddeb637abfcd0bc14fcc4599182b58ca66c68198f99395126e62bc3",
++    "vmlinuz": "35475b7f039842a88eef4ba78c545aad1638a903261657ba9470f050dd53bf4d",
++    "config": "b82c459a070db3f73f80099db0015fe43f57888b204c1b91e9304b277d41f6fb",
++    "patch": "7f5ad430294917b70cfced47734b7a276074c845f348ce9281d857631a801761",
++    "base_package": "5e0762f460a45239fa3bf199d69f263c43e3ccee9b3008c40176af9f10b9d3a6"}}
+ CLKREQ_PINS = {"wifi-clkreq-pins": 0x1004C, "sd-clkreq-pins": 0x1004D}
+ CLKREQ_RESERVED = [0, 76, 78, 2, 82, 24, 108, 26, 135, 1, 140, 81]
+ 
+@@ -376,7 +383,7 @@
+     Mesa (its drm/aurora needs Mesa 27). Every other package: build 58's wiring, plain and guarded."""
+     if CLKREQ_PACKAGES.get(release) == package_sha256 == bc.LEGACY_GPU_RELEASES.get(release):
+         return True, ("guarded-legacy",)
+-    return False, ("plain", "guarded")
++    return False, ("plain", "guarded", "guarded-sep") if release == "7.3.0-1-79-ARCH" else ("plain", "guarded")
+ 
+ 
+ def from_overlay(dest: Path, build_number: int, overlay: Path, *, slot: str, provenance: dict) -> B.Bundle:
+@@ -431,7 +438,20 @@
+         for p in target.rglob("*"):
+             need(not p.is_symlink(), f"link in the local module tree: {p}")
+         return target
+-    return build(dest, slot=slot, release=release, provenance=provenance, root_from=copy)
++    clkreq, policies = local_options(tree, provenance)
++    return build(dest, slot=slot, release=release, provenance=provenance, root_from=copy, clkreq=clkreq, policies=policies)
++
++
++def local_options(tree: Path, provenance: dict) -> tuple[bool, tuple[str, ...]]:
++    """(accept the CLKREQ# wiring, loaders) for a local build: only the pinned one, and never a plain loader for it."""
++    pin = LOCAL_CLKREQ.get(tree.name)
++    if pin is None:
++        return False, ("plain", "guarded")
++    got = {"dtb": sha256_file(tree / BOARD)[0], "vmlinuz": sha256_file(tree / "vmlinuz")[0], "config": sha256_file(tree / "config")[0],
++           "patch": provenance["patches"][0]["sha256"] if len(provenance.get("patches", [])) == 1 else None,
++           "base_package": provenance.get("base_package_sha256")}
++    need(got == pin, f"{tree.name} is not the reviewed build: " + ", ".join(k for k in pin if got[k] != pin[k]))
++    return True, ("guarded", "guarded-sep")
+ 
+ 
+ # Release assets checked 2026-12-21 (upstream/2026-12-21-releases; same digest on every tag that carried them).
+--- a/summit/kernel/tests/test_ktrial.py
++++ b/summit/kernel/tests/test_ktrial.py
+@@ -614,7 +614,8 @@
+         self.assertEqual(P.package_options(R84, pinned), (True, ("guarded-legacy",)))
+         for release, digest in ((R84, "1" * 64), ("7.3.0-1-79-ARCH", pinned), ("7.3.0-1-71-ARCH", "2" * 64)):
+             with self.subTest(release=release):
+-                self.assertEqual(P.package_options(release, digest), (False, ("plain", "guarded")))
++                extra = ("guarded-sep",) if release == "7.3.0-1-79-ARCH" else ()
++                self.assertEqual(P.package_options(release, digest), (False, ("plain", "guarded") + extra))
+ 
+     def test_restricted_to_the_signed_84_package(self):
+         w = World(self, policy="guarded-legacy", **LEGACY84)

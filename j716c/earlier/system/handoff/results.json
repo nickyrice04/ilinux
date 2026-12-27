@@ -1,0 +1,85 @@
+{
+ "source": "8a95f78ea798dbe8214df86f6117c61058faaf981c0a0c14c3115404d3d76e64",
+ "scenarios": {
+  "cold": {
+   "original": {
+    "n": 4,
+    "mean_ms": 80.41,
+    "p95_ms": 80.479,
+    "mean_thread_us": 294.367,
+    "early_returns": 0,
+    "faster_than_original": 0
+   },
+   "watch": {
+    "n": 4,
+    "mean_ms": 463.38,
+    "p95_ms": 1001.131,
+    "mean_thread_us": 810.767,
+    "early_returns": 0,
+    "faster_than_original": 1
+   },
+   "fallback": {
+    "n": 4,
+    "mean_ms": 501.543,
+    "p95_ms": 1041.965,
+    "mean_thread_us": 571.986,
+    "early_returns": 0,
+    "faster_than_original": 1
+   }
+  },
+  "raised": {
+   "original": {
+    "n": 24,
+    "mean_ms": 150.555,
+    "p95_ms": 161.047,
+    "mean_thread_us": 408.481,
+    "early_returns": 0,
+    "faster_than_original": 0
+   },
+   "watch": {
+    "n": 24,
+    "mean_ms": 115.013,
+    "p95_ms": 159.821,
+    "mean_thread_us": 384.722,
+    "early_returns": 0,
+    "faster_than_original": 24
+   }
+  },
+  "stock": {
+   "original": {
+    "n": 24,
+    "mean_ms": 97.031,
+    "p95_ms": 160.499,
+    "mean_thread_us": 261.833,
+    "early_returns": 0,
+    "faster_than_original": 0
+   },
+   "watch": {
+    "n": 24,
+    "mean_ms": 49.616,
+    "p95_ms": 94.33,
+    "mean_thread_us": 279.259,
+    "early_returns": 0,
+    "faster_than_original": 24
+   }
+  },
+  "racing": {
+   "original": {
+    "n": 10,
+    "mean_ms": 96.478,
+    "p95_ms": 240.736,
+    "mean_thread_us": 367.911,
+    "early_returns": 9,
+    "faster_than_original": 0
+   },
+   "watch": {
+    "n": 10,
+    "mean_ms": 168.743,
+    "p95_ms": 194.929,
+    "mean_thread_us": 476.67,
+    "early_returns": 0,
+    "faster_than_original": 1
+   }
+  }
+ }
+}

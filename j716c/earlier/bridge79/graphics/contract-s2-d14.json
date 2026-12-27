@@ -1,0 +1,169 @@
+{
+ "schema": "bridge79.contract/1",
+ "case": "S2-d14",
+ "status": "The capped runner passed simulated checks. Hardware runs are on hold. Both earlier build 58 references predate containment.",
+ "purpose": "Vulkan S2 smoke against the pinned private Dec 14 driver, guarded independently, beside the system driver (S2-sys) in the same run; no application tests, no validation layers, no launcher, no release override.",
+ "paths_relative_to": "summit/",
+ "commands": {
+  "static_guard": "python3 -IB bridge79/graphics/qual.py d14-guard",
+  "plan": "python3 -IB bridge79/graphics/qual.py plan s2-d14",
+  "gpu": "python3 -IB bridge79/graphics/qual.py gpu s2-d14 --until HH:MM:SS",
+  "compare": "python3 -IB bridge79/graphics/qual.py compare bridge79/graphics/evidence/runs/RUN [REF_RUN]",
+  "notes": "static_guard and plan open no device and write nothing. gpu runs only inside a granted slot; the same command on 58 records the reference receipts, on 79 it compares against the latest passing 58 receipt of the same case and driver hash."
+ },
+ "driver": {
+  "id": "d14",
+  "mesa": "53d0ae50e04",
+  "so_path": "~/.local/share/eyelinux/parity-vulkan-53d0ae50e04/libvulkan_asahi.so",
+  "so_sha256": "fb086459bd6b2ecfcab964b8c416de3559f15dfb0fbba07a3b0bf7da56a204b7",
+  "so_size": 25081104,
+  "so_mode": "0400",
+  "driver_info_contains": "git-53d0ae50e0",
+  "icd_path": "bridge79/graphics/lab/profiles/d14_icd.json",
+  "icd_content": {
+   "ICD": {
+    "api_version": "1.4.370",
+    "library_arch": "64",
+    "library_path": "<so_path expanded>"
+   },
+   "file_format_version": "1.0.1"
+  },
+  "icd_note": "written by qual.py, identical in content to the release's own asahi.json beside the library",
+  "device_contains": "Apple M5 Max (G17C",
+  "identity_note": "the lavapipe fallback is built from the same Mesa revision, so driver_info alone is not proof: the receipt also requires the G17C device name and the mapped library inode"
+ },
+ "system_driver_pair": {
+  "id": "sys",
+  "mesa": "d1c183b2c39",
+  "so_path": "/usr/lib/libvulkan_asahi.so",
+  "so_sha256": "653bd49b3b3ec715b3b09413382e500d225776ef96a0ad93193f6a2ff156db9f",
+  "icd_path": "/usr/share/vulkan/icd.d/asahi_icd.aarch64.json",
+  "driver_info_contains": "git-d1c183b2c3",
+  "device_contains": "Apple M5 Max (G17C"
+ },
+ "guard_d14": [
+  "kernel release is exactly a pinned build (7.3.0-1-58-ARCH or 7.3.0-1-79-ARCH); there is no override option",
+  "probe.py (S0) exits 0",
+  "library: regular file, not a symlink, owned by the desktop user, mode 0400, size and sha256 as above (read with O_NOFOLLOW)",
+  "its directory: not a symlink, owned by the desktop user, no group or other access",
+  "ICD manifest content as above; host libvulkan.so.1 and libdrm.so.2 equal pins.json",
+  "the caller's environment has no VK_*, MESA_*, AGX_*, ASAHI_*, HK_*, AURORA_*, EYELINUX_*, LIBGL_*, GALLIUM_*, LD_PRELOAD or LD_LIBRARY_PATH; the sandbox starts from a cleared environment and receives only VK_DRIVER_FILES",
+  "eyelinux-vulkan and every other launcher are never invoked",
+  "a refused guard skips S2-d14 only; S2-sys runs independently"
+ ],
+ "run_guards": [
+  "shared lock /run/user/1000/eyelinux-v10.lock taken without waiting (busy: exit 6)",
+  "no step starts unless it fits before --until; on AC, chip below 60 C and foreign GPU use below 40 ms/s at each step start",
+  "a step is stopped at 75 C, on battery, at --until, after 60 s, or at the first new kernel line about the GPU, DART, firmware, a hang, a panic or any error-level kernel line (exit 5, later steps skipped); one exact recurring line is exempt: 'apple_pmp <addr>.pmp: RTKit: refused auxiliary buffer request <16 hex>' (power-management coprocessor, bursts every 15 min on this machine), counted as known_benign_lines in S7",
+  "bwrap: offline, private home and tmp, read-only system, render node /dev/dri/renderD128 only"
+ ],
+ "workload": {
+  "tool": "bridge79/graphics/bin/vkqual",
+  "argv": [
+   "nice",
+   "-n",
+   "10",
+   "vkqual",
+   "--size",
+   "smoke",
+   "--timeout-ms",
+   "5000"
+  ],
+  "env": {
+   "VK_DRIVER_FILES": "<icd_path>"
+  },
+  "scenes": [
+   "compute_chain",
+   "burst",
+   "cross_queue",
+   "timestamps",
+   "render_rects",
+   "partial_render",
+   "msaa",
+   "copies",
+   "indirect"
+  ],
+  "bounds": {
+   "step_timeout_s": 60,
+   "expected_s": 10,
+   "plan_bound_s": 47,
+   "note": "qual.py plan s2-d14 prints the bound; gpu refuses to start when --until is closer"
+  }
+ },
+ "evidence": {
+  "run_dir": "bridge79/graphics/evidence/runs/<build>-s2-d14-<YYYYmmdd-HHMMSS>/ (for example 58-s2-d14-20261221-143005; the name is fixed, consumers match it)",
+  "receipt": "<run_dir>/S2-d14/receipt.json",
+  "pair_receipt": "<run_dir>/S2-sys/receipt.json",
+  "run_verdict": "<run_dir>/verdict.json",
+  "pointer": "bridge79/graphics/evidence/runs/LATEST-s2d14-<build>.json",
+  "pointer_schema": {
+   "schema": "bridge79.pointer/1",
+   "run": "<run_dir name>",
+   "receipt": "<path>",
+   "receipt_sha256": "<hex>",
+   "status": "<whole-run verdict after scope exit>",
+   "finished": "<ISO time>"
+  },
+  "raw_files": "<run_dir>/S2-d14/{stdout.txt,stderr.txt,command.json,client.env,result.json,sensors.jsonl}"
+ },
+ "receipt_schema": {
+  "schema": "bridge79.s2.receipt/1",
+  "case": "S2-d14 | S2-sys",
+  "run": "<run_dir name>",
+  "build": "58 | 79",
+  "kernel_release": "string",
+  "userspace_fingerprint": "16 hex (probe.py)",
+  "driver": {
+   "id": "d14 | sys",
+   "mesa": "string",
+   "so_path": "string (~ for home)",
+   "so_sha256": "hex",
+   "icd_sha256": "hex",
+   "device": "string",
+   "driver_info": "string",
+   "mapped": "bool: the client process mapped exactly so_path (same inode)",
+   "other_vulkan_drivers_mapped": "list, must be empty"
+  },
+  "guard": {
+   "ok": "bool",
+   "problems": "list of strings"
+  },
+  "workload": {
+   "tool_sha256": "hex",
+   "argv": "list",
+   "env": "object",
+   "layers": "[] always",
+   "applications": "[] always"
+  },
+  "scenes": {
+   "<scene>": {
+    "status": "pass|fail|skip|timeout|error",
+    "hash": "16 hex or null (timestamps has none)",
+    "first_bad": "string"
+   }
+  },
+  "reference": "null on the first 58 run, else {run, build, match: bool, mismatches: list}",
+  "safety": {
+   "trial_status": "ok | timeout | guard:<reason>",
+   "kernel_new_lines": "int",
+   "C_start": "float",
+   "C_max": "float",
+   "wall_s": "float"
+  },
+  "problems": "list of strings",
+  "status": "pass | regression | no-reference | refused | safety-stop | not-ready | skipped",
+  "exit": "0 pass, 1 regression, 2 refused or unavailable, 5 safety stop, 6 not ready, outside the slot or no 58 reference"
+ },
+ "pass_rules": {
+  "containment": "The parent observes a successful scope exit. The complete S0, S2-sys, S2-d14 and S7 run, pinned sources, pressure counters and both receipts must pass. A paired visit also requires a verified 47 to 56 second scope with 2 GiB of memory, no swap and at most 256 tasks.",
+  "58": "every scene passes its exact CPU reference, the identity is proven (driver_info and the mapped library), no Mesa, validation or GPU-fault line, no new kernel line; the receipt becomes the 58 reference",
+  "79": "the same, plus every scene hash equal to the latest passing 58 receipt with the same case and so_sha256 (S2-d14 is never compared with S2-sys)",
+  "expected_difference_on_79": "79 advertises RENDER_TIMESTAMP_COPIES and COMPUTE_TIMESTAMP_COPIES (feature bits 4 and 5). 53d0ae50e04 reads them (hk_frame_anatomy.c:389-391) and the installed d1c183b2c39 does not, so on 79 only d14 takes a new timestamp path; the timestamps scene is the one to watch."
+ },
+ "run_exit": "0 pass, 1 regression, 2 unavailable or the d14 guard refused, 5 safety stop, 6 not ready or incomplete",
+ "references_58": [
+  "python3 -IB bridge79/graphics/qual.py d14-guard",
+  "python3 -IB bridge79/graphics/qual.py gpu s2-d14 --until HH:MM:SS",
+  "python3 -IB bridge79/graphics/qual.py gpu smoke --until HH:MM:SS"
+ ]
+}

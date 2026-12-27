@@ -1,0 +1,16 @@
+[Unit]
+Description=Take the time from the Mac's own clock
+DefaultDependencies=no
+Before=time-set.target sysinit.target systemd-timesyncd.service shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/lib/eyelinux-time
+CapabilityBoundingSet=CAP_SYS_TIME
+NoNewPrivileges=yes
+TimeoutStartSec=5
+
+[Install]
+WantedBy=sysinit.target

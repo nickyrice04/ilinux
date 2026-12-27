@@ -1,0 +1,67 @@
+# root|file|line|text on that line
+xnu|xnu-vfs/vfs_syscalls.c|8920|fsync_common(p, uap, MNT_WAIT)
+xnu|xnu-vfs/vfs_syscalls.c|8946|uap, MNT_DWAIT)
+xnu|xnu-vfs/vfs_syscalls.c|8999|VNOP_FSYNC(vp, flags, ctx)
+xnu|xnu-descrip/kern_descrip.c|3960|F_FULLFSYNC:  // fsync + flush the journal + DKIOCSYNCHRONIZE
+xnu|xnu-descrip/kern_descrip.c|3961|F_BARRIERFSYNC:  // fsync + barrier
+xnu|xnu-descrip/kern_descrip.c|3976|VNOP_IOCTL(vp, cmd
+xnu|xnu-descrip/kern_descrip.c|3987|VNOP_IOCTL(vp, F_FULLFSYNC
+xnu|xnu-fcntl-h/fcntl.h|305|fsync + ask the drive to flush to the media
+xnu|xnu-fcntl-h/fcntl.h|352|fsync + issue barrier to drive
+xnu|xnu-disk-h/disk.h|87|DK_SYNCHRONIZE_OPTION_BARRIER
+xnu|xnu-man-fsync/fsync.2|60|the drive itself may not physically write the data
+xnu|xnu-man-fcntl/fcntl.2|217|no assumption should be made on what has been persisted
+xnu|xnu-man-fcntl/fcntl.2|240|is guaranteed to be persisted when this call returns
+xnu|xnu-man-fcntl/fcntl.2|242|Universal Disk Format (UDF) and APFS file systems
+xnu|hfs-readwrite/hfs_readwrite.c|2627|hfs_fsync(vp, MNT_WAIT, HFS_FSYNC_FULL, p)
+xnu|hfs-readwrite/hfs_readwrite.c|2642|hfs_fsync(vp, MNT_WAIT, HFS_FSYNC_BARRIER, p)
+xnu|hfs-vnops/hfs_vnops.c|88|int always_do_fullfsync = 0
+xnu|hfs-vnops/hfs_vnops.c|3224|hfs_metasync(
+xnu|hfs-vnops/hfs_vnops.c|3234|HFS_FLUSH_FULL
+xnu|hfs-hfs-vfsutils/hfs_vfsutils.c|3474|force a track cache flush to media
+xnu|hfs-hfs-vfsutils/hfs_vfsutils.c|3521|DKIOCSYNCHRONIZE
+xnu|iosf-bsd/IOMediaBSDClient.cpp|1864|minor->media->synchronize(
+xnu|iosf-drv/IOBlockStorageDriver.cpp|1752|doSynchronize( blockStart, blockCount, options )
+xnu|libuv-fs/fs.c|182|fcntl(req->file, F_FULLFSYNC)
+xnu|libuv-fs/fs.c|189|fsync(req->file)
+xnu|sqlite-unix/os_unix.c|3817|osFcntl(fd, F_FULLFSYNC, 0)
+xnu|sqlite-unix/os_unix.c|3837|fdatasync(fd)
+linux58|fs/sync.c|216|do_fsync(fd, 0)
+linux58|fs/sync.c|221|do_fsync(fd, 1)
+linux58|fs/btrfs/file.c|1526|int btrfs_sync_file(
+linux58|fs/btrfs/file.c|1545|trace_btrfs_sync_file_enter(file, datasync)
+linux58|fs/btrfs/file.c|1658|skip_inode_logging(&ctx)
+linux58|fs/btrfs/file.c|1726|btrfs_sync_log(trans, root, &ctx)
+linux58|fs/btrfs/tree-log.c|3501|btrfs_wait_tree_log_extents(log, mark)
+linux58|fs/btrfs/tree-log.c|3552|write_all_supers(trans)
+linux58|fs/btrfs/disk-io.c|3944|bio->bi_opf |= REQ_FUA
+linux58|fs/btrfs/disk-io.c|4027|REQ_PREFLUSH
+linux58|fs/btrfs/disk-io.c|4171|barrier_all_devices(fs_info)
+linux58|fs/btrfs/disk-io.c|4215|write_dev_supers(dev, sb, max_mirrors)
+linux58|block/blk-flush.c|26|REQ_FUA to POSTFLUSH
+linux58|block/blk-flush.c|39|only one flush shall be in progress
+linux58|block/blk-flush.c|404|REQ_FSEQ_POSTFLUSH
+linux58|drivers/nvme/host/core.c|2481|~BLK_FEAT_FUA
+linux58|drivers/nvme/host/apple.c|1587|needs_ioq_registers
+linux58|drivers/nvme/host/apple.c|3430|ANS acknowledges a Write with FUA set while the data is still only in
+linux58|drivers/nvme/host/apple.c|3439|NVME_QUIRK_BROKEN_FUA
+bench|src/storbench.c|107|pwrite(fd, buf, j->bs, off)
+bench|src/storbench.c|113|fcntl(fd, F_FULLFSYNC)
+bench|src/storbench.c|115|fsync(fd)
+bench|src/storbench.c|118|fdatasync(fd)
+bench|storage_parity.py|74|chattr
+bench|match/transactions.py|52|synchronous=FULL
+bench|match/transactions.py|54|fullfsync=ON
+dsh|packages/session/session-checkpoint-policy/src/index.ts|35|ctx.sessions.flush(session)
+dsh|packages/session/session-checkpoint-policy/src/index.ts|72|ctx.sessions.flush(exec.agent.session)
+dsh|packages/session/session-checkpoint-policy/src/index.ts|80|ctx.sessions.flush(agent.session)
+dsh|packages/core/agent/src/model-selection.ts|166|The loop skips an empty first step and an emptied offered continuation
+dsh|packages/core/agent-loop/src/agent.ts|340|if (turnEnds && decision.messages.length === 0) break
+dsh|packages/core/agent-loop/src/agent.ts|343|if (phase.step === 0 && decision.messages.length === 0)
+dsh|packages/core/agent-loop/src/agent.ts|357|await this.step(decision)
+dsh|packages/core/agent-loop/src/agent.ts|382|if (turnEnds && this.inbox.nextStep.length === 0) break
+dsh|packages/llm/llm/src/index.ts|1175|'llm/stream'
+dsh|packages/session/session-persistence-jsonl/src/storage.ts|37|LIVE_WRITE_BATCH_MAX_DELAY_MS = 200
+dsh|packages/session/session-persistence-jsonl/src/index.ts|1564|await handle.sync()
+dsh|packages/experimental/hooks-claude-code/src/index.ts|229|if (messages.length === 0) return next()
+dsh|packages/experimental/hooks-codex/src/index.ts|206|if (messages.length === 0) return next()

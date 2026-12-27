@@ -1,0 +1,15 @@
+{
+  "tests": {
+    "overnight/tests/test_cadence.py": 7,
+    "overnight/tests/test_desktop.py": 6,
+    "overnight/tests/test_document.py": 8,
+    "overnight/tests/test_kernels.py": 4,
+    "overnight/tests/test_lock.py": 2,
+    "overnight/tests/test_parallel.py": 5,
+    "overnight/tests/test_recovery.py": 7,
+    "overnight/tests/test_resources.py": 7,
+    "overnight/tests/test_text.py": 7,
+    "away/tests.py": 12
+  },
+  "total": 65
+}

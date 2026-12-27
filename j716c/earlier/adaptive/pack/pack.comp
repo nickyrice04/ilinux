@@ -1,0 +1,71 @@
+#version 460
+#extension GL_EXT_shader_16bit_storage : require
+// One subgroup writes 32 adjacent columns. Keep the exact release order
+// inside each dot product. Change only the addresses of the packed words.
+layout(local_size_x=32) in;
+layout(push_constant) uniform Layout {
+    uint width, x0, w0, s0, b0, i0, y0, o0, count, sorted;
+} p;
+layout(set=0,binding=0,std430) readonly buffer Features {uint16_t x[];};
+layout(set=0,binding=1,std430) readonly buffer Codes {uint w[];};
+layout(set=0,binding=2,std430) readonly buffer Scales {uint16_t scales[];};
+layout(set=0,binding=3,std430) readonly buffer Offsets {uint16_t zeros[];};
+layout(set=0,binding=4,std430) readonly buffer Lookup {uint ids[];};
+layout(set=0,binding=5,std430) readonly buffer Schedule {uint order[];};
+layout(set=0,binding=6,std430) writeonly buffer Output {uint16_t result[];};
+#define READ(a) uintBitsToFloat(uint(a)<<16u)
+
+void put(uint index,float v) {
+    uint a=floatBitsToUint(v);
+    uint hi=(a+0x7fffu+((a>>16u)&1u))>>16u;
+    if(isnan(v))hi=(a>>16u)|64u;
+    result[p.y0+index]=uint16_t(hi);
+}
+
+void main(){
+    uint position=gl_WorkGroupID.y;
+    uint lane=gl_LocalInvocationIndex;
+    uint first=gl_WorkGroupID.x*32u;
+    uint rid=p.sorted!=0u?order[p.o0+position]:position;
+    if(rid>=p.count)return;
+    uint expert=ids[p.i0+rid];
+    uint base=rid*p.width+first+lane;
+    if(expert>=256u){
+        put(base,uintBitsToFloat(0x7fc00000u));
+        return;
+    }
+    uint start=expert*p.width+first;
+    uint row=start+lane;
+    uint xoff=p.x0+(K==2048u?rid/8u:rid)*K;
+    float acc=0.;
+    for(uint g=0;g<K/64u;g++){
+#if META==1
+        uint z=start*(K/64u)+32u*g+lane;
+#else
+        uint z=row*(K/64u)+g;
+#endif
+        float s=READ(scales[p.s0+z]);
+        float b=READ(zeros[p.b0+z]);
+        for(uint j=0;j<16u;j+=U){
+            uint words[U];
+            float feature[4*U];
+            for(uint i=0u;i<U;i++){
+                uint col=16u*g+j+i;
+#if PACK>0
+                uint adr=start*(K/4u)+(col/PACK*32u+lane)*PACK+(col%PACK);
+#else
+                uint adr=row*(K/4u)+col;
+#endif
+                words[i]=w[p.w0+adr];
+                for(uint a=0u;a<4u;a++)feature[i*4u+a]=READ(x[xoff+col*4u+a]);
+            }
+            for(uint i=0u;i<U;i++){
+                for(uint a=0u;a<4u;a++){
+                    float code=float((words[i]>>(8u*a))&255u);
+                    acc+=feature[4u*i+a]*(s*code+b);
+                }
+            }
+        }
+    }
+    put(base,acc);
+}

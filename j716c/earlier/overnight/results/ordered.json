@@ -1,0 +1,251 @@
+{
+ "build": {
+  "source": "a758a02cbff673893bc562c619772bb98ee58c1df4277511e939d98cc26a8c79",
+  "reference": "199be6c08365254bd42573fef11ffd4fd72deb05eb2083b7ba0f0c8d086bc206",
+  "ordered": "55b071e890149edbea820661b37c8e3c6e5f5faa56536647a2fa39a04a3306e9"
+ },
+ "fixed": {
+  "a1": {
+   "default-measured": {
+    "512 blocks": 28.364122,
+    "131072 blocks": 7232.564675,
+    "system with 6s tail": 339.829033,
+    "system over 15s": 382.627024
+   },
+   "default-mac": {
+    "512 blocks": 20.346187,
+    "131072 blocks": 3134.715791,
+    "system with 6s tail": 219.908271,
+    "system over 15s": 329.252779
+   },
+   "background-measured": {
+    "512 blocks": 28.394077,
+    "131072 blocks": 7218.895454,
+    "system with 6s tail": 332.269621,
+    "system over 15s": 374.226398
+   },
+   "background-mac": {
+    "512 blocks": 44.685854,
+    "131072 blocks": 10433.812063,
+    "system with 6s tail": 324.327722,
+    "system over 15s": 295.655208
+   }
+  },
+  "v3": {
+   "default-measured": {
+    "512 blocks": 28.235584,
+    "131072 blocks": 7222.027235,
+    "system with 6s tail": 137.310218,
+    "system over 15s": 152.426671
+   },
+   "default-mac": {
+    "512 blocks": 20.346187,
+    "131072 blocks": 3134.715791,
+    "system with 6s tail": 219.908271,
+    "system over 15s": 329.252779
+   },
+   "background-measured": {
+    "512 blocks": 28.10369,
+    "131072 blocks": 7217.212446,
+    "system with 6s tail": 135.999624,
+    "system over 15s": 150.593766
+   },
+   "background-mac": {
+    "512 blocks": 44.685854,
+    "131072 blocks": 10433.812063,
+    "system with 6s tail": 324.327722,
+    "system over 15s": 295.655208
+   }
+  }
+ },
+ "cpu": {
+  "reference": {
+   "timing": {
+    "linux": {
+     "scheduled": 162000,
+     "late": 0,
+     "skipped": 0,
+     "on_time": 162000,
+     "mean_W": 9.917089924028554,
+     "pct": 100.0,
+     "on_time_per_kJ": 9075.242907895294,
+     "p99_response_ms": 0.2520575,
+     "peak_C": 49.04,
+     "recovery_s": 15
+    },
+    "macos": {
+     "scheduled": 162000,
+     "late": 0,
+     "skipped": 7,
+     "on_time": 161993,
+     "mean_W": 31.152964766666667,
+     "pct": 99.99567901234568,
+     "on_time_per_kJ": 2888.84578996494,
+     "p99_response_ms": 3.744334,
+     "peak_C": 74.334373,
+     "recovery_s": 15
+    }
+   },
+   "linux": {
+    "worker": 1459.353467,
+    "worker_efficiency": 110.211486
+   },
+   "mac": {
+    "worker": 41821.139136,
+    "worker_efficiency": 1006.826467
+   },
+   "first_five": 1459.4868272177969,
+   "last_five": 1460.175726198434,
+   "blocks": 1967359,
+   "late_or_skipped_in": [],
+   "chains": 0,
+   "energy": 17850.7618632514
+  },
+  "ordered": {
+   "timing": {
+    "linux": {
+     "scheduled": 162000,
+     "late": 0,
+     "skipped": 0,
+     "on_time": 162000,
+     "mean_W": 10.376987958655961,
+     "pct": 100.0,
+     "on_time_per_kJ": 8673.036950469479,
+     "p99_response_ms": 0.098318,
+     "peak_C": 50.349,
+     "recovery_s": 15
+    },
+    "macos": {
+     "scheduled": 162000,
+     "late": 0,
+     "skipped": 7,
+     "on_time": 161993,
+     "mean_W": 31.152964766666667,
+     "pct": 99.99567901234568,
+     "on_time_per_kJ": 2888.84578996494,
+     "p99_response_ms": 3.744334,
+     "peak_C": 74.334373,
+     "recovery_s": 15
+    }
+   },
+   "linux": {
+    "worker": 18142.052312,
+    "worker_efficiency": 1308.705972
+   },
+   "mac": {
+    "worker": 41821.139136,
+    "worker_efficiency": 1006.826467
+   },
+   "first_five": 18101.50840393596,
+   "last_five": 18205.507388057904,
+   "blocks": 24444767,
+   "late_or_skipped_in": [],
+   "chains": 0,
+   "energy": 18678.57832558073
+  },
+  "source": "v3-cpu",
+  "change": {
+   "worker": 12.431568309009267,
+   "worker_efficiency": 11.87449711003806
+  },
+  "ratio_to_mac": {
+   "worker": 0.4338010079783591,
+   "worker_efficiency": 1.2998327069206852
+  }
+ },
+ "mixed": {
+  "reference": {
+   "timing": {
+    "linux": {
+     "scheduled": 162000,
+     "late": 0,
+     "skipped": 0,
+     "on_time": 162000,
+     "mean_W": 13.473855404279766,
+     "pct": 100.0,
+     "on_time_per_kJ": 6679.602630395816,
+     "p99_response_ms": 2.973931,
+     "peak_C": 50.259,
+     "recovery_s": 15
+    },
+    "macos": {
+     "scheduled": 162000,
+     "late": 29044,
+     "skipped": 15,
+     "on_time": 132941,
+     "mean_W": 33.092217022777774,
+     "pct": 82.06234567901235,
+     "on_time_per_kJ": 2231.827231770995,
+     "p99_response_ms": 9.0485,
+     "peak_C": 76.834373,
+     "recovery_s": 15
+    }
+   },
+   "linux": {
+    "worker": 1467.697893,
+    "worker_efficiency": 81.697395
+   },
+   "mac": {
+    "worker": 41752.376787,
+    "worker_efficiency": 946.063524
+   },
+   "first_five": 1470.5534090704418,
+   "last_five": 1467.0868201334627,
+   "blocks": 1981402,
+   "late_or_skipped_in": [],
+   "chains": 648000,
+   "energy": 24252.93972770358
+  },
+  "ordered": {
+   "timing": {
+    "linux": {
+     "scheduled": 162000,
+     "late": 0,
+     "skipped": 0,
+     "on_time": 162000,
+     "mean_W": 14.307044185772597,
+     "pct": 100.0,
+     "on_time_per_kJ": 6290.607537893747,
+     "p99_response_ms": 2.4123694999999996,
+     "peak_C": 55.484,
+     "recovery_s": 15
+    },
+    "macos": {
+     "scheduled": 162000,
+     "late": 29044,
+     "skipped": 15,
+     "on_time": 132941,
+     "mean_W": 33.092217022777774,
+     "pct": 82.06234567901235,
+     "on_time_per_kJ": 2231.827231770995,
+     "p99_response_ms": 9.0485,
+     "peak_C": 76.834373,
+     "recovery_s": 15
+    }
+   },
+   "linux": {
+    "worker": 18233.88509,
+    "worker_efficiency": 955.768427
+   },
+   "mac": {
+    "worker": 41752.376787,
+    "worker_efficiency": 946.063524
+   },
+   "first_five": 18230.39710438109,
+   "last_five": 18216.951815787692,
+   "blocks": 24613598,
+   "late_or_skipped_in": [],
+   "chains": 648000,
+   "energy": 25752.679534390674
+  },
+  "source": "v4-mixed",
+  "change": {
+   "worker": 12.42345933516987,
+   "worker_efficiency": 11.698884976687445
+  },
+  "ratio_to_mac": {
+   "worker": 0.43671490087906306,
+   "worker_efficiency": 1.010258193825048
+  }
+ }
+}

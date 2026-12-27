@@ -1,0 +1,164 @@
+{
+ "compile": [
+  {
+   "jobs": 8,
+   "all": {
+    "build_s": 7.3,
+    "check_ms": 411.0,
+    "check_cpu_ms": 408.2,
+    "check_wait_ms": 2.8,
+    "cluster_MHz": [
+     2271,
+     1729,
+     2536
+    ]
+   },
+   "0-11": {
+    "build_s": 8.51,
+    "check_ms": 401.6,
+    "check_cpu_ms": 399.7,
+    "check_wait_ms": 1.9,
+    "cluster_MHz": [
+     2573,
+     2550,
+     1059
+    ]
+   }
+  },
+  {
+   "jobs": 12,
+   "all": {
+    "build_s": 6.01,
+    "check_ms": 415.0,
+    "check_cpu_ms": 411.2,
+    "check_wait_ms": 3.7,
+    "cluster_MHz": [
+     2324,
+     2125,
+     2516
+    ]
+   },
+   "0-11": {
+    "build_s": 6.77,
+    "check_ms": 402.2,
+    "check_cpu_ms": 400.7,
+    "check_wait_ms": 1.6,
+    "cluster_MHz": [
+     2482,
+     2486,
+     1213
+    ]
+   }
+  }
+ ],
+ "light_probe": {
+  "ordinary": {
+   "wait_p95_ms": 0.08,
+   "work_p95_ms": 0.519,
+   "work_over_1500us_pct": 0
+  },
+  "nice": {
+   "wait_p95_ms": 0.081,
+   "work_p95_ms": 0.483,
+   "work_over_1500us_pct": 0.1
+  },
+  "nice12": {
+   "wait_p95_ms": 0.112,
+   "work_p95_ms": 2.51,
+   "work_over_1500us_pct": 34.9
+  }
+ },
+ "separate_scopes": {
+  "normal": {
+   "rate": 20867.9,
+   "p99_ms": 6.22,
+   "bg_s": 6.01,
+   "equal_J": 356.35,
+   "launches": 4
+  },
+  "nice": {
+   "rate": 19765.1,
+   "p99_ms": 6.17,
+   "bg_s": 6.1,
+   "equal_J": 358.95,
+   "launches": 4,
+   "paired_rate_pct": [
+    -2.8,
+    -5.5,
+    -1.1,
+    -6.0
+   ]
+  },
+  "gentle": {
+   "rate": 24016.5,
+   "p99_ms": 4.88,
+   "bg_s": 6.16,
+   "equal_J": 356.41,
+   "launches": 4,
+   "paired_rate_pct": [
+    20.5,
+    15.9,
+    14.3,
+    12.0
+   ]
+  },
+  "idlejob": {
+   "rate": 23925.62,
+   "p99_ms": 6.21,
+   "bg_s": 6.19,
+   "equal_J": 365.6,
+   "launches": 4,
+   "paired_rate_pct": [
+    19.3,
+    15.4,
+    13.9,
+    13.1
+   ]
+  }
+ },
+ "first_series": {
+  "normal": {
+   "rate": 20350.59,
+   "p99_ms": 5.94,
+   "bg_s": 6.03,
+   "equal_J": 354.58,
+   "launches": 3
+  },
+  "low": {
+   "rate": 21460.83,
+   "p99_ms": 5.0,
+   "bg_s": 6.0,
+   "equal_J": 357.19,
+   "launches": 3,
+   "paired_rate_pct": [
+    4.9,
+    5.5,
+    4.4
+   ]
+  },
+  "gentle": {
+   "rate": 23797.82,
+   "p99_ms": 4.47,
+   "bg_s": 6.16,
+   "equal_J": 352.79,
+   "launches": 3,
+   "paired_rate_pct": [
+    18.3,
+    16.9,
+    12.2
+   ]
+  },
+  "spare": {
+   "rate": 23847.2,
+   "p99_ms": 1.74,
+   "bg_s": 9.7,
+   "equal_J": 349.14,
+   "launches": 3,
+   "paired_rate_pct": [
+    18.2,
+    17.0,
+    15.8
+   ]
+  }
+ }
+}

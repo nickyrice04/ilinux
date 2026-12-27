@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# /etc/udev/rules.d/60-eyelinux-wifi-ps.rules
+# Re-apply the Wi-Fi power save policy when external power comes or goes.
+# The helper only runs iw on interfaces of the drivers it allows; it is short-lived.
+SUBSYSTEM=="power_supply", ACTION=="change", ENV{POWER_SUPPLY_TYPE}=="Mains", RUN+="/usr/local/lib/eyelinux/eyelinux-wifi-ps apply"
+SUBSYSTEM=="power_supply", ACTION=="change", ENV{POWER_SUPPLY_TYPE}=="USB", RUN+="/usr/local/lib/eyelinux/eyelinux-wifi-ps apply"

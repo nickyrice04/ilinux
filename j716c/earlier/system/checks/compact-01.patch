@@ -1,0 +1,498 @@
+--- a/summit/eyelinux/src/backend.cpp
++++ b/summit/eyelinux/src/backend.cpp
+@@ -23,6 +23,23 @@
+     const auto owner = f.ownerId();
+     return (!owner || owner == getuid()) &&
+            !(f.permissions() & (QFile::WriteGroup | QFile::WriteOther));
++}
++// Numbers and known signals only. The helper's own text never reaches the window.
++QVariantMap headroomSample(const QJsonObject &h) {
++    if (h.value("schema").toString()!="eyelinux-headroom/1" || !h.value("attention").isObject()) return {};
++    const auto low=h.value("attention").toObject(), shared=h.value("shared_memory").toObject(), ram=h.value("ram").toObject();
++    const bool space=low.contains("shared-space-low"), files=low.contains("shared-files-low"), little=low.contains("ram-low");
++    QVariantMap out{{"space_low",space},{"files_low",files},{"ram_low",little},{"stalls",low.contains("memory-stalls")}};
++    const double most=16*1024*1024; // MiB
++    const double size=shared.value("size_mib").toDouble(-1), free=shared.value("free_mib").toDouble(-1);
++    const double total=ram.value("total_mib").toDouble(-1), available=ram.value("available_mib").toDouble(-1);
++    if (size>0 && size<=most && free>=0 && free<=size) {
++        out["shared_free"]=free;
++        out["shared_size"]=size;
++    } else if (space || files) return {};
++    if (total>0 && total<=most && available>=0 && available<=total) out["ram_available"]=available;
++    else if (little) return {};
++    return out;
+ }
+ bool listOfStrings(const QJsonValue &v) {
+     if (!v.isArray() || v.toArray().size() > 512) return false;
+@@ -365,6 +382,8 @@
+     const int matched=apps.value("matched").toInt(-1), expected=apps.value("expected").toInt(-1);
+     if (matched>=0 && matched<=expected && expected>0 && expected<=128)
+         result["apps"]=QVariantMap{{"matched",matched},{"expected",expected}};
++    const auto headroom=headroomSample(value.value("headroom").toObject());
++    if (!headroom.isEmpty()) result["headroom"]=headroom;
+     if (!result.contains("thermal_age_s") || result["thermal_age_s"].toDouble() > 3) {
+         result.remove("die_C");
+         result.remove("system_W");
+@@ -413,6 +432,14 @@
+         m_checks.clear();
+     } else {
+         next["at"] = QDateTime::currentDateTime();
++        // The full check has no memory sample. Keep the last one with its own time, so a warning does not just vanish.
++        const bool sampled=next.contains("headroom");
++        auto headroom=(sampled ? next : m_info).value("headroom").toMap();
++        if (!headroom.isEmpty()) {
++            if (sampled) headroom["at"]=next["at"];
++            headroom["older"]=!sampled;
++            next["headroom"]=headroom;
++        }
+         m_info = next;
+         if (m_verify) {
+             m_checks = m_info.value("verified").toStringList();
+--- a/summit/eyelinux/src/theme.cpp
++++ b/summit/eyelinux/src/theme.cpp
+@@ -5,20 +5,30 @@
+ #include <QDir>
+ #include <QFile>
+ #include <QFileInfo>
++#include <QGuiApplication>
+ #include <QJsonDocument>
+ #include <QJsonObject>
+ #include <QRegularExpression>
+ #include <QStandardPaths>
+ #include <cmath>
++#include <sys/stat.h>
+ 
+ Theme::Theme(const QString &directory, QObject *parent, const QString &hyprctl)
+     : QObject(parent),
+       m_directory(directory.isEmpty() ? QDir::homePath() + "/.local/state/omarchy/current" : directory) {
+     m_debounce.setSingleShot(true);
+     m_debounce.setInterval(80);
+-    connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, [this] { m_debounce.start(); });
++    connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, [this](const QString &path) {
++        // The folder above the theme also holds the clipboard history, so it
++        // changes with every copy. Only a different theme folder matters there.
++        if (path.startsWith(m_directory) || path.endsWith("/toggles/hypr") || identity(folders()) != m_folders)
++            m_debounce.start();
++    });
+     connect(&m_watcher, &QFileSystemWatcher::fileChanged, this, [this] { m_debounce.start(); });
+-    connect(&m_debounce, &QTimer::timeout, this, &Theme::reload);
++    connect(&m_debounce, &QTimer::timeout, this, [this] {
++        reload();
++        settleRounding(); // Hyprland can reload some time after the files change.
++    });
+ 
+     // Corners follow Hyprland's effective rounding, which themes and personal
+     // overrides can both set, so ask hyprctl rather than reading its config.
+@@ -29,21 +39,40 @@
+     m_roundingTimeout.setSingleShot(true);
+     m_roundingTimeout.setInterval(500);
+     connect(&m_roundingTimeout, &QTimer::timeout, &m_roundingProcess, &QProcess::kill);
+-    connect(&m_roundingProcess, &QProcess::errorOccurred, this, [this] { m_roundingTimeout.stop(); });
++    connect(&m_roundingProcess, &QProcess::errorOccurred, this, [this] {
++        m_roundingTimeout.stop();
++        roundingFailed();
++    });
+     connect(&m_roundingProcess, &QProcess::finished, this, [this](int code, QProcess::ExitStatus status) {
+         m_roundingTimeout.stop();
+         const auto value = QJsonDocument::fromJson(m_roundingProcess.readAllStandardOutput()).object().value("int");
+-        if (code != 0 || status != QProcess::NormalExit || !value.isDouble() || value.toInt(-1) < 0)
++        if (code != 0 || status != QProcess::NormalExit || !value.isDouble() || value.toInt(-1) < 0) {
++            roundingFailed();
+             return;
++        }
++        m_roundingFailed = false;
+         if (value.toInt() != m_radius) {
+             m_radius = value.toInt();
+             emit changed();
+         }
+     });
+-    m_roundingPoll.setInterval(15000);
+-    connect(&m_roundingPoll, &QTimer::timeout, this, &Theme::refreshRounding);
++    // Nothing repeats at rest. Ask after a theme or corner change, and when the
++    // app gets focus. Focus asks at most every 15 seconds. That clock stops
++    // during sleep, and so does everything that could change the corners.
++    m_roundingLater.setSingleShot(true);
++    connect(&m_roundingLater, &QTimer::timeout, this, [this] {
++        refreshRounding();
++        if (m_roundingNext) {
++            m_roundingLater.start(m_roundingNext);
++            m_roundingNext = m_roundingNext == 3000 ? 11000 : 0;
++        }
++    });
+     if (!m_hyprctl.isEmpty())
+-        m_roundingPoll.start();
++        connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
++            // The short wait keeps the first frames after a switch clear.
++            if (state == Qt::ApplicationActive && !m_roundingLater.isActive())
++                m_roundingLater.start(int(qBound<qint64>(qint64(150), 15000 - m_roundingAge.elapsed(), qint64(15000))));
++        });
+     reload();
+ }
+ 
+@@ -57,8 +86,48 @@
+ void Theme::refreshRounding() {
+     if (m_hyprctl.isEmpty() || m_roundingProcess.state() != QProcess::NotRunning)
+         return;
++    m_roundingAge.start();
+     m_roundingProcess.start(m_hyprctl, {"-j", "getoption", "decoration:rounding"});
+     m_roundingTimeout.start();
++}
++
++// Ask again after 1, 4 and 15 seconds, then stop.
++void Theme::settleRounding() {
++    if (m_hyprctl.isEmpty())
++        return;
++    m_roundingNext = 3000;
++    m_roundingLater.start(1000);
++}
++
++// One lost answer gets a few more tries. If those fail too, the next focus or
++// file change asks again.
++void Theme::roundingFailed() {
++    if (!m_roundingFailed && !m_roundingNext)
++        settleRounding();
++    m_roundingFailed = true;
++}
++
++// The theme folder or its nearest existing parent, and Omarchy's corner overrides.
++QStringList Theme::folders() const {
++    QString theme = m_directory;
++    while (!QFileInfo::exists(theme) && theme != "/")
++        theme = QFileInfo(theme).absolutePath();
++    const QString toggles = QFileInfo(m_directory).absolutePath() + "/toggles";
++    QStringList found{theme};
++    for (const auto &path : {toggles, toggles + "/hypr"})
++        if (QFileInfo::exists(path))
++            found << path;
++    return found;
++}
++
++QString Theme::identity(const QStringList &paths) {
++    QString result;
++    for (const auto &path : paths) {
++        struct stat info;
++        if (stat(QFile::encodeName(path).constData(), &info) == 0)
++            result += path + " " + QString::number(info.st_dev) + ":" + QString::number(info.st_ino) + "\n";
++    }
++    return result;
+ }
+ 
+ QString Theme::readAccent(const QString &path) {
+@@ -90,11 +159,11 @@
+     // A theme switch replaces symlinks and files, so watch the parents too and
+     // re-arm after every change. Watching the nearest existing ancestor means
+     // installing Omarchy later works without restarting the app.
+-    QString ancestor = m_directory;
+-    while (!QFileInfo::exists(ancestor) && ancestor != "/")
+-        ancestor = QFileInfo(ancestor).absolutePath();
+-    QStringList candidates{ancestor, QFileInfo(ancestor).absolutePath(), m_directory,
+-                           m_directory + "/theme", m_directory + "/theme/colors.toml"};
++    // Note the folders before watching them, so a change in between still counts.
++    QStringList candidates = folders();
++    m_folders = identity(candidates);
++    candidates << QFileInfo(candidates.first()).absolutePath() << m_directory + "/theme"
++               << m_directory + "/theme/colors.toml";
+     candidates.removeDuplicates();
+     for (const auto &path : candidates)
+         if (QFileInfo::exists(path))
+--- a/summit/eyelinux/src/theme.h
++++ b/summit/eyelinux/src/theme.h
+@@ -1,5 +1,6 @@
+ #pragma once
+ 
++#include <QElapsedTimer>
+ #include <QFileSystemWatcher>
+ #include <QObject>
+ #include <QProcess>
+@@ -27,6 +28,10 @@
+ private:
+     void reload();
+     void refreshRounding();
++    void roundingFailed();
++    void settleRounding();
++    QStringList folders() const;
++    static QString identity(const QStringList &paths);
+ 
+     QString m_directory;
+     QString m_accent = "#FFD60A";
+@@ -35,5 +40,9 @@
+     QString m_hyprctl;
+     int m_radius = 0;
+     QProcess m_roundingProcess;
+-    QTimer m_roundingPoll, m_roundingTimeout;
++    QTimer m_roundingLater, m_roundingTimeout;
++    QElapsedTimer m_roundingAge;
++    int m_roundingNext = 0;
++    bool m_roundingFailed = false;
++    QString m_folders;
+ };
+--- a/summit/eyelinux/src/Main.qml
++++ b/summit/eyelinux/src/Main.qml
+@@ -38,6 +38,32 @@
+         const language = translator.language
+         return (typeof value === "number" && isFinite(value)) ?
+                 value.toLocaleString(Qt.locale(), "f", digits) : "—"
++    }
++    function amount(mib) {
++        return mib < 1024 ? number(mib, 0) + " MiB" : number(mib / 1024, 1) + " GiB"
++    }
++    // Empty when nothing is low or there is no sample. Neither means that a job will fit.
++    function headroomText() {
++        const language = translator.language
++        const h = win.snapshot.headroom
++        if (!h) return ""
++        const shared = h.space_low || h.files_low
++        if (!shared && !h.ram_low && !h.stalls) return ""
++        const facts = []
++        if (h.space_low)
++            facts.push(qsTr("Only %1 of %2 shared memory is free.").arg(amount(h.shared_free)).arg(amount(h.shared_size)))
++        if (h.files_low) facts.push(qsTr("Shared memory is nearly out of file slots."))
++        if (shared && !h.ram_low && typeof h.ram_available === "number")
++            facts.push(qsTr("Apps may quit even with %1 of RAM free.").arg(amount(h.ram_available)))
++        else if (shared) facts.push(qsTr("Apps may quit."))
++        if (h.ram_low) facts.push(qsTr("Only %1 of RAM is available.").arg(amount(h.ram_available)))
++        if (h.stalls) facts.push(qsTr("Apps recently had to wait for memory."))
++        const advice = [qsTr("Save your work and close unused apps.")]
++        if (shared) advice.push(qsTr("If space stays low, restart after saving."))
++        const time = h.at.toLocaleTimeString(Qt.locale(), "hh:mm:ss")
++        const measured = h.older ? qsTr("Reading at %1. No newer memory reading.").arg(time) :
++                                   qsTr("Reading at %1. Refresh to check again.").arg(time)
++        return [facts.join(" "), advice.join(" "), measured].join("\n")
+     }
+     function selectPage(n) {
+         if (help.opened || choosingFile || memory.visible) return
+@@ -392,6 +418,31 @@
+                                 }
+                             }
+                         }
++                        RowLayout {
++                            objectName: "headroomNotice"
++                            visible: win.page === 0 && headroom.text.length > 0
++                            Layout.fillWidth: true
++                            Layout.topMargin: 17
++                            spacing: 10
++                            Mark {
++                                Layout.alignment: Qt.AlignTop
++                                width: 17
++                                kind: "alert"
++                                ink: win.caution
++                            }
++                            Type {
++                                id: headroom
++                                objectName: "headroomText"
++                                Layout.fillWidth: true
++                                text: win.headroomText()
++                                color: win.caution
++                                font.pixelSize: 13
++                                lineHeight: 1.21
++                                wrapMode: Text.WordWrap
++                                Accessible.role: Accessible.AlertMessage
++                                Accessible.name: text
++                            }
++                        }
+                         Line { Layout.topMargin: 23 }
+                         Repeater {
+                             model: win.current.rows
+--- a/summit/eyelinux/src/i18n/da.json
++++ b/summit/eyelinux/src/i18n/da.json
+@@ -18,6 +18,16 @@
+   "Use Model memory to unload an idle DSH model before rendering or switching chats. In a terminal, use /quit.": "Brug Modelhukommelse til at frigøre en inaktiv DSH-model før rendering eller skift af chat. Brug /quit i terminalen.",
+   "Model memory": "Modelhukommelse",
+   "Available RAM": "Ledig RAM",
++  "Only %1 of %2 shared memory is free.": "Kun %1 ud af %2 delt hukommelse er ledig.",
++  "Shared memory is nearly out of file slots.": "Der er kun plads til få filer mere i delt hukommelse.",
++  "Apps may quit even with %1 of RAM free.": "Apps kan lukke, selv med %1 ledig RAM.",
++  "Apps may quit.": "Apps kan lukke.",
++  "Only %1 of RAM is available.": "Der er kun %1 ledig RAM.",
++  "Apps recently had to wait for memory.": "Apps har ventet på hukommelse.",
++  "Save your work and close unused apps.": "Gem dit arbejde, og luk ubrugte apps.",
++  "If space stays low, restart after saving.": "Genstart efter at have gemt, hvis pladsen stadig er knap.",
++  "Reading at %1. Refresh to check again.": "Målt kl. %1. Opdatér for at tjekke igen.",
++  "Reading at %1. No newer memory reading.": "Målt kl. %1. Ingen nyere måling.",
+   "GPU allocation room": "Plads til GPU-allokering",
+   "DSH is closed": "DSH er lukket",
+   "DSH has no model loaded": "DSH har ingen indlæst model",
+--- a/summit/eyelinux/tests/eyelinux_tests.cpp
++++ b/summit/eyelinux/tests/eyelinux_tests.cpp
+@@ -1,3 +1,4 @@
++#include <QAccessible>
+ #include <QClipboard>
+ #include <QQuickWindow>
+ #include <QQuickItem>
+@@ -23,6 +24,11 @@
+         s.replace("\"verified\":[]", "\"verified\":[\"one\",\"two\"]");
+     }
+     return s;
++}
++static QByteArray lowSample(const QByteArray &codes, int free = 31) {
++    return sample().replace("\"failures\":",QByteArray(R"("headroom":{"schema":"eyelinux-headroom/1","shared_memory":{"size_mib":62512,"free_mib":)")+
++        QByteArray::number(free)+R"(},"ram":{"total_mib":125024,"available_mib":73216},"attention":{)"+codes+
++        R"(},"notes":{"no-swap":"private"},"caveat":"private"},"failures":)");
+ }
+ static QByteArray documentFixture() {
+     return R"({"context":32768,"source_tokens":12480,"template_tokens":98,"reserved":8,"reply_tokens":512,"question_room":19670,"fits":true})";
+@@ -255,6 +261,129 @@
+         QVERIFY(Backend::parse(sample().replace("0.3","13.1"),false,&v));
+         QVERIFY(!v.contains("die_C") && !v.contains("system_W"));
+     }
++    void headroomFields() {
++        QVariantMap v;
++        QVERIFY(Backend::parse(sample(),false,&v));
++        QVERIFY(!v.contains("headroom"));
++        const QByteArray space=R"("shared-space-low":"private")";
++        QVERIFY(Backend::parse(lowSample(space+R"(,"future-code":"private")"),false,&v));
++        const auto h=v.value("headroom").toMap();
++        QCOMPARE(h.size(),7);
++        QVERIFY(h["space_low"].toBool() && !h["files_low"].toBool() && !h["ram_low"].toBool() && !h["stalls"].toBool());
++        QCOMPARE(h["shared_free"].toDouble(),31.0);
++        QCOMPARE(h["shared_size"].toDouble(),62512.0);
++        QCOMPARE(h["ram_available"].toDouble(),73216.0);
++        for (const auto &value : h) QVERIFY(value.toString()!="private");
++        QVERIFY(Backend::parse(lowSample({},60000),false,&v));
++        QVERIFY(v.contains("headroom") && !v["headroom"].toMap()["space_low"].toBool());
++        for (const auto &bad : {lowSample(space,-1),lowSample(space,62513),lowSample(space).replace("headroom/1","headroom/2"),
++                                lowSample(space).replace("\"size_mib\":62512","\"size_mib\":\"62512\""),
++                                lowSample(R"("ram-low":"private")").replace("73216","null")}) {
++            QVERIFY(Backend::parse(bad,false,&v));
++            QVERIFY(!v.contains("headroom"));
++            QCOMPARE(v["power"].toString(),"AC");
++        }
++        QVERIFY(Backend::parse(lowSample(space).replace("73216","null"),false,&v));
++        QVERIFY(v.contains("headroom") && !v["headroom"].toMap().contains("ram_available"));
++    }
++    void headroomNotice() {
++        QTemporaryDir tmp;
++        QVERIFY(tmp.isValid());
++        const auto root=tmp.path(), language=root+"/settings/language", health=root+"/.local/bin/eyelinux-health";
++        put(language,"en\n");
++        put(root+"/current/theme/colors.toml","accent = \"#509475\"\n");
++        const auto answer=[&](const QByteArray &snapshot) {
++            put(health,"#!/bin/sh\nif [ \"$2\" = '--verify' ]; then echo '"+sample(true)+"'; else echo '"+snapshot+"'; fi\n",true);
++        };
++        answer(sample());
++        Backend backend(root);
++        backend.refresh();
++        QTRY_VERIFY(!backend.busy());
++        Theme theme(root+"/current");
++        Translator translator(language);
++        QCoreApplication::installTranslator(&translator);
++        QQmlApplicationEngine engine;
++        QObject::connect(&translator,&Translator::changed,&engine,&QQmlEngine::retranslate);
++        engine.rootContext()->setContextProperty("backend",&backend);
++        engine.rootContext()->setContextProperty("translator",&translator);
++        engine.rootContext()->setContextProperty("theme",&theme);
++        engine.load(QUrl("qrc:/Main.qml"));
++        QVERIFY(!engine.rootObjects().isEmpty());
++        auto *window=qobject_cast<QQuickWindow *>(engine.rootObjects().at(0));
++        QVERIFY(window && QTest::qWaitForWindowExposed(window));
++        auto *notice=window->findChild<QQuickItem *>("headroomNotice");
++        auto *text=window->findChild<QQuickItem *>("headroomText");
++        auto *details=window->findChild<QQuickItem *>("details");
++        QVERIFY(notice && text && details);
++        const auto snap=[&](const QString &name) {
++            QTest::qWait(110);
++            QVERIFY(window->grabWindow().save("ui-headroom-"+name+".png"));
++        };
++        QVERIFY(!notice->isVisible() && text->property("text").toString().isEmpty());
++        const auto height=details->property("contentHeight").toReal();
++        const auto refresh=[&](bool full) {
++            backend.refresh(full);
++            QTRY_VERIFY(!backend.busy());
++            QVERIFY(backend.problem().isEmpty());
++        };
++        answer(lowSample(R"("shared-space-low":"private")"));
++        refresh(false);
++        QTRY_VERIFY(notice->isVisible());
++        QVERIFY(text->property("text").toString().contains("31 MiB"));
++        QVERIFY(!text->property("text").toString().contains("private"));
++        QTRY_VERIFY(details->property("contentHeight").toReal()>height);
++        snap("low");
++        const auto withinView=[&] {
++            const auto box=text->mapRectToItem(details,QRectF(0,0,text->width(),text->height()));
++            QVERIFY(box.left()>=-1 && box.right()<=details->width()+1);
++            QVERIFY(box.top()>=-1 && box.bottom()<=details->height()+1);
++            QVERIFY(!text->property("truncated").toBool());
++            auto *accessible=QAccessible::queryAccessibleInterface(text);
++            QVERIFY(accessible && accessible->isValid());
++            QCOMPARE(accessible->role(),QAccessible::AlertMessage);
++            QCOMPARE(accessible->text(QAccessible::Name),text->property("text").toString());
++        };
++        withinView();
++        window->resize(670,476);
++        snap("small-english");
++        withinView();
++        const auto at=backend.info()["headroom"].toMap()["at"];
++        refresh(true); // The full check has no sample. Keep the warning and its time.
++        QCOMPARE(backend.info()["headroom"].toMap()["at"],at);
++        QVERIFY(backend.info()["headroom"].toMap()["older"].toBool());
++        QVERIFY(notice->isVisible() && text->property("text").toString().contains("No newer memory reading"));
++        QTest::keyClick(window,Qt::Key_2);
++        QTRY_VERIFY(!notice->isVisible());
++        QTest::keyClick(window,Qt::Key_1);
++        QTRY_VERIFY(notice->isVisible());
++        put(language,"da\n");
++        QTRY_VERIFY(text->property("text").toString().contains("31 MiB ud af"));
++        window->resize(670,476);
++        snap("small-danish");
++        withinView();
++        put(language,"ar\n");
++        QTRY_COMPARE(QGuiApplication::layoutDirection(),Qt::RightToLeft);
++        snap("small-rtl");
++        withinView();
++        put(language,"da\n");
++        QTRY_COMPARE(QGuiApplication::layoutDirection(),Qt::LeftToRight);
++        QTRY_VERIFY(text->property("text").toString().contains("31 MiB ud af"));
++        QTest::qWait(100);
++        QVERIFY(text->mapToScene({text->width(),0}).x()<=window->width());
++        QVERIFY(text->property("contentWidth").toReal()<=text->width()+1);
++        QVERIFY(!text->property("truncated").toBool());
++        answer(lowSample({},60000));
++        refresh(false);
++        QTRY_VERIFY(!notice->isVisible());
++        answer(lowSample(R"("shared-space-low":"private")"));
++        refresh(false);
++        QTRY_VERIFY(notice->isVisible());
++        put(health,"#!/bin/sh\nexit 2\n",true);
++        backend.refresh();
++        QTRY_VERIFY(!backend.busy());
++        QVERIFY(!backend.problem().isEmpty() && !notice->isVisible());
++        QCoreApplication::removeTranslator(&translator);
++    }
+     void missing() {
+         QTemporaryDir tmp;
+         Backend backend(tmp.path());
+@@ -390,6 +519,34 @@
+         QSignalSpy messages(&backend,&Backend::message);
+         backend.launch("godot-dotnet");
+         QCOMPARE(messages.count(),1);
++    }
++    void corners() {
++        QTemporaryDir tmp;
++        QVERIFY(tmp.isValid());
++        const auto root=tmp.path(), tool=root+"/hyprctl", value=root+"/value", log=root+"/log";
++        const auto compositor=[&](int radius) {
++            put(value,"{\"option\":\"decoration:rounding\",\"int\":"+QByteArray::number(radius)+",\"set\":true}\n");
++        };
++        const auto asked=[&] { return int(QFileInfo(log).size()/2); };
++        put(root+"/state/current/theme/colors.toml","accent = \"#509475\"\n");
++        put(tool,"#!/bin/sh\ntest \"$*\" = '-j getoption decoration:rounding' || exit 2\n"
++            "echo x >>'"+log.toUtf8()+"'\ncat '"+value.toUtf8()+"'\n",true);
++        compositor(6);
++        Theme theme(root+"/state/current",nullptr,tool);
++        QTRY_COMPARE(theme.radius(),6);
++        QCOMPARE(asked(),1);
++        // Copied text is saved next to the theme folder and says nothing about corners.
++        for (int i=0;i<3;++i) {
++            put(root+"/state/clipboard.tmp","x");
++            QVERIFY(QFile::rename(root+"/state/clipboard.tmp",root+"/state/history-"+QString::number(i)));
++            QTest::qWait(120);
++        }
++        QCOMPARE(asked(),1);
++        // The corner choice is saved before Hyprland reloads, so the first answer can be old.
++        put(root+"/state/toggles/hypr/corners-sharp.lua","");
++        QTRY_VERIFY(asked()>=2);
++        compositor(0);
++        QTRY_COMPARE(theme.radius(),0);
+     }
+     void report() {
+         QTemporaryDir tmp;

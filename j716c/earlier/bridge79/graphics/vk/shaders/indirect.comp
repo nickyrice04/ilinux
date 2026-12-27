@@ -1,0 +1,7 @@
+#version 450
+// Writes dispatch arguments for the next step (x = n / 256 rounded up) and a draw count.
+layout(local_size_x = 1) in;
+layout(std430, binding = 0) buffer Args { uint x; uint y; uint z; uint pad; uint draw[4]; } a;
+layout(push_constant) uniform P { uint step; uint n; } p;
+void main() { a.x = (p.n + 255u) / 256u; a.y = 1u; a.z = 1u; a.pad = 0u;
+  a.draw[0] = 6u; a.draw[1] = 3u; a.draw[2] = 0u; a.draw[3] = 0u; }

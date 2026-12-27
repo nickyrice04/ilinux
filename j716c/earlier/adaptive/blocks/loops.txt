@@ -1,0 +1,3 @@
+exact-block.h:16:25: optimized: loop vectorized using 16 byte vectors and unroll factor 4
+exact-block.h:8:29: optimized: loop vectorized using 16 byte vectors and unroll factor 4
+exact-block.h:6:25: optimized: loop vectorized using 16 byte vectors and unroll factor 4

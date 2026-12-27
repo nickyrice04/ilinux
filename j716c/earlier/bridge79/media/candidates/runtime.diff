@@ -1,0 +1,31 @@
+--- a/summit/media/runtime.py
++++ b/summit/media/runtime.py
+@@ -7,6 +7,8 @@
+ import re
+ import stat
+ import subprocess as sp
++
++import bridge_gate
+ 
+ FFMPEG = Path('/usr/bin/ffmpeg')
+ PROBE = Path('/usr/bin/ffprobe')
+@@ -92,13 +94,17 @@
+ def hardware():
+     """Conservative admission. A software-only job is always available without the device."""
+     try:
+-        if (os.uname().release != '7.3.0-1-58-ARCH' or
+-                b'apple,j716c' not in Path('/proc/device-tree/compatible').read_bytes().split(b'\0')):
++        # Build 58 keeps its qualification. Build 79 needs a supervised record per engine.
++        gates = {ENC: bridge_gate.admit('prores-encode', APR_HASH, require_engine=False),
++                 DEC: bridge_gate.admit('prores-decode', APR_HASH, require_engine=False)}
++        if not any(gates.values()):
+             return {}, 'Apple engines have not been qualified on this board and kernel.'
+         if not regular(APR, os.getuid(), APR_HASH) or not os.access(APR, os.X_OK):
+             return {}, 'The verified private FFmpeg with Apple ProRes is unavailable.'
+         ready = {}
+         for key, path in devices().items():
++            if not gates.get(key):
++                continue
+             check = sp.run(['/usr/bin/fuser', '-s', path], stdin=sp.DEVNULL, stdout=sp.DEVNULL,
+                            stderr=sp.PIPE, timeout=3, env=ENV)
+             if check.returncode == 1 and not check.stderr:

@@ -1,0 +1,20 @@
+ActiveState=inactive
+Result=success
+ExecMainCode=1
+ExecMainStatus=0
+CPUUsageNSec=35853000
+launch-readahead.service: Consumed 315ms CPU time over 322ms wall clock time, 2G memory peak.
+Starting Read the usual apps into memory after login...
+967 files, 2227 MiB, 0 listed files not found, 0 incomplete reads
+Finished Read the usual apps into memory after login.
+readahead  installed, 2418 of 2418 listed files exist
+readahead  last run: 967 files, 2227 MiB, 0 listed files not found, 0 incomplete reads
+blender    installed, every compiled file matches its source
+pipes      not installed
+files-menu not installed
+ok   files installed and unchanged
+ok   frame counter registered for Vulkan programs
+ok   key: SUPER+CTRL+G
+ok   in the bar
+ok   the shell runs this version, 1.3.0
+ok   numbers arrive: CPU 3%, GPU 0%, 16.0 GB

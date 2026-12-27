@@ -1,0 +1,195 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-2.0-only
+"""Battery-only Wi-Fi power save for the J716c (opt-in idle candidate).
+
+  eyelinux-wifi-ps [status] [IFACE]      read-only: state and what apply would do
+  eyelinux-wifi-ps apply [IFACE]         set power save by policy (root)
+  eyelinux-wifi-ps off [IFACE]           power save off now, whatever the policy (root)
+
+Options: --dry-run (print the iw commands, change nothing), --conf FILE,
+--sysfs ROOT and --iw PATH (both for tests).
+
+Policy, from POLICY= in /etc/eyelinux/wifi-ps.conf (default battery):
+  battery   on while no external power supply is online, off otherwise
+  on, off   always on, always off
+  leave     never change anything
+
+Only interfaces whose PCI driver is listed in DRIVERS= (default
+apple_centauri_t6050) are touched. External power follows systemd's
+on_ac_power(): any non-battery supply with online=1 counts, supplies with
+scope=Device are ignored, and a machine with no battery counts as powered.
+Standard library only; Python runs isolated (-I).
+"""
+import os
+import subprocess
+import sys
+
+CONF = '/etc/eyelinux/wifi-ps.conf'
+DEFAULTS = {'POLICY': 'battery', 'DRIVERS': 'apple_centauri_t6050'}
+POLICIES = ('battery', 'on', 'off', 'leave')
+
+
+def _read(path):
+    try:
+        with open(path, encoding='ascii', errors='replace') as f:
+            return f.read().strip()
+    except OSError:
+        return None
+
+
+def load_conf(path):
+    conf = dict(DEFAULTS)
+    try:
+        with open(path, encoding='utf-8') as f:
+            for line in f:
+                line = line.split('#', 1)[0].strip()
+                if '=' not in line:
+                    continue
+                key, val = (x.strip() for x in line.split('=', 1))
+                if key in conf:
+                    conf[key] = val.strip('"\'')
+    except FileNotFoundError:
+        pass
+    return conf
+
+
+def on_external_power(sysfs):
+    """systemd on_ac_power(): True with any online non-battery supply or no battery."""
+    base = os.path.join(sysfs, 'class', 'power_supply')
+    found_battery = False
+    try:
+        names = sorted(os.listdir(base))
+    except FileNotFoundError:
+        return True
+    for name in names:
+        d = os.path.join(base, name)
+        if _read(os.path.join(d, 'scope')) == 'Device':
+            continue
+        kind = _read(os.path.join(d, 'type'))
+        if kind == 'Battery':
+            found_battery = True
+            continue
+        if _read(os.path.join(d, 'online')) == '1':
+            return True
+    return not found_battery
+
+
+def wireless_ifaces(sysfs):
+    """[(iface, driver)] for every wireless network interface."""
+    base = os.path.join(sysfs, 'class', 'net')
+    out = []
+    try:
+        names = sorted(os.listdir(base))
+    except FileNotFoundError:
+        return out
+    for name in names:
+        d = os.path.join(base, name)
+        if not (os.path.isdir(os.path.join(d, 'wireless')) or
+                os.path.exists(os.path.join(d, 'phy80211'))):
+            continue
+        drv = os.path.join(d, 'device', 'driver')
+        driver = os.path.basename(os.path.realpath(drv)) if os.path.exists(drv) else '-'
+        out.append((name, driver))
+    return out
+
+
+def get_ps(iw, iface):
+    r = subprocess.run([iw, 'dev', iface, 'get', 'power_save'],
+                       capture_output=True, text=True, check=False)
+    if r.returncode:
+        return None
+    for line in r.stdout.splitlines():
+        if line.strip().lower().startswith('power save:'):
+            val = line.split(':', 1)[1].strip().lower()
+            return {'on': True, 'off': False}.get(val)
+    return None
+
+
+def set_ps(iw, iface, enable):
+    r = subprocess.run([iw, 'dev', iface, 'set', 'power_save', 'on' if enable else 'off'],
+                       capture_output=True, text=True, check=False)
+    return r.returncode, (r.stderr or r.stdout).strip()
+
+
+def want(policy, external):
+    """True: on, False: off, None: leave alone."""
+    if policy == 'battery':
+        return not external
+    return {'on': True, 'off': False, 'leave': None}[policy]
+
+
+def is_root():
+    return os.geteuid() == 0
+
+
+def main(argv):
+    args, opts = [], {'--conf': CONF, '--sysfs': '/sys', '--iw': '/usr/bin/iw'}
+    dry = False
+    it = iter(argv[1:])
+    for a in it:
+        if a == '--dry-run':
+            dry = True
+        elif a in opts:
+            opts[a] = next(it, None)
+            if opts[a] is None:
+                print(f'{a} needs a value', file=sys.stderr)
+                return 2
+        elif a in ('-h', '--help'):
+            print(__doc__)
+            return 0
+        else:
+            args.append(a)
+    cmd = args[0] if args else 'status'
+    only = args[1] if len(args) > 1 else None
+    if cmd not in ('status', 'apply', 'off') or len(args) > 2:
+        print(__doc__, file=sys.stderr)
+        return 2
+    conf = load_conf(opts['--conf'])
+    policy = conf['POLICY'].lower()
+    if policy not in POLICIES:
+        print(f'unknown POLICY={policy!r}; one of {", ".join(POLICIES)}', file=sys.stderr)
+        return 2
+    allowed = set(conf['DRIVERS'].split())
+    external = on_external_power(opts['--sysfs'])
+    target = False if cmd == 'off' else want(policy, external)
+    ifaces = wireless_ifaces(opts['--sysfs'])
+    if only:
+        ifaces = [x for x in ifaces if x[0] == only]
+        if not ifaces:
+            print(f'{only}: not a wireless interface', file=sys.stderr)
+            return 2
+    if cmd != 'status' and not dry and not is_root():
+        print('apply and off need root (or --dry-run)', file=sys.stderr)
+        return 2
+    print(f'external power: {"yes" if external else "no"}; policy: {policy}; '
+          f'target: {"leave" if target is None else ("on" if target else "off")}')
+    rc = 0
+    for iface, driver in ifaces:
+        if driver not in allowed:
+            print(f'{iface}: driver {driver} not in DRIVERS, left alone')
+            if only:
+                rc = 2
+            continue
+        cur = get_ps(opts['--iw'], iface)
+        now = 'unknown' if cur is None else ('on' if cur else 'off')
+        if target is None or cur == target:
+            print(f'{iface}: power save {now}, unchanged')
+            continue
+        if cmd == 'status':
+            print(f'{iface}: power save {now}, apply would turn it {"on" if target else "off"}')
+            continue
+        if dry:
+            print(f'{iface}: would run: {opts["--iw"]} dev {iface} set power_save '
+                  f'{"on" if target else "off"}')
+            continue
+        code, msg = set_ps(opts['--iw'], iface, target)
+        if code:
+            print(f'{iface}: iw failed ({code}): {msg}', file=sys.stderr)
+            rc = 1
+        else:
+            print(f'{iface}: power save {now} -> {"on" if target else "off"}')
+    return rc
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))

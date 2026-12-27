@@ -1,0 +1,281 @@
+--- a/libavfilter/colorspacedsp.c
++++ b/libavfilter/colorspacedsp.c
+@@ -99,6 +99,10 @@
+     }
+ }
+ 
++#if ARCH_AARCH64 && HAVE_NEON && HAVE_INTRINSICS_NEON
++#include "aarch64/colorspacedsp_neon.h"
++#endif
++
+ void ff_colorspacedsp_init(ColorSpaceDSPContext *dsp)
+ {
+ #define init_yuv2rgb_fn(bit) \
+@@ -145,5 +149,7 @@
+ 
+ #if ARCH_X86 && HAVE_X86ASM
+     ff_colorspacedsp_x86_init(dsp);
++#elif ARCH_AARCH64 && HAVE_NEON && HAVE_INTRINSICS_NEON
++    colorspacedsp_init_neon(dsp);
+ #endif
+ }
+--- /dev/null
++++ b/libavfilter/aarch64/colorspacedsp_neon.h
+@@ -0,0 +1,257 @@
++/*
++ * NEON versions of three colorspace conversions
++ *
++ * This file is part of FFmpeg.
++ *
++ * FFmpeg is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU Lesser General Public
++ * License as published by the Free Software Foundation; either
++ * version 2.1 of the License, or (at your option) any later version.
++ *
++ * FFmpeg is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++ * Lesser General Public License for more details.
++ *
++ * You should have received a copy of the GNU Lesser General Public
++ * License along with FFmpeg; if not, write to the Free Software
++ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
++ */
++
++/*
++ * Included by colorspacedsp.c after its C templates. Columns left over after the
++ * last full vector go to the C function, so nothing past the width is written.
++ * Input samples must be valid for their depth, as for the x86 versions.
++ */
++
++#ifndef AVFILTER_AARCH64_COLORSPACEDSP_NEON_H
++#define AVFILTER_AARCH64_COLORSPACEDSP_NEON_H
++
++#include <arm_neon.h>
++
++#include "libavutil/aarch64/cpu.h"
++#include "libavutil/attributes.h"
++
++static void yuv2rgb_444p12_neon(int16_t *rgb[3], ptrdiff_t rgb_stride,
++                                uint8_t *yuv[3], const ptrdiff_t yuv_stride[3],
++                                int w, int h, const int16_t coeffs[3][3][8],
++                                const int16_t yuv_offset[8])
++{
++    const int16x8_t cy  = vld1q_s16(coeffs[0][0]);
++    const int16x8_t crv = vld1q_s16(coeffs[0][2]);
++    const int16x8_t cgu = vld1q_s16(coeffs[1][1]);
++    const int16x8_t cgv = vld1q_s16(coeffs[1][2]);
++    const int16x8_t cbu = vld1q_s16(coeffs[2][1]);
++    const int16x8_t black = vld1q_s16(yuv_offset);
++    const int16x8_t grey  = vdupq_n_s16(128 << 4);
++    const int done = w & ~7;
++    int x, y;
++
++    for (y = 0; y < h; y++) {
++        const int16_t *src0 = (const int16_t *) (yuv[0] + y * yuv_stride[0]);
++        const int16_t *src1 = (const int16_t *) (yuv[1] + y * yuv_stride[1]);
++        const int16_t *src2 = (const int16_t *) (yuv[2] + y * yuv_stride[2]);
++        int16_t *dst0 = rgb[0] + y * rgb_stride;
++        int16_t *dst1 = rgb[1] + y * rgb_stride;
++        int16_t *dst2 = rgb[2] + y * rgb_stride;
++
++        for (x = 0; x < done; x += 8) {
++            const int16x8_t py = vsubq_s16(vld1q_s16(src0 + x), black);
++            const int16x8_t pu = vsubq_s16(vld1q_s16(src1 + x), grey);
++            const int16x8_t pv = vsubq_s16(vld1q_s16(src2 + x), grey);
++            const int32x4_t lo = vmull_s16(vget_low_s16(py), vget_low_s16(cy));
++            const int32x4_t hi = vmull_high_s16(py, cy);
++            const int32x4_t r0 = vmlal_s16(lo, vget_low_s16(pv), vget_low_s16(crv));
++            const int32x4_t r1 = vmlal_high_s16(hi, pv, crv);
++            const int32x4_t t0 = vmlal_s16(lo, vget_low_s16(pu), vget_low_s16(cgu));
++            const int32x4_t t1 = vmlal_high_s16(hi, pu, cgu);
++            const int32x4_t g0 = vmlal_s16(t0, vget_low_s16(pv), vget_low_s16(cgv));
++            const int32x4_t g1 = vmlal_high_s16(t1, pv, cgv);
++            const int32x4_t b0 = vmlal_s16(lo, vget_low_s16(pu), vget_low_s16(cbu));
++            const int32x4_t b1 = vmlal_high_s16(hi, pu, cbu);
++
++            vst1q_s16(dst0 + x, vqrshrn_high_n_s32(vqrshrn_n_s32(r0, 11), r1, 11));
++            vst1q_s16(dst1 + x, vqrshrn_high_n_s32(vqrshrn_n_s32(g0, 11), g1, 11));
++            vst1q_s16(dst2 + x, vqrshrn_high_n_s32(vqrshrn_n_s32(b0, 11), b1, 11));
++        }
++    }
++
++    if (done < w) {
++        int16_t *rgb_tail[3] = { rgb[0] + done, rgb[1] + done, rgb[2] + done };
++        uint8_t *yuv_tail[3] = { yuv[0] + 2 * done, yuv[1] + 2 * done, yuv[2] + 2 * done };
++
++        yuv2rgb_444p12_c(rgb_tail, rgb_stride, yuv_tail, yuv_stride,
++                         w - done, h, coeffs, yuv_offset);
++    }
++}
++
++/* (r * cr + g * cg + b * cb + round) >> 16. The caller shifts out the rest: two
++ * floor shifts equal one, which avoids a 32-bit shift and a separate narrow. */
++static av_always_inline int16x8_t weigh(int16x8_t r, int16x8_t g, int16x8_t b,
++                                        int16x8_t cr, int16x8_t cg, int16x8_t cb,
++                                        int32x4_t round)
++{
++    int32x4_t lo = vmull_s16(vget_low_s16(r), vget_low_s16(cr));
++    int32x4_t hi = vmull_high_s16(r, cr);
++
++    lo = vmlal_s16(lo, vget_low_s16(g), vget_low_s16(cg));
++    hi = vmlal_high_s16(hi, g, cg);
++    lo = vmlal_s16(lo, vget_low_s16(b), vget_low_s16(cb));
++    hi = vmlal_high_s16(hi, b, cb);
++    return vaddhn_high_s32(vaddhn_s32(lo, round), hi, round);
++}
++
++static av_always_inline uint16x8_t clip10(int16x8_t value)
++{
++    return vreinterpretq_u16_s16(vminq_s16(vmaxq_s16(value, vdupq_n_s16(0)),
++                                           vdupq_n_s16(1023)));
++}
++
++static av_always_inline int16x8_t mean2(int16x8_t a, int16x8_t b)
++{
++    return vrhaddq_s16(vuzp1q_s16(a, b), vuzp2q_s16(a, b));
++}
++
++/* One rounding for all four samples. Averaging two averages would round twice. */
++static av_always_inline int16x8_t mean4(int16x8_t a0, int16x8_t a1,
++                                        int16x8_t b0, int16x8_t b1)
++{
++    const int32x4_t lo = vpadalq_s16(vpaddlq_s16(a0), b0);
++    const int32x4_t hi = vpadalq_s16(vpaddlq_s16(a1), b1);
++
++    return vrshrn_high_n_s32(vrshrn_n_s32(lo, 2), hi, 2);
++}
++
++static void rgb2yuv_422p10_neon(uint8_t *yuv[3], const ptrdiff_t yuv_stride[3],
++                                int16_t *rgb[3], ptrdiff_t rgb_stride,
++                                int w, int h, const int16_t coeffs[3][3][8],
++                                const int16_t yuv_offset[8])
++{
++    const int16x8_t cry = vld1q_s16(coeffs[0][0]);
++    const int16x8_t cgy = vld1q_s16(coeffs[0][1]);
++    const int16x8_t cby = vld1q_s16(coeffs[0][2]);
++    const int16x8_t cru = vld1q_s16(coeffs[1][0]);
++    const int16x8_t cgu = vld1q_s16(coeffs[1][1]);
++    const int16x8_t cburv = vld1q_s16(coeffs[1][2]);
++    const int16x8_t cgv = vld1q_s16(coeffs[2][1]);
++    const int16x8_t cbv = vld1q_s16(coeffs[2][2]);
++    const int16x8_t black = vld1q_s16(yuv_offset);
++    const int16x8_t grey  = vdupq_n_s16(128 << 2);
++    const int32x4_t round = vdupq_n_s32(1 << 18);
++    const int done = w & ~15;
++    int x, y;
++
++    for (y = 0; y < h; y++) {
++        const int16_t *src0 = rgb[0] + y * rgb_stride;
++        const int16_t *src1 = rgb[1] + y * rgb_stride;
++        const int16_t *src2 = rgb[2] + y * rgb_stride;
++        uint16_t *dst0 = (uint16_t *) (yuv[0] + y * yuv_stride[0]);
++        uint16_t *dst1 = (uint16_t *) (yuv[1] + y * yuv_stride[1]);
++        uint16_t *dst2 = (uint16_t *) (yuv[2] + y * yuv_stride[2]);
++
++        for (x = 0; x < done; x += 16) {
++            const int16x8_t r0 = vld1q_s16(src0 + x), r1 = vld1q_s16(src0 + x + 8);
++            const int16x8_t g0 = vld1q_s16(src1 + x), g1 = vld1q_s16(src1 + x + 8);
++            const int16x8_t b0 = vld1q_s16(src2 + x), b1 = vld1q_s16(src2 + x + 8);
++            const int16x8_t r = mean2(r0, r1), g = mean2(g0, g1), b = mean2(b0, b1);
++            const int16x8_t y0 = weigh(r0, g0, b0, cry, cgy, cby, round);
++            const int16x8_t y1 = weigh(r1, g1, b1, cry, cgy, cby, round);
++            const int16x8_t u = weigh(r, g, b, cru, cgu, cburv, round);
++            const int16x8_t v = weigh(r, g, b, cburv, cgv, cbv, round);
++
++            vst1q_u16(dst0 + x,     clip10(vsraq_n_s16(black, y0, 3)));
++            vst1q_u16(dst0 + x + 8, clip10(vsraq_n_s16(black, y1, 3)));
++            vst1q_u16(dst1 + x / 2, clip10(vsraq_n_s16(grey, u, 3)));
++            vst1q_u16(dst2 + x / 2, clip10(vsraq_n_s16(grey, v, 3)));
++        }
++    }
++
++    if (done < w) {
++        uint8_t *yuv_tail[3] = { yuv[0] + 2 * done, yuv[1] + done, yuv[2] + done };
++        int16_t *rgb_tail[3] = { rgb[0] + done, rgb[1] + done, rgb[2] + done };
++
++        rgb2yuv_422p10_c(yuv_tail, yuv_stride, rgb_tail, rgb_stride,
++                         w - done, h, coeffs, yuv_offset);
++    }
++}
++
++static av_always_inline uint8x16_t luma8(int16x8_t r0, int16x8_t r1, int16x8_t g0,
++                                         int16x8_t g1, int16x8_t b0, int16x8_t b1,
++                                         int16x8_t cr, int16x8_t cg, int16x8_t cb,
++                                         int16x8_t black, int32x4_t round)
++{
++    const int16x8_t lo = weigh(r0, g0, b0, cr, cg, cb, round);
++    const int16x8_t hi = weigh(r1, g1, b1, cr, cg, cb, round);
++
++    return vqmovun_high_s16(vqmovun_s16(vsraq_n_s16(black, lo, 5)),
++                            vsraq_n_s16(black, hi, 5));
++}
++
++static void rgb2yuv_420p8_neon(uint8_t *yuv[3], const ptrdiff_t yuv_stride[3],
++                               int16_t *rgb[3], ptrdiff_t rgb_stride,
++                               int w, int h, const int16_t coeffs[3][3][8],
++                               const int16_t yuv_offset[8])
++{
++    const int16x8_t cry = vld1q_s16(coeffs[0][0]);
++    const int16x8_t cgy = vld1q_s16(coeffs[0][1]);
++    const int16x8_t cby = vld1q_s16(coeffs[0][2]);
++    const int16x8_t cru = vld1q_s16(coeffs[1][0]);
++    const int16x8_t cgu = vld1q_s16(coeffs[1][1]);
++    const int16x8_t cburv = vld1q_s16(coeffs[1][2]);
++    const int16x8_t cgv = vld1q_s16(coeffs[2][1]);
++    const int16x8_t cbv = vld1q_s16(coeffs[2][2]);
++    const int16x8_t black = vld1q_s16(yuv_offset);
++    const int16x8_t grey  = vdupq_n_s16(128);
++    const int32x4_t round = vdupq_n_s32(1 << 20);
++    const int done = w & ~15;
++    int x, y;
++
++    for (y = 0; y < h; y += 2) {
++        const int16_t *src0 = rgb[0] + y * rgb_stride, *low0 = src0 + rgb_stride;
++        const int16_t *src1 = rgb[1] + y * rgb_stride, *low1 = src1 + rgb_stride;
++        const int16_t *src2 = rgb[2] + y * rgb_stride, *low2 = src2 + rgb_stride;
++        uint8_t *dst0 = yuv[0] + y * yuv_stride[0], *next = dst0 + yuv_stride[0];
++        uint8_t *dst1 = yuv[1] + y / 2 * yuv_stride[1];
++        uint8_t *dst2 = yuv[2] + y / 2 * yuv_stride[2];
++
++        for (x = 0; x < done; x += 16) {
++            const int16x8_t r0 = vld1q_s16(src0 + x), r1 = vld1q_s16(src0 + x + 8);
++            const int16x8_t g0 = vld1q_s16(src1 + x), g1 = vld1q_s16(src1 + x + 8);
++            const int16x8_t b0 = vld1q_s16(src2 + x), b1 = vld1q_s16(src2 + x + 8);
++            const int16x8_t r2 = vld1q_s16(low0 + x), r3 = vld1q_s16(low0 + x + 8);
++            const int16x8_t g2 = vld1q_s16(low1 + x), g3 = vld1q_s16(low1 + x + 8);
++            const int16x8_t b2 = vld1q_s16(low2 + x), b3 = vld1q_s16(low2 + x + 8);
++            const int16x8_t r = mean4(r0, r1, r2, r3);
++            const int16x8_t g = mean4(g0, g1, g2, g3);
++            const int16x8_t b = mean4(b0, b1, b2, b3);
++            const int16x8_t u = weigh(r, g, b, cru, cgu, cburv, round);
++            const int16x8_t v = weigh(r, g, b, cburv, cgv, cbv, round);
++
++            vst1q_u8(dst0 + x, luma8(r0, r1, g0, g1, b0, b1, cry, cgy, cby, black, round));
++            vst1q_u8(next + x, luma8(r2, r3, g2, g3, b2, b3, cry, cgy, cby, black, round));
++            vst1_u8(dst1 + x / 2, vqmovun_s16(vsraq_n_s16(grey, u, 5)));
++            vst1_u8(dst2 + x / 2, vqmovun_s16(vsraq_n_s16(grey, v, 5)));
++        }
++    }
++
++    if (done < w) {
++        uint8_t *yuv_tail[3] = { yuv[0] + done, yuv[1] + done / 2, yuv[2] + done / 2 };
++        int16_t *rgb_tail[3] = { rgb[0] + done, rgb[1] + done, rgb[2] + done };
++
++        rgb2yuv_420p8_c(yuv_tail, yuv_stride, rgb_tail, rgb_stride,
++                        w - done, h, coeffs, yuv_offset);
++    }
++}
++
++static av_cold void colorspacedsp_init_neon(ColorSpaceDSPContext *dsp)
++{
++    int cpu_flags = av_get_cpu_flags();
++
++    if (have_neon(cpu_flags)) {
++        dsp->yuv2rgb[BPP_12][SS_444] = yuv2rgb_444p12_neon;
++        dsp->rgb2yuv[BPP_10][SS_422] = rgb2yuv_422p10_neon;
++        dsp->rgb2yuv[BPP_8][SS_420]  = rgb2yuv_420p8_neon;
++    }
++}
++
++#endif /* AVFILTER_AARCH64_COLORSPACEDSP_NEON_H */

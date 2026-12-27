@@ -1,0 +1,28 @@
+--- a/summit/ane/devices/readiness.py
++++ b/summit/ane/devices/readiness.py
+@@ -32,7 +32,8 @@
+ # udev database keys this tool may read; everything else in the record is ignored.
+ UDEV_KEYS = ("ID_V4L_CAPABILITIES", "ID_V4L_PRODUCT", "ID_V4L_VERSION")
+ CAMERA_DRIVERS = {"apple-isp": "built-in", "uvcvideo": "usb"}
+-M2M_DRIVERS = {"apple-avd", "apple-ave", "apple-jpeg", "apple-prores", "apple-scaler"}
++# Platform driver names, not module names: apple-avd.ko registers as "avd".
++M2M_DRIVERS = {"apple-ave", "apple-jpeg", "apple-prores", "apple-scaler", "avd"}
+ M2M_NAME = re.compile(r"(decoder|encoder|codec|scaler|csc|jpeg|prores|m2m)", re.I)
+ # Calibration setfile the Aurora apple-isp driver loads for each board's sensor
+ # (drivers/media/platform/apple/isp/isp-cam.c, aurora-silicon/linux 072cb474).
+@@ -132,13 +133,13 @@
+ 
+ def classify(node):
+     driver, caps, name = node["driver"], node["udev_capabilities"], node["name"]
+-    if driver in M2M_DRIVERS or (caps is None and M2M_NAME.search(name or "")):
++    if driver in M2M_DRIVERS:
+         kind = "codec"
+     elif driver == "uvcvideo" and caps is not None and ":capture:" not in caps:
+         kind = "uvc-metadata"
+     elif caps is not None:
+         kind = "camera" if ":capture:" in caps else ("codec" if M2M_NAME.search(name or "") else "other")
+-    else:
++    else:  # No udev data: only the driver counts. A webcam's product name can say "codec" or "JPEG".
+         kind = "camera" if driver in CAMERA_DRIVERS else "unknown"
+     return kind
+ 

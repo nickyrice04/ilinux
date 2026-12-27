@@ -1,0 +1,48 @@
+{
+  "pilot": {
+    "labels": [
+      "arm-serial",
+      "box-serial",
+      "arm-packed",
+      "box-packed"
+    ],
+    "args": [
+      128,
+      8,
+      240,
+      0
+    ],
+    "window": 17,
+    "limit": 1
+  },
+  "fixed": {
+    "labels": [
+      "arm-serial",
+      "box-serial",
+      "arm-packed",
+      "box-packed"
+    ],
+    "args": [
+      8192,
+      8,
+      3040,
+      0
+    ],
+    "window": 19
+  },
+  "frame": {
+    "labels": [
+      "arm-serial",
+      "box-serial",
+      "arm-packed",
+      "box-packed"
+    ],
+    "args": [
+      8192,
+      8,
+      960,
+      120
+    ],
+    "window": 18
+  }
+}

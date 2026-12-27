@@ -1,0 +1,12 @@
+[Unit]
+Description=Safety net after an update: wait for a lasting desktop
+DefaultDependencies=no
+IgnoreOnIsolate=yes
+After=eyelinux-update-early.service
+ConditionPathExists=|/var/lib/eyelinux-update/watch
+ConditionPathExists=|/var/lib/eyelinux-update/returned
+[Service]
+Type=exec
+ExecStart=/usr/local/bin/eyelinux-update watch
+[Install]
+WantedBy=sysinit.target

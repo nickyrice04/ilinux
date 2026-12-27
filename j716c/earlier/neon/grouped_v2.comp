@@ -1,0 +1,107 @@
+#version 460
+#extension GL_EXT_shader_16bit_storage : require
+// Optimized MoE grouped Q8 prefill kernel (replaces parity/src/grouped.comp).
+// Fixes three blindspots in Astra's grouped.comp:
+// 1. Factors scale & bias OUT of the 64-element group inner loop:
+//    acc[i] += fma(scale, dot_q[i], bias * sum_x[i]) -> saves 128 FMA/group/column!
+// 2. Dynamic loop bound `i < used` instead of always executing all T=4 slots on partial
+//    runs (eliminates up to 4x wasted activation loads & FMAs on runs of length 1..3).
+// 3. Supports T up to 8 (matching average 16 hits/expert at 512-token prefill -> 2x fewer
+//    weight reads per expert compared to T=4!).
+layout(local_size_x=32) in;
+layout(push_constant) uniform Layout {
+    uint width, x0, w0, s0, b0, i0, y0, o0, count;
+} p;
+layout(set=0,binding=0,std430) readonly buffer X        { uvec2 x[]; };
+layout(set=0,binding=1,std430) readonly buffer Codes    { uvec4 w[]; };
+layout(set=0,binding=2,std430) readonly buffer Scales   { uint16_t scales[]; };
+layout(set=0,binding=3,std430) readonly buffer Offsets  { uint16_t biases[]; };
+layout(set=0,binding=4,std430) readonly buffer Lookup   { uint ids[]; };
+layout(set=0,binding=5,std430) readonly buffer Schedule { uint order[]; };
+layout(set=0,binding=6,std430) writeonly buffer Y       { uint16_t dest[]; };
+
+#define BF(a) uintBitsToFloat(uint(a) << 16u)
+uint16_t bf16(float v) {
+    uint bits = floatBitsToUint(v);
+    uint r = (bits + 32767u + ((bits >> 16u) & 1u)) >> 16u;
+    return uint16_t(isnan(v) ? ((bits >> 16u) | 64u) : r);
+}
+
+void main() {
+    uint position = gl_WorkGroupID.y;
+    if (position >= p.count) return;
+    uint slot = order[p.o0 + position];
+    if (slot >= p.count) return;
+    uint tag = ids[p.i0 + slot];
+    uint lane = gl_LocalInvocationIndex;
+    uint col = gl_WorkGroupID.x * 32u + lane;
+    if (tag >= 256u) {
+        dest[p.y0 + slot * p.width + col] = uint16_t(0x7fc0u);
+        return;
+    }
+
+    uint within = position % uint(T);
+    if (within != 0u) {
+        uint prev = order[p.o0 + position - 1u];
+        if (prev < p.count && ids[p.i0 + prev] == tag) return;
+    }
+
+    uint slots[T], start[T];
+    float acc[T];
+    uint used = 1u;
+    slots[0] = slot;
+    for (uint j = 1u; j < uint(T) - within && position + j < p.count; j++) {
+        uint next = order[p.o0 + position + j];
+        if (next >= p.count || ids[p.i0 + next] != tag) break;
+        slots[j] = next;
+        ++used;
+    }
+    for (uint i = 0u; i < used; i++) {
+        start[i] = (p.x0 >> 2u) + (uint(K) == 2048u ? (slots[i] >> 3u) : slots[i]) * (uint(K) >> 2u);
+        acc[i] = 0.0;
+    }
+
+    uint row = tag * p.width + col;
+    for (uint g = 0u; g < uint(K) / 64u; g++) {
+        uint z = row * (uint(K) / 64u) + g;
+        float scale = BF(scales[p.s0 + z]);
+        float bias  = BF(biases[p.b0 + z]);
+
+        float dot_q[T], sum_x[T];
+        for (uint i = 0u; i < used; i++) {
+            dot_q[i] = 0.0;
+            sum_x[i] = 0.0;
+        }
+
+        for (uint j = 0u; j < 4u; j++) {
+            uint offset = g * 4u + j;
+#if MODE == 2
+            uint block = ((row >> 5u) * (uint(K) >> 4u) + offset) * 32u + lane;
+#else
+            uint block = row * (uint(K) >> 4u) + offset;
+#endif
+            uvec4 codes = w[(p.w0 >> 2u) + block];
+            for (uint h = 0u; h < 4u; h++) {
+                uint word = codes[h];
+                vec4 qv = vec4((uvec4(word) >> uvec4(0u, 8u, 16u, 24u)) & 255u);
+                uint x_off = 4u * offset + h;
+                for (uint i = 0u; i < used; i++) {
+                    uvec2 b = x[start[i] + x_off];
+                    vec4 a = uintBitsToFloat(uvec4(b.x << 16u, b.x & 0xffff0000u, b.y << 16u, b.y & 0xffff0000u));
+                    sum_x[i] += (a.x + a.y) + (a.z + a.w);
+                    dot_q[i] = fma(qv.x, a.x, dot_q[i]);
+                    dot_q[i] = fma(qv.y, a.y, dot_q[i]);
+                    dot_q[i] = fma(qv.z, a.z, dot_q[i]);
+                    dot_q[i] = fma(qv.w, a.w, dot_q[i]);
+                }
+            }
+        }
+        for (uint i = 0u; i < used; i++) {
+            acc[i] += fma(scale, dot_q[i], bias * sum_x[i]);
+        }
+    }
+
+    for (uint i = 0u; i < used; i++) {
+        dest[p.y0 + slots[i] * p.width + col] = bf16(acc[i]);
+    }
+}

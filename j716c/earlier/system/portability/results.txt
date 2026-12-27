@@ -1,0 +1,57 @@
+== routes
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.060s
+
+OK
+{
+ "files": 34,
+ "runnable": 10,
+ "wrong_offers_and_missed_programs": {
+  "App before": [
+   18,
+   0
+  ],
+  "Checker before": [
+   18,
+   0
+  ],
+  "Launcher validators": [
+   7,
+   0
+  ],
+  "App after": [
+   0,
+   0
+  ],
+  "Checker after": [
+   0,
+   0
+  ]
+ }
+}
+== app tests with the real backend and stand-in launchers
+242 checks passed
+== opening an i386 library, base reader
+shown as x86, Open available 1, app reports success 1, launcher exit 126
+unseen message: No ELF interpreter. This command supports dynamically linked glibc builds.
+== opening an i386 library, new reader
+shown as library, Open available 0, app reports success 0, launcher exit none
+== real x86 headers already in the project
+{
+ "library": 322,
+ "library, app before calls it a program": 25,
+ "library, app before shows Open": 16,
+ "library, app after calls it a program": 2,
+ "library, checker before calls it a program": 25,
+ "library, checker after calls it a program": 2,
+ "program": 121,
+ "program, app before calls it a program": 121,
+ "program, app before shows Open": 121,
+ "program, app after calls it a program": 121,
+ "program, checker before calls it a program": 121,
+ "program, checker after calls it a program": 121,
+ "AppImage, unchanged": 1
+}
+disagreements with the name label [('libc.so.6', 'x86', 'x86'), ('libc.so.6', 'x64', 'x64')]
+child CPU ms per single-file check, 10 runs each: {'reader_before': 2.41, 'reader_after': 2.36, 'launcher_inspect': 30.98}

@@ -1,0 +1,200 @@
+{
+ "what": "call power, software encoding",
+ "case": "VP9:four-1080:3000",
+ "started": "2026-12-23 19:13:23",
+ "before": {
+  "plugged": "1",
+  "battery": "Full",
+  "screen": "210/600"
+ },
+ "after": {
+  "plugged": "1",
+  "battery": "Full",
+  "screen": "210/600"
+ },
+ "ok": true,
+ "windows": {
+  "rest1": {
+   "watts_mean": 8.112,
+   "watts_median": 8.056,
+   "watts_sd": 0.138,
+   "samples": 40,
+   "browser_cores": 0.017,
+   "other_cores": 0.04
+  },
+  "send1": {
+   "watts_mean": 10.717,
+   "watts_median": 10.457,
+   "watts_sd": 0.81,
+   "samples": 40,
+   "browser_cores": 0.231,
+   "other_cores": 0.14
+  },
+  "send2": {
+   "watts_mean": 10.044,
+   "watts_median": 10.079,
+   "watts_sd": 0.099,
+   "samples": 40,
+   "browser_cores": 0.229,
+   "other_cores": 0.05
+  },
+  "rest2": {
+   "watts_mean": 8.052,
+   "watts_median": 8.002,
+   "watts_sd": 0.149,
+   "samples": 40,
+   "browser_cores": 0.016,
+   "other_cores": 0.23
+  }
+ },
+ "call": {
+  "case": "VP9:four-1080:3000",
+  "plan": [
+   "rest1",
+   "send1",
+   "send2",
+   "rest2"
+  ],
+  "secs": 8.0,
+  "done": {
+   "ok": true,
+   "settings": {
+    "aspectRatio": 1.7777777777777777,
+    "deviceId": "de674168b8c25b2eed561746ca051bf67d9b1b519c7d732113ab1bba7f7fb993",
+    "frameRate": 30,
+    "groupId": "f624f1c81b056e6190c89d4b3e7ca6a875921e5727f805f8df4a59197b546b3e",
+    "height": 1080,
+    "resizeMode": "none",
+    "width": 1920
+   }
+  },
+  "renderer_sandboxed": true,
+  "windows": [
+   {
+    "name": "rest1",
+    "cores": 0.017,
+    "by_process": {
+     "VideoCaptureService": 0.014
+    },
+    "codec": "video/VP9 profile-id=0;x-google-start-bitrate=3000",
+    "estimate_kbit": 3000,
+    "streams": [
+     {
+      "rid": null,
+      "encoder": null,
+      "hardware": null,
+      "size": [
+       null,
+       null
+      ],
+      "frames": 0,
+      "fps": 0.0,
+      "encode_ms": null,
+      "kbit": 0,
+      "qp": null,
+      "keyframes": 0,
+      "limited_by": "none",
+      "size_changes": 0,
+      "mode": null
+     }
+    ]
+   },
+   {
+    "name": "send1",
+    "cores": 0.231,
+    "by_process": {
+     "VideoCaptureService": 0.019,
+     "renderer": 0.21
+    },
+    "codec": "video/VP9 profile-id=0;x-google-start-bitrate=3000",
+    "estimate_kbit": 5700,
+    "streams": [
+     {
+      "rid": null,
+      "encoder": "libvpx",
+      "hardware": false,
+      "size": [
+       1920,
+       1080
+      ],
+      "frames": 240,
+      "fps": 29.99,
+      "encode_ms": 2.26,
+      "kbit": 3031,
+      "qp": 139.2,
+      "keyframes": 3,
+      "limited_by": "none",
+      "size_changes": 0,
+      "mode": "L1T1"
+     }
+    ]
+   },
+   {
+    "name": "send2",
+    "cores": 0.229,
+    "by_process": {
+     "VideoCaptureService": 0.019,
+     "renderer": 0.205
+    },
+    "codec": "video/VP9 profile-id=0;x-google-start-bitrate=3000",
+    "estimate_kbit": 5700,
+    "streams": [
+     {
+      "rid": null,
+      "encoder": "libvpx",
+      "hardware": false,
+      "size": [
+       1920,
+       1080
+      ],
+      "frames": 240,
+      "fps": 29.99,
+      "encode_ms": 2.1,
+      "kbit": 3017,
+      "qp": 140.6,
+      "keyframes": 3,
+      "limited_by": "none",
+      "size_changes": 0,
+      "mode": "L1T1"
+     }
+    ]
+   },
+   {
+    "name": "rest2",
+    "cores": 0.016,
+    "by_process": {
+     "VideoCaptureService": 0.012
+    },
+    "codec": "video/VP9 profile-id=0;x-google-start-bitrate=3000",
+    "estimate_kbit": 5700,
+    "streams": [
+     {
+      "rid": null,
+      "encoder": "libvpx",
+      "hardware": false,
+      "size": [
+       null,
+       null
+      ],
+      "frames": 0,
+      "fps": 0.0,
+      "encode_ms": null,
+      "kbit": 0,
+      "qp": null,
+      "keyframes": 0,
+      "limited_by": "none",
+      "size_changes": 0,
+      "mode": "L1T1"
+     }
+    ]
+   }
+  ]
+ },
+ "sending_costs_watts": 2.24,
+ "each": [
+  2.4,
+  2.08
+ ],
+ "paused_drift_watts": 0.05,
+ "usable": true
+}

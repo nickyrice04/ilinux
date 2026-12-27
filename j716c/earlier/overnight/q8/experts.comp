@@ -1,0 +1,133 @@
+#version 460
+#extension GL_EXT_shader_16bit_storage : require
+#extension GL_KHR_shader_subgroup_arithmetic : require
+// The invocation owns R adjacent output features. Index y selects one route.
+// Every projection has 256 experts and 64 codes per affine group.
+#if PATH == 0
+layout(local_size_x=256) in;
+shared float partial[R][8];
+#else
+layout(local_size_x=32) in;
+#endif
+layout(push_constant) uniform Layout {
+    uint width, x0, w0, s0, b0, i0, y0;
+} p;
+layout(set=0,binding=0,std430) readonly buffer Features {uint16_t x[];};
+layout(set=0,binding=1,std430) readonly buffer Codes {uint w[];};
+layout(set=0,binding=2,std430) readonly buffer Scales {uint16_t scales[];};
+layout(set=0,binding=3,std430) readonly buffer Offsets {uint16_t zeros[];};
+layout(set=0,binding=4,std430) readonly buffer Lookup {uint ids[];};
+layout(set=0,binding=5,std430) writeonly buffer Output {uint16_t result[];};
+#define READ(a) uintBitsToFloat(uint(a)<<16u)
+void put(uint index,float v) {
+    uint a=floatBitsToUint(v);
+    uint hi=(a+0x7fffu+((a>>16u)&1u))>>16u;
+    if(isnan(v))hi=(a>>16u)|64u;
+    result[p.y0+index]=uint16_t(hi);
+}
+void main(){
+    uint route=gl_WorkGroupID.y;
+    uint first=gl_WorkGroupID.x*R;
+    uint lane=gl_LocalInvocationIndex;
+    uint expert=ids[p.i0+route];
+    uint output_base=route*p.width+first;
+    // An unexpected selection or subgroup configuration is a failed job.
+    if(expert>=256u || gl_SubgroupSize!=32u){
+        if(lane<R)put(output_base+lane,uintBitsToFloat(0x7fc00000u));
+        return;
+    }
+    uint feature=p.x0+(K==2048 ? route/8u:route)*K;
+    uint origin=expert*p.width+first;
+#if PATH==0
+    // Preserve k accumulation order, the subgroup tree, then the serial fold.
+    float acc[R];
+    for(uint j=0;j<R;j++)acc[j]=0.;
+    for(uint k=lane;k<K;k+=256u){
+        float a=READ(x[feature+k]);
+        uint shift=8u*(k%4u);
+        for(uint j=0;j<R;j++){
+            uint row=origin+j;
+            uint q=(w[p.w0+row*(K/4u)+k/4u]>>shift)&255u;
+            uint g=row*(K/64u)+k/64u;
+            acc[j]+=a*(READ(scales[p.s0+g])*float(q)+READ(zeros[p.b0+g]));
+        }
+    }
+    for(uint j=0;j<R;j++){
+        float value=subgroupAdd(acc[j]);
+        if(subgroupElect())partial[j][gl_SubgroupID]=value;
+    }
+    barrier();
+    if(lane<R){
+        float s=0.;
+        for(uint k=0;k<8;k++)s+=partial[lane][k];
+        put(output_base+lane,s);
+    }
+#elif PATH==1
+    // Perform the same eight reductions in one subgroup, with no workgroup barrier.
+    float total[R];
+    for(uint j=0;j<R;j++)total[j]=0.;
+    for(uint part=0;part<8;part++){
+        float acc[R];
+        for(uint j=0;j<R;j++)acc[j]=0.;
+        for(uint k=lane+32u*part;k<K;k+=256u){
+            float a=READ(x[feature+k]);
+            for(uint j=0;j<R;j++){
+                uint row=origin+j;
+                uint q=(w[p.w0+row*(K/4u)+k/4u]>>(8u*(lane%4u)))&255u;
+                uint g=row*(K/64u)+k/64u;
+                acc[j]+=a*(READ(scales[p.s0+g])*float(q)+READ(zeros[p.b0+g]));
+            }
+        }
+        for(uint j=0;j<R;j++)total[j]+=subgroupAdd(acc[j]);
+    }
+    if(lane<R)put(output_base+lane,total[lane]);
+#elif PATH==2
+    // Four codes from a word. This changes addition order. Test separately.
+    vec4 acc[R];
+    for(uint j=0;j<R;j++)acc[j]=vec4(0.);
+    for(uint k=4u*lane;k<K;k+=128u){
+        vec4 a=vec4(READ(x[feature+k]),READ(x[feature+k+1]),READ(x[feature+k+2]),READ(x[feature+k+3]));
+        for(uint j=0;j<R;j++){
+            uint row=origin+j;
+            uint bits=w[p.w0+row*(K/4u)+k/4u];
+            uvec4 q=(uvec4(bits)>>uvec4(0,8,16,24))&255u;
+            uint g=row*(K/64u)+k/64u;
+            acc[j]+=a*(vec4(q)*READ(scales[p.s0+g])+READ(zeros[p.b0+g]));
+        }
+    }
+    for(uint j=0;j<R;j++){
+        vec4 v=acc[j];
+        float s=subgroupAdd((v.x+v.y)+(v.z+v.w));
+        if(lane==0)put(output_base+j,s);
+    }
+#elif PATH==3 || PATH==4 || PATH==5
+    // A single invocation accumulates the entire inner product in input
+    // order, exactly as in the scalar affine kernel of the release wheel.
+    uint row=origin+lane;
+    float acc=0.;
+    for(uint g=0;g<K/64u;g++){
+        uint z=row*(K/64u)+g;
+        float s=READ(scales[p.s0+z]);
+        float b=READ(zeros[p.b0+z]);
+        for(uint j=0;j<16;j++){
+            uint col=16u*g+j;
+            uint word=w[p.w0+row*(K/4u)+col];
+            for(uint a=0;a<4;a++){
+                float val=READ(x[feature+4u*col+a]);
+                float code=float((word>>(8u*a))&255u);
+#if PATH==3
+                acc+=val*(s*code+b);
+#elif PATH==4
+                acc=fma(val,s*code+b,acc);
+#else
+                precise float t=acc+val*(s*code+b);
+                acc=t;
+#endif
+            }
+        }
+    }
+    put(output_base+lane,acc);
+#else
+#error Invalid mode
+#endif
+}

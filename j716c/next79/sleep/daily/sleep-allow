@@ -1,0 +1,9 @@
+#!/bin/bash
+# At each start: let systemd suspend, for this start only, when this kernel passed the sleep tests. Any other kernel, 58 above all, stays as it is.
+# The file goes to /run. Its name sorts after omarchy-sleep-disabled.conf, so it wins over that one while it exists.
+set -eu
+R=${SLEEP_ROOT:-}; D=$R/run/systemd/sleep.conf.d
+rm -f "$D/zz-eyelinux-sleep.conf"
+grep -qxF "$(cat "$R/proc/sys/kernel/osrelease")" "$R/etc/eyelinux/sleep-kernels" 2>/dev/null || { echo "sleep stays off: kernel not listed"; exit 0; }
+grep -q '\[deep\]' "$R/sys/power/mem_sleep" || { echo "sleep stays off: deep sleep is not the default"; exit 0; }
+mkdir -p "$D"; printf '[Sleep]\nAllowSuspend=yes\nSuspendState=mem\nMemorySleepMode=deep\n' > "$D/zz-eyelinux-sleep.conf"; echo "deep sleep allowed until the next start"

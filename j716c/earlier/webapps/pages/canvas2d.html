@@ -1,0 +1,105 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<meta charset="utf-8">
+<title>canvas2d</title>
+<canvas id="c" width="256" height="256"></canvas>
+<pre id="result"></pre>
+<script src="common.js"></script>
+<script>
+'use strict';
+// Canvas 2D: frame pacing first (no readbacks yet, so a GPU-backed canvas stays
+// on the GPU), then exact pixel checks on the default canvas and on a
+// willReadFrequently (CPU-backed) canvas. Text is never drawn (font dependent).
+run(async () => {
+  const a = document.getElementById('c');
+  const ctx = a.getContext('2d');
+  T.available.canvas2d = !!ctx;
+  if (!ctx) return;
+  T.context = ctx.getContextAttributes ? ctx.getContextAttributes() : {};
+  const sprite = document.createElement('canvas');
+  sprite.width = sprite.height = 64;
+  const sctx = sprite.getContext('2d');
+  sctx.fillStyle = '#204080';
+  sctx.fillRect(0, 0, 64, 64);
+  sctx.fillStyle = '#f0c000';
+  sctx.fillRect(16, 16, 32, 32);
+
+  // 1. Pacing: 300 rects, 100 arcs and a scaled sprite per frame, 120 frames.
+  let seed = 12345;
+  const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  const loop = await rafLoop(120, (i) => {
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, 256, 256);
+    for (let k = 0; k < 300; k++) {
+      ctx.fillStyle = `rgb(${(k * 7 + i) & 255},${(k * 13) & 255},${(k * 29 + i * 3) & 255})`;
+      ctx.fillRect(rnd() * 240, rnd() * 240, 16, 16);
+    }
+    for (let k = 0; k < 100; k++) {
+      ctx.beginPath();
+      ctx.arc(rnd() * 256, rnd() * 256, 6, 0, 2 * Math.PI);
+      ctx.fillStyle = `rgba(255,255,255,0.5)`;
+      ctx.fill();
+    }
+    ctx.drawImage(sprite, i % 128, 64, 128, 128);
+  });
+  metric('raf_interval_ms', loop.intervals);
+  metric('work_ms', loop.work_ms);
+
+  // 2. Exact pixels, on both backings.
+  const cpuCanvas = document.createElement('canvas');
+  cpuCanvas.width = cpuCanvas.height = 256;
+  const backings = [['default', ctx], ['willReadFrequently', cpuCanvas.getContext('2d', {willReadFrequently: true})]];
+  for (const [label, c] of backings) {
+    const px = (x, y) => [...c.getImageData(x, y, 1, 1).data];
+    const near = (p, q, tol = 0) => p.every((v, i) => Math.abs(v - q[i]) <= tol);
+    c.globalAlpha = 1;
+    c.imageSmoothingEnabled = true;
+    const quads = [[0, 0, '#ff0000', [255, 0, 0, 255]], [128, 0, '#00ff00', [0, 255, 0, 255]],
+                   [0, 128, '#0000ff', [0, 0, 255, 255]], [128, 128, '#ffffff', [255, 255, 255, 255]]];
+    for (const [x, y, s] of quads) { c.fillStyle = s; c.fillRect(x, y, 128, 128); }
+    check(`${label}: fillRect quadrants exact`, quads.every(([x, y, , w]) => near(px(x + 64, y + 64), w)),
+      quads.map(([x, y]) => px(x + 64, y + 64)).join(' | '));
+    // Nearest-neighbour magnification of a 2x2 image by 32.
+    const small = document.createElement('canvas');
+    small.width = small.height = 2;
+    const sc = small.getContext('2d');
+    const id = sc.createImageData(2, 2);
+    id.data.set([10, 20, 30, 255, 200, 100, 50, 255, 0, 128, 255, 255, 255, 255, 0, 255]);
+    sc.putImageData(id, 0, 0);
+    c.imageSmoothingEnabled = false;
+    c.drawImage(small, 0, 0, 2, 2, 0, 0, 64, 64);
+    const want = [[16, 16, [10, 20, 30, 255]], [48, 16, [200, 100, 50, 255]], [16, 48, [0, 128, 255, 255]], [48, 48, [255, 255, 0, 255]]];
+    check(`${label}: drawImage nearest x32 exact`, want.every(([x, y, w]) => near(px(x, y), w)), want.map(([x, y]) => px(x, y)).join(' | '));
+    // Source-over at alpha 0.5: blue over red.
+    c.fillStyle = '#ff0000';
+    c.fillRect(64, 64, 32, 32);
+    c.globalAlpha = 0.5;
+    c.fillStyle = '#0000ff';
+    c.fillRect(64, 64, 32, 32);
+    c.globalAlpha = 1;
+    const bl = px(80, 80);
+    check(`${label}: alpha 0.5 blend (127,0,128) +-1`, near(bl, [127, 0, 128, 255], 1), bl);
+    // Path fill with integer corners.
+    c.fillStyle = '#00ff00';
+    c.fillRect(160, 160, 64, 64);
+    c.beginPath();
+    c.moveTo(176, 176); c.lineTo(208, 176); c.lineTo(208, 208); c.lineTo(176, 208); c.closePath();
+    c.fillStyle = '#ff00ff';
+    c.fill();
+    check(`${label}: path fill exact inside, untouched outside`, near(px(192, 192), [255, 0, 255, 255]) && near(px(168, 168), [0, 255, 0, 255]),
+      `${px(192, 192)} ${px(168, 168)}`);
+    // Horizontal gradient: monotonic, ends near black and white.
+    const g = c.createLinearGradient(0, 0, 256, 0);
+    g.addColorStop(0, '#000');
+    g.addColorStop(1, '#fff');
+    c.fillStyle = g;
+    c.fillRect(0, 240, 256, 16);
+    const row = c.getImageData(0, 248, 256, 1).data;
+    // Skia may dither 8-bit gradients, so a step back of up to 2 is allowed.
+    let drops = 0;
+    for (let x = 1; x < 256; x++) if (row[x * 4] < row[(x - 1) * 4] - 2) drops++;
+    check(`${label}: gradient rises 0..255 (dither <= 2)`, drops === 0 && row[0] <= 3 && row[255 * 4] >= 252,
+      `${row[0]}..${row[255 * 4]}, drops ${drops}`);
+  }
+});
+</script>

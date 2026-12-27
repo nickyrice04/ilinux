@@ -1,0 +1,293 @@
+{
+ "note": "Made-up trees. These count states, not how often they happen.",
+ "totals": {
+  "control": {
+   "faults": 13,
+   "reported": 2,
+   "flagged_unclear": 0,
+   "missed": 11,
+   "working": 10,
+   "false_alarms": 1,
+   "asked_about_working": 0
+  },
+  "narrow": {
+   "faults": 13,
+   "reported": 3,
+   "flagged_unclear": 2,
+   "missed": 8,
+   "working": 10,
+   "false_alarms": 0,
+   "asked_about_working": 0
+  },
+  "reader": {
+   "faults": 13,
+   "reported": 4,
+   "flagged_unclear": 4,
+   "missed": 5,
+   "working": 10,
+   "false_alarms": 0,
+   "asked_about_working": 1
+  },
+  "reader_told": {
+   "faults": 13,
+   "reported": 12,
+   "flagged_unclear": 1,
+   "missed": 0,
+   "working": 10,
+   "false_alarms": 0,
+   "asked_about_working": 0
+  }
+ },
+ "cases": [
+  {
+   "case": "empty, on MagSafe (as archived)",
+   "works": true,
+   "expect": [],
+   "control": 0,
+   "narrow": 0,
+   "reader": 0,
+   "reader_told": 0
+  },
+  {
+   "case": "empty, on battery",
+   "works": true,
+   "expect": [],
+   "control": 0,
+   "narrow": 0,
+   "reader": 0,
+   "reader_told": 0
+  },
+  {
+   "case": "dock works and charges",
+   "works": true,
+   "expect": [
+    "right=data,usb3,charge"
+   ],
+   "control": 0,
+   "narrow": 0,
+   "reader": 0,
+   "reader_told": 0
+  },
+  {
+   "case": "docks on two ports",
+   "works": true,
+   "expect": [
+    "right=data",
+    "left-front=data"
+   ],
+   "control": 0,
+   "narrow": 0,
+   "reader": 0,
+   "reader_told": 0
+  },
+  {
+   "case": "display adapter without USB",
+   "works": true,
+   "expect": [
+    "right=display"
+   ],
+   "control": 1,
+   "narrow": 0,
+   "reader": 0,
+   "reader_told": 0
+  },
+  {
+   "case": "USB-C charger",
+   "works": true,
+   "expect": [
+    "left-rear=charge"
+   ],
+   "control": 0,
+   "narrow": 0,
+   "reader": 0,
+   "reader_told": 0
+  },
+  {
+   "case": "USB-C charger with no identity",
+   "works": true,
+   "expect": [
+    "left-rear=charge"
+   ],
+   "control": 0,
+   "narrow": 0,
+   "reader": 3,
+   "reader_told": 0
+  },
+  {
+   "case": "mouse",
+   "works": true,
+   "expect": [
+    "left-front=data"
+   ],
+   "control": 0,
+   "narrow": 0,
+   "reader": 0,
+   "reader_told": 0
+  },
+  {
+   "case": "dock, screen and USB 2",
+   "works": true,
+   "expect": [
+    "right=data,display"
+   ],
+   "control": 0,
+   "narrow": 0,
+   "reader": 0,
+   "reader_told": 0
+  },
+  {
+   "case": "Thunderbolt dock with screen",
+   "works": true,
+   "expect": [
+    "right=data,display"
+   ],
+   "control": 0,
+   "narrow": 0,
+   "reader": 0,
+   "reader_told": 0
+  },
+  {
+   "case": "dock never detected",
+   "works": false,
+   "expect": [
+    "right=data"
+   ],
+   "control": 0,
+   "narrow": 0,
+   "reader": 0,
+   "reader_told": 1
+  },
+  {
+   "case": "dock in a wet port",
+   "works": false,
+   "expect": [
+    "right=data"
+   ],
+   "control": 0,
+   "narrow": 3,
+   "reader": 1,
+   "reader_told": 1
+  },
+  {
+   "case": "dock in a port still being checked",
+   "works": false,
+   "expect": [
+    "right=data"
+   ],
+   "control": 0,
+   "narrow": 3,
+   "reader": 3,
+   "reader_told": 3
+  },
+  {
+   "case": "dock charges, no data",
+   "works": false,
+   "expect": [
+    "right=data"
+   ],
+   "control": 0,
+   "narrow": 0,
+   "reader": 1,
+   "reader_told": 1
+  },
+  {
+   "case": "dock charges, no data, no identity",
+   "works": false,
+   "expect": [
+    "right=data"
+   ],
+   "control": 0,
+   "narrow": 0,
+   "reader": 3,
+   "reader_told": 1
+  },
+  {
+   "case": "USB never starts",
+   "works": false,
+   "expect": [
+    "right=data"
+   ],
+   "control": 1,
+   "narrow": 1,
+   "reader": 3,
+   "reader_told": 1
+  },
+  {
+   "case": "USB never starts, mouse works elsewhere",
+   "works": false,
+   "expect": [
+    "right=data"
+   ],
+   "control": 0,
+   "narrow": 1,
+   "reader": 3,
+   "reader_told": 1
+  },
+  {
+   "case": "USB starts, dock silent",
+   "works": false,
+   "expect": [
+    "right=data"
+   ],
+   "control": 0,
+   "narrow": 0,
+   "reader": 1,
+   "reader_told": 1
+  },
+  {
+   "case": "dock stuck at USB 2",
+   "works": false,
+   "expect": [
+    "right=usb3"
+   ],
+   "control": 0,
+   "narrow": 0,
+   "reader": 0,
+   "reader_told": 1
+  },
+  {
+   "case": "dock data fine, no video link",
+   "works": false,
+   "expect": [
+    "right=data,display"
+   ],
+   "control": 0,
+   "narrow": 0,
+   "reader": 0,
+   "reader_told": 1
+  },
+  {
+   "case": "video link, dark screen",
+   "works": false,
+   "expect": [
+    "right=display"
+   ],
+   "control": 0,
+   "narrow": 0,
+   "reader": 0,
+   "reader_told": 1
+  },
+  {
+   "case": "dock works, doesn't charge",
+   "works": false,
+   "expect": [
+    "right=data,charge"
+   ],
+   "control": 0,
+   "narrow": 0,
+   "reader": 0,
+   "reader_told": 1
+  },
+  {
+   "case": "port controller missing",
+   "works": false,
+   "expect": [
+    "right=data"
+   ],
+   "control": 1,
+   "narrow": 1,
+   "reader": 1,
+   "reader_told": 1
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+  "manifest": {
+    "tool": "x64",
+    "files": {
+      "eyelinux-x64": "79df929a9177af7371e19567b5c52ea603b0f47993c72baa612e017cdcea788b",
+      "origin.json": "c6558a31dc153dd78a20eefd274f249a018de380603deb26b14d9da5de408718",
+      "bin/box64": "cad18acb64dc93ac335239e80a10983ba89901542c23c8dd3f999b9ba5a4cdf5",
+      "licenses/box64": "18731c3637a3dfc5859be67db7d315d438c531396a4ed15a9c88421b520e7883"
+    },
+    "config": null,
+    "version": "box64-d58d619",
+    "created": []
+  },
+  "proof": {
+    "checked_blocks": 131072,
+    "checksum": 17465344
+  }
+}

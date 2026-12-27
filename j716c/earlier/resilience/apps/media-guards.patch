@@ -1,0 +1,159 @@
+--- a/summit/media/runtime.py
++++ b/summit/media/runtime.py
+@@ -157,3 +157,45 @@
+         if rename(-100, os.fsencode(staged), -100, os.fsencode(dest), 1):
+             number = ctypes.get_errno()
+             raise OSError(number, os.strerror(number), str(dest))
++
++
++def check_mount(fdinfo, mountinfo):
++    """Match the open directory's mount ID. An alias or a bind mount can hide tmpfs."""
++    mount_id = None
++    for line in fdinfo:
++        if line.startswith(b'mnt_id:'):
++            mount_id = line.partition(b':')[2].strip()
++            break
++    if mount_id and mount_id.isdigit():
++        for line in mountinfo:
++            if line.partition(b' ')[0] != mount_id:
++                continue
++            kind = line.partition(b' - ')[2].partition(b' ')[0]
++            if kind in {b'tmpfs', b'ramfs', b'hugetlbfs', b'devtmpfs'}:
++                raise Error('Choose a disk folder for the movie. This folder uses RAM.')
++            if kind and kind.strip() == kind:
++                return
++            break
++    raise Error('Could not verify the export filesystem. Choose a local disk folder.')
++
++
++def check_storage(folder):
++    """Call on the newly created private staging directory before writing any output."""
++    fd = os.open(folder, os.O_DIRECTORY | os.O_PATH | os.O_CLOEXEC | os.O_NOFOLLOW)
++    try:
++        with open(f'/proc/self/fdinfo/{fd}', 'rb') as info, open('/proc/self/mountinfo', 'rb') as mounts:
++            check_mount(info, mounts)
++    finally:
++        os.close(fd)
++
++
++def read_sidecar(source, limit):
++    """Read from the exact descriptor held by runtime.Source, never reopen the name."""
++    size = source.before[2]
++    if not 0 < size <= limit:
++        raise Error('Unexpected project metadata size.')
++    data = os.pread(source.fd, size, 0)
++    if len(data) != size:
++        raise Error('Truncated project metadata.')
++    source.verify()
++    return data
+--- a/summit/media/studio.py
++++ b/summit/media/studio.py
+@@ -299,6 +299,7 @@
+         limit = free - (256 << 20)
+         need(limit > 0, 'Leave at least 256 MiB of space on the destination volume.')
+         with tempfile.TemporaryDirectory(dir=dest.parent,prefix='.eyelinux-studio-') as folder:
++            rt.check_storage(folder)
+             staged = Path(folder) / ('output'+ext)
+             cmd = command(p,m,video,wave,staged,options.threads,limit)
+             fds = tuple(s.fd for s in (video,wave) if s)
+--- a/summit/media/shots/shots.py
++++ b/summit/media/shots/shots.py
+@@ -159,6 +159,7 @@
+     data,jobs=plan(opt)
+     shots=[job.shot for job in jobs]
+     with tempfile.TemporaryDirectory(dir=dest.parent,prefix='.eyelinux-shots-') as folder:
++        rt.check_storage(folder)
+         base=Path(folder)/'payload'
+         base.mkdir(mode=0o700)
+         for mode in opt.make:
+--- a/summit/media/shots/ledger.py
++++ b/summit/media/shots/ledger.py
+@@ -13,7 +13,7 @@
+ import encode
+ import native
+ import movie
+-from runtime import Source, Error, need
++from runtime import Source, Error, need, read_sidecar
+ import timeline
+ 
+ VERSION = 1
+@@ -118,9 +118,9 @@
+         with Source(path) as src:
+             need(native.sha(path)==data['artifacts'][name],'Modified project file at '+name)
+             if name.endswith('.otio'):
+-                timeline.validate(json.loads(path.read_bytes()),data,path.stem,base)
++                timeline.validate(json.loads(read_sidecar(src,128<<20)),data,path.stem,base)
+             elif name.endswith('.m3u'):
+-                lines=path.read_text(encoding='utf-8').splitlines()
++                lines=read_sidecar(src,1<<20).decode('utf-8').splitlines()
+                 need(lines==[shot['outputs'][path.stem]['file'] for shot in data['shots']],
+                      'Unexpected playlist entries.')
+             src.verify()
+--- a/parity/src/share.py
++++ b/parity/src/share.py
+@@ -76,6 +76,38 @@
+ def signature(fd):
+     x=os.fstat(fd)
+     return x.st_dev,x.st_ino,x.st_size,x.st_mtime_ns,x.st_ctime_ns
++
++
++def check_mount(fdinfo, mountinfo):
++    """Match the open directory's mount ID. An alias or a bind mount can hide tmpfs."""
++    mount_id = None
++    for line in fdinfo:
++        if line.startswith(b'mnt_id:'):
++            mount_id = line.partition(b':')[2].strip()
++            break
++    if mount_id and mount_id.isdigit():
++        for line in mountinfo:
++            if line.partition(b' ')[0] != mount_id:
++                continue
++            kind = line.partition(b' - ')[2].partition(b' ')[0]
++            if kind in {b'tmpfs', b'ramfs', b'hugetlbfs', b'devtmpfs'}:
++                raise ValueError('Choose a disk folder for the movie. This folder uses RAM.')
++            if kind and kind.strip() == kind:
++                return
++            break
++    raise ValueError('Could not verify the export filesystem. Choose a local disk folder.')
++
++
++def check_storage(folder):
++    """Call on the newly created private staging directory before writing any output."""
++    fd = os.open(folder, os.O_DIRECTORY | os.O_PATH | os.O_CLOEXEC | os.O_NOFOLLOW)
++    try:
++        with open(f'/proc/self/fdinfo/{fd}', 'rb') as info, open('/proc/self/mountinfo', 'rb') as mounts:
++            check_mount(info, mounts)
++    finally:
++        os.close(fd)
++
++
+ def main():
+     os.umask(0o077)
+     p=argparse.ArgumentParser(description=__doc__,epilog='For tagged, limited-range Rec.709 progressive 1080p or 2160p MOV or MP4 at 30 or 29.97 fps. '
+@@ -104,6 +136,7 @@
+         path='/proc/self/fd/'+str(fd)
+         v,a=metadata(path,fd)
+         with tempfile.TemporaryDirectory(dir=dest.parent,prefix='.eyelinux-')as tmp:
++            check_storage(tmp)
+             file=Path(tmp)/'share.mp4'
+             run(encode(q,path,file,v,a,o.preset,o.apr),fd)
+             vv,aa=metadata(file,fd)
+--- a/parity/src/frame-file.py
++++ b/parity/src/frame-file.py
+@@ -10,7 +10,7 @@
+ WORKER=(HERE.parents[1]/'bin/frame-bounded/filter' if LAB else HOME/'.local/share/eyelinux/parity-filter/filter')
+ BASE=LOCAL/'eyelinux-export'
+ PINS={WORKER:'b3ad837bfadae661c406632b7a12eb763093f8a8ffc5d5a26dd9d33f7d3add39',
+-    BASE:'30bb42859ad2b31fa2e957172d976d7c867fcbbc2d86a3513b9aa1457fea5235',
++    BASE:'4987425e8846f2fd63ec3acc6affea6e914c96e753d4fe769cfe9aac9222e5dd',
+     Path('/usr/lib/libavfilter.so.12.1.102'):'f68b1771c50fe2257ee7894c2772c004c52d81d324b9f4a9367e5968ca93346d',
+     Path('/usr/lib/libavutil.so.61.1.102'):'5c642d7835fe74bc0015a616367064f73f7f6abf46fa691260b1aa64b8c2907d'}
+ EFFECTS={'denoise':('light','nlmeans=s=3:p=7:r=7'),'denoise-wide':('clean','nlmeans=s=3:p=7:r=15'),
+@@ -171,6 +171,7 @@
+             need(LAB,'Only the qualified setting is available')
+             choice=setting
+         with tempfile.TemporaryDirectory(prefix='.eyelinux-fx-',dir=dest.parent)as tmp:
++            api.check_storage(tmp)
+             file=Path(tmp)/'export.mp4'
+             job=commands(api,q,path,file,v,a,effect,preset,choice)
+             process(job,fd,int(v['nb_frames']))

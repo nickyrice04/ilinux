@@ -1,0 +1,26 @@
+Public sources read for this review. The copies were deleted. First column: git blob id, checked against the repository's own listing.
+omacom/omarchy, tree 88171d0507e8d63e6f3069ac84e434e41f6bf23d
+omacom/omarchy-hyprland-titlebars (listed as titlebars/), commit 7e901cb8f3e9b5c04fac26ffc36a93f209307521
+
+aa682affb71f92036a21331096af71fc2de7ba83  config/hypr/hyprland.lua
+5f91116eabc9e44261e59e35913d5d1bb908f4f1  default/hypr/apps/browser.lua
+96766f449ce20929b202f8cb6b597a6c3612fdef  default/hypr/apps/game-vibes.lua
+88c6ffffddb67e1962b84cadd0b7250ebc49825f  default/hypr/apps/games.lua
+d89db0062395dc0cbaa3f1d1cef27ca69acd49b8  default/hypr/apps/geforce.lua
+c6b390de32dc98a2f107b2ad7d2e2dfbe7752889  default/hypr/apps/pip.lua
+5ebf812d622346d680ce72f9319a5a1b430484e0  default/hypr/apps/steam.lua
+adef724c2b9f42edb1eb1149bc1b6b898efbc7d5  default/hypr/bindings/tiling.lua
+8413584154788947c0917ce1228cdec28b506b22  default/hypr/helpers.lua
+73f90320b67acfb90eed9d57c0ba79b2d6310255  default/hypr/looknfeel.lua
+902242eeecca17638c1882b3b5626bec9e002cfa  default/hypr/omarchy.lua
+40e3b0b3bbfcf89b02448e29fa0f4eb51a0f7755  default/hypr/toggles.lua
+9e086a91f049b9430022236dc5d3479147106014  default/hypr/toggles/window-no-gaps.lua
+27fec5ba4ccecbd876fb45a91dc647a08a785088  default/hypr/workspace-layouts.lua
+09253e1abb0fd2bdf9410ea20070f8684ad85e64  default/hypr/workspace-modes.lua
+bf8dd4c339c2404b8a99e7111c5ddbd53e5f2146  shell/plugins/bar/Bar.qml
+84f457eb5b232a9cecadfe2932db9a5bc3989ba6  shell/plugins/bar/BarModel.js
+abe00e452c561bc785c0857d0d53997d343752a5  test/shell.d/hyprland-floating-workspaces-test.sh
+4a3981fceb68f0aafa2291160aead5f4d5b46308  titlebars/README.md
+8fcfd858c7d24408044c6ddb74d61fc791321e93  titlebars/barDeco.cpp
+452e7e58ae3777a308c54e76f9d2bfe5fbf18aff  titlebars/decorationMode.cpp
+b1de3c0c771c64e8fb4fe0cc644d41e827238236  titlebars/main.cpp

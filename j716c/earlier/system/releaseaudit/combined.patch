@@ -1,0 +1,363 @@
+--- /dev/null
++++ b/summit/ai/release_once.py
+@@ -0,0 +1,61 @@
++#!/usr/bin/python3 -IB
++"""Verify the Qwen4 release for a caller that also runs the full desktop check.
++
++eyelinux-dsh --check and eyelinux-qwen4 --check each hash the same runtime
++manifest. A full eyelinux-health run already includes the first one, through
++eyelinux-status, so hashing here would read the same bytes again, twice.
++
++This runs release.verify() unchanged except for two steps.
++ * The desktop check is left to the caller. Unless both pass, and the DSH
++   launcher and manifest stayed in place, the caller must run release.py verify.
++ * The terminal client runs its own --check with the identity scan it uses at
++   every normal start (inode, change time, size, owner and mode of every file).
++   It still hashes everything if the volume is not yet trusted this boot.
++Use release.py verify for a standalone check. Never use this one alone.
++"""
++from pathlib import Path
++import subprocess as sp,sys,types
++HERE=Path(__file__).resolve().parent
++# Compile the source, as running release.py does. An import could use old bytecode.
++r=types.ModuleType('release')
++r.__file__=str(HERE/'release.py')
++exec(compile(Path(r.__file__).read_bytes(),r.__file__,'exec'),r.__dict__)
++
++# Run the exact, already pinned client bytes. Only the depth argument differs.
++CLIENT='''
++import hashlib,sys,types
++path,pin=sys.argv[1:]
++data=open(path,'rb').read()
++if hashlib.sha256(data).hexdigest()!=pin:raise SystemExit('client changed')
++app=types.ModuleType('eyelinux_client')
++app.__file__=path
++sys.modules[app.__name__]=app
++exec(compile(data,path,'exec'),app.__dict__)
++scan=app.integrity
++seen=[]
++def integrity(deep):
++    if deep is not True or seen:raise SystemExit('unexpected client check')
++    seen.append(deep)
++    return scan(False)
++app.integrity=integrity
++sys.argv=[path,'--check']
++code=app.main()
++raise SystemExit(code if code or seen else 'client skipped its check')
++'''
++def client(a,deep):
++    r.need(deep is True,'full verification expected')
++    info=r.files.inspect(r.KEY)
++    r.need(info=={r.COMMAND:dict(mode=0o500,sha256=a['command'])},'CLI changed')
++    sp.run(['/usr/bin/python3','-IB','-c',CLIENT,r.files.dest(r.COMMAND),a['command']],
++           stdin=sp.DEVNULL,check=True,timeout=100,cwd='/tmp')
++def main(args):
++    r.need(args==['verify'],'verify')
++    r.files.user()
++    r.need(callable(r.check_cli) and callable(r.desktop.check),'release interface')
++    calls=[]
++    r.check_cli=client
++    r.desktop.check=lambda:calls.append('desktop')
++    r.verify()
++    r.need(calls==['desktop'],'release interface')
++    print('Desktop content check left to the caller')
++if __name__=='__main__':main(sys.argv[1:])
+--- a/summit/eyelinux/src/health.py
++++ b/summit/eyelinux/src/health.py
+@@ -49,6 +49,17 @@
+     return report
+ 
+ DEVICE_CHECK='Built-in camera, USB, radio and audio drivers'
++# eyelinux-status --verify reports this after hashing the whole DSH runtime.
++DSH_CHECK='DSH Local desktop and provider'
++RELEASE='ai/release.py'
++
++def desktop_state():
++    # The DSH launcher and the manifest it pins. Every update replaces them, and
++    # an edit, rename or link changes ctime.
++    try:
++        return [(s.st_dev,s.st_ino,s.st_ctime_ns,s.st_size) for s in map(os.lstat,
++                (BIN/'eyelinux-dsh',SHARE/'eyelinux/parity-dsh/files.json'))]
++    except OSError:return None
+ 
+ def driver_problems(m,status):
+     # Only report names from our own schema. The helper may know about
+@@ -76,6 +87,163 @@
+     info['failures'].extend(problems)
+     check_reference(info)
+     return info
++
++def headroom():
++    """One bounded sample from summit/resilience/headroom/headroom.py. Regenerate with embed.py."""
++    import re
++    SCHEMA = 'eyelinux-headroom/1'
++    SHM = Path('/dev/shm')
++    FILES = {'meminfo': '/proc/meminfo', 'pressure': '/proc/pressure/memory', 'vmstat': '/proc/vmstat'}
++    LIMIT = 65536
++    MIB = 1 << 20
++    # Proposed defaults. They mark readings worth a look, not the point where something fails.
++    SHARED_USED, SHARED_FREE_MIB = 90, 256      # Percent used, or less than this free.
++    RAM_FREE, RAM_FREE_MIB = 5, 2048            # Percent available, or less than this.
++    STALL_SOME, STALL_FULL = 10, 5              # Percent of the last 10 seconds.
++
++    ATTENTION = {
++        'shared-space-low': 'Shared memory is nearly full. The desktop and apps can fail or close when they need more of it, '
++                            'even if RAM is available.',
++        'shared-files-low': 'Shared memory can hold few more files. New ones can fail even if space is free.',
++        'ram-low': 'Little RAM is available. Apps may stall, or the system may close one to recover.',
++        'memory-stalls': 'Programs were recently waiting for memory. This can make apps stall.',
++    }
++    NOTES = {
++        'no-swap': 'There is no swap, so there is less time to react when RAM runs out.',
++        'swap-full': 'Swap is nearly full.',
++        'oom-earlier': 'The kernel has closed at least one process for lack of memory since startup. '
++                       'This count does not show which one or when.',
++        'space-is-not-ram': 'Free shared memory is a size limit, not reserved RAM. It is larger than the RAM available now.',
++    }
++    UNKNOWN = {
++        'shared-memory': 'Shared-memory space could not be read.',
++        'ram': 'Available RAM could not be read.',
++        'swap': 'Swap could not be read.',
++        'stalls': 'Memory stalls could not be read.',
++        'oom-kills': 'The OOM kill count could not be read.',
++    }
++    CAVEAT = ('One sample only. It does not show which program uses the memory or why, and it cannot tell whether '
++              'a job will fit. Limits set for a single app are not included.')
++    ADVICE = ('Save your work if you can, then close programs you no longer need. Closing a program does not always free '
++              'its shared memory. If the low reading stays, save everything and restart when convenient.')
++
++
++    def need(ok):
++        if not ok:
++            raise ValueError('unusable reading')
++
++
++    def read_file(name):
++        """Read a kernel text file to its end, but never more than LIMIT."""
++        fd = os.open(FILES[name], os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK)
++        try:
++            data = bytearray()
++            while piece := os.read(fd, LIMIT + 1 - len(data)):
++                data.extend(piece)
++                need(len(data) <= LIMIT)
++            return bytes(data)
++        finally:
++            os.close(fd)
++
++
++    def read_shared():
++        """Space limits of the shared-memory mount. A plain folder would describe some other file system."""
++        st = os.lstat(SHM)
++        need(stat.S_ISDIR(st.st_mode) and st.st_dev != os.lstat(SHM.parent).st_dev)
++        return os.statvfs(SHM)
++
++
++    def field(data, pattern):
++        """Exactly one matching line, with a number of sane length."""
++        need(len(data) <= LIMIT)
++        found = re.findall(rb'^' + pattern + rb'$', data, re.M)
++        need(len(found) == 1)
++        return found[0]
++
++
++    def percent(part, whole):
++        return round(100 * part / whole, 1)
++
++
++    def shared(fs):
++        size, free = fs.f_blocks * fs.f_frsize, fs.f_bavail * fs.f_frsize
++        need(0 < size < 1 << 60 and 0 <= free <= size and 0 <= fs.f_favail <= fs.f_files)
++        view = dict(size_mib=size // MIB, free_mib=free // MIB, used_pct=percent(size - free, size),
++                    files_used_pct=percent(fs.f_files - fs.f_favail, fs.f_files) if fs.f_files else None)
++        return (view, 100*(size-free) >= SHARED_USED*size or free < SHARED_FREE_MIB*MIB,
++                fs.f_files > 0 and 100*(fs.f_files-fs.f_favail) >= SHARED_USED*fs.f_files)
++
++
++    def ram(data):
++        total, free = (int(field(data, name + rb': +(\d{1,15}) kB')) for name in (b'MemTotal', b'MemAvailable'))
++        need(0 < total and free <= total)
++        try:
++            everywhere = int(field(data, rb'Shmem: +(\d{1,15}) kB')) // 1024
++        except ValueError:
++            everywhere = None
++        view = dict(total_mib=total // 1024, available_mib=free // 1024, available_pct=percent(free, total),
++                    all_shared_mib=everywhere)
++        return view, 100*free < RAM_FREE*total or free < RAM_FREE_MIB*1024
++
++
++    def swap(data):
++        total, free = (int(field(data, name + rb': +(\d{1,15}) kB')) for name in (b'SwapTotal', b'SwapFree'))
++        need(free <= total)
++        return dict(total_mib=total // 1024, free_mib=free // 1024), total == 0, 10*free < total
++
++
++    def stalls(data):
++        rows = {}
++        for kind in ('some', 'full'):
++            values = field(data, kind.encode() + rb' avg10=(\d{1,3}\.\d\d) avg60=(\d{1,3}\.\d\d) avg300=\d{1,3}\.\d\d total=\d{1,20}')
++            rows[kind + '_10s_pct'], rows[kind + '_60s_pct'] = map(float, values)
++        need(max(rows.values()) <= 100)
++        return rows
++
++
++    def oom_kills(data):
++        return int(field(data, rb'oom_kill (\d{1,15})'))
++
++
++    def sample(read=read_file, read_space=read_shared):
++        """Each reading stands alone. One that is missing or malformed becomes None, never zero."""
++        def attempt(parse, source, *args):
++            try:
++                return parse(source(*args))
++            except (OSError, ValueError, TypeError, AttributeError):
++                return None
++        # Compare raw counts. Rounding 4.99% to 5.0% can otherwise hide low RAM.
++        space, low_bytes, low_files = attempt(shared, read_space) or (None, False, False)
++        try:
++            info = read('meminfo')
++        except (ValueError, OSError):
++            info = b''
++        memory, low_ram = attempt(ram, lambda: info) or (None, False)
++        swaps, no_swap, swap_full = attempt(swap, lambda: info) or (None, False, False)
++        waits, kills = attempt(stalls, read, 'pressure'), attempt(oom_kills, read, 'vmstat')
++        low, notes = [], []
++        if low_bytes:
++            low.append('shared-space-low')
++        if low_files:
++            low.append('shared-files-low')
++        if low_ram:
++            low.append('ram-low')
++        if waits and (waits['some_10s_pct'] >= STALL_SOME or waits['full_10s_pct'] >= STALL_FULL):
++            low.append('memory-stalls')
++        if no_swap:
++            notes.append('no-swap')
++        elif swap_full:
++            notes.append('swap-full')
++        if kills:
++            notes.append('oom-earlier')
++        if space and memory and space['free_mib'] > memory['available_mib']:
++            notes.append('space-is-not-ram')
++        values = {'shared-memory': space, 'ram': memory, 'swap': swaps, 'stalls': waits, 'oom-kills': kills}
++        return dict(schema=SCHEMA, shared_memory=space, ram=memory, swap=swaps, stalls=waits, oom_kills_since_start=kills,
++                    attention={k: ATTENTION[k] for k in low}, notes={k: NOTES[k] for k in notes},
++                    unknown={k: UNKNOWN[k] for k, v in values.items() if v is None}, caveat=CAVEAT)
++
++    return sample()
+ 
+ def menu_catalog(components):
+     # Only the known, user-facing applications. Two NoDisplay project
+@@ -361,19 +529,29 @@
+ def verify_all(entries):
+     # Only a full check runs this pool. Overlap the two slow checks with
+     # the short ones. Return results in catalog order, including failures.
+-    def one(i):
+-        name,path,args=entries[i]
++    # The Qwen4 release and DSH share one runtime, and the original checks read
++    # all of it. release_once.py checks everything else and that these are still
++    # the same files. That is enough only if it passes, DSH passes, and the DSH
++    # launcher and manifest stay in place throughout. Otherwise the complete
++    # release check decides, so only that check can report a failure.
++    def one(i,path):
++        name,listed,args=entries[i]
+         try:check(name,path,args)
+         except (ValueError,OSError,sp.SubprocessError,KeyError,TypeError,IndexError):
+-            return name+' — '+str(path)+' '+' '.join(args)
++            return name+' — '+str(listed)+' '+' '.join(args)
+         return None
++    before=desktop_state() if any(path==RELEASE for _,path,_ in entries) else None
+     with ThreadPoolExecutor(max_workers=3,thread_name_prefix='verify') as workers:
+         stock=workers.submit(original,True)
+-        order=sorted(range(len(entries)),key=lambda i:entries[i][1]!='ai/release.py')
+-        pending={i:workers.submit(one,i) for i in order}
++        order=sorted(range(len(entries)),key=lambda i:entries[i][1]!=RELEASE)
++        pending={i:workers.submit(one,i,'ai/release_once.py' if entries[i][1]==RELEASE else entries[i][1])
++                 for i in order}
+         info=stock.result()
+-        for i,(name,_,_) in enumerate(entries):
++        for i,(name,path,_) in enumerate(entries):
+             error=pending[i].result()
++            if path==RELEASE and (error is not None or DSH_CHECK not in info['verified'] or
++                                  desktop_state()!=before):
++                error=workers.submit(one,i,RELEASE).result()
+             if error is not None:info['failures'].append(error)
+             else:info['verified'].append(name)
+     return info
+@@ -419,6 +597,12 @@
+             print('{"forgotten":true}' if args.json else 'Removed the saved application list.')
+             return 0
+         r=snapshot() if args.snapshot else report()
++        if args.snapshot:
++            readings=headroom()
++            unknown=readings['unknown']
++            # Missing data alone cannot clear a previous warning in the GUI.
++            if readings['attention'] or not {'shared-memory','ram','stalls'}.intersection(unknown):
++                r['headroom']=readings
+         if args.remember and not r['failures']:
+             r['saved']=remember(r)
+         if args.extend and not r['failures']:
+@@ -435,6 +619,7 @@
+             for k,v in r['devices'].items():
+                 if v:print(' OK ',k)
+             for name in r['failures']:print('FAIL',name)
++            for note in r.get('headroom',{}).get('attention',{}).values():print('Note',note)
+             return int(bool(r['failures']))
+         for name in r['verified']:print(' OK ',name)
+         for name in r['failures']:print('FAIL',name)
+--- a/summit/eyelinux/tests/test_deploy.py
++++ b/summit/eyelinux/tests/test_deploy.py
+@@ -530,6 +530,7 @@
+     def test_parallel_order_and_bound(self):
+         together=threading.Barrier(3,timeout=3)
+         active=set()
++        seen=[]
+         def stock(full):
+             self.assertIs(full,True)
+             active.add(threading.get_ident())
+@@ -537,16 +538,38 @@
+             return dict(verified=['original'],failures=[])
+         def verify(n,p,args):
+             active.add(threading.get_ident())
+-            if n in ('A','Q'):together.wait()
++            seen.append(p)
++            if p in ('a','ai/release_once.py'):together.wait()
+             if n in ('E','Q'):raise OSError()
+         paths=[('A','a',()),('E','e',('verify',)),('T','t',()),
+                ('Q','ai/release.py',('verify',)),('Z','z',())]
+         with mock.patch.object(health,'original',side_effect=stock), \
++             mock.patch.object(health,'desktop_state',return_value=None), \
+              mock.patch.object(health,'check',side_effect=verify):
+             info=health.verify_all(paths)
+         self.assertEqual(len(active),3)
+         self.assertEqual(info['verified'],['original','A','T','Z'])
+         self.assertEqual(info['failures'],['E — e verify','Q — ai/release.py verify'])
++        self.assertEqual([p for p in seen if 'release' in p],['ai/release_once.py','ai/release.py'])
++
++    def test_one_runtime_read(self):
++        once,full='ai/release_once.py','ai/release.py'
++        for name,dsh,states,quick,expected in [
++                ('unchanged',True,'aa',True,[once]),('DSH did not pass',False,'aa',True,[once,full]),
++                ('launcher replaced',True,'ab',True,[once,full]),('wrapper failed',True,'aa',False,[once,full])]:
++            for complete in (True,False):
++                seen=[]
++                def verify(n,p,args):
++                    seen.append(p)
++                    if not (quick if p==once else complete):raise ValueError()
++                stock=dict(verified=[health.DSH_CHECK if dsh else 'other'],failures=[])
++                with self.subTest(name,complete=complete), \
++                     mock.patch.object(health,'original',return_value=stock), \
++                     mock.patch.object(health,'desktop_state',side_effect=list(states)), \
++                     mock.patch.object(health,'check',side_effect=verify):
++                    info=health.verify_all([('Q',full,('verify',))])
++                    self.assertEqual(seen,expected)
++                    self.assertEqual(info['failures'],[] if complete or expected==[once] else ['Q — ai/release.py verify'])
+ 
+     def test_changed_inventory(self):
+         def status():return dict(kernel='test',failures=[],notes=[],verified=[])
+@@ -617,6 +640,7 @@
+                      mock.patch.object(sys,'argv',['health','--snapshot',*fmt]), \
+                      mock.patch.object(health.os,'umask'), \
+                      mock.patch.object(health,'original',return_value={'failures':[]}), \
++                     mock.patch.object(health,'headroom',return_value=dict(attention={},unknown={})), \
+                      mock.patch.object(health,'run',return_value=json.dumps(hw)):
+                     self.assertEqual(health.main(),int(case!='ready'))
+                     text=stream.getvalue()

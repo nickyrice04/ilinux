@@ -1,0 +1,12 @@
+speakerguardd-v2
+aurora-speaker-upgrade
+aurora-audio
+alsa-ucm-conf-aurora
+alsa-card-profiles
+libpipewire
+pipewire
+pipewire-alsa
+pipewire-audio
+pipewire-jack
+pipewire-pulse
+gst-plugin-pipewire

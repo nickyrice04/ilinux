@@ -1,0 +1,116 @@
+{
+ "when": "2026-12-24 18:46:52",
+ "kernel": "7.3.0-1-58-ARCH",
+ "frames": 1440,
+ "rate": "10M",
+ "runs": [
+  {
+   "group": "ref264",
+   "case": "chip",
+   "run": 0,
+   "s": 11.456,
+   "fps": 125.7,
+   "J_plus4": 154.9,
+   "idle_W": 9.75,
+   "mbps": 9.33,
+   "sha": "4808a89a8f9e2d52",
+   "J_job": 4.3
+  },
+  {
+   "group": "ref264",
+   "case": "chip+clock",
+   "run": 0,
+   "s": 5.702,
+   "fps": 252.6,
+   "J_plus4": 140.6,
+   "idle_W": 8.48,
+   "mbps": 9.33,
+   "sha": "4808a89a8f9e2d52",
+   "J_job": 58.3
+  },
+  {
+   "group": "ref264",
+   "case": "x264-veryfast",
+   "run": 0,
+   "s": 1.412,
+   "fps": 1019.9,
+   "J_plus4": 144.9,
+   "idle_W": 9.04,
+   "mbps": 10.05,
+   "sha": "a251d43a1ac6fa57",
+   "J_job": 96.0
+  },
+  {
+   "group": "ref264",
+   "case": "x264-veryfast",
+   "run": 1,
+   "s": 3.155,
+   "fps": 456.4,
+   "J_plus4": 160.9,
+   "idle_W": 9.12,
+   "mbps": 10.05,
+   "sha": "a251d43a1ac6fa57",
+   "J_job": 95.6
+  },
+  {
+   "group": "ref264",
+   "case": "chip+clock",
+   "run": 1,
+   "s": 6.417,
+   "fps": 224.4,
+   "J_plus4": 151.8,
+   "idle_W": 9.43,
+   "mbps": 9.33,
+   "sha": "4808a89a8f9e2d52",
+   "J_job": 53.6
+  },
+  {
+   "group": "ref264",
+   "case": "chip",
+   "run": 1,
+   "s": 10.47,
+   "fps": 137.5,
+   "J_plus4": 166.4,
+   "idle_W": 8.85,
+   "mbps": 9.33,
+   "sha": "4808a89a8f9e2d52",
+   "J_job": 38.4
+  },
+  {
+   "group": "ref264",
+   "case": "chip",
+   "run": 2,
+   "s": 11.751,
+   "fps": 122.5,
+   "J_plus4": 148.5,
+   "idle_W": 8.0,
+   "mbps": 9.33,
+   "sha": "4808a89a8f9e2d52",
+   "J_job": 22.5
+  },
+  {
+   "group": "ref264",
+   "case": "chip+clock",
+   "run": 2,
+   "s": 6.033,
+   "fps": 238.7,
+   "J_plus4": 140.4,
+   "idle_W": 13.13,
+   "mbps": 9.33,
+   "sha": "4808a89a8f9e2d52",
+   "J_job": 8.6
+  },
+  {
+   "group": "ref264",
+   "case": "x264-veryfast",
+   "run": 2,
+   "s": 1.568,
+   "fps": 918.5,
+   "J_plus4": 140.7,
+   "idle_W": 7.93,
+   "mbps": 10.05,
+   "sha": "a251d43a1ac6fa57",
+   "J_job": 96.5
+  }
+ ]
+}

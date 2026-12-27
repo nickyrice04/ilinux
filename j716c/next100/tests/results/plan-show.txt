@@ -1,0 +1,31 @@
+plan 4dababa554f079ef7fe02f9f91f2db6885450918304c7193e6d77bb8f80c4e1b
+  trial 7.3.0-1-100-ARCH in aurora/eye100 via aurora/stage2-eye100.bin (guarded-sep)
+  bundle /home/omarchy/Projects/eyelinux/summit/rollout/next100/kt/bundles/eye100 files 787ce133391df56f
+  kernel: upstream-signed: linux-aurora-7.3.0.aurora1-100-aarch64.pkg.tar.xz (sha256 024a35aff0d13b1d), signer E35EC749219B20F7, testing-20261225.10, linux 1ce5def3908e
+  base 7.3.0-1-58-ARCH, default Stage 2 0449c2c5e110719b
+  root: 2172 files into usr/lib/modules/7.3.0-1-100-ARCH (234 MiB)
+  efi: aurora/eye100/Image.gz 14456016 bytes 6806d1b2ca184162
+  efi: aurora/eye100/initramfs.cpio.gz 8369425 bytes a2f049d186936701
+  efi: aurora/eye100/t6050-j716c-j716s.dtb 220339 bytes cb94a61f059e9147
+  efi: aurora/stage2-eye100.bin 3899804 bytes b39b7c49f1bd215f
+  marker when armed: 'armed\naurora/stage2-eye100.bin\n'
+  command line changes: panic=10 watchdog.open_timeout=900 systemd.crash_action=reboot systemd.mask=eyelinux-cpu.service
+    panic=10: A kernel panic reboots after 10 s instead of freezing. Stage 1 has already spent the marker, so the next start is the default build.
+    watchdog.open_timeout=900: Auto-return, as upstream's 12-minute aurora-stage2-guard does: Aura's trial watchdog is still running when Linux starts and the kernel feeds it only until userspace opens /dev/watchdog or 900 s pass. A start that hangs anywhere (initramfs, PID 1, a dark desktop) resets into the default about 15 minutes after boot. `ktrial keep` hands the watchdog to systemd to keep a good trial.
+    systemd.crash_action=reboot: A crashed PID 1 reboots (default is to freeze).
+    systemd.mask=eyelinux-cpu.service: The adaptive CPU requester accepts only build 58; it would fail four times and stay failed. The stock ceiling service and the thermal manager (vendor fallback) still run.
+  expected units on the trial start:
+    linux-modules-cleanup.service: masked/inactive
+    eyelinux-cpu.service: masked/inactive
+    ilinux-cpu-ceiling.service: loaded/active
+    ilinux-thermald.service: loaded/active
+    ilinux-touchid-load.service: loaded/active or loaded/failed
+    aurora-sep-host-state-repair.service: loaded/active or loaded/inactive
+    aurora-touchid-boot.service: loaded/active or loaded/inactive or loaded/failed
+    speakerguardd-v2.service: loaded/active or loaded/inactive
+    speakerguardd-v2-selfcheck.service: loaded/active or loaded/inactive or loaded/failed
+    ilinux-battery.service: loaded/active or loaded/activating or loaded/inactive
+    greetd.service: loaded/active
+  GPU: module drm_aurora must bind /sys/bus/platform/devices/2302600000.gpu
+  note: User tools pinned to build 58 (eyelinux-status --verify, eyelinux-vulkan, DSH, ilinux-touchid, eyelinux-boost/auto) refuse or fall back; expected on a trial.
+  note: speakerguardd-v2 may run its silent self-check for the new release and write records for it; build 58's records are separate.

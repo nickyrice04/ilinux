@@ -1,0 +1,16 @@
+--- a/summit/system/filebridge/candidate/setup.py
++++ b/summit/system/filebridge/candidate/setup.py
+@@ -111,10 +111,11 @@
+ 
+ def undo(home):
+     script, desktop, listing = places(home)
+-    data, ours, kept = current(listing), {f"{t}={ENTRY}" for t in TYPES}, []
++    data, kept = current(listing), []
+     if data is not None:
+         lines = data.decode("utf-8", "surrogateescape").splitlines(keepends=True)
+-        left = [line for line in lines if line.strip() not in ours]
++        # The entry goes away, so no type may still name it. That includes types a later version added.
++        left = [line for line in lines if line.lstrip().startswith("#") or line.partition("=")[2].strip() != ENTRY]
+         if left[-2:] == ADDED:
+             left = left[:-2]
+         if lines and not left:

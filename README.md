@@ -6,10 +6,9 @@ kernel, drivers, boot chain, installation and recovery for native Omarchy
 (SoC `t6050`, board `J716c`). It is an experimental system for one machine.
 Read the hardware notes before using any of its procedures.
 
-**[Eyelinux](https://github.com/nickyrice04/eyelinux) is the companion project**
-for performance tuning, power measurements, local AI, desktop customization,
-app integration and the boot film. It includes a pinned version of
-[Seymour](https://github.com/nickyrice04/local-llm-harness).
+**[Eyelinux](https://github.com/nickyrice04/eyelinux) is the companion project** for taste: changes to
+stock Omarchy, the theme, the boot film, the owner's apps and local AI. What anybody with this Mac
+needs is here, what one person likes is there.
 
 The project is unaffiliated with Apple, Asahi Linux and Omarchy. It builds on
 Asahi Linux's work (m1n1 and the Asahi kernel tree, both pinned by commit) and
@@ -18,11 +17,21 @@ AI coding agents (Claude and Codex) under the rules in [`AGENTS.md`](AGENTS.md).
 claim in the documents is labelled Confirmed, Likely, Hypothesis or Unknown and
 tied to a measurement, a log or a primary source.
 
-## Current build (2026-12-11)
+## Run Omarchy on this Mac (December 27, 2026)
 
-The [v10 hardware report](research/software-roadmap-2026-12-11.md) covers the accelerated
-desktop on the internal SSD. See the [Linux agent handoff](native/boot/linux-agent-next.md)
-for the planned measurement session. Keep system updates and lid sleep on hold.
+**Start with [j716c](j716c/README.md).** It lists what is installed and in daily use on the 16-inch
+M5 Max: clocks and heat, camera, video, memory, trackpad, updates and the prepared kernel for sleep.
+Each part has its reason, its measurements and a way back.
+
+| Folder | What |
+|---|---|
+| [`j716c/`](j716c/README.md) | The current system: kernel, drivers, power, performance |
+| [`comparison/`](comparison/README.md) | The same work measured on macOS and Linux |
+| [`j716c/earlier/`](j716c/earlier/README.md) | Studies that were mostly not installed |
+| Everything else | The bring-up from October to December: first boots, installation, VM track |
+
+**Sleep stays off** on the installed kernel 58. The [v10 hardware report](research/software-roadmap-2026-12-11.md)
+describes the first accelerated desktop on the internal SSD.
 
 ## First native desktop (2026-10-16)
 
@@ -62,10 +71,8 @@ results and say nothing about native hardware support.
 
 The [roadmap](roadmap.md) and [initial scorecard](reports/performance-parity.md)
 record the original hardware and performance work. The [December research notes](research/omarchy-m5-upstream-check-2026-12-10.md)
-describe the goals for daily use. New matched performance trials, desktop
-packages and their measurements live in the
-[Eyelinux build report](https://github.com/nickyrice04/eyelinux/blob/main/research/eyelinux-build.md).
-This repository keeps the historical baselines and the tools needed to reproduce them.
+describe the goals for daily use. Matched performance trials are in [`comparison/`](comparison/README.md),
+the current state against macOS in [`j716c/versus/`](j716c/versus/README.md).
 
 ## How the first native RAM boot worked
 

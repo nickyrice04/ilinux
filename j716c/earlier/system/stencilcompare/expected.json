@@ -1,0 +1,452 @@
+{
+ "cells": 4,
+ "cases": {
+  "own_value": {
+   "clear": 0,
+   "func": "ALWAYS",
+   "fail": "KEEP",
+   "pass": "REPLACE",
+   "valuemask": 255,
+   "writemask": 255
+  },
+  "half_fail": {
+   "clear": 34,
+   "func": "GEQUAL",
+   "fail": "INVERT",
+   "pass": "REPLACE",
+   "valuemask": 255,
+   "writemask": 255
+  },
+  "masked": {
+   "clear": 160,
+   "func": "ALWAYS",
+   "fail": "KEEP",
+   "pass": "REPLACE",
+   "valuemask": 255,
+   "writemask": 15
+  },
+  "one_test": {
+   "clear": 16,
+   "func": "ALWAYS",
+   "fail": "KEEP",
+   "pass": "INCR_WRAP",
+   "valuemask": 255,
+   "writemask": 255
+  }
+ },
+ "ref": "0x100 | (cell + 1) << 4 | (gl_SampleID + 1)",
+ "expected": {
+  "2x own_value": [
+   {
+    "stencil": [
+     17,
+     18
+    ],
+    "colour_samples": 2,
+    "counts": {
+     "17": 1,
+     "18": 1
+    }
+   },
+   {
+    "stencil": [
+     33,
+     34
+    ],
+    "colour_samples": 2,
+    "counts": {
+     "33": 1,
+     "34": 1
+    }
+   },
+   {
+    "stencil": [
+     49,
+     50
+    ],
+    "colour_samples": 2,
+    "counts": {
+     "49": 1,
+     "50": 1
+    }
+   },
+   {
+    "stencil": [
+     65,
+     66
+    ],
+    "colour_samples": 2,
+    "counts": {
+     "65": 1,
+     "66": 1
+    }
+   }
+  ],
+  "2x half_fail": [
+   {
+    "stencil": [
+     221,
+     221
+    ],
+    "colour_samples": 0,
+    "counts": {
+     "221": 2
+    }
+   },
+   {
+    "stencil": [
+     221,
+     34
+    ],
+    "colour_samples": 1,
+    "counts": {
+     "34": 1,
+     "221": 1
+    }
+   },
+   {
+    "stencil": [
+     49,
+     50
+    ],
+    "colour_samples": 2,
+    "counts": {
+     "49": 1,
+     "50": 1
+    }
+   },
+   {
+    "stencil": [
+     65,
+     66
+    ],
+    "colour_samples": 2,
+    "counts": {
+     "65": 1,
+     "66": 1
+    }
+   }
+  ],
+  "2x masked": [
+   {
+    "stencil": [
+     161,
+     162
+    ],
+    "colour_samples": 2,
+    "counts": {
+     "161": 1,
+     "162": 1
+    }
+   },
+   {
+    "stencil": [
+     161,
+     162
+    ],
+    "colour_samples": 2,
+    "counts": {
+     "161": 1,
+     "162": 1
+    }
+   },
+   {
+    "stencil": [
+     161,
+     162
+    ],
+    "colour_samples": 2,
+    "counts": {
+     "161": 1,
+     "162": 1
+    }
+   },
+   {
+    "stencil": [
+     161,
+     162
+    ],
+    "colour_samples": 2,
+    "counts": {
+     "161": 1,
+     "162": 1
+    }
+   }
+  ],
+  "2x one_test": [
+   {
+    "stencil": [
+     17,
+     17
+    ],
+    "colour_samples": 2,
+    "counts": {
+     "17": 2
+    }
+   },
+   {
+    "stencil": [
+     17,
+     17
+    ],
+    "colour_samples": 2,
+    "counts": {
+     "17": 2
+    }
+   },
+   {
+    "stencil": [
+     17,
+     17
+    ],
+    "colour_samples": 2,
+    "counts": {
+     "17": 2
+    }
+   },
+   {
+    "stencil": [
+     17,
+     17
+    ],
+    "colour_samples": 2,
+    "counts": {
+     "17": 2
+    }
+   }
+  ],
+  "4x own_value": [
+   {
+    "stencil": [
+     17,
+     18,
+     19,
+     20
+    ],
+    "colour_samples": 4,
+    "counts": {
+     "17": 1,
+     "18": 1,
+     "19": 1,
+     "20": 1
+    }
+   },
+   {
+    "stencil": [
+     33,
+     34,
+     35,
+     36
+    ],
+    "colour_samples": 4,
+    "counts": {
+     "33": 1,
+     "34": 1,
+     "35": 1,
+     "36": 1
+    }
+   },
+   {
+    "stencil": [
+     49,
+     50,
+     51,
+     52
+    ],
+    "colour_samples": 4,
+    "counts": {
+     "49": 1,
+     "50": 1,
+     "51": 1,
+     "52": 1
+    }
+   },
+   {
+    "stencil": [
+     65,
+     66,
+     67,
+     68
+    ],
+    "colour_samples": 4,
+    "counts": {
+     "65": 1,
+     "66": 1,
+     "67": 1,
+     "68": 1
+    }
+   }
+  ],
+  "4x half_fail": [
+   {
+    "stencil": [
+     221,
+     221,
+     221,
+     221
+    ],
+    "colour_samples": 0,
+    "counts": {
+     "221": 4
+    }
+   },
+   {
+    "stencil": [
+     221,
+     34,
+     35,
+     36
+    ],
+    "colour_samples": 3,
+    "counts": {
+     "34": 1,
+     "35": 1,
+     "36": 1,
+     "221": 1
+    }
+   },
+   {
+    "stencil": [
+     49,
+     50,
+     51,
+     52
+    ],
+    "colour_samples": 4,
+    "counts": {
+     "49": 1,
+     "50": 1,
+     "51": 1,
+     "52": 1
+    }
+   },
+   {
+    "stencil": [
+     65,
+     66,
+     67,
+     68
+    ],
+    "colour_samples": 4,
+    "counts": {
+     "65": 1,
+     "66": 1,
+     "67": 1,
+     "68": 1
+    }
+   }
+  ],
+  "4x masked": [
+   {
+    "stencil": [
+     161,
+     162,
+     163,
+     164
+    ],
+    "colour_samples": 4,
+    "counts": {
+     "161": 1,
+     "162": 1,
+     "163": 1,
+     "164": 1
+    }
+   },
+   {
+    "stencil": [
+     161,
+     162,
+     163,
+     164
+    ],
+    "colour_samples": 4,
+    "counts": {
+     "161": 1,
+     "162": 1,
+     "163": 1,
+     "164": 1
+    }
+   },
+   {
+    "stencil": [
+     161,
+     162,
+     163,
+     164
+    ],
+    "colour_samples": 4,
+    "counts": {
+     "161": 1,
+     "162": 1,
+     "163": 1,
+     "164": 1
+    }
+   },
+   {
+    "stencil": [
+     161,
+     162,
+     163,
+     164
+    ],
+    "colour_samples": 4,
+    "counts": {
+     "161": 1,
+     "162": 1,
+     "163": 1,
+     "164": 1
+    }
+   }
+  ],
+  "4x one_test": [
+   {
+    "stencil": [
+     17,
+     17,
+     17,
+     17
+    ],
+    "colour_samples": 4,
+    "counts": {
+     "17": 4
+    }
+   },
+   {
+    "stencil": [
+     17,
+     17,
+     17,
+     17
+    ],
+    "colour_samples": 4,
+    "counts": {
+     "17": 4
+    }
+   },
+   {
+    "stencil": [
+     17,
+     17,
+     17,
+     17
+    ],
+    "colour_samples": 4,
+    "counts": {
+     "17": 4
+    }
+   },
+   {
+    "stencil": [
+     17,
+     17,
+     17,
+     17
+    ],
+    "colour_samples": 4,
+    "counts": {
+     "17": 4
+    }
+   }
+  ]
+ }
+}

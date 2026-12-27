@@ -1,0 +1,217 @@
+--- a/summit/eyelinux/src/theme.cpp
++++ b/summit/eyelinux/src/theme.cpp
+@@ -5,20 +5,30 @@
+ #include <QDir>
+ #include <QFile>
+ #include <QFileInfo>
++#include <QGuiApplication>
+ #include <QJsonDocument>
+ #include <QJsonObject>
+ #include <QRegularExpression>
+ #include <QStandardPaths>
+ #include <cmath>
++#include <sys/stat.h>
+ 
+ Theme::Theme(const QString &directory, QObject *parent, const QString &hyprctl)
+     : QObject(parent),
+       m_directory(directory.isEmpty() ? QDir::homePath() + "/.local/state/omarchy/current" : directory) {
+     m_debounce.setSingleShot(true);
+     m_debounce.setInterval(80);
+-    connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, [this] { m_debounce.start(); });
++    connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, [this](const QString &path) {
++        // The folder above the theme also holds the clipboard history, so it
++        // changes with every copy. Only a different theme folder matters there.
++        if (path.startsWith(m_directory) || path.endsWith("/toggles/hypr") || identity(folders()) != m_folders)
++            m_debounce.start();
++    });
+     connect(&m_watcher, &QFileSystemWatcher::fileChanged, this, [this] { m_debounce.start(); });
+-    connect(&m_debounce, &QTimer::timeout, this, &Theme::reload);
++    connect(&m_debounce, &QTimer::timeout, this, [this] {
++        reload();
++        settleRounding(); // Hyprland can reload some time after the files change.
++    });
+ 
+     // Corners follow Hyprland's effective rounding, which themes and personal
+     // overrides can both set, so ask hyprctl rather than reading its config.
+@@ -29,21 +39,40 @@
+     m_roundingTimeout.setSingleShot(true);
+     m_roundingTimeout.setInterval(500);
+     connect(&m_roundingTimeout, &QTimer::timeout, &m_roundingProcess, &QProcess::kill);
+-    connect(&m_roundingProcess, &QProcess::errorOccurred, this, [this] { m_roundingTimeout.stop(); });
++    connect(&m_roundingProcess, &QProcess::errorOccurred, this, [this] {
++        m_roundingTimeout.stop();
++        roundingFailed();
++    });
+     connect(&m_roundingProcess, &QProcess::finished, this, [this](int code, QProcess::ExitStatus status) {
+         m_roundingTimeout.stop();
+         const auto value = QJsonDocument::fromJson(m_roundingProcess.readAllStandardOutput()).object().value("int");
+-        if (code != 0 || status != QProcess::NormalExit || !value.isDouble() || value.toInt(-1) < 0)
++        if (code != 0 || status != QProcess::NormalExit || !value.isDouble() || value.toInt(-1) < 0) {
++            roundingFailed();
+             return;
++        }
++        m_roundingFailed = false;
+         if (value.toInt() != m_radius) {
+             m_radius = value.toInt();
+             emit changed();
+         }
+     });
+-    m_roundingPoll.setInterval(15000);
+-    connect(&m_roundingPoll, &QTimer::timeout, this, &Theme::refreshRounding);
++    // Nothing repeats at rest. Ask after a theme or corner change, and when the
++    // app gets focus. Focus asks at most every 15 seconds. That clock stops
++    // during sleep, and so does everything that could change the corners.
++    m_roundingLater.setSingleShot(true);
++    connect(&m_roundingLater, &QTimer::timeout, this, [this] {
++        refreshRounding();
++        if (m_roundingNext) {
++            m_roundingLater.start(m_roundingNext);
++            m_roundingNext = m_roundingNext == 3000 ? 11000 : 0;
++        }
++    });
+     if (!m_hyprctl.isEmpty())
+-        m_roundingPoll.start();
++        connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
++            // The short wait keeps the first frames after a switch clear.
++            if (state == Qt::ApplicationActive && !m_roundingLater.isActive())
++                m_roundingLater.start(int(qBound<qint64>(qint64(150), 15000 - m_roundingAge.elapsed(), qint64(15000))));
++        });
+     reload();
+ }
+ 
+@@ -57,10 +86,50 @@
+ void Theme::refreshRounding() {
+     if (m_hyprctl.isEmpty() || m_roundingProcess.state() != QProcess::NotRunning)
+         return;
++    m_roundingAge.start();
+     m_roundingProcess.start(m_hyprctl, {"-j", "getoption", "decoration:rounding"});
+     m_roundingTimeout.start();
+ }
+ 
++// Ask again after 1, 4 and 15 seconds, then stop.
++void Theme::settleRounding() {
++    if (m_hyprctl.isEmpty())
++        return;
++    m_roundingNext = 3000;
++    m_roundingLater.start(1000);
++}
++
++// One lost answer gets a few more tries. If those fail too, the next focus or
++// file change asks again.
++void Theme::roundingFailed() {
++    if (!m_roundingFailed && !m_roundingNext)
++        settleRounding();
++    m_roundingFailed = true;
++}
++
++// The theme folder or its nearest existing parent, and Omarchy's corner overrides.
++QStringList Theme::folders() const {
++    QString theme = m_directory;
++    while (!QFileInfo::exists(theme) && theme != "/")
++        theme = QFileInfo(theme).absolutePath();
++    const QString toggles = QFileInfo(m_directory).absolutePath() + "/toggles";
++    QStringList found{theme};
++    for (const auto &path : {toggles, toggles + "/hypr"})
++        if (QFileInfo::exists(path))
++            found << path;
++    return found;
++}
++
++QString Theme::identity(const QStringList &paths) {
++    QString result;
++    for (const auto &path : paths) {
++        struct stat info;
++        if (stat(QFile::encodeName(path).constData(), &info) == 0)
++            result += path + " " + QString::number(info.st_dev) + ":" + QString::number(info.st_ino) + "\n";
++    }
++    return result;
++}
++
+ QString Theme::readAccent(const QString &path) {
+     QFile file(path);
+     if (file.open(QIODevice::ReadOnly)) {
+@@ -90,11 +159,11 @@
+     // A theme switch replaces symlinks and files, so watch the parents too and
+     // re-arm after every change. Watching the nearest existing ancestor means
+     // installing Omarchy later works without restarting the app.
+-    QString ancestor = m_directory;
+-    while (!QFileInfo::exists(ancestor) && ancestor != "/")
+-        ancestor = QFileInfo(ancestor).absolutePath();
+-    QStringList candidates{ancestor, QFileInfo(ancestor).absolutePath(), m_directory,
+-                           m_directory + "/theme", m_directory + "/theme/colors.toml"};
++    // Note the folders before watching them, so a change in between still counts.
++    QStringList candidates = folders();
++    m_folders = identity(candidates);
++    candidates << QFileInfo(candidates.first()).absolutePath() << m_directory + "/theme"
++               << m_directory + "/theme/colors.toml";
+     candidates.removeDuplicates();
+     for (const auto &path : candidates)
+         if (QFileInfo::exists(path))
+--- a/summit/eyelinux/src/theme.h
++++ b/summit/eyelinux/src/theme.h
+@@ -1,5 +1,6 @@
+ #pragma once
+ 
++#include <QElapsedTimer>
+ #include <QFileSystemWatcher>
+ #include <QObject>
+ #include <QProcess>
+@@ -27,6 +28,10 @@
+ private:
+     void reload();
+     void refreshRounding();
++    void roundingFailed();
++    void settleRounding();
++    QStringList folders() const;
++    static QString identity(const QStringList &paths);
+ 
+     QString m_directory;
+     QString m_accent = "#FFD60A";
+@@ -35,5 +40,9 @@
+     QString m_hyprctl;
+     int m_radius = 0;
+     QProcess m_roundingProcess;
+-    QTimer m_roundingPoll, m_roundingTimeout;
++    QTimer m_roundingLater, m_roundingTimeout;
++    QElapsedTimer m_roundingAge;
++    int m_roundingNext = 0;
++    bool m_roundingFailed = false;
++    QString m_folders;
+ };
+--- a/summit/eyelinux/tests/eyelinux_tests.cpp
++++ b/summit/eyelinux/tests/eyelinux_tests.cpp
+@@ -391,6 +391,34 @@
+         backend.launch("godot-dotnet");
+         QCOMPARE(messages.count(),1);
+     }
++    void corners() {
++        QTemporaryDir tmp;
++        QVERIFY(tmp.isValid());
++        const auto root=tmp.path(), tool=root+"/hyprctl", value=root+"/value", log=root+"/log";
++        const auto compositor=[&](int radius) {
++            put(value,"{\"option\":\"decoration:rounding\",\"int\":"+QByteArray::number(radius)+",\"set\":true}\n");
++        };
++        const auto asked=[&] { return int(QFileInfo(log).size()/2); };
++        put(root+"/state/current/theme/colors.toml","accent = \"#509475\"\n");
++        put(tool,"#!/bin/sh\ntest \"$*\" = '-j getoption decoration:rounding' || exit 2\n"
++            "echo x >>'"+log.toUtf8()+"'\ncat '"+value.toUtf8()+"'\n",true);
++        compositor(6);
++        Theme theme(root+"/state/current",nullptr,tool);
++        QTRY_COMPARE(theme.radius(),6);
++        QCOMPARE(asked(),1);
++        // Copied text is saved next to the theme folder and says nothing about corners.
++        for (int i=0;i<3;++i) {
++            put(root+"/state/clipboard.tmp","x");
++            QVERIFY(QFile::rename(root+"/state/clipboard.tmp",root+"/state/history-"+QString::number(i)));
++            QTest::qWait(120);
++        }
++        QCOMPARE(asked(),1);
++        // The corner choice is saved before Hyprland reloads, so the first answer can be old.
++        put(root+"/state/toggles/hypr/corners-sharp.lua","");
++        QTRY_VERIFY(asked()>=2);
++        compositor(0);
++        QTRY_COMPARE(theme.radius(),0);
++    }
+     void report() {
+         QTemporaryDir tmp;
+         auto path = tmp.path()+"/.local/bin/eyelinux-health";

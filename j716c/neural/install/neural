@@ -1,0 +1,5 @@
+#!/bin/sh
+# Run a neural network on the Apple Neural Engine, or on the processor. Installed by eyelinux; "neural --help".
+d=$(dirname "$(readlink -f "$0")")
+export ORT_DISABLE_TELEMETRY=1
+exec "$d/venv/bin/python" -I -B -c 'import sys; sys.path.insert(0, sys.argv.pop(1)); from neural_engine.__main__ import main; main()' "$d" "$@"

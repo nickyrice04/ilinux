@@ -1,0 +1,152 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<meta charset="utf-8">
+<title>video</title>
+<style>video { width: 256px; height: 144px; }</style>
+<pre id="result"></pre>
+<script src="common.js"></script>
+<script src="../fixtures/clips.js"></script>
+<script>
+'use strict';
+// HTML <video> playback of the three synthetic clips (2 s, 30 fps, muted), two ways:
+//  mse   MediaSource fed from script (fixtures/clips.js), as streaming sites do.
+//        Script-fed media never taints a canvas, so every presented frame is
+//        drawn and its index bits are compared with metadata.mediaTime.
+//  file  plain <video src> of the local file. A file:// page may not read back
+//        file:// media pixels (and the unsafe flag that would allow it is never
+//        used), so this checks timing and media time only; if the canvas turns
+//        out to be readable, pixels are checked as well.
+// requestVideoFrameCallback reports every presented frame. Media Capabilities'
+// smooth/powerEfficient answers are recorded (powerEfficient usually means a
+// hardware decoder).
+const CLIPS = [
+  {name: 'vp9', file: '../fixtures/clip-vp9.webm', type: 'video/webm; codecs="vp09.00.10.08"'},
+  {name: 'av1', file: '../fixtures/clip-av1.webm', type: 'video/webm; codecs="av01.0.00M.08"'},
+  {name: 'h264', file: '../fixtures/clip-h264.mp4', type: 'video/mp4; codecs="avc1.42C01E"'},
+];
+const FPS = 30, FRAMES = 60, PERIOD = 1000 / FPS;
+
+function b64bytes(s) {
+  const bin = atob(s), u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return u;
+}
+
+async function attachMse(v, clip) {
+  const c = window.CLIPS[clip.name];
+  const ms = new MediaSource();
+  const url = URL.createObjectURL(ms);
+  const open = new Promise((res) => ms.addEventListener('sourceopen', res, {once: true}));
+  v.src = url;
+  await withTimeout(open, 3000, `${clip.name} sourceopen`);
+  const sb = ms.addSourceBuffer(c.type);
+  const appended = new Promise((res, rej) => {
+    sb.addEventListener('updateend', res, {once: true});
+    sb.addEventListener('error', () => rej(new Error('SourceBuffer error')), {once: true});
+  });
+  sb.appendBuffer(b64bytes(c.b64));
+  await withTimeout(appended, 3000, `${clip.name} appendBuffer`);
+  ms.endOfStream();
+  return url;
+}
+
+async function playClip(clip, how) {
+  const v = document.createElement('video');
+  v.muted = true;
+  v.playsInline = true;
+  v.preload = 'auto';
+  document.body.appendChild(v);
+  const cv = document.createElement('canvas');
+  cv.width = 256;
+  cv.height = 144;
+  const c = cv.getContext('2d', {willReadFrequently: true});
+  const samples = [];
+  const timingOnly = new URLSearchParams(location.search).get('events') === '1';
+  let readable = !timingOnly, readError = timingOnly ? 'timing control, no readback' : '';
+  const cb = (now, md) => {
+    const s = {mt: md.mediaTime, pf: md.presentedFrames, pt: md.presentationTime, idx: null, ce: null};
+    if (readable) {
+      try {
+        c.drawImage(v, 0, 0, 256, 144);
+        const f = readFrame(c.getImageData(0, 0, 256, 144));
+        s.idx = f.index;
+        s.ce = f.colorErr;
+      } catch (e) { readable = false; readError = e.name; }
+    }
+    samples.push(s);
+    if (!v.ended) v.requestVideoFrameCallback(cb);
+  };
+  v.requestVideoFrameCallback(cb);
+  const ended = new Promise((res, rej) => { v.onended = res; v.onerror = () => rej(new Error('media error ' + (v.error && v.error.code))); });
+  let url = null;
+  if (how === 'mse') url = await attachMse(v, clip); else v.src = clip.file;
+  await withTimeout(v.play(), 5000, `${clip.name} ${how} play()`);
+  await withTimeout(ended, 9000, `${clip.name} ${how} ended`);
+  await sleep(50);
+  const q = v.getVideoPlaybackQuality();
+  v.remove();
+  if (url) URL.revokeObjectURL(url);
+  return {samples, readable, readError, total: q.totalVideoFrames, dropped: q.droppedVideoFrames};
+}
+
+function judge(tag, r) {
+  const s = r.samples;
+  // Pacing uses consecutive presentations only (presentedFrames grew by one).
+  const intervals = [];
+  for (let i = 1; i < s.length; i++) if (s[i].pf === s[i - 1].pf + 1) intervals.push(s[i].pt - s[i - 1].pt);
+  const pace = pacing(intervals);
+  const pix = s.filter((x) => x.idx !== null);
+  const matches = pix.filter((x) => x.idx === Math.round(x.mt * FPS)).length;
+  let ordered = true;
+  for (let i = 1; i < s.length; i++) {
+    if (s[i].mt < s[i - 1].mt) ordered = false;
+    if (s[i].idx !== null && s[i - 1].idx !== null && s[i].idx < s[i - 1].idx) ordered = false;
+  }
+  const last = s.length ? s[s.length - 1] : null;
+  const lastFrame = last && Math.round(last.mt * FPS);
+  const maxColorErr = Math.max(0, ...pix.map((x) => x.ce));
+  metric(tag, {presented: s.length, total: r.total, dropped: r.dropped, pixels_read: pix.length,
+               canvas_readable: r.readable, read_error: r.readError, index_matches_media_time: matches,
+               presentation_interval_ms: pace, max_color_error: maxColorErr, last_media_frame: lastFrame});
+  check(`${tag}: at least 57 of 60 frames presented`, s.length >= FRAMES - 3, s.length);
+  check(`${tag}: frames never go back`, ordered);
+  check(`${tag}: last presented frame is 59`, !!last && lastFrame === FRAMES - 1 && (last.idx === null || last.idx === FRAMES - 1),
+        last && `${lastFrame}/${last.idx}`);
+  check(`${tag}: dropped frames <= 2`, r.dropped <= 2, r.dropped);
+  check(`${tag}: median presentation interval 33.3 ms +- 4`, pace.n > 0 && Math.abs(pace.median - PERIOD) <= 4, pace.median);
+  check(`${tag}: no presentation gap > 2 frame periods`, pace.n > 0 && pace.max <= 2.1 * PERIOD, pace.max);
+  if (pix.length) {
+    check(`${tag}: shown frame matches its media time (>= 95%)`, matches >= 0.95 * pix.length, `${matches}/${pix.length}`);
+    check(`${tag}: colour patches within 40/255`, maxColorErr <= 40, maxColorErr);
+  } else {
+    note(`${tag}: pixels not readable (${r.readError || 'none presented'}), timing checks only`);
+  }
+}
+
+run(async () => {
+  T.available.MediaSource = typeof MediaSource === 'function';
+  T.available.requestVideoFrameCallback = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+  T.available.clips_js = !!window.CLIPS;
+  check('requestVideoFrameCallback available', T.available.requestVideoFrameCallback);
+  for (const clip of CLIPS) {
+    const canPlay = document.createElement('video').canPlayType(clip.type);
+    const mse = T.available.MediaSource && MediaSource.isTypeSupported(clip.type);
+    const info = {canPlayType: canPlay, mse};
+    for (const type of ['file', 'media-source']) {
+      try {
+        const mc = await navigator.mediaCapabilities.decodingInfo({type, video: {contentType: clip.type, width: 256, height: 144, bitrate: 60000, framerate: FPS}});
+        info[type] = {supported: mc.supported, smooth: mc.smooth, powerEfficient: mc.powerEfficient};
+      } catch (e) { note(`${clip.name}: decodingInfo(${type}) ${e.message}`); }
+    }
+    T.available[clip.name] = info;
+    if (!canPlay) { note(`${clip.name}: canPlayType empty, not played`); continue; }
+    for (const how of ['mse', 'file']) {
+      if (how === 'mse' && !(mse && window.CLIPS)) { note(`${clip.name}: MSE not supported, not played`); continue; }
+      const tag = `${clip.name}-${how}`;
+      try {
+        judge(tag, await playClip(clip, how));
+      } catch (e) { check(`${tag}: played to the end`, false, e.message); }
+    }
+  }
+});
+</script>

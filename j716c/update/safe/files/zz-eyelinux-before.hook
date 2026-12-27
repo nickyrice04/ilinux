@@ -1,0 +1,11 @@
+# Last before the first file changes in a full update: copies of system and home folder. If that fails, the update stops with nothing changed.
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = *
+
+[Action]
+Description = Keeping a copy to return to...
+When = PreTransaction
+Exec = /usr/local/bin/eyelinux-update before
+AbortOnFail

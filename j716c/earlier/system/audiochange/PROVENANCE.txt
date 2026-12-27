@@ -1,0 +1,33 @@
+Public text read 2026-12-22 from github.com/aurora-silicon/speakerguardd: -20 5144ca72, -23 b89f38e0, -36 c6a228db.
+Kept in upstream/ because the tests read them:
+  packaging/session/speakerguardd-session (23-, 36-), packaging/session/fixtures/j716.json (20-, 23-, 36-),
+  packaging/pipewire/sgv2-mic-j716.conf and .chain.conf
+Also read by the tests: /usr/lib/speakerguardd-v2 and /usr/share/speakerguardd (-20, installed),
+  ../micpath/transition/sources/src-23 and src-36 (generators and gate.json)
+
+e8713f2ea533f56712f6d2609fb6e021ed2582f30e2cb6a09559a2fb334fbc46  upstream/23-speakerguardd-session
+cb752a753a975a87460656e83e9cf7ecc12d489f38f5ffe54926415f4ed39d90  upstream/36-speakerguardd-session
+3b4734cab76c45e05cb43ec9076085f02f4e55f2bc77cbcf000f66c271b4933c  upstream/20-packaging_session_fixtures_j716.json
+3b4734cab76c45e05cb43ec9076085f02f4e55f2bc77cbcf000f66c271b4933c  upstream/23-packaging_session_fixtures_j716.json
+3b4734cab76c45e05cb43ec9076085f02f4e55f2bc77cbcf000f66c271b4933c  upstream/36-packaging_session_fixtures_j716.json
+9696f55ccc2be9931e9d5a0c7e1728507a01d3e4275fc2a14b8b89540c6c1fd5  upstream/20-sgv2-mic-j716.conf
+f8b9bde468a565600ef5fa3afb4c473d76b85150e199feb20b3d17f24ca79cd6  upstream/23-sgv2-mic-j716.chain.conf
+d2d2a4eb173c9b3e2aba17d14f505fa6789fa086d3a5a8eda7fd40dba954819d  upstream/23-sgv2-mic-j716.conf
+f8b9bde468a565600ef5fa3afb4c473d76b85150e199feb20b3d17f24ca79cd6  upstream/36-sgv2-mic-j716.chain.conf
+d2d2a4eb173c9b3e2aba17d14f505fa6789fa086d3a5a8eda7fd40dba954819d  upstream/36-sgv2-mic-j716.conf
+
+Compared, then removed (hashes of what was read):
+173fa8f307b5aacfc12cd688b85a0fd060596ea9ae31c01e22cb7332c3b37ee1  upstream/20-page.rs
+173fa8f307b5aacfc12cd688b85a0fd060596ea9ae31c01e22cb7332c3b37ee1  upstream/23-page.rs
+173fa8f307b5aacfc12cd688b85a0fd060596ea9ae31c01e22cb7332c3b37ee1  upstream/36-page.rs
+9961b53667e0e2ece8e5083d5e568b98f4ac4992539a4db3aeb8bbbf77d35a9b  upstream/20-sgv2-j716.conf
+d8a2100c3f47a1f9c0963fc4c4bb6392aba0809a7a9479baac893fef64b05d62  upstream/23-sgv2-j716.conf
+69d30fb41fb28eee0069f832ec364f182b2a4fa071b92d30479ee48a6a6ba61e  upstream/36-sgv2-j716.conf
+1f7c0e66868fd4999d013ed012bd4ebdbecbd42914a9bcf4f54d45f22e67892d  upstream/20-speakerguardd-gate
+f68795004c8e2f104c7aaaaf72561756a64ef36f22616f52b89f03f5f7f4b025  upstream/23-speakerguardd-gate
+95d218dc7b18da39f44a438f530ee2bf24f1b040e3c10861b2b55fec43c0f354  upstream/36-speakerguardd-gate
+4f59aa326b8dc14e5a4a433ecde8f898a7633097370ca6f15451a5d14f0094f3  upstream/pw-1.6.11-pulse-server.c
+93abdd8c5f2e4ff5c6f4d9d0514edd8b9c57cafdc830a56215e0f3811335adf7  upstream/pw-1.6.12-pulse-server.c
+  page.rs: identical in all three. ??-sgv2-j716.conf: 20- is byte-identical to the installed file.
+  pw-1.6.11 and pw-1.6.12 pulse-server.c: github.com/PipeWire/pipewire, src/modules/module-protocol-pulse
+    (fill_sink_info_proplist sends every property of a sink to Pulse clients, in both)

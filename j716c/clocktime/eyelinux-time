@@ -1,0 +1,17 @@
+#!/bin/sh
+# At startup, take the time from the Mac's own battery-backed clock. Linux looks for that clock under the name rtc0, but on this
+# Mac it is rtc1, so without this the time starts at the moment of the last shutdown until the network corrects it.
+# Reads the clock, never writes it (macOS uses the same one), and only ever moves the time forward.
+dir=${EYELINUX_RTC:-/sys/class/rtc}; set_time=${EYELINUX_SET:-date -s}
+for r in "$dir"/rtc*; do
+  read -r name < "$r/name" || continue
+  case $name in apple-pmu-rtc*) ;; *) continue ;; esac
+  read -r t < "$r/since_epoch" || continue
+  case $t in ''|*[!0-9]*) continue ;; esac
+  ahead=$((t - $(date +%s)))
+  if [ "$ahead" -lt 3 ]; then echo "time kept, the Mac's clock is not ahead ($ahead s)"
+  elif [ "$ahead" -gt 63072000 ]; then echo "ignored: the Mac's clock is more than two years ahead"
+  else $set_time "@$t" > /dev/null && echo "time moved forward $ahead s, from the Mac's clock"; fi
+  exit
+done 2> /dev/null
+echo "no usable Mac clock, time kept"

@@ -1,0 +1,32 @@
+ok   100, performance 
+ok   100, balanced 
+ok   100, power saver 
+ok   100, kernel limit not visible 
+ok   100, very hot 
+ok   100, no fans 
+ok   58, performance 
+ok   58, balanced 
+ok   58, power saver 
+ok   79, performance 
+ok   79, balanced 
+ok   79, power saver 
+ok   79, kernel limit not visible 
+ok   79 clk1, performance 
+ok   79, very hot 
+ok   kernel 84 
+ok   kernel 84, 4608 MHz requested 
+ok   79, sensor renamed 
+ok   79, second look-alike sensor 
+ok   79, no fans 
+ok   79, other CPU driver 
+ok   79, other top clock 
+ok   79, one group of cores missing 
+ok   79, kernel limit at 85 C 
+ok   58, performance: same as the installed program 
+ok   58, balanced: same as the installed program 
+ok   58, power saver: same as the installed program 
+ok   the installed program does run at full clocks on 79, unchecked 
+ok   very hot: fans at full 
+ok   late sensor: safe until it is there, full after 
+ok   --restore-safe on 79: safe clocks, fans back with the firmware 
+all good

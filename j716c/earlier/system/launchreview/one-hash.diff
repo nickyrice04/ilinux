@@ -1,0 +1,27 @@
+--- a/summit/graphics/bin/eyelinux-gfx
++++ b/summit/graphics/bin/eyelinux-gfx
+@@ -36,7 +36,7 @@
+ application's own command line. System packages, the existing launchers and their menu entries are untouched.
+ """
+ from pathlib import Path
+-import errno, hashlib, json, os, pwd, re, signal, stat, sys
++import errno, functools, hashlib, json, os, pwd, re, signal, stat, sys
+ 
+ # Installed applications live in the account's home, not $HOME, which applications and sandboxes may change.
+ HOME = Path(pwd.getpwuid(os.getuid()).pw_dir)
+@@ -97,6 +97,7 @@
+             and (writable_ok or not s.st_mode & 0o222) and not s.st_mode & 0o022)
+ 
+ 
++@functools.cache      # one answer per launch
+ def blender_ok():
+     try:
+         return all(owned(BLENDER / k, True) and sha(BLENDER / k) == v for k, v in BLENDER_PINS.items())
+@@ -111,6 +112,7 @@
+         return False
+ 
+ 
++@functools.cache
+ def f20_ok():
+     """The patched build is used only while every pin matches; otherwise callers fall back to the system driver."""
+     try:

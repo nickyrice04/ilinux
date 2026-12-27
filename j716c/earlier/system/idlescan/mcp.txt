@@ -1,0 +1,7 @@
+{"server":{"name":"craft-anything","title":"Craft Anything","version":"0.7.0"},"transport":"local stdio","engine":"builtin","fixture_sha256":"8a5e99db4c77bd4528fa025920a991975e8dacf70ea53b73ce85a458e92b7369","ordered_arithmetic":true}
+
+craft-proof exit status: 0 (run unmodified, 22 December 2026, 01:28 EST)
+Claude tool picker:
+  Craft: not present. Searching the deferred tool list for "craft" returned no Craft tool.
+  REA: not present. Searching for "rea" and "decompile" returned no REA tool.
+The proof reached Craft by starting its CLI as a local stdio server inside the script. It does not show Craft registered as an MCP server for this Claude session.

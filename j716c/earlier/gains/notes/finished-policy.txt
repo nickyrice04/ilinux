@@ -1,0 +1,2 @@
+Verified 106 sessions, 3021 timed jobs, 30 desktop windows, and both GPU alternatives.
+No complete measurement report, left out: cadence-bursts-s5s19ds3, clip-5h77g3xc, clip-pau567xh, codec-build-n82iwyqd, codec-build-t19rzu4l, codec-build-ydryo_gp, default-p3cadrbt, levels-mixed-yr7utmn7, levels-series-nbx4n3d8, match-bandwidth-e9niwkou, mixed-cbtnklsd, mixed-dakowbxm, mixed-q47x8mz1, mixed-rpshy_0a, mixed-u2t5w6c9, placement-flf1hrtn, steady-encode-fq6wvb6_

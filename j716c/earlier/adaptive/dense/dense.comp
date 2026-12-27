@@ -1,0 +1,63 @@
+#version 460
+#extension GL_EXT_shader_16bit_storage : require
+#extension GL_KHR_shader_subgroup_arithmetic : require
+// Plain Q8 BF16 projections, G17C. One subgroup serves R columns and B independent requests.
+// Never share history, activations or accumulators between the B rows.
+layout(local_size_x=WG) in;
+layout(push_constant) uniform Params { uint N, x0, w0, s0, b0, y0, K, group; } p;
+layout(set=0,binding=0,std430) readonly buffer In { uint16_t x[]; };
+layout(set=0,binding=1,std430) readonly buffer Weights { uint w[]; };
+layout(set=0,binding=2,std430) readonly buffer Scales { uint16_t mult[]; };
+layout(set=0,binding=3,std430) readonly buffer Bias { uint16_t addend[]; };
+layout(set=0,binding=4,std430) writeonly buffer Out { uint16_t y[]; };
+#define BF(a) uintBitsToFloat(uint(a)<<16u)
+void main(){
+    uint lane=gl_LocalInvocationIndex%32;
+    uint first=(gl_GlobalInvocationID.x/32u)*R;
+    precise float accumulator[R][B];
+    for(uint row=0;row<R;row++)
+        for(uint batch=0;batch<B;batch++)
+            accumulator[row][batch]=0.;
+    for(uint base=8u*lane;base<p.K;base+=256u){
+        // Byte packs of eight. Keep the reduction order of the runtime's affine GEMV.
+        float values[B][8];
+        precise float sums[B];
+        for(uint batch=0;batch<B;batch++){
+            sums[batch]=0.;
+            for(uint k=0;k<8;k++){
+                values[batch][k]=BF(x[p.x0+batch*p.K+base+k]);
+                sums[batch]+=values[batch][k];
+            }
+        }
+        for(uint row=0;row<R;row++){
+            uint i=(first+row)*p.K+base;
+            uint a=w[p.w0+i/4u],b=w[p.w0+i/4u+1u];
+            uint grp=i/p.group;
+            float scale=BF(mult[p.s0+grp]),bias=BF(addend[p.b0+grp]);
+            uvec4 shifts=uvec4(0,8,16,24);
+            vec4 low=vec4((uvec4(a)>>shifts)&255u);
+            vec4 high=vec4((uvec4(b)>>shifts)&255u);
+            for(uint batch=0;batch<B;batch++){
+                precise float t=values[batch][0]*low.x;
+                t=fma(values[batch][1],low.y,t);
+                t=fma(values[batch][2],low.z,t);
+                t=fma(values[batch][3],low.w,t);
+                t=fma(values[batch][4],high.x,t);
+                t=fma(values[batch][5],high.y,t);
+                t=fma(values[batch][6],high.z,t);
+                t=fma(values[batch][7],high.w,t);
+                precise float shifted=sums[batch]*bias;
+                accumulator[row][batch]+=fma(t,scale,shifted);
+            }
+        }
+    }
+    for(uint row=0;row<R;row++)for(uint batch=0;batch<B;batch++){
+        float answer=subgroupAdd(accumulator[row][batch]);
+        if(lane==0){
+            uint bits=floatBitsToUint(answer);
+            uint outbits=(bits+0x7fffu+((bits>>16u)&1u))>>16u;
+            if(isnan(answer))outbits=(bits>>16u)|64u;
+            y[p.y0+batch*p.N+first+row]=uint16_t(outbits);
+        }
+    }
+}

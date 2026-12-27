@@ -1,0 +1,86 @@
+{
+ "pass": true,
+ "reboot_after_s": null,
+ "first_boot_tail": [
+  "[    0.000000] Kernel command line: console=ttyAMA0 rdinit=/init loglevel=8 panic=3 reserve_mem=2M:16K:eyepmwd reserve_mem=1M:16K:eyeoops reserve_mem=4M:16K:eyetrace trace_instance=eyepm^traceoff@eyetrace trace_instance=eyeprev=eyepm"
+ ],
+ "recorder": {
+  "valid": true,
+  "classification": "record",
+  "size": 2097152,
+  "bad": 0,
+  "nr": 16382,
+  "phys": 2139996160,
+  "boot_real_s": 1797834219,
+  "state": "panic",
+  "transitions": 1,
+  "warnings": 1,
+  "release": "7.3.0",
+  "note": "pmhang pmhang.1 stuck in dpm_suspend bus suspend for 6129 ms",
+  "entries": 166,
+  "last_seq": 166,
+  "open": [
+   {
+    "dev": "pmhang.1",
+    "drv": "pmhang",
+    "phase": "dpm_suspend",
+    "info": "bus ",
+    "verb": "suspend",
+    "seq": 164,
+    "pid": 1,
+    "age_ms": 6140,
+    "warned": true
+   }
+  ],
+  "callbacks_done": 152,
+  "last_phase": "dpm_suspend start",
+  "notes": [
+   "note load load 7.3.0 (0)",
+   "note arm suspend_prepare (1)",
+   "note warn bus  pmhang pmhang.1 (2)",
+   "note panic fatal (0)"
+  ],
+  "tail": [
+   "    147     0.549750 cpu0 pid 1: clockevents clockevent0 dpm_prepare suspend done 5 us",
+   "    148     0.549760 cpu0 pid 1: clockevents clockevent1 dpm_prepare suspend done 5 us",
+   "    149     0.549770 cpu0 pid 1: clockevents broadcast dpm_prepare suspend done 4 us",
+   "    150     0.549778 cpu0 pid 1: tty ptmx dpm_prepare suspend done 4 us",
+   "    151     0.549787 cpu0 pid 1: rtc rtc0 dpm_prepare suspend done 12 us",
+   "    152     0.549805 cpu0 pid 1: alarmtimer alarmtimer.0.auto dpm_prepare suspend done 5 us",
+   "    153     0.549814 cpu0 pid 1: ramoops ramoops dpm_prepare suspend done 5 us",
+   "    154     0.549824 cpu0 pid 1: pmsg pmsg0 dpm_prepare suspend done 4 us",
+   "    155     0.549833 cpu0 pid 1: pmhang pmhang.0 dpm_prepare suspend done 138 us",
+   "    156     0.549977 cpu0 pid 1: pmhang pmhang.1 dpm_prepare suspend done 83 us",
+   "    157     0.550068 cpu0 pid 1: pmhang pmhang.2 dpm_prepare suspend done 20 us",
+   "    158     0.550132 cpu0 pid 1: vc vcs63 dpm_prepare suspend done 5 us",
+   "    159     0.550141 cpu0 pid 1: vc vcsu63 dpm_prepare suspend done 4 us",
+   "    160     0.550150 cpu0 pid 1: vc vcsa63 dpm_prepare suspend done 4 us",
+   "    161     0.550172 cpu0 pid 1: phase dpm_prepare done (2)",
+   "    162     0.550284 cpu0 pid 1: phase dpm_suspend start (2)",
+   "    163     0.551433 cpu0 pid 1: pmhang pmhang.2 dpm_suspend bus suspend done 135 us",
+   "    164     0.551755 cpu0 pid 1: pmhang pmhang.1 dpm_suspend bus suspend start",
+   "    165     2.583668 cpu0 pid 42: note warn bus  pmhang pmhang.1 (2)",
+   "    166     6.692336 cpu0 pid 42: note panic fatal (0)"
+  ],
+  "slowest": [
+   " faux dpm_prepare suspend done 545 us",
+   "pmhang pmhang.0 dpm_prepare suspend done 138 us",
+   "pmhang pmhang.2 dpm_suspend bus suspend done 135 us",
+   "pmhang pmhang.1 dpm_prepare suspend done 83 us",
+   "rtc-pl031 9010000.pl031 dpm_prepare suspend done 80 us",
+   "platform psci dpm_prepare suspend done 68 us",
+   "mem null dpm_prepare suspend done 56 us",
+   "uart-pl011 9000000.pl011 dpm_prepare suspend done 23 us",
+   "pmhang pmhang.2 dpm_prepare suspend done 20 us",
+   "port 9000000.pl011:0.0 dpm_prepare suspend done 17 us"
+  ]
+ },
+ "pstore": {
+  "console-ramoops-0": 9409,
+  "dmesg-ramoops-0": 16004
+ },
+ "trace_lines": 440,
+ "last_boot_info": "ffffc00080000000\t[kernel]\nffffc00078820000\treed_solomon\nffffc00078838000\teyepmwd\nffffc00078870000\tpmhang",
+ "dmesg_has_fatal": true,
+ "seconds": 14.9
+}

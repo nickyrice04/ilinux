@@ -1,0 +1,203 @@
+{
+ "what": "call power, software encoding",
+ "case": "VP9:four-720:1500",
+ "started": "2026-12-23 18:40:24",
+ "before": {
+  "plugged": "1",
+  "battery": "Full",
+  "screen": "210/600"
+ },
+ "after": {
+  "plugged": "1",
+  "battery": "Full",
+  "screen": "210/600"
+ },
+ "ok": true,
+ "windows": {
+  "rest1": {
+   "watts_mean": 8.984,
+   "watts_median": 8.046,
+   "watts_sd": 2.225,
+   "samples": 55,
+   "browser_cores": 0.08,
+   "other_cores": 0.15
+  },
+  "send1": {
+   "watts_mean": 9.343,
+   "watts_median": 9.094,
+   "watts_sd": 0.678,
+   "samples": 55,
+   "browser_cores": 0.955,
+   "other_cores": 0.44
+  },
+  "send2": {
+   "watts_mean": 9.231,
+   "watts_median": 9.18,
+   "watts_sd": 0.175,
+   "samples": 54,
+   "browser_cores": 0.789,
+   "other_cores": 0.65
+  },
+  "rest2": {
+   "watts_mean": 7.943,
+   "watts_median": 7.984,
+   "watts_sd": 0.096,
+   "samples": 55,
+   "browser_cores": 0.084,
+   "other_cores": 0.08
+  }
+ },
+ "call": {
+  "case": "VP9:four-720:1500",
+  "plan": [
+   "rest1",
+   "send1",
+   "send2",
+   "rest2"
+  ],
+  "secs": 11.0,
+  "done": {
+   "ok": true,
+   "settings": {
+    "aspectRatio": 1.7777777777777777,
+    "deviceId": "8d85d3a410c9368b7d1e7f388b54527497014e540b431acacbcb753c1335d3a8",
+    "frameRate": 30,
+    "groupId": "5d5470411ebc7452634cd73a11b0aaa81c40727778af0e755dae7d4b79c1e1ff",
+    "height": 720,
+    "resizeMode": "none",
+    "width": 1280
+   }
+  },
+  "renderer_sandboxed": true,
+  "windows": [
+   {
+    "name": "rest1",
+    "cores": 0.08,
+    "by_process": {
+     "VideoCaptureService": 0.058,
+     "renderer": 0.013
+    },
+    "codec": "video/VP9 profile-id=0;x-google-start-bitrate=1500",
+    "estimate_kbit": 1500,
+    "streams": [
+     {
+      "rid": null,
+      "encoder": null,
+      "hardware": null,
+      "size": [
+       null,
+       null
+      ],
+      "frames": 0,
+      "fps": 0.0,
+      "encode_ms": null,
+      "kbit": 0,
+      "qp": null,
+      "keyframes": 0,
+      "limited_by": "none",
+      "size_changes": 0,
+      "mode": null
+     }
+    ]
+   },
+   {
+    "name": "send1",
+    "cores": 0.955,
+    "by_process": {
+     "browser": 0.013,
+     "VideoCaptureService": 0.06,
+     "renderer": 0.875
+    },
+    "codec": "video/VP9 profile-id=0;x-google-start-bitrate=1500",
+    "estimate_kbit": 5747,
+    "streams": [
+     {
+      "rid": null,
+      "encoder": "libvpx",
+      "hardware": false,
+      "size": [
+       1280,
+       720
+      ],
+      "frames": 330,
+      "fps": 29.97,
+      "encode_ms": 9.14,
+      "kbit": 1497,
+      "qp": 114.2,
+      "keyframes": 0,
+      "limited_by": "none",
+      "size_changes": 0,
+      "mode": "L1T1"
+     }
+    ]
+   },
+   {
+    "name": "send2",
+    "cores": 0.789,
+    "by_process": {
+     "VideoCaptureService": 0.03,
+     "renderer": 0.745
+    },
+    "codec": "video/VP9 profile-id=0;x-google-start-bitrate=1500",
+    "estimate_kbit": 5747,
+    "streams": [
+     {
+      "rid": null,
+      "encoder": "libvpx",
+      "hardware": false,
+      "size": [
+       1280,
+       720
+      ],
+      "frames": 330,
+      "fps": 29.98,
+      "encode_ms": 7.9,
+      "kbit": 1502,
+      "qp": 113.1,
+      "keyframes": 0,
+      "limited_by": "none",
+      "size_changes": 0,
+      "mode": "L1T1"
+     }
+    ]
+   },
+   {
+    "name": "rest2",
+    "cores": 0.084,
+    "by_process": {
+     "VideoCaptureService": 0.057,
+     "renderer": 0.016
+    },
+    "codec": "video/VP9 profile-id=0;x-google-start-bitrate=1500",
+    "estimate_kbit": 5747,
+    "streams": [
+     {
+      "rid": null,
+      "encoder": "libvpx",
+      "hardware": false,
+      "size": [
+       null,
+       null
+      ],
+      "frames": 0,
+      "fps": 0.0,
+      "encode_ms": null,
+      "kbit": 0,
+      "qp": null,
+      "keyframes": 0,
+      "limited_by": "none",
+      "size_changes": 0,
+      "mode": "L1T1"
+     }
+    ]
+   }
+  ]
+ },
+ "sending_costs_watts": 0.82,
+ "each": [
+  0.36,
+  1.29
+ ],
+ "paused_drift_watts": 1.04,
+ "usable": false
+}

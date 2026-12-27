@@ -1,0 +1,343 @@
+--- a/summit/media/runtime.py
++++ b/summit/media/runtime.py
+@@ -5,8 +5,11 @@
+ import os
+ from pathlib import Path
+ import re
++import select
++import signal
+ import stat
+ import subprocess as sp
++import time
+ 
+ FFMPEG = Path('/usr/bin/ffmpeg')
+ PROBE = Path('/usr/bin/ffprobe')
+@@ -138,6 +141,121 @@
+         os.close(self.fd)
+ 
+ 
++class Unnamed(Source):
++    """An unfinished movie with no name. Linux frees it when the last process using it is gone."""
++    def __init__(self, folder):
++        self.fd = os.open(folder, os.O_TMPFILE | os.O_RDWR | os.O_CLOEXEC, 0o600)
++        self.url = f'/proc/self/fd/{self.fd}'
++
++    def __enter__(self):
++        self.before = signature(os.fstat(self.fd))
++        need(self.before[2], 'FFmpeg wrote no output.')
++        return self
++
++    def verify(self):
++        need(signature(os.fstat(self.fd)) == self.before, 'The unfinished movie changed after its check.')
++
++    def __exit__(self, *_):
++        pass  # The conversion still owns the descriptor.
++
++    def close(self):
++        os.close(self.fd)
++
++    def publish(self, dest):
++        os.fsync(self.fd)
++        os.link(self.url, dest, follow_symlinks=True)  # Fails if the name exists.
++
++
++def unnamed(folder):
++    """None where the filesystem cannot do this, such as exFAT."""
++    try:
++        staged = Unnamed(folder)
++    except OSError as e:
++        if e.errno not in (errno.EOPNOTSUPP, errno.EISDIR, errno.EINVAL, errno.ENOSYS):
++            raise
++        return None
++    os.rmdir(folder)  # The movie does not need the staging folder. Leave nothing to clean up.
++    return staged
++
++
++LIBC = ctypes.CDLL(None, use_errno=True)
++LIBC.prctl.argtypes = [ctypes.c_int] + [ctypes.c_ulong] * 4
++PR_SET_PDEATHSIG = 1
++
++
++def tied():
++    """A preexec_fn. The kernel kills this child if the launcher dies, even from SIGKILL.
++
++    Linux tracks the thread that started the child, so start codecs from the main thread."""
++    parent = os.getpid()
++
++    def tie():
++        # The second check covers a launcher that died before the request was in place.
++        if LIBC.prctl(PR_SET_PDEATHSIG, signal.SIGKILL, 0, 0, 0) or os.getppid() != parent:
++            os._exit(127)
++    return tie
++
++
++def cancellable():
++    """The first stop signal cancels the job. Later ones must not interrupt its cleanup.
++
++    Closing a terminal can deliver SIGHUP twice. Anything already ignored stays ignored for nohup."""
++    fired = False
++
++    def cancel(*_):
++        nonlocal fired
++        if not fired:
++            fired = True
++            raise KeyboardInterrupt
++    for number in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
++        if signal.getsignal(number) != signal.SIG_IGN:
++            signal.signal(number, cancel)
++
++
++def wait_any(children, seconds):
++    """Sleep until a running child exits or the next check is due. Popen.wait polls every 50 ms."""
++    ready, fds = select.poll(), []
++    try:
++        for child in children:
++            if child.poll() is None:
++                fds.append(os.pidfd_open(child.pid))
++                ready.register(fds[-1], select.POLLIN)
++        if fds:
++            ready.poll(seconds * 1000)
++    finally:
++        for fd in fds:
++            os.close(fd)
++
++
++def stop(children, grace=3):
++    """End every child. One that is stuck in the kernel cannot shield the others."""
++    live = [child for child in children if child and child.poll() is None]
++    for child in live:
++        child.terminate()
++    end = time.monotonic() + grace
++    while any(child.poll() is None for child in live) and time.monotonic() < end:
++        wait_any(live, max(0, end - time.monotonic()))
++    for child in live:
++        child.kill()
++    try:
++        for child in live:
++            child.wait(3)
++    except sp.TimeoutExpired:
++        raise Error('A media process has not exited. Check the disk or media device before another export.') from None
++
++
++def sync_folder(folder):
++    """Make a published name survive a power loss."""
++    fd = os.open(folder, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
++    try:
++        os.fsync(fd)
++    except OSError as e:
++        if e.errno != errno.EINVAL:  # Not offered by every filesystem.
++            raise
++    finally:
++        os.close(fd)
++
++
+ def publish(staged, dest):
+     """Commit within one filesystem. Neither operation can replace an existing name."""
+     with staged.open('rb') as file:
+--- a/summit/media/studio.py
++++ b/summit/media/studio.py
+@@ -10,7 +10,6 @@
+ from pathlib import Path
+ import resource
+ import shutil
+-import signal
+ import subprocess as sp
+ import sys
+ import tempfile
+@@ -137,7 +136,7 @@
+ def command(p, m, video, wave, stage, threads, limit):
+     tool = rt.APR if p.accelerated else rt.FFMPEG
+     cmd = ([rt.LOADER, '--library-path', rt.X264.parent] if p.tuned_x264 else [])
+-    cmd += [tool, '-nostdin','-hide_banner','-v','error','-xerror','-n','-filter_threads',str(min(threads,4))]
++    cmd += [tool, '-nostdin','-hide_banner','-v','error','-xerror','-y' if isinstance(stage,rt.Unnamed) else '-n','-filter_threads',str(min(threads,4))]
+     if video:
+         cmd += ['-noautorotate','-threads:v','1' if p.decoder == APR else str(min(threads,6))]
+         if p.decoder == APR:
+@@ -173,7 +172,8 @@
+     vscale = m.rate.numerator * (1000 if m.rate.denominator == 1 else 1)
+     scale = math.lcm(vscale, int(m.audio['sample_rate'])) if m.audio else vscale
+     return [*cmd, '-video_track_timescale',str(vscale),'-movie_timescale',str(scale),
+-            '-fs',str(limit),'-f','mp4' if p.mode == 'review' else 'mov',stage]
++            '-fs',str(limit),'-f','mp4' if p.mode == 'review' else 'mov',
++            stage.url if isinstance(stage,rt.Unnamed) else stage]
+ 
+ 
+ def convert(cmd, fds, seq, p, progress):
+@@ -187,7 +187,7 @@
+             i = cmd.index('-nostdin')
+             cmd[i:i] = ['-progress','pipe:1','-stats_period','0.6']
+         proc = sp.Popen(cmd, stdin=sp.PIPE if seq else sp.DEVNULL, stderr=errors, env=rt.ENV,
+-                        stdout=sp.PIPE if progress else sp.DEVNULL, pass_fds=fds)
++                        stdout=sp.PIPE if progress else sp.DEVNULL, pass_fds=fds, preexec_fn=rt.tied())
+         thread = None
+         try:
+             if progress:
+@@ -206,13 +206,7 @@
+                 hint = ' Retry with --engine cpu if the media engine is unavailable.' if p.accelerated else ''
+                 raise Error('FFmpeg stopped.'+hint+' '+ascii(message))
+         finally:
+-            if proc.poll() is None:
+-                proc.terminate()
+-                try:
+-                    proc.wait(timeout=5)
+-                except sp.TimeoutExpired:
+-                    proc.kill()
+-                    proc.wait()
++            rt.stop((proc,),5)
+             if thread:
+                 thread.join(timeout=1)
+                 proc.stdout.close()
+@@ -220,7 +214,7 @@
+ 
+ 
+ def verify_result(stage, p, m, copied):
+-    with Source(stage) as out:
++    with stage if isinstance(stage,rt.Unnamed) else Source(stage) as out:
+         result = movie.Movie.read(out)
+         need((result.size,result.rate,result.frames,result.timecode) == (p.size,m.rate,m.frames,p.timecode),
+              'Output dimensions, cadence, frame count or timecode changed.')
+@@ -300,16 +294,25 @@
+         need(limit > 0, 'Leave at least 256 MiB of space on the destination volume.')
+         with tempfile.TemporaryDirectory(dir=dest.parent,prefix='.eyelinux-studio-') as folder:
+             staged = Path(folder) / ('output'+ext)
+-            cmd = command(p,m,video,wave,staged,options.threads,limit)
+-            fds = tuple(s.fd for s in (video,wave) if s)
++            hidden = rt.unnamed(folder) if options.unnamed else None
++            if hidden:
++                stack.callback(hidden.close)
++            if options.unnamed:
++                details['staging'] = 'unnamed' if hidden else 'named'
++            cmd = command(p,m,video,wave,hidden or staged,options.threads,limit)
++            fds = tuple(s.fd for s in (video,wave,hidden) if s)
+             begin = time.monotonic()
+             convert(cmd, fds, seq, p, not options.json and sys.stderr.isatty())
+             details['conversion_s'] = round(time.monotonic()-begin,6)
+-            details['bytes'] = verify_result(staged,p,m,copied)
++            details['bytes'] = verify_result(hidden or staged,p,m,copied)
+             for source in (video,wave,seq):
+                 if source:
+                     source.verify()
+-            rt.publish(staged,dest)
++            if hidden:
++                hidden.publish(dest)
++            else:
++                rt.publish(staged,dest)
++            rt.sync_folder(dest.parent)
+     details['total_s'] = round(time.monotonic()-started,6)
+     if not options.json:
+         print(f"Saved {p.frames:,} frames in {details['total_s']:.2f} s  ·  {json.dumps(str(dest),ensure_ascii=False)}")
+@@ -339,6 +342,8 @@
+     parser.add_argument('--assume-srgb',action='store_true',help='Confirm untagged PNGs are sRGB')
+     parser.add_argument('--discard-alpha',action='store_true',help='Ignore PNG alpha without compositing')
+     parser.add_argument('--threads',type=int,default=12,metavar='1–18',help='FFmpeg video worker limit, default 12')
++    parser.add_argument('--unnamed',action='store_true',
++                        help='Keep the unfinished movie unnamed, so nothing is left behind if Studio is killed')
+     parser.add_argument('--plan',action='store_true',help='Inspect headers and show routing without rendering')
+     parser.add_argument('--json',action='store_true',help='Print a single machine-readable report')
+     o = parser.parse_args(argv)
+@@ -354,9 +359,7 @@
+ def main(argv):
+     os.umask(0o077)
+     resource.setrlimit(resource.RLIMIT_CORE,(0,0))
+-    def cancel(*_):
+-        raise KeyboardInterrupt
+-    signal.signal(signal.SIGTERM,cancel)
++    rt.cancellable()
+     options = arguments(argv)
+     try:
+         rt.verify_host()
+--- a/summit/media/shots/encode.py
++++ b/summit/media/shots/encode.py
+@@ -123,19 +123,6 @@
+     return cmd
+ 
+ 
+-def stop(procs):
+-    for p in procs:
+-        if p and p.poll() is None:
+-            p.terminate()
+-    for p in procs:
+-        if p:
+-            try:
+-                p.wait(3)
+-            except sp.TimeoutExpired:
+-                p.kill()
+-                p.wait(3)
+-
+-
+ def capture(file):
+     file.seek(0)
+     return file.read(4800).decode(errors='replace').strip()
+@@ -196,10 +183,11 @@
+         try:
+             progress=Progress(job.clip.frames,status,show)
+             writer=sp.Popen(cmd,stdin=sp.PIPE,stdout=status,stderr=err,env=rt.ENV,
+-                            pass_fds=(wave.fd,) if wave else ())
++                            pass_fds=(wave.fd,) if wave else (),preexec_fn=rt.tied())
+             try:
+                 size=pipe_window(writer.stdin,4*math.prod(job.clip.size))
+-                reader=sp.Popen(converter,stdin=manifest,stdout=writer.stdin,stderr=conversion_err,env=native.ENV)
++                reader=sp.Popen(converter,stdin=manifest,stdout=writer.stdin,stderr=conversion_err,env=native.ENV,
++                                preexec_fn=rt.tied())
+             finally:
+                 writer.stdin.close()
+             while reader.poll() is None:
+@@ -207,19 +195,11 @@
+                     break
+                 available(base)
+                 progress.check()
+-                try:
+-                    reader.wait(.5)
+-                except sp.TimeoutExpired:
+-                    pass
+-            if writer.poll() is None:
+-                while True:
+-                    available(base)
+-                    progress.check()
+-                    try:
+-                        writer.wait(.5)
+-                        break
+-                    except sp.TimeoutExpired:
+-                        pass
++                rt.wait_any((reader,writer),.5)
++            while writer.poll() is None:
++                available(base)
++                progress.check()
++                rt.wait_any((writer,),.5)
+             if reader.poll() is None:
+                 reader.wait(5)
+             conv_log,video_log=capture(conversion_err),capture(err)
+@@ -235,7 +215,7 @@
+                  'The frame converter handed off an unexpected byte count.')
+             return stats
+         finally:
+-            stop((reader,writer))
++            rt.stop((reader,writer))
+             if show and writer and time.monotonic()-progress.t0>=2:
+                 print('',file=sys.stderr)
+ 
+--- a/summit/media/shots/shots.py
++++ b/summit/media/shots/shots.py
+@@ -6,7 +6,6 @@
+ import json
+ import os
+ from pathlib import Path
+-import signal
+ import subprocess as sp
+ import sys
+ import tempfile
+@@ -204,13 +203,9 @@
+             print('Checked all movie and project hashes and the timeline references.')
+ 
+ 
+-def interrupted(*_):
+-    raise KeyboardInterrupt
+-
+-
+ def main(args):
+     os.umask(0o077)
+-    signal.signal(signal.SIGTERM,interrupted)
++    rt.cancellable()
+     opt=arguments(args)
+     hold=None
+     try:

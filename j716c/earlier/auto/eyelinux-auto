@@ -1,0 +1,194 @@
+#!/usr/bin/python3 -IB
+GUARD='"""J716c temporary fixed-profile guard. No paths, workload or shell text from the client."""\nimport hashlib,json,os,select,signal,subprocess,sys,time\nfrom pathlib import Path\n\nCPU=\'/usr/local/bin/ilinux-cpu\'\nENV={\'PATH\':\'/usr/bin:/bin\',\'LANG\':\'C\',\'PYTHONSAFEPATH\':\'1\',\'PYTHONNOUSERSITE\':\'1\'}\nD=Path(\'/run/ilinux-cpu\')\nBASE=(1992000,1992000,1980000)\nFAST=(2964000,2964000,2880000)\nPOL=Path(\'/sys/devices/system/cpu/cpufreq\')\nAC=Path(\'/sys/class/power_supply/macsmc-ac/online\')\nCLOCK=time.monotonic\ndef require(ok,why):\n    if not ok:raise RuntimeError(why)\ndef limits():\n    return tuple(int((POL/f\'policy{i}/scaling_max_freq\').read_text()) for i in (0,6,12))\ndef read():\n    return json.loads((D/\'thermal.json\').read_text())\ndef requested():\n    return int((D/\'request\').read_text())\ndef original():\n    return requested()==2100000 and limits()==BASE and read()[\'requested_khz\']==2100000\ndef healthy(t,now):\n    require(-1<now-t[\'t\']<3 and 1<t[\'die_c\']<85,\'hotspot or sensor\')\n    require(t[\'fan_assist\'][\'status\'] in (\'idle\',\'engaged\') and len(t[\'fans_rpm\'])==2 and\n            all(type(n)==int and n>=0 for n in t[\'fans_rpm\']),\'fan status\')\n    require(not any(t[\'events\'].get(k) for k in (\'down\',\'hard\',\'sensor-lost\')),\'thermal event\')\ndef sample():\n    require(AC.read_text().strip()==\'1\',\'AC lost\')\n    t=read()\n    healthy(t,time.time())\n    return t\ndef service():\n    subprocess.run([\'/usr/bin/systemctl\',\'is-active\',\'--quiet\',\'ilinux-thermald.service\'],\n                   check=True,timeout=1,cwd=\'/\',env=ENV,stdin=subprocess.DEVNULL)\ndef baseline():\n    require(os.uname().release==\'7.3.0-1-58-ARCH\' and b\'apple,j716c\' in\n            Path(\'/proc/device-tree/compatible\').read_bytes().split(b\'\\0\'),\'unexpected platform\')\n    for path,digest in [(CPU,\'4e30c8d5a4fa25f48cf8137835c9be6683df750ce80735efcdfa0dc40e0908fe\'),\n                        (\'/usr/local/lib/ilinux/thermald\',\'e838d27ca5bfce5dbda20e6e0cd12d9fdfd300f5848f05045a1aa5f107805413\')]:\n        st=os.stat(path)\n        require(st.st_uid==0 and not st.st_mode&0o022 and\n                hashlib.sha256(Path(path).read_bytes()).hexdigest()==digest,\'unexpected thermal binaries\')\n    service()\n    require(original() and sample()[\'die_c\']<65,\'need stock profile and cool start\')\ndef command(mode):\n    require(mode in (\'3000\',\'safe\'),\'invalid mode\')\n    return subprocess.Popen([CPU,mode],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,\n                            env=ENV,cwd=\'/\',start_new_session=True)\ndef stop_process(p):\n    if p is not None and p.poll() is None:\n        try:os.killpg(p.pid,signal.SIGKILL)\n        except ProcessLookupError:pass\n        p.wait(timeout=2)\ndef restore():\n    for _ in range(2):\n        p=None\n        try:\n            p=command(\'safe\')\n            p.wait(timeout=6)\n            if p.returncode==0 and original():return\n        except Exception:pass\n        finally:stop_process(p)\n    raise RuntimeError(\'restore unconfirmed, run sudo ilinux-cpu safe\')\ndef backup(fd,deadline):\n    # This supervisor owns the controller, so loss of the client or the\n    # main guard cannot leave an outstanding boost write after rollback.\n    require(select.select([fd],[],[],2)[0] and os.read(fd,1)==b\'.\',\'no start pulse\')\n    require(CLOCK()<deadline-3 and sample()[\'die_c\']<65,\'start expired or warm\')\n    p=None\n    try:\n        p=command(\'3000\')\n        start=last=CLOCK()\n        while CLOCK()<deadline:\n            now=CLOCK()\n            require(now-last<3,\'lost guard heartbeat\')\n            sample()\n            result=p.poll()\n            require(result in (None,0) and (result==0 or now-start<5),\'controller failed\')\n            if select.select([fd],[],[],.25)[0]:\n                msg=os.read(fd,256)\n                if not msg or b\'!\' in msg:break\n                last=CLOCK()\n    finally:\n        try:stop_process(p)\n        finally:restore()\ndef start_backup(deadline):\n    rd,wr=os.pipe()\n    pid=os.fork()\n    if not pid:\n        os.close(wr)\n        try:\n            os.setsid()\n            backup(rd,deadline)\n        except BaseException as exc:\n            print(\'Supervisor stopped:\',exc,file=sys.stderr,flush=True)\n            os._exit(2)\n        os._exit(0)\n    os.close(rd)\n    return pid,wr\ndef recv(timeout):\n    if not select.select([0],[],[],timeout)[0]:return None\n    b=os.read(0,128)\n    if not b or b\'Q\' in b:return b\'Q\'\n    require(all(v in b\'.BS\' for v in b),\'invalid command\')\n    return b\'S\' if b\'S\' in b else (b\'B\' if b\'B\' in b else b\'.\')\ndef burst(end):\n    baseline()\n    start=last=checked=CLOCK()\n    until=min(end,start+30)\n    pid,fd=start_backup(until)\n    try:\n        reached=False\n        while True:\n            now=CLOCK()\n            if now>=until-.15:return \'deadline\'\n            t=sample()\n            require(now-last<3,\'client lost\')\n            os.write(fd,b\'.\')\n            if now-checked>=2:\n                service();checked=now\n            if now-start>=1.5:require(requested()==3000000,\'request changed\')\n            actual=limits()\n            require(all(lo<=v<=hi for lo,v,hi in zip(BASE,actual,FAST)),\'unexpected ceilings\')\n            ready=actual==FAST and t[\'requested_khz\']==3000000\n            require(ready or (not reached and now-start<7),\'unstable or missing ramp\')\n            if ready and not reached:\n                service();reached=True\n                print(\'fast\',flush=True)\n            msg=recv(.25)\n            if msg in (b\'Q\',b\'S\'):return \'quit\' if msg==b\'Q\' else \'idle\'\n            if msg is not None:last=CLOCK()\n    finally:\n        os.close(fd)\n        _,status=os.waitpid(pid,0)\n        if status!=0 or not original():\n            restore()\n            raise RuntimeError(\'supervisor stopped, safe profile requested again\')\ndef main():\n    require(os.geteuid()==0,\'guard requires local authentication\')\n    seconds=int(sys.argv[1])\n    require(1<=seconds<=1800,\'invalid duration\')\n    os.chdir(\'/\')\n    for sig in (signal.SIGHUP,signal.SIGINT,signal.SIGTERM):signal.signal(sig,signal.SIG_IGN)\n    baseline()\n    end=CLOCK()+seconds\n    allow=0\n    print(\'ready\',flush=True)\n    while CLOCK()<end:\n        msg=recv(3)\n        if msg in (None,b\'Q\'):break\n        t=sample()\n        require(original(),\'another controller is active\')\n        if msg==b\'B\':\n            if CLOCK()<allow or end-CLOCK()<5 or t[\'die_c\']>=65:\n                print(\'skip\',flush=True)\n                continue\n            reason=burst(end)\n            allow=CLOCK()+20\n            print(\'stock\',reason,flush=True)\n            if reason==\'quit\':break\n    require(original(),\'check stock profile\')\nif __name__==\'__main__\':main()\n'
+# Client runs as the invoking user. The guard is embedded at packaging time.
+import argparse,fcntl,json,os,select,signal,statistics,subprocess,sys,tempfile,time
+from pathlib import Path
+from contextlib import contextmanager
+from types import SimpleNamespace
+guard_env={'__name__':'checks'}
+exec(GUARD,guard_env)
+g=SimpleNamespace(**guard_env)
+check=g.require
+clock=time.monotonic
+HERTZ=os.sysconf('SC_CLK_TCK')
+PANEL=Path('/sys/class/backlight/apple-panel-bl/brightness')
+POWER=Path('/sys/class/hwmon/hwmon10/power1_input')
+LOCK=Path('/run/user')/str(os.getuid())/'eyelinux-v10.lock'
+def stamp():
+    counts=list(map(int,Path('/proc/stat').read_text().splitlines()[0].split()[1:]))
+    return clock(),sum(counts[i] for i in (0,1,2,5,6))
+class Trigger:
+    def __init__(self):
+        self.hi=self.lo=0
+    def update(self,load,mode):
+        self.hi=self.hi+1 if load>=2.5 and mode=='stock' else 0
+        self.lo=self.lo+1 if load<1.25 and mode in ('ramp','fast') else 0
+        if self.hi>=2:
+            self.hi=0
+            return b'B'
+        if self.lo>=4:
+            self.lo=0
+            return b'S'
+        return b'.'
+class Client:
+    def __init__(self,proc,log):
+        self.p,self.log=proc,log
+        self.state='stock'
+        self.last=stamp()
+        self.trigger=Trigger()
+        self.cool=0
+        self.events=[]
+        self.buffer=b''
+    def event(self,label):
+        self.events.append((clock(),label))
+        self.log(event=label,limits=g.limits(),hotspot=g.read()['die_c'])
+    def tick(self,enabled):
+        check(self.p.poll() is None,'guard exited, check limits')
+        if select.select([self.p.stdout],[],[],0)[0]:
+            b=os.read(self.p.stdout.fileno(),2048)
+            check(b,'guard closed')
+            self.buffer+=b
+        while b'\n' in self.buffer:
+            line,self.buffer=self.buffer.split(b'\n',1)
+            label=line.decode().strip()
+            if label=='fast':self.state='fast'
+            elif label.startswith('stock ') or label=='skip':
+                check(g.original(),'return to stock unconfirmed')
+                self.state='stock'
+                self.cool=clock()+(21 if label!='skip' else 3)
+            else:raise RuntimeError('unexpected guard response')
+            self.event(label)
+        now,count=stamp()
+        dt=now-self.last[0]
+        if dt<.49:return
+        check(dt<2,'sampling delay')
+        util=(count-self.last[1])/HERTZ/dt
+        self.last=now,count
+        t=g.sample()
+        active=enabled and now>=self.cool
+        cmd=self.trigger.update(util if active else 0,self.state)
+        if cmd==b'B':
+            if t['die_c']<65:
+                self.state='ramp';self.event('request')
+            else:cmd=b'.'
+        if cmd==b'S':self.state='restoring'
+        self.p.stdin.write(cmd)
+@contextmanager
+def managed(seconds,log):
+    check(sys.stdin.isatty() and 'NoNewPrivs:\t0' in Path('/proc/self/status').read_text(),
+          'Use a normal local terminal, as your non-root account.')
+    subprocess.run(['/usr/bin/sudo','-v'],check=True)
+    g.baseline()
+    p=subprocess.Popen(['/usr/bin/sudo','-n','/usr/bin/python3','-I','-S','-B','-c',GUARD,str(seconds)],
+                       stdin=subprocess.PIPE,stdout=subprocess.PIPE,bufsize=0,cwd='/')
+    try:
+        check(select.select([p.stdout],[],[],8)[0] and p.stdout.readline().strip()==b'ready','guard not ready')
+        yield Client(p,log)
+    finally:
+        for sig in (signal.SIGINT,signal.SIGTERM,signal.SIGHUP):signal.signal(sig,signal.SIG_IGN)
+        try:
+            try:p.stdin.write(b'Q')
+            except BrokenPipeError:pass
+            p.stdin.close()
+            p.wait(timeout=21)
+        finally:
+            ok=g.original()
+            log(restored=ok,limits=g.limits(),request=g.requested())
+            check(ok,'STOP. Run sudo ilinux-cpu safe and check ilinux-cpu status')
+        check(p.returncode==0,'guard stopped early, stock verified')
+def session(seconds,log):
+    with managed(seconds+2,log) as c:
+        stop=clock()+seconds
+        print('Automatic AC session active. Ctrl+C restores stock.',flush=True)
+        while clock()<stop:
+            c.tick(stop-clock()>6)
+            time.sleep(.5)
+def trial(log):
+    check(POWER.with_name('power1_label').read_text().strip()=='Total System Power','power meter')
+    panel=PANEL.read_text()
+    def measure():
+        t=g.sample()
+        check(PANEL.read_text()==panel,'panel changed')
+        w=int(POWER.read_text())/1e6
+        check(0<w<200,'power out of range')
+        return clock(),w,t['die_c'],g.limits()
+    hashes=set()
+    with managed(285,log) as c:
+        deadline=clock()+265
+        log(panel=int(panel),protocol='stock auto auto stock')
+        for idx,enabled in enumerate((False,True,True,False)):
+            start=clock()
+            while (clock()<start+3 or c.state!='stock' or g.sample()['die_c']>=58 or
+                   (enabled and clock()<c.cool+.2)):
+                check(clock()<deadline-38,'cooldown timeout')
+                c.tick(False);time.sleep(.1)
+            check(g.original(),'job started outside stock profile')
+            c.trigger=Trigger()
+            c.events.clear()
+            c.last=stamp()
+            name='auto' if enabled else 'stock'
+            print('Encoding',idx+1,'of 4,',name,flush=True)
+            rows=[measure()]
+            p=subprocess.Popen(('/usr/bin/ffmpeg -nostdin -v error -f lavfi -i testsrc2=size=1920x1080:rate=30 '
+                '-frames:v 2400 -c:v libx264 -threads 16 -preset medium -crf 20 -f hash -hash sha256 -').split(),
+                stdout=subprocess.PIPE,stdin=subprocess.DEVNULL)
+            try:
+                while p.poll() is None:
+                    time.sleep(.1);c.tick(enabled);rows.append(measure())
+                    check(rows[-1][0]-rows[0][0]<29,'encoding timed out')
+                check(p.returncode==0,'FFmpeg failed')
+                digest=p.stdout.read().decode().strip()
+                check(len(digest)==71 and digest.startswith('SHA256='),'missing digest')
+                hashes.add(digest)
+            finally:
+                if p.poll() is None:p.kill();p.wait()
+            end=rows[-1][0]
+            while rows[-1][0]<end+7:
+                time.sleep(.1);c.tick(enabled);rows.append(measure())
+            check(len(hashes)==1,'output mismatch')
+            check(c.state=='stock' and g.original(),'idle restore missing')
+            events=[event for _,event in c.events]
+            check(events==(['request','fast','stock idle'] if enabled else []),'unexpected events '+str(events))
+            if not enabled:check(all(r[3]==g.BASE for r in rows),'stock ceilings changed')
+            check(max(y[0]-x[0] for x,y in zip(rows,rows[1:]))<.55,'power data gap')
+            joules=sum((y[0]-x[0])*(x[1]+y[1])/2 for x,y in zip(rows,rows[1:]))
+            log(mode=name,job_s=round(end-rows[0][0],3),system_j=round(joules,2),
+                peak_c=max(x[2] for x in rows),start_c=rows[0][2],digest=digest,
+                steps_s={event:round(t-rows[0][0],2) for t,event in c.events})
+    log(complete=True)
+def main():
+    parser=argparse.ArgumentParser(description='Temporary load-triggered boost at stock idle limits, AC only.')
+    group=parser.add_mutually_exclusive_group(required=True)
+    group.add_argument('--check',action='store_true',help='read-only readiness test')
+    group.add_argument('--trial',action='store_true',help='compare four generated video encodes')
+    group.add_argument('--session',type=int,metavar='SECONDS',help='15 to 1798 seconds. No login or boot changes.')
+    args=parser.parse_args()
+    os.umask(0o077)
+    check(os.getuid()!=0,'run as regular user')
+    if args.session is not None:check(15<=args.session<=1798,'choose 15 to 1798 seconds')
+    with os.fdopen(os.open(LOCK,os.O_RDWR|os.O_CREAT|os.O_NOFOLLOW,0o600),'r+') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        if Path('/var/lib/eyelinux-cpu/inhibit').exists():
+            sys.path.insert(0,str(Path.home()/'Projects/eyelinux/reuse'))
+            from session_lock import inhibit
+            lock.cpu_pause=inhibit()
+        g.baseline()
+        if args.check:
+            print('AC, stock limits, thermal service and guard inputs verified. No changes.');return
+        folder=Path.home()/'Projects/eyelinux/auto'
+        outfile=None
+        if args.trial:
+            outfile=Path(tempfile.mkdtemp(dir=folder,prefix='trial.'))/'summary.jsonl'
+            print('Summary',outfile,flush=True)
+        def log(**fields):
+            row=json.dumps(fields)
+            print(row,flush=True)
+            if outfile:
+                with outfile.open('a') as f:print(row,file=f)
+        for sig in (signal.SIGHUP,signal.SIGTERM):signal.signal(sig,signal.default_int_handler)
+        if args.trial:trial(log)
+        else:session(args.session,log)
+if __name__=='__main__':
+    try:main()
+    except KeyboardInterrupt:sys.exit(130)
+    except Exception as e:sys.exit('Stopped: '+str(e))

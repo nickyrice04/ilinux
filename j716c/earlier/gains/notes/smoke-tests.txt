@@ -1,0 +1,4 @@
+Policy adaptive  ·  ready  ·  AC
+Qwen4-35B-A3B-oQ8e-mtp · verified files and runtime · AC and memory ready · local
+Qwen4 local test passed. Exact answer and complete stop.
+Passed 4 synthetic prompts. All 20 batched IDs matched independent answers.

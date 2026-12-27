@@ -1,0 +1,849 @@
+{
+ "summary": {
+  "world": "real",
+  "policy": "guarded-sep",
+  "bundle": "aurora/eye100 7.3.0-1-100-ARCH",
+  "cases": 82,
+  "failures": 0,
+  "complete": false,
+  "sampling": "strata",
+  "scratch": "tmpfs /dev/shm/next100-m",
+  "storage_write_bytes": 16384,
+  "seconds": 172.0,
+  "tool_sha256": "389e60b7b8b216babd67ca9c6f0d09a8f2e712f3566a318b1aa53d6f12a3f497",
+  "finished": "2026-12-26T06:35:01Z",
+  "by_scenario": {
+   "fresh -> install": 82
+  },
+  "outcomes": {
+   "cut": 80,
+   "completed": 2
+  },
+  "next_start": {
+   "default": 82
+  }
+ },
+ "failures": [],
+ "cases": [
+  {
+   "op": "install",
+   "setup": [],
+   "point": 1,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 2,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 3,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 4,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 5,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 6,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 7,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 8,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 10,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 11,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 12,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 13,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 14,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 15,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 16,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 17,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 18,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 19,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 449,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 877,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 879,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 879,
+   "action": "torn",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 880,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 881,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 4362,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 5223,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 5223,
+   "action": "torn",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 5224,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 5225,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9562,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9563,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9563,
+   "action": "torn",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9564,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9565,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9566,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9567,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9567,
+   "action": "crash-unrenamed",
+   "outcome": "completed",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9567,
+   "action": "crash-both",
+   "outcome": "completed",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9568,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9569,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9570,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9571,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9572,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9573,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9574,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9575,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9576,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9576,
+   "action": "torn",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9577,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9578,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9579,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9579,
+   "action": "crash-unrenamed",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9579,
+   "action": "crash-both",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9580,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9581,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9582,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9583,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9584,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9585,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9585,
+   "action": "torn",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9586,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9587,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9588,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9588,
+   "action": "crash-unrenamed",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9588,
+   "action": "crash-both",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9589,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9590,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9591,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9592,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9593,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9594,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9594,
+   "action": "torn",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9595,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9596,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9597,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9597,
+   "action": "crash-unrenamed",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9597,
+   "action": "crash-both",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9598,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9599,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9600,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9601,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  }
+ ]
+}

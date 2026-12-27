@@ -1,0 +1,22 @@
+ok   kernel 100 started
+ok   its own start-up image found the drive and the subvolume
+ok   restart after a crash is set to 10 s
+ok   the 15 minute return is set
+ok   sleep test modes are there
+ok   every driver file loads
+ok   the Touch ID driver takes this Mac's settings (record guard on)
+ok   the new graphics driver is among them
+ok   no kernel warning before the crash
+ok   the crash restarted the machine by itself
+
+132 driver files, 15 s, exit 0, image a6134fa5444f02c5
+  release: 7.3.0-1-100-ARCH
+  root: pretend root, subvolume @
+  panic: 10
+  mem_sleep: [s2idle]
+  pm_test: [none] core processors platform devices freezer
+  watchdog open_timeout: 900
+  drivers loaded: 132, not loaded: 0
+  drm_aurora in use by: 0
+  taint: 0
+  crashing on purpose

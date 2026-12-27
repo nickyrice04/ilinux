@@ -1,0 +1,45 @@
+#!/bin/bash
+# Real sleep for a closed lid. eyelinux-rest calls it in place of pausing apps, after the same minute and the same checks.
+#   can      exit 0 when real sleep is allowed now, else print why not (then apps are paused instead, as today)
+#   now      sleep, and sleep again while the lid stays closed. Exit 0: the lid is open. Exit 1: pause instead.
+# "Keep working when closed" (eyelinux-closed on) always wins, until its own battery or heat limit ends it.
+# Allowed only on kernels listed in /etc/eyelinux/sleep-kernels, which is written after the tests in summit/rollout/next79/sleep passed.
+set -u
+R=${SLEEP_ROOT:-}; OFF=${XDG_RUNTIME_DIR:?}/eyelinux-sleep.off; LIST=$XDG_RUNTIME_DIR/${REST_UNIT:-eyelinux-rest}.list
+stat_() { cat "$R/sys/power/suspend_stats/$1" 2>/dev/null || echo 0; }
+closed() { [ "$(busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager LidClosed 2>/dev/null)" = "b true" ]; }
+charger() { local p; for p in "$R"/sys/class/power_supply/*; do case $(cat "$p/type" 2>/dev/null) in Mains|USB) [ "$(cat "$p/online" 2>/dev/null)" = 1 ] && return 0;; esac; done; return 1; }
+can() {
+  [ -e "$OFF" ] && { echo "sleep went wrong earlier in this session: $(cat "$OFF")"; return 1; }
+  grep -qxF "$(cat "$R/proc/sys/kernel/osrelease")" "$R/etc/eyelinux/sleep-kernels" 2>/dev/null || { echo "this kernel has not passed the sleep tests on this Mac"; return 1; }
+  grep -q '\[deep\]' "$R/sys/power/mem_sleep" || { echo "deep sleep is not the default"; return 1; }
+  [ "$(stat_ fail)" = 0 ] || { echo "a sleep failed since the last start"; return 1; }
+  if eyelinux-closed is 2>/dev/null && [ ! -e "$LIST.limit" ]; then echo "keeps working with the lid closed"; return 1; fi
+  charger && { echo "the charger is connected"; return 1; }
+  omarchy-hw-external-monitors 2>/dev/null && { echo "an external screen is connected"; return 1; }
+  ls "$R"/sys/bus/usb/devices 2>/dev/null | grep -qE '^[0-9]+-[0-9.]+$' && { echo "a USB device is connected"; return 1; }
+  grep -qs RUNNING "$R"/proc/asound/card*/pcm*/sub*/status && { echo "sound is playing or recording"; return 1; }
+  systemd-inhibit --list --no-legend --no-pager 2>/dev/null | awk '$NF=="block" && /sleep/{f=1} END{exit !f}' && { echo "a program asked to stay awake"; return 1; }
+  omarchy-shell lock status 2>/dev/null | jq -e '.secure == true' >/dev/null 2>&1 || { echo "the screen is not locked"; return 1; }
+  closed || { echo "the lid is open"; return 1; }
+}
+give_up() { echo "$1" > "$OFF"; echo "no real sleep: $1"; exit 1; }
+case ${1-} in
+  can) can ;;
+  now) short=0
+    while :; do
+      why=$(can) || { closed || exit 0; echo "no real sleep: $why"; exit 1; }
+      n=$(stat_ success); t=$(date +%s)
+      systemctl suspend || give_up "the system refused to start it"
+      for ((i=0; i<20; i++)); do [ "$(stat_ success)" != "$n" ] || [ "$(stat_ fail)" != 0 ] && break; sleep 1; done
+      [ "$(stat_ fail)" = 0 ] || give_up "$(stat_ last_failed_dev) $(stat_ last_failed_step)"
+      [ "$(stat_ success)" != "$n" ] || give_up "it did not start within 20 s"
+      journalctl -k -q -b 0 --since "@$t" -o cat | grep -E 'suspend entry \(s2idle\)|sleep-controller: .*(refused|vetoed|crashed)' && give_up "light sleep instead of deep sleep"
+      echo "slept $(( $(date +%s) - t )) s"
+      # Woken by the lid: finished. Woken by anything else: sleep again, but three short sleeps in a row mean something keeps waking it.
+      [ $(( $(date +%s) - t )) -lt 60 ] && short=$((short+1)) || short=0
+      for ((i=0; i<${SLEEP_AGAIN:-10}; i++)); do closed || exit 0; sleep 1; done
+      [ $short -lt 3 ] || give_up "something keeps waking the Mac"
+    done ;;
+  *) echo "usage: eyelinux-sleep can|now"; exit 2 ;;
+esac

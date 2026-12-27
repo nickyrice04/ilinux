@@ -1,0 +1,11 @@
+{
+ "base": {
+  "/etc/systemd/system/eyelinux-cpu.service": "7eab44ecdb814476c0a211a37f10f9790d76ba8df1fff7da57621f62f82c56ff",
+  "/usr/local/lib/eyelinux-cpu-cadence.py": "d55eb09cd1b627722d47ac4661cdbdd9ec0808d06fe723424066dc094ff0b2f3"
+ },
+ "installed_paths": {
+  "/etc/systemd/system/eyelinux-cpu79.service": "be22d05b6b85b9862268a25d4ca5627c36591ce8a0fad009e5d04feea08b2a7a",
+  "/usr/local/lib/eyelinux-cpu79.py": "5fbb9f014a7eb31b4c9e33ff98cba03887174251820b66e0ad2627fc469edc7a"
+ },
+ "stage": "A: requester only; thermal service unchanged (vendor manager on 79)"
+}

@@ -1,0 +1,108 @@
+{
+ "kernel": "7.3.0-1-58-ARCH",
+ "filesystem": "btrfs",
+ "one_reused_movie": {
+  "combined, clone": {
+   "method": "clone",
+   "movie_bytes": 1048576,
+   "copy and first hash": {
+    "read_bytes": 1048576,
+    "read_calls": 5,
+    "bytes_from_drive": 1048576
+   },
+   "checks after the copy": {
+    "read_bytes": 1048576,
+    "read_calls": 5,
+    "bytes_from_drive": 0
+   }
+  },
+  "combined, copy": {
+   "method": "copy",
+   "movie_bytes": 1048576,
+   "copy and first hash": {
+    "read_bytes": 2097152,
+    "read_calls": 8,
+    "bytes_from_drive": 0
+   },
+   "checks after the copy": {
+    "read_bytes": 1048576,
+    "read_calls": 5,
+    "bytes_from_drive": 0
+   }
+  },
+  "candidate, clone": {
+   "method": "clone",
+   "movie_bytes": 1048576,
+   "copy and first hash": {
+    "read_bytes": 1048576,
+    "read_calls": 5,
+    "bytes_from_drive": 1048576
+   },
+   "checks after the copy": {
+    "read_bytes": 0,
+    "read_calls": 0,
+    "bytes_from_drive": 0
+   }
+  },
+  "candidate, copy": {
+   "method": "copy",
+   "movie_bytes": 1048576,
+   "copy and first hash": {
+    "read_bytes": 2097152,
+    "read_calls": 8,
+    "bytes_from_drive": 0
+   },
+   "checks after the copy": {
+    "read_bytes": 0,
+    "read_calls": 0,
+    "bytes_from_drive": 0
+   }
+  },
+  "hash while copying, clone": {
+   "method": "clone",
+   "movie_bytes": 1048576,
+   "copy and first hash": {
+    "read_bytes": 1048576,
+    "read_calls": 5,
+    "bytes_from_drive": 1048576
+   },
+   "checks after the copy": {
+    "read_bytes": 0,
+    "read_calls": 0,
+    "bytes_from_drive": 0
+   }
+  },
+  "hash while copying, copy": {
+   "method": "copy",
+   "movie_bytes": 1048576,
+   "copy and first hash": {
+    "read_bytes": 1048576,
+    "read_calls": 3,
+    "bytes_from_drive": 0
+   },
+   "checks after the copy": {
+    "read_bytes": 0,
+    "read_calls": 0,
+    "bytes_from_drive": 0
+   }
+  }
+ },
+ "rules": {
+  "changes hidden from the identity, of 200 each": {
+   "write": 0,
+   "write, then old modification time": 0
+  },
+  "identity unchanged by saving to the drive": true,
+  "second mapped write": {
+   "identity_changed": false,
+   "contents_changed": true
+  },
+  "clone unchanged by later writes to the original": true,
+  "read lease while a mapping can still write": "refused",
+  "read lease with no writer": {
+   "new_writer": "refused",
+   "holder_can_tell": true
+  },
+  "fs-verity in this kernel": false
+ }
+}

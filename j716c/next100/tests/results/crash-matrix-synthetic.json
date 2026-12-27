@@ -1,0 +1,4172 @@
+{
+ "summary": {
+  "world": "synthetic",
+  "policy": "guarded",
+  "bundle": "aurora/eye71 7.3.0-1-71-ARCH",
+  "cases": 367,
+  "failures": 0,
+  "complete": true,
+  "sampling": "all",
+  "scratch": "tmpfs /dev/shm/next100-s",
+  "storage_write_bytes": 0,
+  "seconds": 29.7,
+  "tool_sha256": "389e60b7b8b216babd67ca9c6f0d09a8f2e712f3566a318b1aa53d6f12a3f497",
+  "finished": "2026-12-26T06:32:39Z",
+  "by_scenario": {
+   "fresh -> install": 225,
+   "install -> arm": 15,
+   "install+arm -> disarm": 13,
+   "install+arm -> rollback": 42,
+   "install+arm+boot+boot -> rollback": 42,
+   "install -> rollback": 30
+  },
+  "outcomes": {
+   "cut": 251,
+   "completed": 8,
+   "oserror": 97,
+   "refused": 11
+  },
+  "next_start": {
+   "default": 346,
+   "trial": 21
+  }
+ },
+ "failures": [],
+ "cases": [
+  {
+   "op": "install",
+   "setup": [],
+   "point": 1,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 2,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 3,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 4,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 5,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 6,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 7,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 8,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 10,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 11,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 12,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 13,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 14,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 15,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 16,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 17,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 18,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 19,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 20,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 21,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 22,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 23,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 24,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 25,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 26,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 27,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 28,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 29,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 30,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 31,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 31,
+   "action": "torn",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 32,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 33,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 34,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 35,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 35,
+   "action": "torn",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 36,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 37,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 38,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 39,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 39,
+   "action": "torn",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 40,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 41,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 42,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 43,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 43,
+   "action": "torn",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 44,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 45,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 46,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 47,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 47,
+   "action": "torn",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 48,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 49,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 50,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 51,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 51,
+   "action": "torn",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 52,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 53,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 54,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 55,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 55,
+   "action": "crash-unrenamed",
+   "outcome": "completed",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 55,
+   "action": "crash-both",
+   "outcome": "completed",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 56,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 57,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 58,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 59,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 60,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 61,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 62,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 63,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 64,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 64,
+   "action": "torn",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 65,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 66,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 67,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 67,
+   "action": "crash-unrenamed",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 67,
+   "action": "crash-both",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 68,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 69,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 70,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 71,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 72,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 73,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 73,
+   "action": "torn",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 74,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 75,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 76,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 76,
+   "action": "crash-unrenamed",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 76,
+   "action": "crash-both",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 77,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 78,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 79,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 80,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 81,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 82,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 82,
+   "action": "torn",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 83,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 84,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 85,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 85,
+   "action": "crash-unrenamed",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 85,
+   "action": "crash-both",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 86,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 87,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 88,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 89,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 90,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 91,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 91,
+   "action": "torn",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 92,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 93,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 94,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 94,
+   "action": "crash-unrenamed",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 94,
+   "action": "crash-both",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 95,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 96,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 97,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "arm",
+   "setup": [
+    "install"
+   ],
+   "point": 1,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "arm",
+   "setup": [
+    "install"
+   ],
+   "point": 2,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "arm",
+   "setup": [
+    "install"
+   ],
+   "point": 3,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "arm",
+   "setup": [
+    "install"
+   ],
+   "point": 4,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "arm",
+   "setup": [
+    "install"
+   ],
+   "point": 5,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "arm",
+   "setup": [
+    "install"
+   ],
+   "point": 5,
+   "action": "torn",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "arm",
+   "setup": [
+    "install"
+   ],
+   "point": 6,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "arm",
+   "setup": [
+    "install"
+   ],
+   "point": 7,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "arm",
+   "setup": [
+    "install"
+   ],
+   "point": 8,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "armed",
+   "next_start": "trial",
+   "problems": []
+  },
+  {
+   "op": "arm",
+   "setup": [
+    "install"
+   ],
+   "point": 8,
+   "action": "crash-unrenamed",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "arm",
+   "setup": [
+    "install"
+   ],
+   "point": 8,
+   "action": "crash-both",
+   "outcome": "cut",
+   "state_after_cut": "armed",
+   "next_start": "trial",
+   "problems": []
+  },
+  {
+   "op": "arm",
+   "setup": [
+    "install"
+   ],
+   "point": 9,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "armed",
+   "next_start": "trial",
+   "problems": []
+  },
+  {
+   "op": "arm",
+   "setup": [
+    "install"
+   ],
+   "point": 10,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "armed",
+   "next_start": "trial",
+   "problems": []
+  },
+  {
+   "op": "arm",
+   "setup": [
+    "install"
+   ],
+   "point": 11,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "armed",
+   "next_start": "trial",
+   "problems": []
+  },
+  {
+   "op": "arm",
+   "setup": [
+    "install"
+   ],
+   "point": 12,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "armed",
+   "next_start": "trial",
+   "problems": []
+  },
+  {
+   "op": "disarm",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 1,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "armed",
+   "next_start": "trial",
+   "problems": []
+  },
+  {
+   "op": "disarm",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 2,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "armed",
+   "next_start": "trial",
+   "problems": []
+  },
+  {
+   "op": "disarm",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 3,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "armed",
+   "next_start": "trial",
+   "problems": []
+  },
+  {
+   "op": "disarm",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 3,
+   "action": "torn",
+   "outcome": "cut",
+   "state_after_cut": "armed",
+   "next_start": "trial",
+   "problems": []
+  },
+  {
+   "op": "disarm",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 4,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "armed",
+   "next_start": "trial",
+   "problems": []
+  },
+  {
+   "op": "disarm",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 5,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "armed",
+   "next_start": "trial",
+   "problems": []
+  },
+  {
+   "op": "disarm",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 6,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "disarm",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 6,
+   "action": "crash-unrenamed",
+   "outcome": "cut",
+   "state_after_cut": "armed",
+   "next_start": "trial",
+   "problems": []
+  },
+  {
+   "op": "disarm",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 6,
+   "action": "crash-both",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "disarm",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 7,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "disarm",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 8,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "disarm",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 9,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "disarm",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 10,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 1,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "armed",
+   "next_start": "trial",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 2,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "armed",
+   "next_start": "trial",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 3,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "armed",
+   "next_start": "trial",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 4,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "armed",
+   "next_start": "trial",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 4,
+   "action": "torn",
+   "outcome": "cut",
+   "state_after_cut": "armed",
+   "next_start": "trial",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 5,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "armed",
+   "next_start": "trial",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 6,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "armed",
+   "next_start": "trial",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 7,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 7,
+   "action": "crash-unrenamed",
+   "outcome": "cut",
+   "state_after_cut": "armed",
+   "next_start": "trial",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 7,
+   "action": "crash-both",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 8,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 9,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 10,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 11,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 12,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 13,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 14,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 15,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 16,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 17,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 18,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 19,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 20,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 21,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 22,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 23,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 24,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 25,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 26,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 27,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 27,
+   "action": "crash-unrenamed",
+   "outcome": "completed",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 27,
+   "action": "crash-both",
+   "outcome": "completed",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 28,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 29,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 30,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 31,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 32,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 33,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 34,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 35,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 36,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm"
+   ],
+   "point": 37,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 1,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "consumed",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 2,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "consumed",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 3,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "consumed",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 4,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "consumed",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 4,
+   "action": "torn",
+   "outcome": "cut",
+   "state_after_cut": "consumed",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 5,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "consumed",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 6,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "consumed",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 7,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 7,
+   "action": "crash-unrenamed",
+   "outcome": "cut",
+   "state_after_cut": "consumed",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 7,
+   "action": "crash-both",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 8,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 9,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 10,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 11,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 12,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 13,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 14,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 15,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 16,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 17,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 18,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 19,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 20,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 21,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 22,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 23,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 24,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 25,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 26,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 27,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 27,
+   "action": "crash-unrenamed",
+   "outcome": "completed",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 27,
+   "action": "crash-both",
+   "outcome": "completed",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 28,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 29,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 30,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 31,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 32,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 33,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 34,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 35,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 36,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install",
+    "arm",
+    "boot",
+    "boot"
+   ],
+   "point": 37,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 1,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 2,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 3,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 4,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 5,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 6,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 7,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 8,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 9,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 10,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 11,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 12,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 13,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 14,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 15,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 16,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 17,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 18,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 18,
+   "action": "crash-unrenamed",
+   "outcome": "completed",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 18,
+   "action": "crash-both",
+   "outcome": "completed",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 19,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 20,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 21,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 22,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 23,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 24,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 25,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 26,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 27,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "rollback",
+   "setup": [
+    "install"
+   ],
+   "point": 28,
+   "action": "crash",
+   "outcome": "cut",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 1,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at journal: 'install-begin'",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 2,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at begin: 'var'",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 3,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at made: 'var'",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 4,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at dirsynced: 'var'",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 5,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at begin: 'var/lib'",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 6,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at made: 'var/lib'",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 7,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at dirsynced: 'var/lib'",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 8,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at begin: 'var/lib/eyelinux-ktrial'",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 9,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at made: 'var/lib/eyelinux-ktrial'",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 10,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at dirsynced: 'var/lib/eyelinux-ktrial'",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 11,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at begin: 'var/lib/eyelinux-ktrial/05cba94d59f2'",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 12,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at made: 'var/lib/eyelinux-ktrial/05cba94d59f2'",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 13,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at dirsynced: 'var/lib/eyelinux-ktrial/05cba94d59f2'",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 14,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at journal: 'modules-begin'",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 15,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at begin: 'usr/lib/modules/.ktrial-05cba94d59f2-partial'",
+   "state_after_cut": "clean",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 16,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at made: 'usr/lib/modules/.ktrial-05cba94d59f2-partial'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 17,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at dirsynced: 'usr/lib/modules/.ktrial-05cba94d59f2-partial'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 18,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at begin: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/extra'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 19,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at made: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/extra'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 20,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at begin: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/kernel'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 21,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at made: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/kernel'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 22,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at begin: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/kernel/drivers'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 23,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at made: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/kernel/drivers'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 24,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at begin: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/kernel/empty'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 25,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at made: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/kernel/empty'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 26,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at begin: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/kernel/fs'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 27,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at made: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/kernel/fs'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 28,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at begin: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/kernel/empty/dir'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 29,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at made: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/kernel/empty/dir'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 30,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at begin: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/extra/apfs.ko'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 31,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at data: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/extra/apfs.ko'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 32,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at written: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/extra/apfs.ko'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 33,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at synced: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/extra/apfs.ko'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 34,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at begin: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/kernel/drivers/a.ko'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 35,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at data: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/kernel/drivers/a.ko'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 36,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at written: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/kernel/drivers/a.ko'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 37,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at synced: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/kernel/drivers/a.ko'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 38,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at begin: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/kernel/drivers/b.ko'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 39,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at data: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/kernel/drivers/b.ko'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 40,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at written: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/kernel/drivers/b.ko'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 41,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at synced: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/kernel/drivers/b.ko'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 42,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at begin: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/kernel/fs/btrfs.ko'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 43,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at data: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/kernel/fs/btrfs.ko'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 44,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at written: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/kernel/fs/btrfs.ko'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 45,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at synced: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/kernel/fs/btrfs.ko'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 46,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at begin: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/modules.dep'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 47,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at data: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/modules.dep'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 48,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at written: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/modules.dep'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 49,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at synced: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/modules.dep'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 50,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at begin: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/vmlinuz'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 51,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at data: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/vmlinuz'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 52,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at written: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/vmlinuz'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 53,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at synced: 'usr/lib/modules/.ktrial-05cba94d59f2-partial/vmlinuz'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 54,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at begin: 'usr/lib/modules/.ktrial-05cba94d59f2-partial -> usr/lib/modules/7.3.0-1-71-ARCH'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 55,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at renamed: 'usr/lib/modules/7.3.0-1-71-ARCH'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 56,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at dirsynced: 'usr/lib/modules/7.3.0-1-71-ARCH'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 57,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at journal: 'modules-done'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 58,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at begin: 'aurora/eye71'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 59,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at made: 'aurora/eye71'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 60,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at dirsynced: 'aurora/eye71'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 61,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at journal: 'efi-write'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 62,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at begin: 'aurora/eye71/Image.gz'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 63,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at created: 'aurora/eye71/Image.gz.ktrial-tmp'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 64,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at data: 'aurora/eye71/Image.gz'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 65,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at written: 'aurora/eye71/Image.gz.ktrial-tmp'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 66,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at synced: 'aurora/eye71/Image.gz.ktrial-tmp'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 67,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at renamed: 'aurora/eye71/Image.gz'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 68,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at dirsynced: 'aurora/eye71/Image.gz'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 69,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at verified: 'aurora/eye71/Image.gz'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 70,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at journal: 'efi-write'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 71,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at begin: 'aurora/eye71/t6050-j716c-j716s.dtb'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 72,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at created: 'aurora/eye71/t6050-j716c-j716s.dtb.ktrial-tmp'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 73,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at data: 'aurora/eye71/t6050-j716c-j716s.dtb'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 74,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at written: 'aurora/eye71/t6050-j716c-j716s.dtb.ktrial-tmp'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 75,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at synced: 'aurora/eye71/t6050-j716c-j716s.dtb.ktrial-tmp'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 76,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at renamed: 'aurora/eye71/t6050-j716c-j716s.dtb'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 77,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at dirsynced: 'aurora/eye71/t6050-j716c-j716s.dtb'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 78,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at verified: 'aurora/eye71/t6050-j716c-j716s.dtb'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 79,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at journal: 'efi-write'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 80,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at begin: 'aurora/eye71/initramfs.cpio.gz'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 81,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at created: 'aurora/eye71/initramfs.cpio.gz.ktrial-tmp'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 82,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at data: 'aurora/eye71/initramfs.cpio.gz'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 83,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at written: 'aurora/eye71/initramfs.cpio.gz.ktrial-tmp'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 84,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at synced: 'aurora/eye71/initramfs.cpio.gz.ktrial-tmp'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 85,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at renamed: 'aurora/eye71/initramfs.cpio.gz'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 86,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at dirsynced: 'aurora/eye71/initramfs.cpio.gz'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 87,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at verified: 'aurora/eye71/initramfs.cpio.gz'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 88,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at journal: 'efi-write'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 89,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at begin: 'aurora/stage2-eye71.bin'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 90,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at created: 'aurora/stage2-eye71.bin.ktrial-tmp'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 91,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at data: 'aurora/stage2-eye71.bin'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 92,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at written: 'aurora/stage2-eye71.bin.ktrial-tmp'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 93,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at synced: 'aurora/stage2-eye71.bin.ktrial-tmp'",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 94,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at renamed: 'aurora/stage2-eye71.bin'",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 95,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at dirsynced: 'aurora/stage2-eye71.bin'",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 96,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at verified: 'aurora/stage2-eye71.bin'",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 97,
+   "action": "enospc",
+   "outcome": "oserror: [Errno 28] injected ENOSPC at journal: 'staged'",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 4,
+   "action": "flip",
+   "outcome": "refused: module tree did not read back as the bundle",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 7,
+   "action": "flip",
+   "outcome": "refused: module tree did not read back as the bundle",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 10,
+   "action": "flip",
+   "outcome": "refused: module tree did not read back as the bundle",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 13,
+   "action": "flip",
+   "outcome": "refused: module tree did not read back as the bundle",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 17,
+   "action": "flip",
+   "outcome": "refused: module tree did not read back as the bundle",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 56,
+   "action": "flip",
+   "outcome": "refused: efi: aurora/eye71/Image.gz did not read back as written",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 60,
+   "action": "flip",
+   "outcome": "refused: efi: aurora/eye71/Image.gz did not read back as written",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 68,
+   "action": "flip",
+   "outcome": "refused: efi: aurora/eye71/Image.gz did not read back as written",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 77,
+   "action": "flip",
+   "outcome": "refused: efi: aurora/eye71/t6050-j716c-j716s.dtb did not read back as written",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 86,
+   "action": "flip",
+   "outcome": "refused: efi: aurora/eye71/initramfs.cpio.gz did not read back as written",
+   "state_after_cut": "partial",
+   "next_start": "default",
+   "problems": []
+  },
+  {
+   "op": "install",
+   "setup": [],
+   "point": 95,
+   "action": "flip",
+   "outcome": "refused: efi: aurora/stage2-eye71.bin did not read back as written",
+   "state_after_cut": "staged",
+   "next_start": "default",
+   "problems": []
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+# Synthetic foreground response during background encoding
+
+Run `python3 -I -B background/run.py --run` from the project root in the J716c user session, on AC, with a stable screen and stock CPU limits. The runner takes the existing Eyelinux lock, checks the machine's capacity map, and never changes desktop scheduling or policy. It starts below 65 °C, checks the hotspot and caps throughout, and stops at 85 °C, on lost AC, changed brightness, missing readings or a thermal event. Each job has a 22 s timeout.
+
+- Ordinary FFmpeg vs nice +10 vs nice +10 restricted to CPUs 0–11, then in reverse. The latter two only change the child job, not the monitor or observer. The kernel reports CPU capacity 754 on 0–11 and 1024 on 12–17.
+- Each job encodes 864 generated 1080p30 testsrc2 frames with libx264, 16 threads, preset medium, CRF 20. The runner requires matching SHA-256 output, and checks worker priority and allowed CPUs after launch.
+- A separate normal-priority process uses an unpinned 120 Hz timer. Each tick hashes 256 KiB with BLAKE2b and checks the result. Wake time is the delay from the due time to starting the hash. Response time includes that delay and completing the hash. The observer skips elapsed ticks instead of replaying missed events. Missed ticks are counted explicitly. This measures scheduling under contention, not a compositor, browser, real display frame rate or end-to-end input lag.
+- Power integrates total system samples with a four-second tail after the worker finishes. No idle watts are subtracted. Probe work continues while the job runs. A slower job therefore incurs more probes. Compare energy for the complete environment under ordinary interactive cadence.
+- Each run reports nearest-rank percentiles. The combined score averages per-run percentiles. Two repeats can expose tradeoffs but cannot establish stability. Compare both directions, time, energy and missed tick frequency before choosing an opt-in workflow.
+
+Run `python3 -I -B background/check.py` for an offline audit of completed directories. Negative percent changes printed by the checker mean lower values. Measurements belong under run.<random>/ with restrictive permissions. The experiment never reads private prompts or media.

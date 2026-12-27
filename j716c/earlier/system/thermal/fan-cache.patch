@@ -1,0 +1,47 @@
+--- a/eyelinux-thermal-light.py
++++ b/eyelinux-thermal-light.py
+@@ -99,13 +99,39 @@
+     return None
+ 
+ 
++class FanInputs:
++    """fan*_input paths, listed again whenever the set of hwmon devices changes.
++
++    Fan files are created only while a device registers, and sysfs never reuses its inode
++    number. Its power folder comes after them, so a device still being added is not kept.
++    """
++
++    def __init__(self):
++        self.key, self.paths = None, []
++
++    def get(self):
++        try:
++            with os.scandir("/sys/class/hwmon") as entries:
++                key = sorted((e.name, e.inode()) for e in entries)
++        except OSError:
++            key = None
++        if not key or key != self.key:
++            whole = key and all(os.path.isdir(f"/sys/class/hwmon/{name}/power") for name, _ in key)
++            self.paths = [path for hw in sorted(Path("/sys/class/hwmon").glob("hwmon*"))
++                          for path in sorted(hw.glob("fan*_input"))]
++            self.key = key if whole else None
++        return self.paths
++
++
++fan_inputs = FanInputs()
++
++
+ def fans():
+     found = []
+-    for hw in sorted(Path("/sys/class/hwmon").glob("hwmon*")):
+-        for path in sorted(hw.glob("fan*_input")):
+-            value = read(path)
+-            if value is not None and value.lstrip("-").isdigit():
+-                found.append(int(value))
++    for path in fan_inputs.get():
++        value = read(path)
++        if value is not None and value.lstrip("-").isdigit():
++            found.append(int(value))
+     return found
+ 
+ 

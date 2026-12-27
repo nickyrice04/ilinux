@@ -1,0 +1,915 @@
+#!/usr/bin/python3 -I
+"""eyelinux-gfx: render paths qualified in summit/graphics, chosen per application for this account only.
+
+  eyelinux-gfx paths
+      List the qualified render paths with their measured results, whether their pinned files still verify, and
+      the path each application uses now.
+  eyelinux-gfx select APP PATH       remember PATH for APP (blender: zink, vulkan, vulkan-f20; godot: system, f20)
+  eyelinux-gfx select APP --clear    forget the choice: APP starts exactly as before
+  eyelinux-gfx select APP --undo     go back to the previous choice
+      The choice is kept in ~/.config/eyelinux/gfx-select.json (mode 600). Nothing else changes.
+  eyelinux-gfx run [--path PATH] [--dry-run] APP [ARGS ...]
+      Start APP through its chosen path (--path: this launch only). Without a choice, or if the chosen path no
+      longer verifies, APP starts through its existing launcher (eyelinux-blender, eyelinux-godot) as before.
+      --dry-run prints the command and the environment changes instead of starting it.
+  eyelinux-gfx blender [--driver system|f20] [BLENDER ARGS ...]
+      Blender 5.2.3 on its Vulkan GPU backend instead of OpenGL through Zink. An explicit --gpu-backend in the
+      arguments wins. --driver f20 selects the patched Dec 20 build, if it still verifies.
+  eyelinux-gfx vulkan [--driver f20|system] -- COMMAND [ARG ...]
+      One trusted ARM64 Vulkan application and its children on the patched Dec 20 build.
+  eyelinux-gfx install [--prefix BASE]
+      Copy this launcher and the patched driver to BASE/share/eyelinux/graphics-6ef90e9-agxmov, link
+      BASE/bin/eyelinux-gfx and add the menu entry "Blender 5.2 LTS (chosen renderer)" (BASE: ~/.local). Nothing
+      existing is replaced, nothing is reached through a symbolic link, and an install that fails or is interrupted
+      (Ctrl-C, SIGTERM, SIGHUP) removes exactly what it had written. The layout is the one summit/gfx_check.py checks.
+  eyelinux-gfx uninstall [--prefix BASE] [--purge]
+      Check the manifest and every path first, then remove the unchanged installed files, the link if it still
+      points at the installed launcher, and folders install created if they are empty. Changed or extra files stay
+      and are listed. --purge also forgets the choices. Exit 0: removed; 3: removed, some items kept; 1: refused,
+      nothing changed (broken manifest, symbolic link in a path, foreign files).
+  eyelinux-gfx verify [--prefix BASE]
+      Check an installation without changing it (the checks of summit/gfx_check.py).
+  eyelinux-gfx --check
+      Verify the pinned files and report which profiles are available.
+
+The renderer and driver are chosen only for the launched process tree, with VK_DRIVER_FILES and the
+application's own command line. System packages, the existing launchers and their menu entries are untouched.
+"""
+from pathlib import Path
+import errno, hashlib, json, os, pwd, re, signal, stat, sys
+
+# Installed applications live in the account's home, not $HOME, which applications and sandboxes may change.
+HOME = Path(pwd.getpwuid(os.getuid()).pw_dir)
+HERE = Path(__file__).resolve().parent
+TAG = 'graphics-6ef90e9-agxmov'
+F20_NAME = 'vulkan-aurora-6ef90e9-agxmov'
+if (HERE / F20_NAME).is_dir():          # installed copy: everything next to the launcher
+    F20, F20_ICD = HERE / F20_NAME, HERE / 'f20_icd.json'
+else:                                   # lab tree: bin/eyelinux-gfx
+    F20, F20_ICD = HERE / 'sys' / F20_NAME, HERE / 'gfx/f20_icd.json'
+F20_SO = F20 / 'usr/lib/libvulkan_aurora.so'
+F20_PIN = 'b89770ec835d2634420ac28203b3c105af4ca8e2b488df3709a4336cfe4b4e51'
+F20_DESC = {'ICD': {'api_version': '1.4.370', 'library_arch': '64', 'library_path': str(F20_SO)},
+            'file_format_version': '1.0.1'}
+# The private driver was qualified against this kernel and these host libraries only.
+F20_HOST = {Path('/usr/lib/libvulkan.so.1'): 'bb66ec897125e9b07734bdc42e98732a0a4d329b389f9ab78a838bd76ecfcf32',
+            Path('/usr/lib/libdrm.so.2'): 'cd771d2c85a933b66874255b66edbf845b00519262b12d5994930ade3a56b48d'}
+F20_KERNEL = '7.3.0-1-58-ARCH'
+BLENDER = HOME / '.local/share/eyelinux/parity-blender-5.2.3'
+BLENDER_PINS = {'usr/bin/blender': '486cb57f2eb6ad2afa6a7e16ef8eb19c6886c2572921e47608a9e301a5f20704',
+                'blender_launch.py': '4e881ff3737b4bc0123be29b9d5f6381cb8650d52774d590801e881a9243e1b9'}
+GODOT = HOME / '.local/share/eyelinux/parity-godot-4.6.3/godot'
+GODOT_PIN = '5a7823b0457b0aa95ae0035a9dfd2e871596d31f14c2286f4b6c7cc91e11fc35'
+EXISTING = {'blender': HOME / '.local/bin/eyelinux-blender', 'godot': HOME / '.local/bin/eyelinux-godot'}
+# An installed copy lives in BASE/share/eyelinux/TAG; the lab copy installs to ~/.local unless given --prefix.
+INSTALLED = HERE.name == TAG and HERE.parent.name == 'eyelinux' and HERE.parent.parent.name == 'share'
+BASE = HERE.parent.parent.parent if INSTALLED else HOME / '.local'
+SELECT = BASE.parent / '.config/eyelinux/gfx-select.json'
+
+# Qualified paths and the measurements behind them (summit/graphics README.md, runs of 2026-12-21). Blender:
+# EEVEE 48-sample 960x600 background render, warm cache; viewport: MATERIAL orbit at 1440x900, 240 frames.
+PATHS = {
+    'blender': {
+        'zink': 'OpenGL through Zink on the system Vulkan driver (the existing eyelinux-blender): warm render '
+                '0.66 s, viewport 140 fps, p99 9.5 ms, 8 of 240 frames over 8.4 ms',
+        'vulkan': 'Blender Vulkan backend on the system driver: warm render 0.31 s, viewport 236-258 fps, '
+                  'p99 5.0 ms, no slow frames; images within 5 of 255 levels of zink',
+        'vulkan-f20': 'Blender Vulkan backend on the patched Dec 20 driver: warm render 0.30 s, viewport '
+                      '213-249 fps, p99 5.2 ms; images within 5 levels of zink',
+    },
+    'godot': {
+        'system': 'the project renderer on the system driver (the existing eyelinux-godot)',
+        'f20': 'Forward+ and Mobile on the patched Dec 20 driver: same images and frame rates as the system '
+               'driver (1287-1335 against 1308-1317 fps); Compatibility projects are unaffected',
+    },
+}
+DEFAULT = {'blender': 'zink', 'godot': 'system'}
+
+
+def sha(p):
+    with open(p, 'rb') as f:
+        return hashlib.file_digest(f, 'sha256').hexdigest()
+
+
+def owned(p, writable_ok=False):
+    s = p.lstat()
+    return (p == p.resolve() and stat.S_ISREG(s.st_mode) and s.st_uid == os.getuid()
+            and (writable_ok or not s.st_mode & 0o222) and not s.st_mode & 0o022)
+
+
+def blender_ok():
+    try:
+        return all(owned(BLENDER / k, True) and sha(BLENDER / k) == v for k, v in BLENDER_PINS.items())
+    except OSError:
+        return False
+
+
+def godot_ok():
+    try:
+        return owned(GODOT, True) and sha(GODOT) == GODOT_PIN
+    except OSError:
+        return False
+
+
+def f20_ok():
+    """The patched build is used only while every pin matches; otherwise callers fall back to the system driver."""
+    try:
+        rec = json.loads((F20 / 'verified.json').read_text())
+        return (os.uname().release == F20_KERNEL and owned(F20_SO) and sha(F20_SO) == F20_PIN
+                and rec['files'].get('usr/lib/libvulkan_aurora.so') == F20_PIN
+                and F20_ICD.is_file() and json.loads(F20_ICD.read_text()) == F20_DESC
+                and all(sha(p) == h for p, h in F20_HOST.items()))
+    except (OSError, ValueError, KeyError, AttributeError, TypeError, RecursionError):
+        return False
+
+
+def existing_ok(app):
+    try:
+        p = EXISTING[app]
+        return owned(p, True) and os.access(p, os.X_OK)
+    except OSError:
+        return False
+
+
+def driver_env(env, want):
+    if want == 'f20':
+        if f20_ok():
+            env['VK_DRIVER_FILES'] = str(F20_ICD)
+            return 'patched Dec 20 Borealis (6ef90e9 + agx vector-mov fix)'
+        print('eyelinux-gfx: patched driver unavailable or host changed; using the system Vulkan driver',
+              file=sys.stderr)
+    return 'system Vulkan driver'
+
+
+def take_driver(args):
+    if args[:1] == ['--driver']:
+        if len(args) < 2 or args[1] not in ('system', 'f20'):
+            raise SystemExit('--driver must be system or f20')
+        return args[1], args[2:]
+    return 'system', args
+
+
+def available(app, path):
+    """None when the path can be used now, otherwise the reason it cannot."""
+    if not existing_ok(app):
+        return 'the existing launcher ' + str(EXISTING[app]) + ' is missing or unsafe'
+    if app == 'blender' and path != 'zink' and not blender_ok():
+        return 'Blender 5.2.3 changed since qualification'
+    if app == 'godot' and path != 'system' and not godot_ok():
+        return 'Godot 4.6.3 changed since qualification'
+    if path.endswith('f20') and not f20_ok():
+        return 'the patched driver does not verify (kernel, host libraries or files changed)'
+    return None
+
+
+# ---- choices (this account only) ----------------------------------------------------------------------------------
+
+def checked_choices(path):
+    # Read this one settings file through real directories. The caller may
+    # be uninstalling a scratch copy whose prefix differs from BASE.
+    top = path.parents[2]
+    check_base(top)
+    parent = open_dir(top, path.parent)
+    try:
+        st = os.stat(path.name, dir_fd=parent, follow_symlinks=False)
+        need_safe(stat.S_ISREG(st.st_mode) and st.st_uid == os.getuid() and
+                  st.st_nlink == 1 and not st.st_mode & 0o077 and st.st_size < 8192,
+                  'expected a private, single-link settings file')
+        with os.fdopen(os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
+                               dir_fd=parent), 'rb') as f:
+            need_safe(os.path.samestat(os.fstat(f.fileno()), st), 'settings replaced during read')
+            data = json.loads(f.read(8192))
+    finally:
+        os.close(parent)
+    need_safe(isinstance(data, dict) and set(data) == {'version', 'apps'} and
+              type(data['version']) is int and data['version'] == 1 and type(data['apps']) is dict,
+              'unknown settings format')
+    for app, choice in data['apps'].items():
+        need_safe(app in PATHS and type(choice) is dict and set(choice) == {'path', 'previous'} and
+                  all(v is None or (type(v) is str and v in PATHS[app]) for v in choice.values()),
+                  'invalid render settings')
+    return data['apps'], (st.st_dev, st.st_ino)
+
+
+def load_choices(strict):
+    try:
+        return checked_choices(SELECT)[0]
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError, Unsafe, RecursionError) as e:
+        if strict:
+            raise SystemExit(f'{SELECT}: {e}. Fix or remove it, then try again.')
+        print(f'eyelinux-gfx: ignoring {SELECT} ({e})', file=sys.stderr)
+        return {}
+
+
+def save_choices(apps):
+    apps = {a: c for a, c in apps.items() if c.get('path') or c.get('previous')}
+    if not apps:
+        try:
+            _, ident = checked_choices(SELECT)
+        except FileNotFoundError:
+            return
+        need_safe(remove_exact(BASE.parent, 'file', SELECT, ident), 'settings changed during clear')
+        return
+    parent = open_dir(BASE.parent, SELECT.parent, Journal())
+    tmp = '.gfx-' + os.urandom(12).hex()
+    try:
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=parent)
+        try:
+            with os.fdopen(fd, 'w') as f:
+                json.dump({'version': 1, 'apps': apps}, f, indent=1, sort_keys=True)
+                f.write('\n')
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp, SELECT.name, src_dir_fd=parent, dst_dir_fd=parent)
+            os.fsync(parent)
+        finally:
+            try:
+                os.unlink(tmp, dir_fd=parent)
+            except FileNotFoundError:
+                pass
+    finally:
+        os.close(parent)
+
+
+def chosen(app, choices):
+    c = choices.get(app) or {}
+    return c.get('path') if c.get('path') in PATHS[app] else None
+
+
+def cmd_select(args):
+    if len(args) != 2 or args[0] not in PATHS:
+        raise SystemExit('Usage: eyelinux-gfx select APP PATH|--clear|--undo   (APP: ' + ', '.join(PATHS) + ')')
+    app, what = args
+    choices = load_choices(strict=True)
+    old = chosen(app, choices)
+    c = choices.get(app) or {}
+    if what == '--clear':
+        new = None
+    elif what == '--undo':
+        if 'previous' not in c:
+            raise SystemExit('No earlier choice for ' + app)
+        new = c['previous'] if c['previous'] in PATHS[app] else None
+    elif what in PATHS[app]:
+        new = what
+        why = available(app, what)
+        if why:
+            raise SystemExit(f'{app}: {what} is not available now: {why}')
+    else:
+        raise SystemExit(f'{app} paths: ' + ', '.join(PATHS[app]))
+    choices[app] = {'path': new, 'previous': old}
+    save_choices(choices)
+    print(f'{app}: ' + (new or f'no choice (the existing launcher, {DEFAULT[app]})')
+          + ('' if new == old else f'   was: {old or "no choice"}'))
+
+
+def cmd_paths():
+    choices = load_choices(strict=False)
+    for app, paths in PATHS.items():
+        cur = chosen(app, choices)
+        print(f'{app}:' + ('' if cur else f'  no choice, the existing launcher ({DEFAULT[app]})'))
+        for name, text in paths.items():
+            why = available(app, name)
+            mark = '*' if name == (cur or DEFAULT[app]) else ' '
+            print(f' {mark} {name:11s} {text}' + (f'\n               NOT AVAILABLE: {why}' if why else ''))
+    print('choices file:', SELECT if SELECT.exists() else 'none')
+
+
+# ---- launching ----------------------------------------------------------------------------------------------------
+
+def launch(argv, env, dry):
+    if dry:
+        print('exec:', ' '.join(map(str, argv)))
+        for k in sorted(set(env) | set(os.environ)):
+            if env.get(k) != os.environ.get(k):
+                print('env:', k + '=' + env[k] if k in env else 'unset ' + k)
+        return
+    os.execve(argv[0], [str(a) for a in argv], env)
+
+
+def blender_cmd(args, want, dry=False):
+    if not blender_ok():
+        raise SystemExit('Blender 5.2.3 changed since qualification; use eyelinux-blender')
+    sys.path.insert(0, str(BLENDER))
+    sys.dont_write_bytecode = True
+    import blender_launch
+    backend = [] if '--gpu-backend' in args else ['--gpu-backend', 'vulkan']
+    argv, conf = blender_launch.prepare(BLENDER, backend + args, zink=False)
+    env = {k: v for k, v in os.environ.items()
+           if not k.startswith(('PYTHON', 'BLENDER_SYSTEM_')) and k not in ('MESA_LOADER_DRIVER_OVERRIDE', 'GALLIUM_DRIVER')}
+    env.update(conf)
+    driver_env(env, want)
+    launch(argv, env, dry)
+
+
+def cmd_run(args):
+    path, dry = None, False
+    while args[:1] in (['--path'], ['--dry-run']):
+        if args[0] == '--dry-run':
+            dry, args = True, args[1:]
+        elif len(args) < 2:
+            raise SystemExit('--path needs a value')
+        else:
+            path, args = args[1], args[2:]
+    if not args or args[0] not in PATHS:
+        raise SystemExit('Usage: eyelinux-gfx run [--path PATH] [--dry-run] APP [ARGS ...]   (APP: '
+                         + ', '.join(PATHS) + ')')
+    app, rest = args[0], args[1:]
+    if path is not None and path not in PATHS[app]:
+        raise SystemExit(f'{app} paths: ' + ', '.join(PATHS[app]))
+    path = path or chosen(app, load_choices(strict=False)) or DEFAULT[app]
+    why = available(app, path)
+    if why and path != DEFAULT[app]:
+        print(f'eyelinux-gfx: {app} path {path} unavailable ({why}); starting the existing launcher',
+              file=sys.stderr)
+        path = DEFAULT[app]
+        why = available(app, path)
+    if why:
+        raise SystemExit(f'{app}: {why}')
+    if app == 'blender' and path != 'zink':
+        blender_cmd(rest, 'f20' if path == 'vulkan-f20' else 'system', dry)
+        return
+    env = dict(os.environ)
+    if path == 'f20':
+        driver_env(env, 'f20')
+    launch([EXISTING[app], *rest], env, dry)
+
+
+# ---- user-only install and exact removal --------------------------------------------------------------------------
+# Fixed layout under a prefix BASE (default ~/.local), the one summit/gfx_check.py verifies:
+#   BASE/share/eyelinux/TAG/   eyelinux-gfx, PATCH_NAME, README, f20_icd.json, manifest.json,
+#                              F20_NAME/verified.json, F20_NAME/usr/lib/libvulkan_aurora.so
+#   BASE/bin/eyelinux-gfx -> BASE/share/eyelinux/TAG/eyelinux-gfx
+#   BASE/share/applications/eyelinux-gfx-blender.desktop
+# Every path is reached from BASE one folder at a time with O_NOFOLLOW, so nothing is created, read or removed through
+# a symbolic link. Removal happens only after the whole manifest and every path have been checked, and only for
+# objects that are still the very file (device and inode) that was checked.
+
+PATCH_NAME = '0001-agx-emit-swizzling-vector-movs-as-collects.patch'
+MANIFEST_MAX = 65536
+HEX64 = re.compile(r'[0-9a-f]{64}')
+DIR_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+README_TEXT = ('Installed by eyelinux-gfx install from summit/graphics. The Vulkan driver is a private build of Mesa\n'
+               '(MIT licence) at aurora-silicon/mesa 6ef90e9804 with the included patch. Remove everything with\n'
+               '  {exe} uninstall\n')
+
+
+class Unsafe(Exception):
+    """The prefix is not as install leaves it (symbolic link, foreign file, broken manifest): change nothing."""
+
+
+class Interrupted(BaseException):
+    pass
+
+
+class Layout:
+    def __init__(self, base):
+        self.base = base
+        self.dest = base / 'share/eyelinux' / TAG
+        self.exe = self.dest / 'eyelinux-gfx'
+        self.link = base / 'bin/eyelinux-gfx'
+        self.entry = base / 'share/applications/eyelinux-gfx-blender.desktop'
+        drv = self.dest / F20_NAME
+        self.so = drv / 'usr/lib/libvulkan_aurora.so'
+        self.verified = drv / 'verified.json'
+        self.icd = self.dest / 'f20_icd.json'
+        self.readme = self.dest / 'README'
+        self.patch = self.dest / PATCH_NAME
+        self.manifest = self.dest / 'manifest.json'
+        self.files = [self.exe, self.so, self.verified, self.patch, self.icd, self.readme, self.entry]
+        self.inner = [drv, drv / 'usr', drv / 'usr/lib']          # folders inside dest, parents first
+        self.may_create = [base / 'share', base / 'share/eyelinux', base / 'bin', base / 'share/applications']
+
+
+def need_safe(ok, msg):
+    if not ok:
+        raise Unsafe(msg)
+
+
+def check_base(base):
+    need_safe(base.is_absolute(), f'{base}: the prefix must be an absolute path')
+    try:
+        st = base.lstat()
+        real = base.resolve(strict=True)
+    except OSError as e:
+        raise Unsafe(f'{base}: {e.strerror}')
+    need_safe(real == base and stat.S_ISDIR(st.st_mode), f'{base} is not a real folder (symbolic link in its path?)')
+    need_safe(st.st_uid == os.getuid() and not st.st_mode & 0o022,
+              f'{base} is not owned and writable by this account only')
+
+
+def open_dir(base, path, journal=None):
+    """Descriptor of folder PATH reached from BASE without following symbolic links. With a journal, missing folders
+    are created and recorded; without one, a missing folder raises FileNotFoundError."""
+    fd = os.open(base, DIR_FLAGS)
+    here = base
+    try:
+        for part in path.relative_to(base).parts:
+            here = here / part
+            try:
+                nfd = os.open(part, DIR_FLAGS, dir_fd=fd)
+            except FileNotFoundError:
+                if journal is None:
+                    raise
+                os.mkdir(part, 0o755, dir_fd=fd)
+                journal.add('dir', here, os.stat(part, dir_fd=fd, follow_symlinks=False))
+                nfd = os.open(part, DIR_FLAGS, dir_fd=fd)
+            except OSError as e:
+                if e.errno in (errno.ELOOP, errno.ENOTDIR):
+                    raise Unsafe(f'{here} is not a real folder (symbolic link or file)')
+                raise
+            os.close(fd)
+            fd = nfd
+        return fd
+    except BaseException:
+        os.close(fd)
+        raise
+
+
+def lexists_below(base, path):
+    """Whether anything (even a dangling link) is at PATH; its parents must be real folders."""
+    try:
+        dfd = open_dir(base, path.parent)
+    except FileNotFoundError:
+        return False
+    try:
+        os.stat(path.name, dir_fd=dfd, follow_symlinks=False)
+        return True
+    except FileNotFoundError:
+        return False
+    finally:
+        os.close(dfd)
+
+
+class Journal:
+    """Everything install created, in order, so a failed install removes exactly that and nothing else."""
+    def __init__(self):
+        self.items = []
+
+    def add(self, kind, path, st):
+        self.items.append((kind, path, (st.st_dev, st.st_ino)))
+        spec = os.environ.get('EYELINUX_GFX_FAULT', '')     # test hook: fail (N) or get SIGTERM (N:TERM) after write N
+        if spec:
+            count, _, how = spec.partition(':')
+            if count.isdigit() and int(count) == len(self.items):
+                if how == 'TERM':
+                    os.kill(os.getpid(), signal.SIGTERM)
+                else:
+                    raise RuntimeError(f'injected fault after write {count}')
+
+
+def copy_fd(sfd, dfd):
+    size, done = os.fstat(sfd).st_size, 0
+    try:
+        while done < size:
+            n = os.copy_file_range(sfd, dfd, size - done)
+            if not n:
+                break
+            done += n
+    except OSError:
+        pass
+    if done != size:
+        os.lseek(sfd, 0, os.SEEK_SET)
+        os.lseek(dfd, 0, os.SEEK_SET)
+        os.ftruncate(dfd, 0)
+        while chunk := os.read(sfd, 1 << 20):
+            view = memoryview(chunk)
+            while view:
+                view = view[os.write(dfd, view):]
+
+
+def create_file(base, path, mode, journal, data=None, src=None):
+    """Create PATH exclusively (never replacing anything) with DATA or a copy of SRC; return the sha256 read back."""
+    dfd = open_dir(base, path.parent)
+    try:
+        fd = os.open(path.name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, mode, dir_fd=dfd)
+        try:
+            journal.add('file', path, os.fstat(fd))
+            if src is not None:
+                with open(src, 'rb') as s:
+                    copy_fd(s.fileno(), fd)
+            else:
+                view = memoryview(data)
+                while view:
+                    view = view[os.write(fd, view):]
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        with os.fdopen(os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=dfd), 'rb') as f:
+            return hashlib.file_digest(f, 'sha256').hexdigest()
+    finally:
+        os.close(dfd)
+
+
+def create_dir(base, path, mode, journal):
+    dfd = open_dir(base, path.parent)
+    try:
+        os.mkdir(path.name, mode, dir_fd=dfd)                # fails if anything is already there
+        journal.add('dir', path, os.stat(path.name, dir_fd=dfd, follow_symlinks=False))
+    finally:
+        os.close(dfd)
+
+
+def create_link(base, path, target, journal):
+    dfd = open_dir(base, path.parent)
+    try:
+        os.symlink(target, path.name, dir_fd=dfd)
+        journal.add('link', path, os.stat(path.name, dir_fd=dfd, follow_symlinks=False))
+    finally:
+        os.close(dfd)
+
+
+def remove_exact(base, kind, path, ident):
+    """Remove PATH only if it is still the object (device, inode) that was checked or created; False if left."""
+    try:
+        dfd = open_dir(base, path.parent)
+    except FileNotFoundError:
+        return True
+    except (OSError, Unsafe):
+        return False
+    try:
+        st = os.stat(path.name, dir_fd=dfd, follow_symlinks=False)
+        if (st.st_dev, st.st_ino) != ident:
+            return False
+        if kind == 'dir':
+            os.rmdir(path.name, dir_fd=dfd)
+        else:
+            os.unlink(path.name, dir_fd=dfd)
+        return True
+    except FileNotFoundError:
+        return True
+    except OSError:
+        return False
+    finally:
+        os.close(dfd)
+
+
+def remove_empty_dir(base, path):
+    """rmdir PATH if it is a real, empty folder of this account; False if it stays."""
+    try:
+        dfd = open_dir(base, path.parent)
+    except FileNotFoundError:
+        return True
+    except (OSError, Unsafe):
+        return False
+    try:
+        st = os.stat(path.name, dir_fd=dfd, follow_symlinks=False)
+        if not stat.S_ISDIR(st.st_mode) or st.st_uid != os.getuid():
+            return False
+        os.rmdir(path.name, dir_fd=dfd)
+        return True
+    except FileNotFoundError:
+        return True
+    except OSError:
+        return False
+    finally:
+        os.close(dfd)
+
+
+def rollback(base, journal):
+    """Undo exactly the recorded writes, newest first. Anything replaced since is left alone and returned."""
+    return [str(path) for kind, path, ident in reversed(journal.items) if not remove_exact(base, kind, path, ident)]
+
+
+def read_manifest(L):
+    """(data, identity) of L.manifest, a plain file of this account read without following links."""
+    dfd = open_dir(L.base, L.dest)
+    try:
+        try:
+            fd = os.open('manifest.json', os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=dfd)
+        except FileNotFoundError:
+            raise Unsafe(f'{L.manifest} is missing')
+        except OSError as e:
+            raise Unsafe(f'{L.manifest} cannot be read safely ({e.strerror})')
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode):
+            os.close(fd)
+            raise Unsafe(f'{L.manifest} is not a plain file of this account')
+        with os.fdopen(fd, 'rb') as f:
+            need_safe(stat.S_ISREG(st.st_mode) and st.st_uid == os.getuid() and st.st_nlink == 1
+                      and 0 < st.st_size <= MANIFEST_MAX and not st.st_mode & 0o022,
+                      f'{L.manifest} is not a plain file of this account')
+            raw = f.read(MANIFEST_MAX + 1)
+    finally:
+        os.close(dfd)
+    try:
+        return json.loads(raw), (st.st_dev, st.st_ino)
+    except (ValueError, UnicodeDecodeError):
+        raise Unsafe(f'{L.manifest} is not valid JSON')
+
+
+def validate_manifest(m, L):
+    need_safe(isinstance(m, dict), 'the manifest is not an object')
+    need_safe({'tag', 'link', 'files'} <= set(m) <= {'tag', 'link', 'files', 'dirs'},
+              'the manifest keys are not tag, link, files and dirs')
+    need_safe(m['tag'] == TAG, 'the manifest tag is not ' + TAG)
+    need_safe(m['link'] == [str(L.link), str(L.exe)], f'the manifest link is not {L.link} -> {L.exe}')
+    files = m['files']
+    need_safe(type(files) is dict and set(files) == {str(p) for p in L.files},
+              'the manifest file list is not the installed set')
+    need_safe(all(isinstance(v, str) and HEX64.fullmatch(v) for v in files.values()), 'malformed hashes in the manifest')
+    need_safe(files[str(L.so)] == F20_PIN, 'the manifest driver hash is not the pinned build')
+    dirs, allowed = m.get('dirs', []), [str(d) for d in L.may_create]
+    need_safe(type(dirs) is list and all(isinstance(d, str) and d in allowed for d in dirs)
+              and len(set(dirs)) == len(dirs), 'the manifest lists folders install may not create')
+
+
+def classify(L, path, digest):
+    """('remove', identity) for an unchanged installed file, ('absent', None) or ('keep', reason)."""
+    try:
+        dfd = open_dir(L.base, path.parent)
+    except FileNotFoundError:
+        return 'absent', None
+    try:
+        try:
+            st = os.stat(path.name, dir_fd=dfd, follow_symlinks=False)
+        except FileNotFoundError:
+            return 'absent', None
+        if not stat.S_ISREG(st.st_mode):
+            return 'keep', 'no longer a plain file'
+        if st.st_uid != os.getuid() or st.st_nlink != 1:
+            return 'keep', 'other owner or extra hard links'
+        try:
+            fd = os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=dfd)
+        except OSError:
+            return 'keep', 'changed while being checked'
+        fs = os.fstat(fd)
+        if (fs.st_dev, fs.st_ino) != (st.st_dev, st.st_ino) or not stat.S_ISREG(fs.st_mode):
+            os.close(fd)
+            return 'keep', 'changed while being checked'
+        with os.fdopen(fd, 'rb') as f:
+            if hashlib.file_digest(f, 'sha256').hexdigest() != digest:
+                return 'keep', 'changed since install'
+        return 'remove', (st.st_dev, st.st_ino)
+    finally:
+        os.close(dfd)
+
+
+def extras(L):
+    """Items inside the installed folder that install did not create (never removed)."""
+    files = {str(p) for p in L.files} | {str(L.manifest)}
+    dirs = {str(d) for d in L.inner}
+    out = []
+
+    def walk(d):
+        try:
+            dfd = open_dir(L.base, d)
+        except FileNotFoundError:
+            return
+        try:
+            with os.scandir(dfd) as it:
+                entries = [(e.name, e.is_dir(follow_symlinks=False)) for e in it]
+        finally:
+            os.close(dfd)
+        for name, is_dir in sorted(entries):
+            p = d / name
+            if str(p) in dirs:
+                need_safe(is_dir, f'{p} is not a real folder')
+                walk(p)
+            elif str(p) not in files:
+                out.append((str(p), 'not created by install'))
+    walk(L.dest)
+    return out
+
+
+def verify_install(L):
+    """'' if the installation under L.base is complete and unchanged (the checks of summit/gfx_check.py)."""
+    try:
+        check_base(L.base)
+        m, _ = read_manifest(L)
+        validate_manifest(m, L)
+        os.close(open_dir(L.base, L.link.parent))                     # no symbolic link above the command link
+        need_safe(L.link.is_symlink() and os.readlink(L.link) == str(L.exe) and L.link.resolve() == L.exe
+                  and os.access(L.exe, os.X_OK), 'the graphics command is missing or moved')
+        for name, digest in m['files'].items():
+            what, info = classify(L, Path(name), digest)
+            if what != 'remove':
+                raise Unsafe(f'{name}: {info or "missing"}')
+            need_safe(0 < Path(name).stat().st_size < 128 << 20, f'{name}: unexpected size')
+        need_safe(json.loads(L.icd.read_bytes())['ICD']['library_path'] == str(L.so), 'the ICD names another driver')
+        return ''
+    except (Unsafe, OSError, ValueError, KeyError, TypeError) as e:
+        return str(e)
+
+
+def take_prefix(args, allowed=()):
+    base, flags, i = BASE, [], 0
+    while i < len(args):
+        if args[i] == '--prefix' and i + 1 < len(args):
+            base, i = Path(args[i + 1]), i + 2
+        elif args[i] in allowed:
+            flags.append(args[i])
+            i += 1
+        else:
+            raise SystemExit(f'Unexpected argument {args[i]!r}; see eyelinux-gfx --help')
+    return base, flags
+
+
+def desktop_entry(launcher):
+    icon = BLENDER / 'usr/share/icons/hicolor/scalable/apps/blender.svg'
+    return ('[Desktop Entry]\nType=Application\nName=Blender 5.2 LTS (chosen renderer)\n'
+            'Comment=Blender through the render path chosen with eyelinux-gfx select blender\n'
+            f'Exec={launcher} run blender\nTryExec={launcher}\nIcon={icon}\nTerminal=false\n'
+            'Categories=Graphics;3DGraphics;\nStartupWMClass=blender\n')
+
+
+def cmd_install(args):
+    base, _ = take_prefix(args)
+    L = Layout(base)
+    if INSTALLED:
+        raise SystemExit('Run install from the lab copy (summit/graphics/bin/eyelinux-gfx)')
+    patch = HERE.parent / 'src/patches' / PATCH_NAME
+    try:
+        check_base(base)
+        for d in (L.dest.parent, L.link.parent, L.entry.parent):     # existing parents must be real folders
+            try:
+                os.close(open_dir(base, d))
+            except FileNotFoundError:
+                pass
+        for p in (L.dest, L.link, L.entry):
+            need_safe(not lexists_below(base, p), f'{p} exists; nothing installed (uninstall an earlier copy first)')
+    except Unsafe as e:
+        raise SystemExit(f'Refused, nothing installed: {e}')
+    if not f20_ok() or not patch.is_file():
+        raise SystemExit('The patched driver or its patch does not verify here; nothing installed')
+    icd = {'ICD': dict(F20_DESC['ICD'], library_path=str(L.so)), 'file_format_version': '1.0.1'}
+    contents = {L.exe: Path(__file__).resolve().read_bytes(), L.verified: (F20 / 'verified.json').read_bytes(),
+                L.patch: patch.read_bytes(), L.icd: (json.dumps(icd, indent=1) + '\n').encode(),
+                L.readme: README_TEXT.format(exe=L.exe).encode(), L.entry: desktop_entry(L.exe).encode()}
+    modes = {L.exe: 0o500, L.entry: 0o600}
+    digests = {str(p): hashlib.sha256(b).hexdigest() for p, b in contents.items()} | {str(L.so): F20_PIN}
+    journal = Journal()
+
+    def interrupted(signum, frame):
+        raise Interrupted(f'interrupted by signal {signum}')
+    handlers = {s: signal.signal(s, interrupted) for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)}
+    try:
+        for d in (L.dest.parent, L.link.parent, L.entry.parent):
+            os.close(open_dir(base, d, journal))                    # missing parent folders, recorded
+        created = [str(p) for _, p, _ in journal.items]
+        assert set(created) <= {str(d) for d in L.may_create}
+        create_dir(base, L.dest, 0o700, journal)
+        # The manifest is complete before the first file, so even a killed install leaves a removable copy.
+        manifest = {'tag': TAG, 'link': [str(L.link), str(L.exe)], 'dirs': created,
+                    'files': {str(p): digests[str(p)] for p in L.files}}
+        create_file(base, L.manifest, 0o400, journal, data=(json.dumps(manifest, indent=1) + '\n').encode())
+        for d in L.inner:
+            create_dir(base, d, 0o700, journal)
+        if create_file(base, L.so, 0o400, journal, src=F20_SO) != F20_PIN:
+            raise RuntimeError('the copied driver does not match its pin')
+        for p, data in contents.items():
+            if create_file(base, p, modes.get(p, 0o400), journal, data=data) != digests[str(p)]:
+                raise RuntimeError(f'{p} was not written correctly')
+        create_link(base, L.link, str(L.exe), journal)
+        problem = verify_install(L)
+        if problem:
+            raise RuntimeError('the new copy does not verify: ' + problem)
+    except BaseException as e:
+        for s in handlers:
+            signal.signal(s, signal.SIG_IGN)                         # finish the rollback even if signalled again
+        left = rollback(base, journal)
+        msg = f'Install failed ({e}); removed the {len(journal.items) - len(left)} item(s) it had created'
+        raise SystemExit(msg + ('; left in place (changed meanwhile): ' + ', '.join(left) if left else ''))
+    finally:
+        for s, h in handlers.items():
+            signal.signal(s, h)
+    print('Installed', L.dest)
+    print('Linked', L.link)
+    print('Menu entry', L.entry)
+    print('Verify with: eyelinux-gfx verify' + ('' if base == HOME / '.local' else f' --prefix {base}'))
+    print('Choose a path with: eyelinux-gfx select blender vulkan   (eyelinux-gfx paths lists them)')
+
+
+def cmd_uninstall(args):
+    base, flags = take_prefix(args, ('--purge',))
+    L = Layout(base)
+    select = base.parent / '.config/eyelinux/gfx-select.json'
+    try:                                                             # ---- checks only: nothing changes here
+        check_base(base)
+        try:
+            os.close(open_dir(base, L.dest))
+            installed = True
+        except FileNotFoundError:
+            installed = False
+        plan, kept = [], []
+        if installed:
+            m, mident = read_manifest(L)
+            validate_manifest(m, L)
+            for p in L.files:
+                what, info = classify(L, p, m['files'][str(p)])
+                if what == 'remove':
+                    plan.append(('file', p, info))
+                elif what == 'keep':
+                    kept.append((str(p), info))
+            try:
+                dfd = open_dir(base, L.link.parent)
+                try:
+                    st = os.stat(L.link.name, dir_fd=dfd, follow_symlinks=False)
+                    if stat.S_ISLNK(st.st_mode) and os.readlink(L.link.name, dir_fd=dfd) == str(L.exe):
+                        plan.append(('link', L.link, (st.st_dev, st.st_ino)))
+                    else:
+                        kept.append((str(L.link), 'not the link install made'))
+                except FileNotFoundError:
+                    pass
+                finally:
+                    os.close(dfd)
+            except FileNotFoundError:
+                pass
+            kept += extras(L)
+        else:
+            kept = [(str(p), 'no installation manifest, so not removed') for p in (L.link, L.entry)
+                    if lexists_below(base, p)]
+        purge_id = None
+        if '--purge' in flags and os.path.lexists(select):
+            _, purge_id = checked_choices(select)
+    except (Unsafe, ValueError, RecursionError) as e:
+        raise SystemExit(f'Refused, nothing removed: {e}')
+    removed = 0                                                      # ---- removal of checked objects only
+    for kind, p, ident in plan:
+        if remove_exact(base, kind, p, ident):
+            removed += 1
+        else:
+            kept.append((str(p), 'changed during uninstall'))
+    if installed:
+        inner_left = [d for d in reversed(L.inner) if not remove_empty_dir(base, d)]
+        if not inner_left and not any(Path(k).is_relative_to(L.dest) for k, _ in kept):
+            if remove_exact(base, 'file', L.manifest, mident) and remove_empty_dir(base, L.dest):
+                removed += 1
+            else:
+                kept.append((str(L.dest), 'changed during uninstall'))
+        else:
+            kept.append((str(L.manifest), 'kept with the items above, so uninstall can run again'))
+        for d in sorted(m.get('dirs', []), key=lambda x: len(Path(x).parts), reverse=True):
+            if not remove_empty_dir(base, Path(d)):
+                kept.append((d, 'folder made by install now holds other items'))
+    if purge_id is not None:
+        if remove_exact(base.parent, 'file', select, purge_id):
+            remove_empty_dir(base.parent, select.parent)
+            print('Forgot the choices in', select)
+        else:
+            kept.append((str(select), 'changed during uninstall'))
+    print(f'Removed {removed} installed item(s) under {base}' if installed else f'Nothing was installed under {base}')
+    if kept:
+        print('Kept:\n' + '\n'.join(f'  {p}: {why}' for p, why in kept))
+    if not installed and select.exists() and '--purge' not in flags:
+        print('Choices are kept in', select, '(uninstall --purge forgets them).')
+    raise SystemExit(3 if kept else 0)
+
+
+def cmd_verify(args):
+    base, _ = take_prefix(args)
+    problem = verify_install(Layout(base))
+    if problem:
+        raise SystemExit('Not verified: ' + problem)
+    print('Graphics files verified', len(Layout(base).files))
+
+
+def main(argv):
+    if not argv or argv[0] in ('-h', '--help'):
+        print(__doc__.strip())
+        return
+    if os.getuid() != os.geteuid() or not os.getuid():
+        raise SystemExit('Use a normal desktop account')
+    cmd, rest = argv[0], argv[1:]
+    if argv == ['--check']:
+        print('blender 5.2.3 pins:', 'ok' if blender_ok() else 'MISMATCH')
+        print('godot 4.6.3 pins:', 'ok' if godot_ok() else 'MISMATCH')
+        print('patched Dec 20 driver:', 'ok' if f20_ok() else 'unavailable (system driver will be used)')
+    elif cmd == 'paths' and not rest:
+        cmd_paths()
+    elif cmd == 'select':
+        cmd_select(rest)
+    elif cmd == 'run':
+        cmd_run(rest)
+    elif cmd == 'install':
+        cmd_install(rest)
+    elif cmd == 'uninstall':
+        cmd_uninstall(rest)
+    elif cmd == 'verify':
+        cmd_verify(rest)
+    elif cmd == 'blender':
+        want, args = take_driver(rest)
+        blender_cmd(args, want)
+    elif cmd == 'vulkan':
+        # This profile exists to select the patched driver, so f20 is its default; --driver system is a no-op.
+        want, args = take_driver(rest) if rest[:1] == ['--driver'] else ('f20', rest)
+        if args[:1] == ['--']:
+            args = args[1:]
+        if not args or args[0].startswith('-'):
+            raise SystemExit('Usage: eyelinux-gfx vulkan [--driver f20|system] -- COMMAND [ARG ...]')
+        env = dict(os.environ)
+        if want == 'f20':
+            if not f20_ok():
+                raise SystemExit('Patched driver unavailable or host changed. Run the application normally.')
+            driver_env(env, 'f20')
+        os.execvpe(args[0], args, env)
+    else:
+        raise SystemExit('Unknown command ' + cmd + '; see eyelinux-gfx --help')
+
+
+if __name__ == '__main__':
+    try:
+        main(sys.argv[1:])
+    except (OSError, ValueError, RuntimeError, Unsafe) as e:
+        raise SystemExit(str(e))

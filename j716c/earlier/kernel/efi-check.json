@@ -1,0 +1,9 @@
+{
+  "marker": "spent",
+  "free": true,
+  "efi_checked": true,
+  "selection_changed": false,
+  "sample_sha256": "382908c5b2748c3b11b31952914438b222deda4ae366c590d8d1d4c78f977460",
+  "sample_length": 31,
+  "target": "aurora/stage2-focus2.bin"
+}

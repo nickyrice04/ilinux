@@ -1,0 +1,69 @@
+#!/usr/bin/python3 -IB
+"""Make a smaller HEVC copy of a video on Apple's video chip.   eyelinux-hevc VIDEO [COPY.mp4] [--height 1080] [--mbps 20]
+Quick and cool, for 4K above all. Size on disk at the default rate: about 3.8 MB per second at 4K, 1 MB at 1080p, never more than the
+original. The original is not touched and nothing is overwritten. Ordinary (SDR) video up to 4096x2304. For the smallest possible
+file use Omarchy's Transcode, which takes far longer."""
+import argparse,json,math,os,subprocess as sp,sys,tempfile,time
+from fractions import Fraction
+from pathlib import Path
+def stop(why,code=2):
+    say('No copy made',why);sys.exit(code)
+def say(head,body=''):
+    print(head+(': '+body if body else ''),file=sys.stderr,flush=True)
+    if A.notify:sp.run(['notify-send','-a','eyelinux-hevc','--',head,body],stderr=sp.DEVNULL)
+def probe(p,*more):
+    r=sp.run(['ffprobe','-v','error',*more,'-show_streams','-show_format','-of','json','file:'+str(p)],capture_output=True,text=True,timeout=600)
+    if r.returncode:stop('this is not a video ffmpeg can read')
+    return json.loads(r.stdout)
+def main():
+    src=A.video.resolve()
+    if not src.is_file():stop(f'{A.video} does not exist')
+    if not any((d/'name').read_text().strip()=='apple-ave' for d in Path('/sys/class/video4linux').glob('*')):stop('the video chip is not available')
+    info=probe(src);vs=[s for s in info['streams'] if s['codec_type']=='video' and not s['disposition'].get('attached_pic')]
+    if not vs:stop('there is no video in this file')
+    v=vs[0];fps=Fraction(v.get('avg_frame_rate','0/1') if v.get('avg_frame_rate','0/0')!='0/0' else 0);dur=float(v.get('duration') or info['format'].get('duration') or 0)
+    if not fps or fps>240 or dur<=0:stop('its frame rate or length is unknown')
+    if v.get('color_transfer') in('smpte2084','arib-std-b67') or any(x.get('side_data_type','').startswith('DOVI') for x in v.get('side_data_list',[])):
+        stop('this is an HDR video, and this command would flatten its colours')
+    w,h=v['width'],v['height'];turned=any(int(x.get('rotation',0))%180 for x in v.get('side_data_list',[]))
+    seen=w if turned else h
+    if A.height and A.height<seen:k=A.height/seen;w,h=w*k,h*k
+    w,h=round(w/2)*2,round(h/2)*2
+    if w>4096 or h>2304:stop(f'{w}x{h} is more than the chip takes (4096x2304). Add --height, for example --height 1080')
+    if w<320 or h<240:stop(f'{w}x{h} is smaller than the chip takes')
+    # Measured on camera film: 30 Mbit/s at 4K30 equals x265 slow at quality 24 (VMAF 97.2). Other sizes and rates are scaled from it.
+    had=float(v.get('bit_rate') or info['format'].get('bit_rate') or 0);want=30e6*(w*h/(3840*2160))**.95*(max(float(fps),1)/30)**.5
+    rate=A.mbps*1e6 if A.mbps else want if not had else min(want,had)
+    if not A.mbps and had and rate>.85*had*(w*h/(v['width']*v['height']) if A.height else 1):stop(f'the original is already small ({had/1e6:.1f} Mbit/s). Use --mbps to choose a rate yourself',4)
+    out=(A.copy or src.with_name(src.stem+'-hevc.mp4')).absolute()
+    if out.suffix.lower() not in('.mp4','.mov','.m4v'):stop('the copy must end in .mp4')
+    if os.path.lexists(out):stop(f'{out.name} already exists',3)
+    # The chip labels everything as ordinary HD colour, so turn other colours into that instead of mislabelling them.
+    m=v.get('color_space','unknown');m='auto' if m in('unknown','reserved') else m
+    conv=f'scale={w}:{h}:flags=lanczos:in_color_matrix={m}:out_color_matrix=bt709:out_range=tv,format=nv12'
+    au=[s for s in info['streams'] if s['codec_type']=='audio'][:1]
+    fd,tmp=tempfile.mkstemp(prefix='.'+out.stem[:60]+'.',suffix='.part.mp4',dir=out.parent);os.close(fd);t=time.monotonic()
+    try:
+        q=['ffmpeg','-nostdin','-v','error','-stats','-y','-noautorotate','-i','file:'+str(src),'-map','0:v:%d'%[s for s in info['streams'] if s['codec_type']=='video'].index(v),'-map','0:a:0?','-map_metadata','0',
+           '-vf',conv,'-c:v','hevc_v4l2m2m','-num_capture_buffers','16','-bf','0','-g',str(max(1,min(300,round(2*fps)))),'-b:v',str(round(rate)),'-tag:v','hvc1',
+           *(['-c:a','copy'] if au and au[0]['codec_name']=='aac' else ['-c:a','aac','-b:a','192k']),'-movflags','+faststart','file:'+tmp]
+        if sp.run(q).returncode:stop('the chip or ffmpeg reported an error (see above). Omarchy\'s Transcode still works',1)
+        o=probe(tmp,'-count_packets');ov=next(s for s in o['streams'] if s['codec_type']=='video');n0=int(next(s for s in probe(src,'-count_packets')['streams'] if s['index']==v['index'])['nb_read_packets'])
+        n=int(ov['nb_read_packets'])
+        if (ov['width'],ov['height'])!=(w,h):stop(f"the copy came out as {ov['width']}x{ov['height']} instead of {w}x{h}",1)
+        if abs(n-n0)>max(2,n0*.002) or abs(float(ov['duration'])-dur)>max(.2,2/float(fps)):stop(f'the copy has {n} of {n0} frames',1)
+        if bool(au)!=any(s['codec_type']=='audio' for s in o['streams']):stop('the sound is missing from the copy',1)
+        mask=os.umask(0);os.umask(mask);os.chmod(tmp,0o666&~mask);os.utime(tmp,ns=(src.stat().st_atime_ns,src.stat().st_mtime_ns))
+        try:os.link(tmp,out)
+        except FileExistsError:stop(f'{out.name} already exists',3)
+        except OSError:   # USB sticks and SD cards (exFAT, FAT) have no links
+            if os.path.lexists(out):stop(f'{out.name} already exists',3)
+            os.rename(tmp,out)
+    finally:Path(tmp).unlink(missing_ok=True)
+    s=time.monotonic()-t;say('Copy ready',f'{out.name}: {out.stat().st_size/1e6:.1f} MB instead of {src.stat().st_size/1e6:.1f}, {n/s:.0f} frames a second, {s:.1f} s')
+p=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
+p.add_argument('video',type=Path);p.add_argument('copy',type=Path,nargs='?');p.add_argument('--height',type=int);p.add_argument('--mbps',type=float);p.add_argument('--notify',action='store_true',help='also show a desktop notification')
+A=p.parse_args()
+if A.height is not None and not 240<=A.height<=2304 or A.mbps is not None and not .2<=A.mbps<=200:p.error('--height is 240 to 2304, --mbps is 0.2 to 200')
+try:main()
+except KeyboardInterrupt:sys.exit(130)

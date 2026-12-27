@@ -1,0 +1,17 @@
+[Unit]
+Description=Screen and keyboard light follow the room
+PartOf=graphical-session.target
+After=graphical-session-pre.target wayland-session-waitenv.service eyelinux-dim.service eyelinux-kbdlight.service
+ConditionEnvironment=WAYLAND_DISPLAY
+ConditionPathExists=/sys/class/backlight/apple-panel-bl/brightness
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/eyelinux-light
+TimeoutStopSec=8
+Restart=on-failure
+RestartSec=5
+MemoryMax=64M
+
+[Install]
+WantedBy=graphical-session.target

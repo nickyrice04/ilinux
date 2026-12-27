@@ -1,0 +1,42 @@
+{
+  "pilot": {
+    "labels": [
+      "reference",
+      "observe"
+    ],
+    "seconds": 8,
+    "chains": 0,
+    "limit": 1
+  },
+  "short": {
+    "labels": [
+      "observe",
+      "fast",
+      "local",
+      "prefer",
+      "short",
+      "regular"
+    ],
+    "seconds": 8,
+    "chains": 0,
+    "limit": 2
+  },
+  "mixed": {
+    "labels": [
+      "reference",
+      "observe"
+    ],
+    "seconds": 45,
+    "chains": 4,
+    "repeat": 2
+  },
+  "cpu": {
+    "labels": [
+      "reference",
+      "observe"
+    ],
+    "seconds": 45,
+    "chains": 0,
+    "repeat": 2
+  }
+}

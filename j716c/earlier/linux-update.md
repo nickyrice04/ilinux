@@ -1,0 +1,12 @@
+**Update for December 13, 2026.** The Mac measurements below are complete. Continue with the current handoff and [performance and energy results](adaptive/RESULTS.md). The default Linux CPU profile now responds to load on AC without a manual session. No extra OS switch or binary transfer is needed. The older instructions below are retained as a record of the earlier visit.
+
+---
+
+
+### Linux optimization update • December 12, 2026, 22:21–22:33 UTC
+
+No reboot. Current v10 J716c session, AC, panel 240/600, original CPU limits. These results supersede the pending Linux decoder trial and idle setup above.
+
+- Same local b10280 Vulkan build and generated 1B-class Q4_0 fixture. Four prompts sharing 1,050 positions each, plus 29 different positions and five greedy outputs per question. Median complete group 383.5 ms whole, 427.5 ms split, 183.0 ms prefix reuse. Median first token for follow-ups 83.3, 94.1, 12.6 ms respectively. First question 83.0 ms whole vs 94.3 ms reuse. Continuous attempt stopped at 85 °C guard. Balanced whole / reuse / reuse / whole jobs with eight groups each, start below 57 °C, six seconds of tail. System joules per group 64.45 / 32.48 / 32.94 / 65.05, peak 77.47 °C. All 1,000 timed output IDs matched. Opt-in local command installed, generated GPU check passed. No trained-model quality claim. Compare on Metal with the same generated fixture, not the earlier trained MLX run.
+- Pinned Aurora v5-t2 firmware temporarily bound with current kernel. AVD media device and private VA-API driver worked. All 90 hardware frame hashes matched software. Silent 1080p30 decode without rendering, four equal runs of 360 frames, three seconds of tail. CPU / AVD / AVD / CPU total system joules 191.21 / 188.22 / 183.03 / 190.14. Idle medians before, during and after 13.43 / 13.43 / 13.45 W. Binding and firmware path restored, temporary firmware removed. Associated controller now synced. No permanent deployment. Test higher-resolution actual presentation separately. In a separate mpv comparison the two-thread decode option saved under 0.1% against auto, so retain defaults.
+- Five-minute idle lock restored. Animated screensaver disabled. New 90-second battery-only Wayland dimmer active, manual override and restore covered by tests. Live AC skip verified. Battery response still needs observation. No change to lid or sleep, no default CPU boost. Leave buzz open. Use the single-visit macOS checklist above. No new binaries needed.

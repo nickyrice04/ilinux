@@ -1,0 +1,1231 @@
+{
+ "rehearsal": false,
+ "kernel": "7.3.0-1-58-ARCH",
+ "at": 1798077840.9621832,
+ "steps": [
+  {
+   "t": 0.1,
+   "driver": {
+    "before": {
+     "current_state": "off-0",
+     "active_time": "5206659 ms",
+     "total_idle_time": "16909603 ms",
+     "runtime": "unsupported"
+    },
+    "installed": false
+   }
+  },
+  {
+   "t": 0.6,
+   "driver": {
+    "kernel": "avd 2309080000.avd: using open-queue transport (15 frames in flight)",
+    "level": 6
+   }
+  },
+  {
+   "t": 0.6,
+   "driver": {
+    "bound": true
+   }
+  },
+  {
+   "t": 0.9,
+   "exact": "h264-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "why": "libva-v4l2request: detected 1 Request API decoder\nlibva-v4l2request: decoding h264 via /dev/video17 [avd] (media /dev/media1)\nlibva-v4l2request: using CAPTURE format NV12 (1920x1088)",
+   "wall": 0.37,
+   "irqs": 81
+  },
+  {
+   "t": 1.3,
+   "exact": "vp9-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "why": "libva-v4l2request: detected 1 Request API decoder\nlibva-v4l2request: decoding vp9 via /dev/video17 [avd] (media /dev/media1)\nlibva-v4l2request: using CAPTURE format NV12 (1920x1088)",
+   "wall": 0.39,
+   "irqs": 158
+  },
+  {
+   "t": 1.3,
+   "healthy": true,
+   "after": "start"
+  },
+  {
+   "t": 5.0,
+   "mpv": "play, pause, go on, two jumps",
+   "off_by": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "clip": "h264-1080p60.mp4",
+   "dropped": 0,
+   "paused": true,
+   "resumed": true,
+   "decoder": "vaapi"
+  },
+  {
+   "t": 5.6,
+   "driver": {
+    "domain": {
+     "current_state": "on",
+     "active_time": "5209923 ms",
+     "total_idle_time": "16911850 ms",
+     "runtime": "active"
+    }
+   }
+  },
+  {
+   "t": 8.2,
+   "mpv": "play, pause, go on, two jumps",
+   "off_by": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "clip": "hevc-2160p60.mp4",
+   "dropped": 0,
+   "paused": true,
+   "resumed": true,
+   "decoder": "vaapi"
+  },
+  {
+   "t": 11.1,
+   "driver": {
+    "domain": {
+     "current_state": "off-0",
+     "active_time": "5212942 ms",
+     "total_idle_time": "16913838 ms",
+     "runtime": "suspended"
+    }
+   }
+  },
+  {
+   "t": 12.1,
+   "mpv": "play, pause, go on, two jumps",
+   "off_by": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "clip": "hevc10-1080p60.mp4",
+   "dropped": 0,
+   "paused": true,
+   "resumed": true,
+   "decoder": "vaapi"
+  },
+  {
+   "t": 15.6,
+   "driver": {
+    "domain": {
+     "current_state": "on",
+     "active_time": "5215081 ms",
+     "total_idle_time": "16916706 ms",
+     "runtime": "active"
+    }
+   }
+  },
+  {
+   "t": 16.6,
+   "mpv": "play, pause, go on, two jumps",
+   "off_by": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "clip": "vp9-2160p60.webm",
+   "dropped": 0,
+   "paused": true,
+   "resumed": true,
+   "decoder": "vaapi"
+  },
+  {
+   "t": 19.8,
+   "mpv": "play, pause, go on, two jumps",
+   "off_by": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "clip": "vp9p2-1080p60.webm",
+   "dropped": 0,
+   "paused": true,
+   "resumed": true,
+   "decoder": "vaapi"
+  },
+  {
+   "t": 20.6,
+   "driver": {
+    "domain": {
+     "current_state": "on",
+     "active_time": "5218068 ms",
+     "total_idle_time": "16918725 ms",
+     "runtime": "active"
+    }
+   }
+  },
+  {
+   "t": 23.1,
+   "mpv": "play, pause, go on, two jumps",
+   "off_by": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "clip": "av1-1080p60.webm",
+   "dropped": 0,
+   "paused": true,
+   "resumed": true,
+   "decoder": "vaapi"
+  },
+  {
+   "t": 25.6,
+   "driver": {
+    "domain": {
+     "current_state": "on",
+     "active_time": "5220927 ms",
+     "total_idle_time": "16920873 ms",
+     "runtime": "active"
+    }
+   }
+  },
+  {
+   "t": 26.9,
+   "mpv": "play, pause, go on, two jumps",
+   "off_by": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "clip": "av1p10-1080p60.webm",
+   "dropped": 0,
+   "paused": true,
+   "resumed": true,
+   "decoder": "vaapi"
+  },
+  {
+   "t": 30.2,
+   "mpv": "play, pause, go on, two jumps",
+   "off_by": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "clip": "grain-1080p60.webm",
+   "dropped": 0,
+   "paused": true,
+   "resumed": true,
+   "decoder": "no"
+  },
+  {
+   "t": 30.6,
+   "exact": "h264-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "why": "libva-v4l2request: detected 1 Request API decoder\nlibva-v4l2request: decoding h264 via /dev/video17 [avd] (media /dev/media1)\nlibva-v4l2request: using CAPTURE format NV12 (1920x1088)",
+   "wall": 0.39,
+   "irqs": 81
+  },
+  {
+   "t": 30.6,
+   "driver": {
+    "domain": {
+     "current_state": "on",
+     "active_time": "5221694 ms",
+     "total_idle_time": "16925113 ms",
+     "runtime": "active"
+    }
+   }
+  },
+  {
+   "t": 31.0,
+   "exact": "vp9-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "why": "libva-v4l2request: detected 1 Request API decoder\nlibva-v4l2request: decoding vp9 via /dev/video17 [avd] (media /dev/media1)\nlibva-v4l2request: using CAPTURE format NV12 (1920x1088)",
+   "wall": 0.39,
+   "irqs": 158
+  },
+  {
+   "t": 31.0,
+   "healthy": true,
+   "after": "mpv"
+  },
+  {
+   "t": 32.4,
+   "browser_processes": [
+    {
+     "pid": 783762,
+     "type": "browser",
+     "seccomp": 0,
+     "own_ns": [],
+     "library": false,
+     "video_nodes": [],
+     "env_preload": false
+    },
+    {
+     "pid": 783807,
+     "type": "utility",
+     "sub": "NetworkService",
+     "sandbox": "none",
+     "seccomp": 0,
+     "own_ns": [],
+     "library": false,
+     "video_nodes": [],
+     "env_preload": false
+    },
+    {
+     "pid": 783774,
+     "type": "zygote",
+     "seccomp": 0,
+     "own_ns": [
+      "user",
+      "pid",
+      "net"
+     ],
+     "library": false,
+     "video_nodes": [],
+     "env_preload": false
+    },
+    {
+     "pid": 783777,
+     "type": "zygote",
+     "seccomp": 0,
+     "own_ns": [
+      "user",
+      "pid",
+      "net"
+     ],
+     "library": false,
+     "video_nodes": [],
+     "env_preload": false
+    },
+    {
+     "pid": 783918,
+     "type": "renderer",
+     "seccomp": 2,
+     "own_ns": [
+      "user",
+      "pid",
+      "net"
+     ],
+     "library": false,
+     "video_nodes": [],
+     "env_preload": false
+    },
+    {
+     "pid": 783899,
+     "type": "renderer",
+     "seccomp": 2,
+     "own_ns": [
+      "user",
+      "pid",
+      "net"
+     ],
+     "library": false,
+     "video_nodes": [],
+     "env_preload": false
+    },
+    {
+     "pid": 783898,
+     "type": "renderer",
+     "seccomp": 2,
+     "own_ns": [
+      "user",
+      "pid",
+      "net"
+     ],
+     "library": false,
+     "video_nodes": [],
+     "env_preload": false
+    },
+    {
+     "pid": 783878,
+     "type": "renderer",
+     "seccomp": 2,
+     "own_ns": [
+      "user",
+      "pid",
+      "net"
+     ],
+     "library": false,
+     "video_nodes": [],
+     "env_preload": false
+    },
+    {
+     "pid": 783868,
+     "type": "renderer",
+     "seccomp": 2,
+     "own_ns": [
+      "user",
+      "pid",
+      "net"
+     ],
+     "library": false,
+     "video_nodes": [],
+     "env_preload": false
+    },
+    {
+     "pid": 783851,
+     "type": "utility",
+     "sub": "StorageService",
+     "sandbox": "utility",
+     "seccomp": 2,
+     "own_ns": [
+      "user",
+      "pid",
+      "net"
+     ],
+     "library": false,
+     "video_nodes": [],
+     "env_preload": false
+    },
+    {
+     "pid": 783773,
+     "type": "zygote",
+     "seccomp": 0,
+     "plain_zygote": true,
+     "own_ns": [],
+     "library": true,
+     "video_nodes": [],
+     "env_preload": true
+    },
+    {
+     "pid": 783962,
+     "type": "zygote",
+     "seccomp": 2,
+     "plain_zygote": true,
+     "own_ns": [],
+     "library": true,
+     "video_nodes": [],
+     "env_preload": true
+    },
+    {
+     "pid": 783963,
+     "type": "zygote",
+     "seccomp": 2,
+     "plain_zygote": true,
+     "own_ns": [],
+     "library": true,
+     "video_nodes": [],
+     "env_preload": true
+    },
+    {
+     "pid": 783948,
+     "type": "zygote",
+     "seccomp": 2,
+     "plain_zygote": true,
+     "own_ns": [],
+     "library": true,
+     "video_nodes": [],
+     "env_preload": true
+    },
+    {
+     "pid": 783951,
+     "type": "zygote",
+     "seccomp": 2,
+     "plain_zygote": true,
+     "own_ns": [],
+     "library": true,
+     "video_nodes": [],
+     "env_preload": true
+    },
+    {
+     "pid": 783947,
+     "type": "zygote",
+     "seccomp": 2,
+     "plain_zygote": true,
+     "own_ns": [],
+     "library": true,
+     "video_nodes": [
+      "/dev/media1",
+      "/dev/video17"
+     ],
+     "env_preload": true
+    },
+    {
+     "pid": 783949,
+     "type": "zygote",
+     "seccomp": 2,
+     "plain_zygote": true,
+     "own_ns": [],
+     "library": true,
+     "video_nodes": [],
+     "env_preload": true
+    },
+    {
+     "pid": 783930,
+     "type": "zygote",
+     "seccomp": 2,
+     "plain_zygote": true,
+     "own_ns": [],
+     "library": true,
+     "video_nodes": [],
+     "env_preload": true
+    },
+    {
+     "pid": 783934,
+     "type": "zygote",
+     "seccomp": 2,
+     "plain_zygote": true,
+     "own_ns": [],
+     "library": true,
+     "video_nodes": [],
+     "env_preload": true
+    },
+    {
+     "pid": 783929,
+     "type": "zygote",
+     "seccomp": 2,
+     "plain_zygote": true,
+     "own_ns": [],
+     "library": true,
+     "video_nodes": [],
+     "env_preload": true
+    },
+    {
+     "pid": 783931,
+     "type": "zygote",
+     "seccomp": 2,
+     "plain_zygote": true,
+     "own_ns": [],
+     "library": true,
+     "video_nodes": [],
+     "env_preload": true
+    },
+    {
+     "pid": 783805,
+     "type": "zygote",
+     "seccomp": 0,
+     "plain_zygote": true,
+     "own_ns": [],
+     "library": true,
+     "video_nodes": [],
+     "env_preload": true
+    }
+   ],
+   "decoder_process_sandboxed": true,
+   "nodes_in_unsandboxed": [],
+   "library_in_pages": false
+  },
+  {
+   "t": 35.6,
+   "driver": {
+    "domain": {
+     "current_state": "on",
+     "active_time": "5225294 ms",
+     "total_idle_time": "16926520 ms",
+     "runtime": "active"
+    }
+   }
+  },
+  {
+   "t": 43.1,
+   "driver": {
+    "domain": {
+     "current_state": "on",
+     "active_time": "5230060 ms",
+     "total_idle_time": "16926761 ms",
+     "runtime": "active"
+    }
+   }
+  },
+  {
+   "t": 46.1,
+   "driver": {
+    "domain": {
+     "current_state": "off-0",
+     "active_time": "5232555 ms",
+     "total_idle_time": "16929274 ms",
+     "runtime": "suspended"
+    }
+   }
+  },
+  {
+   "t": 52.0,
+   "driver": {
+    "domain": {
+     "current_state": "off-0",
+     "active_time": "5232801 ms",
+     "total_idle_time": "16934035 ms",
+     "runtime": "suspended"
+    }
+   }
+  },
+  {
+   "t": 55.7,
+   "driver": {
+    "domain": {
+     "current_state": "on",
+     "active_time": "5235038 ms",
+     "total_idle_time": "16936804 ms",
+     "runtime": "active"
+    }
+   }
+  },
+  {
+   "t": 56.5,
+   "browser": "every kind of video",
+   "off_by": [
+    [
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0
+    ]
+   ],
+   "trip": {
+    "paused": true,
+    "resumed": true,
+    "error": null
+   },
+   "clips": [
+    "h264-1080p60.mp4"
+   ],
+   "decoders": [
+    "OOPVideoDecoder"
+   ],
+   "platform": [
+    "true"
+   ],
+   "seconds": 0.94,
+   "videos": [
+    {
+     "frames": 54,
+     "dropped": 0,
+     "moved": 0.94,
+     "error": null,
+     "size": [
+      1920,
+      1080
+     ]
+    }
+   ],
+   "hardware_streams_started": 1,
+   "call": null,
+   "events": [
+    [
+     0,
+     "playing",
+     45,
+     0,
+     null
+    ],
+    [
+     0,
+     "playing",
+     49,
+     0,
+     null
+    ],
+    [
+     0,
+     "playing",
+     1621,
+     1.26,
+     null
+    ]
+   ],
+   "messages": []
+  },
+  {
+   "t": 56.5,
+   "browser": "every kind of video",
+   "off_by": [
+    [
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0
+    ]
+   ],
+   "trip": {
+    "paused": true,
+    "resumed": true,
+    "error": null
+   },
+   "clips": [
+    "vp9-2160p60.webm"
+   ],
+   "decoders": [
+    "OOPVideoDecoder"
+   ],
+   "platform": [
+    "true"
+   ],
+   "seconds": 0.95,
+   "videos": [
+    {
+     "frames": 57,
+     "dropped": 0,
+     "moved": 0.95,
+     "error": null,
+     "size": [
+      3840,
+      2160
+     ]
+    }
+   ],
+   "hardware_streams_started": 1,
+   "call": null,
+   "events": [
+    [
+     0,
+     "playing",
+     86,
+     0,
+     null
+    ],
+    [
+     0,
+     "playing",
+     1674,
+     1.28,
+     null
+    ]
+   ],
+   "messages": []
+  },
+  {
+   "t": 56.5,
+   "browser": "every kind of video",
+   "off_by": [
+    [
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0
+    ]
+   ],
+   "trip": {
+    "paused": true,
+    "resumed": true,
+    "error": null
+   },
+   "clips": [
+    "av1-2160p60.webm"
+   ],
+   "decoders": [
+    "OOPVideoDecoder"
+   ],
+   "platform": [
+    "true"
+   ],
+   "seconds": 0.95,
+   "videos": [
+    {
+     "frames": 57,
+     "dropped": 2,
+     "moved": 0.95,
+     "error": null,
+     "size": [
+      3840,
+      2160
+     ]
+    }
+   ],
+   "hardware_streams_started": 1,
+   "call": null,
+   "events": [
+    [
+     0,
+     "playing",
+     50,
+     0,
+     null
+    ],
+    [
+     0,
+     "playing",
+     60,
+     0,
+     null
+    ],
+    [
+     0,
+     "playing",
+     1622,
+     1.25,
+     null
+    ]
+   ],
+   "messages": []
+  },
+  {
+   "t": 56.5,
+   "browser": "every kind of video",
+   "off_by": [
+    [
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0
+    ]
+   ],
+   "trip": {
+    "paused": true,
+    "resumed": true,
+    "error": null
+   },
+   "clips": [
+    "vp9p2-1080p60.webm"
+   ],
+   "decoders": [
+    "VpxVideoDecoder"
+   ],
+   "platform": [
+    "false"
+   ],
+   "seconds": 0.95,
+   "videos": [
+    {
+     "frames": 56,
+     "dropped": 0,
+     "moved": 0.95,
+     "error": null,
+     "size": [
+      1920,
+      1081
+     ]
+    }
+   ],
+   "hardware_streams_started": 0,
+   "call": null,
+   "events": [
+    [
+     0,
+     "playing",
+     35,
+     0,
+     null
+    ],
+    [
+     0,
+     "playing",
+     1622,
+     1.28,
+     null
+    ]
+   ],
+   "messages": [
+    "video decoder fallback after initial decode error."
+   ]
+  },
+  {
+   "t": 56.5,
+   "browser": "every kind of video",
+   "off_by": [
+    [
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0
+    ]
+   ],
+   "trip": {
+    "paused": true,
+    "resumed": true,
+    "error": null
+   },
+   "clips": [
+    "av1p10-1080p60.webm"
+   ],
+   "decoders": [
+    "Dav1dVideoDecoder"
+   ],
+   "platform": [
+    "false"
+   ],
+   "seconds": 0.95,
+   "videos": [
+    {
+     "frames": 56,
+     "dropped": 0,
+     "moved": 0.95,
+     "error": null,
+     "size": [
+      1920,
+      1081
+     ]
+    }
+   ],
+   "hardware_streams_started": 0,
+   "call": null,
+   "events": [
+    [
+     0,
+     "playing",
+     27,
+     0,
+     null
+    ],
+    [
+     0,
+     "playing",
+     1621,
+     1.28,
+     null
+    ]
+   ],
+   "messages": [
+    "video decoder fallback after initial decode error."
+   ]
+  },
+  {
+   "t": 56.5,
+   "browser": "every kind of video",
+   "off_by": [
+    [
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0
+    ]
+   ],
+   "trip": {
+    "paused": true,
+    "resumed": true,
+    "error": null
+   },
+   "clips": [
+    "grain-1080p60.webm"
+   ],
+   "decoders": [
+    "Dav1dVideoDecoder"
+   ],
+   "platform": [
+    "false"
+   ],
+   "seconds": 0.95,
+   "videos": [
+    {
+     "frames": 56,
+     "dropped": 0,
+     "moved": 0.95,
+     "error": null,
+     "size": [
+      1920,
+      1081
+     ]
+    }
+   ],
+   "hardware_streams_started": 1,
+   "call": null,
+   "events": [
+    [
+     0,
+     "playing",
+     31,
+     0,
+     null
+    ],
+    [
+     0,
+     "playing",
+     1624,
+     1.28,
+     null
+    ]
+   ],
+   "messages": [
+    "video decoder fallback after initial decode error."
+   ]
+  },
+  {
+   "t": 56.5,
+   "browser": "every kind of video",
+   "off_by": [],
+   "trip": {},
+   "clips": [
+    "hevc-2160p60.mp4"
+   ],
+   "decoders": [],
+   "platform": [],
+   "seconds": 0.91,
+   "videos": [
+    {
+     "frames": 0,
+     "dropped": 0,
+     "moved": 0,
+     "error": "PipelineStatus::DEMUXER_ERROR_NO_SUPPORTED_STREAMS: FFmpegDemuxer: no supported streams",
+     "size": [
+      0,
+      0
+     ]
+    }
+   ],
+   "hardware_streams_started": 0,
+   "call": null,
+   "events": [
+    [
+     0,
+     "error",
+     12,
+     0,
+     "PipelineStatus::DEMUXER_ERROR_NO_SUPPORTED_STREAMS: FFmpegDemuxer: no supported streams"
+    ]
+   ],
+   "messages": []
+  },
+  {
+   "t": 56.5,
+   "browser": "video call",
+   "clips": [
+    "call:VP9"
+   ],
+   "decoders": [],
+   "platform": [],
+   "seconds": 0.95,
+   "videos": [
+    {
+     "frames": 22,
+     "dropped": 0,
+     "moved": 0.92,
+     "error": null,
+     "size": [
+      1280,
+      720
+     ]
+    }
+   ],
+   "hardware_streams_started": 1,
+   "call": {
+    "decoded": 25,
+    "dropped": 0,
+    "fps": 22,
+    "size": [
+     1280,
+     720
+    ],
+    "freezes": 0
+   },
+   "events": [],
+   "messages": []
+  },
+  {
+   "t": 56.5,
+   "browser": "video call",
+   "clips": [
+    "call:H264"
+   ],
+   "decoders": [],
+   "platform": [],
+   "seconds": 0.95,
+   "videos": [
+    {
+     "frames": 26,
+     "dropped": 0,
+     "moved": 0.95,
+     "error": null,
+     "size": [
+      1280,
+      720
+     ]
+    }
+   ],
+   "hardware_streams_started": 1,
+   "call": {
+    "decoded": 30,
+    "dropped": 0,
+    "fps": 28,
+    "size": [
+     1280,
+     720
+    ],
+    "freezes": 0
+   },
+   "events": [],
+   "messages": []
+  },
+  {
+   "t": 56.5,
+   "browser_run": "every kind of video",
+   "log": [
+    "[783805:783805:1223/210432.031481:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "[783851:1:1223/210432.050669:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "[783868:1:1223/210432.070487:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[783877:1:1223/210432.083718:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[783878:1:1223/210432.084281:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[783898:1:1223/210432.930673:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[783899:1:1223/210432.931137:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[783918:1:1223/210432.967599:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[783929:783929:1223/210432.973710:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "[783930:783930:1223/210432.974015:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "[783947:783947:1223/210432.979860:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "[783948:783948:1223/210432.980335:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "[783962:783962:1223/210432.987084:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "chromium-video: opened the decoder through its sandbox name",
+    "chromium-video: opened the decoder through its sandbox name",
+    "chromium-video: opened the decoder through its sandbox name",
+    "chromium-video: opened the decoder through its sandbox name",
+    "chromium-video: opened the decoder through its sandbox name",
+    "chromium-video: opened the decoder through its sandbox name",
+    "chromium-video: opened the decoder through its sandbox name",
+    "chromium-video: opened the decoder through its sandbox name",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[783947:783954:1223/210433.022202:VERBOSE1:media/gpu/v4l2/v4l2_video_decoder.cc:627] AllocateInputBuffers(): Requesting: 17 OUTPUT buffers of type V4L2_MEMORY_MMAP",
+    "[783947:783954:1223/210433.023534:VERBOSE1:media/gpu/v4l2/v4l2_video_decoder.cc:1210] ContinueChangeResolution(): Requesting: 6 CAPTURE buffers of type V4L2_MEMORY_MMAP",
+    "chromium-video: four more picture buffers",
+    "[784017:1:1223/210436.072744:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer.",
+    "[784026:784026:1223/210436.083435:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "[784035:784035:1223/210436.095426:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: utility.",
+    "chromium-video: opened the decoder through its sandbox name",
+    "chromium-video: opened the decoder through its sandbox name",
+    "chromium-video: opened the decoder through its sandbox name",
+    "chromium-video: opened the decoder through its sandbox name",
+    "chromium-video: opened the decoder through its sandbox name",
+    "chromium-video: opened the decoder through its sandbox name",
+    "chromium-video: opened the decoder through its sandbox name",
+    "chromium-video: opened the decoder through its sandbox name",
+    "[784035:784040:1223/210436.098443:VERBOSE1:media/gpu/v4l2/v4l2_video_decoder.cc:627] AllocateInputBuffers(): Requesting: 17 OUTPUT buffers of type V4L2_MEMORY_MMAP",
+    "[784035:784040:1223/210436.101044:VERBOSE1:media/gpu/v4l2/v4l2_video_decoder.cc:1210] ContinueChangeResolution(): Requesting: 10 CAPTURE buffers of type V4L2_MEMORY_MMAP",
+    "chromium-video: four more picture buffers",
+    "[784088:1:1223/210440.170041:VERBOSE1:sandbox/policy/linux/sandbox_linux.cc:78] Activated seccomp-bpf sandbox for process type: renderer."
+   ],
+   "decoder_process": true,
+   "gpu_field_sandboxed": false,
+   "video_decode": "enabled",
+   "alive_at_end": true,
+   "library_said": {
+    "film grain": 1,
+    "more than 8 bits": 2,
+    "four more": 6,
+    "opened": 77
+   }
+  },
+  {
+   "t": 56.8,
+   "exact": "h264-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "why": "libva-v4l2request: detected 1 Request API decoder\nlibva-v4l2request: decoding h264 via /dev/video17 [avd] (media /dev/media1)\nlibva-v4l2request: using CAPTURE format NV12 (1920x1088)",
+   "wall": 0.37,
+   "irqs": 81
+  },
+  {
+   "t": 57.2,
+   "exact": "vp9-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "why": "libva-v4l2request: detected 1 Request API decoder\nlibva-v4l2request: decoding vp9 via /dev/video17 [avd] (media /dev/media1)\nlibva-v4l2request: using CAPTURE format NV12 (1920x1088)",
+   "wall": 0.39,
+   "irqs": 158
+  },
+  {
+   "t": 57.2,
+   "healthy": true,
+   "after": "everything"
+  },
+  {
+   "t": 58.3,
+   "driver": {
+    "released": true,
+    "path_ok": true,
+    "after": {
+     "current_state": "off-0",
+     "active_time": "5236426 ms",
+     "total_idle_time": "16938110 ms",
+     "runtime": "unsupported"
+    }
+   }
+  }
+ ],
+ "complete": true,
+ "wrong": [],
+ "desktop": {
+  "asked": 234,
+  "worst_ms": 0.6,
+  "slower_than_100ms": 0
+ },
+ "restored": true,
+ "seconds": 58.3
+}

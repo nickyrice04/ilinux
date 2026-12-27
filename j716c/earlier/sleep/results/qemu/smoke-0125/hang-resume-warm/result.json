@@ -1,0 +1,83 @@
+{
+ "pass": true,
+ "first_boot_tail": [
+  "[    0.000000] Kernel command line: console=ttyAMA0 rdinit=/init loglevel=8 panic=3 reserve_mem=2M:16K:eyepmwd reserve_mem=1M:16K:eyeoops reserve_mem=4M:16K:eyetrace trace_instance=eyepm^traceoff@eyetrace trace_instance=eyeprev=eyepm"
+ ],
+ "recorder": {
+  "valid": true,
+  "classification": "record",
+  "size": 2097152,
+  "bad": 0,
+  "nr": 16382,
+  "phys": 2139996160,
+  "boot_real_s": 1797834233,
+  "state": "warned",
+  "transitions": 1,
+  "warnings": 2,
+  "release": "7.3.0",
+  "note": "pmhang.1",
+  "entries": 261,
+  "last_seq": 261,
+  "open": [
+   {
+    "dev": "pmhang.1",
+    "drv": "pmhang",
+    "phase": "dpm_resume",
+    "info": "bus ",
+    "verb": "resume",
+    "seq": 260,
+    "pid": 1,
+    "age_ms": 2019,
+    "warned": true
+   }
+  ],
+  "callbacks_done": 245,
+  "last_phase": "dpm_resume start",
+  "notes": [
+   "note load load 7.3.0 (0)",
+   "note arm suspend_prepare (1)",
+   "note stall none (2)",
+   "note warn bus  pmhang pmhang.1 (2)"
+  ],
+  "tail": [
+   "    242     5.538590 cpu1 pid 1: platform a003200.virtio_mmio dpm_resume bus resume done 4 us",
+   "    243     5.538631 cpu1 pid 1: platform a003400.virtio_mmio dpm_resume bus resume done 4 us",
+   "    244     5.538711 cpu1 pid 1: platform a003600.virtio_mmio dpm_resume bus resume done 4 us",
+   "    245     5.538754 cpu1 pid 1: platform a003800.virtio_mmio dpm_resume bus resume done 4 us",
+   "    246     5.538796 cpu1 pid 1: platform a003a00.virtio_mmio dpm_resume bus resume done 4 us",
+   "    247     5.538838 cpu1 pid 1: platform a003c00.virtio_mmio dpm_resume bus resume done 4 us",
+   "    248     5.538878 cpu1 pid 1: platform a003e00.virtio_mmio dpm_resume bus resume done 4 us",
+   "    249     5.538942 cpu1 pid 1: platform gpio-keys dpm_resume bus resume done 5 us",
+   "    250     5.539002 cpu1 pid 1: platform 4010000000.pcie dpm_resume bus resume done 4 us",
+   "    251     5.539103 cpu1 pid 1: uart-pl011 9000000.pl011 dpm_resume driver resume done 1022 us",
+   "    252     5.540222 cpu1 pid 1: port 9000000.pl011:0.0 dpm_resume driver resume done 43 us",
+   "    253     5.540310 cpu1 pid 1: platform pmu dpm_resume bus resume done 5 us",
+   "    254     5.540353 cpu1 pid 1: platform 0.flash dpm_resume bus resume done 5 us",
+   "    255     5.540395 cpu1 pid 1: platform timer dpm_resume bus resume done 5 us",
+   "    256     5.540612 cpu1 pid 1: rtc rtc0 dpm_resume class resume done 39 us",
+   "    257     5.540696 cpu1 pid 1: alarmtimer alarmtimer.0.auto dpm_resume bus resume done 69 us",
+   "    258     5.540805 cpu1 pid 1: ramoops ramoops dpm_resume bus resume done 14 us",
+   "    259     5.540861 cpu1 pid 1: pmhang pmhang.0 dpm_resume bus resume done 29 us",
+   "    260     5.540929 cpu1 pid 1: pmhang pmhang.1 dpm_resume bus resume start",
+   "    261     7.560600 cpu1 pid 42: note warn bus  pmhang pmhang.1 (2)"
+  ],
+  "slowest": [
+   "uart-pl011 9000000.pl011 dpm_suspend driver suspend done 1470 us",
+   "uart-pl011 9000000.pl011 dpm_resume driver resume done 1022 us",
+   " faux dpm_prepare suspend done 485 us",
+   "port 9000000.pl011:0.0 dpm_suspend driver suspend done 184 us",
+   "rtc rtc0 dpm_suspend class suspend done 142 us",
+   "pmhang pmhang.0 dpm_prepare suspend done 96 us",
+   "pmhang pmhang.2 dpm_suspend bus suspend done 83 us",
+   "alarmtimer alarmtimer.0.auto dpm_resume bus resume done 69 us",
+   "rtc-pl031 9010000.pl031 dpm_prepare suspend done 62 us",
+   "alarmtimer alarmtimer.0.auto dpm_suspend bus suspend done 62 us"
+  ]
+ },
+ "pstore": {
+  "console-ramoops-0": 9394
+ },
+ "trace_lines": 765,
+ "last_boot_info": "ffffc00080000000\t[kernel]\nffffc00078820000\treed_solomon\nffffc00078838000\tramoops\nffffc00078860000\teyepmwd",
+ "seconds": 30.3
+}

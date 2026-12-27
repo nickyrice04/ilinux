@@ -1,0 +1,6 @@
+#!/bin/sh
+# Isolated per-process launch of the private Mesa d1c183b2c39 builds (stock control or candidate).
+#   launch/glfix-run run cand shim -- /opt/bin/glmatrix ...     see tools/launch.py for modes and options
+# Nothing is installed; the environment is cleared inside a bwrap sandbox and the routing is verified afterwards.
+here=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P) || exit 1
+exec /usr/bin/python3 -IB "$here/tools/launch.py" "$@"

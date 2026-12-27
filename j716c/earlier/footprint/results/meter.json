@@ -1,0 +1,713 @@
+{
+  "elapsed_s": 128.003,
+  "samples": [
+    {
+      "s": 2.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 0.7319,
+        "after": 0.7306
+      }
+    },
+    {
+      "s": 4.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 1.415,
+        "after": 1.4021
+      }
+    },
+    {
+      "s": 6.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 1.9935,
+        "after": 1.9161
+      }
+    },
+    {
+      "s": 8.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 2.6475,
+        "after": 2.5741
+      }
+    },
+    {
+      "s": 10.007,
+      "gpu": {
+        "before": 0.1,
+        "after": 0.1
+      },
+      "cpu_ms": {
+        "before": 7.4098,
+        "after": 2.9671
+      }
+    },
+    {
+      "s": 12.005,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 9.3555,
+        "after": 4.8176
+      }
+    },
+    {
+      "s": 14.004,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 10.0184,
+        "after": 5.4956
+      }
+    },
+    {
+      "s": 16.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 10.6731,
+        "after": 6.194
+      }
+    },
+    {
+      "s": 18.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 11.3673,
+        "after": 6.8937
+      }
+    },
+    {
+      "s": 20.009,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 17.1237,
+        "after": 7.5171
+      }
+    },
+    {
+      "s": 22.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 17.7283,
+        "after": 8.028
+      }
+    },
+    {
+      "s": 24.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 18.8238,
+        "after": 9.2978
+      }
+    },
+    {
+      "s": 26.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 19.4717,
+        "after": 9.9793
+      }
+    },
+    {
+      "s": 28.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 20.0139,
+        "after": 10.5663
+      }
+    },
+    {
+      "s": 30.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 20.5894,
+        "after": 11.109
+      }
+    },
+    {
+      "s": 32.012,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 29.9298,
+        "after": 12.3227
+      }
+    },
+    {
+      "s": 34.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 30.5767,
+        "after": 12.9851
+      }
+    },
+    {
+      "s": 36.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 31.3292,
+        "after": 13.7365
+      }
+    },
+    {
+      "s": 38.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 31.871,
+        "after": 14.2922
+      }
+    },
+    {
+      "s": 40.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 32.3304,
+        "after": 14.7052
+      }
+    },
+    {
+      "s": 42.008,
+      "gpu": {
+        "before": 0.2,
+        "after": 0.2
+      },
+      "cpu_ms": {
+        "before": 38.1114,
+        "after": 15.2891
+      }
+    },
+    {
+      "s": 44.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 39.2881,
+        "after": 16.0924
+      }
+    },
+    {
+      "s": 46.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 39.8276,
+        "after": 16.603
+      }
+    },
+    {
+      "s": 48.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 40.3135,
+        "after": 17.1402
+      }
+    },
+    {
+      "s": 50.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 40.9551,
+        "after": 17.7807
+      }
+    },
+    {
+      "s": 52.004,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 42.1282,
+        "after": 19.1488
+      }
+    },
+    {
+      "s": 54.008,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 47.6976,
+        "after": 19.5948
+      }
+    },
+    {
+      "s": 56.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 48.1801,
+        "after": 20.1242
+      }
+    },
+    {
+      "s": 58.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 48.8132,
+        "after": 20.7442
+      }
+    },
+    {
+      "s": 60.011,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 49.9135,
+        "after": 29.2523
+      }
+    },
+    {
+      "s": 62.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 50.541,
+        "after": 29.8953
+      }
+    },
+    {
+      "s": 64.008,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 55.5906,
+        "after": 31.1239
+      }
+    },
+    {
+      "s": 66.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 56.2218,
+        "after": 31.8768
+      }
+    },
+    {
+      "s": 68.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 56.8665,
+        "after": 32.5701
+      }
+    },
+    {
+      "s": 70.004,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 58.2233,
+        "after": 33.9636
+      }
+    },
+    {
+      "s": 72.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 58.9572,
+        "after": 34.6906
+      }
+    },
+    {
+      "s": 74.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 59.744,
+        "after": 35.4272
+      }
+    },
+    {
+      "s": 76.007,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 64.6711,
+        "after": 35.9294
+      }
+    },
+    {
+      "s": 78.004,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 66.4748,
+        "after": 37.7714
+      }
+    },
+    {
+      "s": 80.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 67.0035,
+        "after": 38.3286
+      }
+    },
+    {
+      "s": 82.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 67.5945,
+        "after": 38.9602
+      }
+    },
+    {
+      "s": 84.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 68.1817,
+        "after": 39.4615
+      }
+    },
+    {
+      "s": 86.008,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 73.1934,
+        "after": 40.0387
+      }
+    },
+    {
+      "s": 88.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 73.6632,
+        "after": 40.5001
+      }
+    },
+    {
+      "s": 90.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 74.2505,
+        "after": 41.0454
+      }
+    },
+    {
+      "s": 92.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 74.7238,
+        "after": 41.608
+      }
+    },
+    {
+      "s": 94.004,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 76.1735,
+        "after": 43.1277
+      }
+    },
+    {
+      "s": 96.007,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 80.4712,
+        "after": 43.6158
+      }
+    },
+    {
+      "s": 98.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 81.008,
+        "after": 44.1217
+      }
+    },
+    {
+      "s": 100.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 81.6774,
+        "after": 44.7916
+      }
+    },
+    {
+      "s": 102.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 82.1166,
+        "after": 45.3934
+      }
+    },
+    {
+      "s": 104.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 82.8056,
+        "after": 45.9881
+      }
+    },
+    {
+      "s": 106.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 83.3932,
+        "after": 46.5824
+      }
+    },
+    {
+      "s": 108.008,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 88.1971,
+        "after": 47.1733
+      }
+    },
+    {
+      "s": 110.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 88.7423,
+        "after": 47.7632
+      }
+    },
+    {
+      "s": 112.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 89.4285,
+        "after": 48.4936
+      }
+    },
+    {
+      "s": 114.004,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 89.9013,
+        "after": 49.3639
+      }
+    },
+    {
+      "s": 116.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 90.4829,
+        "after": 49.9249
+      }
+    },
+    {
+      "s": 118.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 91.1799,
+        "after": 50.5583
+      }
+    },
+    {
+      "s": 120.01,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 98.5917,
+        "after": 57.7613
+      }
+    },
+    {
+      "s": 122.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 99.2646,
+        "after": 58.4104
+      }
+    },
+    {
+      "s": 124.004,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 100.0177,
+        "after": 59.139
+      }
+    },
+    {
+      "s": 126.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 100.7852,
+        "after": 59.8654
+      }
+    },
+    {
+      "s": 128.003,
+      "gpu": {
+        "before": 0.0,
+        "after": 0.0
+      },
+      "cpu_ms": {
+        "before": 101.411,
+        "after": 60.5011
+      }
+    }
+  ],
+  "ms_per_second": {
+    "before": 0.79225,
+    "after": 0.47265
+  }
+}

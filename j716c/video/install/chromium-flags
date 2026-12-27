@@ -1,0 +1,52 @@
+#!/usr/bin/python3 -I
+"""Adds or removes the three hardware video settings in the owner's Chromium settings file. Nothing else in it changes.
+usage: chromium-flags on | off | off-if-changed | status      off-if-changed is what the package hook calls"""
+import os,pwd,re,subprocess as sp,sys
+from pathlib import Path
+TESTED='159.0.8154.112-1'; FEATS=['AcceleratedVideoDecoder','UseOutOfProcessVideoDecoding']; WHO=Path('/var/lib/eyelinux-video/user')
+PREFIX='--zygote-cmd-prefix=/usr/local/lib/eyelinux-video/chromium-zygote'; KEY='--enable-features='
+def add(t):
+    lines=t.splitlines(keepends=True); at=[i for i,l in enumerate(lines) if l.startswith(KEY)]
+    if lines and not lines[-1].endswith('\n'): lines[-1]+='\n'
+    if at:                                       # Chromium uses the last such line
+        l=lines[at[-1]]; have=l.strip()[len(KEY):].split(','); lines[at[-1]]=l.rstrip('\n')+''.join(','+f for f in FEATS if f not in have)+'\n'
+    else: lines.append(KEY+','.join(FEATS)+'\n')
+    if not any(l.strip()==PREFIX for l in lines): lines.append(PREFIX+'\n')
+    return ''.join(lines)
+def remove(t):
+    out=[]
+    for l in t.splitlines(keepends=True):
+        if l.strip()==PREFIX: continue
+        if l.startswith(KEY):
+            left=[f for f in l.strip()[len(KEY):].split(',') if f and f not in FEATS]
+            if not left: continue
+            if len(left)!=len([f for f in l.strip()[len(KEY):].split(',') if f]): l=KEY+','.join(left)+'\n'
+        out.append(l)
+    return ''.join(out)
+def is_on(t): return PREFIX in t.split('\n') and all(any(l.startswith(KEY) and f in l[len(KEY):].split(',') for l in t.split('\n')) for f in FEATS)
+def put(p,t):
+    n=p.with_name(p.name+'.eyelinux-new'); n.write_text(t); n.chmod(p.stat().st_mode&0o777 if p.exists() else 0o644); n.replace(p)
+def main():
+    what=sys.argv[1] if len(sys.argv)==2 else ''
+    if what not in('on','off','off-if-changed','status'): print(__doc__); return 2
+    if what=='off-if-changed':
+        if Path(f'/var/lib/pacman/local/chromium-{TESTED}').is_dir(): return 0
+        what='off'; print('Chromium is no longer the checked version, so it plays video in software again.')
+    if os.geteuid()==0:                          # from the package hook: act as the owner, never as root in their folder
+        u=pwd.getpwnam(WHO.read_text().strip()); return sp.run(['/usr/bin/setpriv',f'--reuid={u.pw_uid}',f'--regid={u.pw_gid}','--init-groups','/usr/bin/env','-i',f'HOME={u.pw_dir}','PATH=/usr/bin',sys.argv[0],what]).returncode
+    home=Path.home(); f=home/'.config/chromium-flags.conf'; saved=home/'.local/state/eyelinux-video/chromium-flags.conf.before'; absent=saved.with_name('chromium-flags.conf.absent')
+    if f.is_symlink(): print(f'{f} is a link, left alone'); return 1
+    now=f.read_text() if f.exists() else ''
+    if what=='status': print('on' if is_on(now) else 'off'); return 0
+    if what=='on':
+        if is_on(now): print('already on'); return 0
+        if not Path(f'/var/lib/pacman/local/chromium-{TESTED}').is_dir(): print(f'not changed: checked only with Chromium {TESTED}'); return 1
+        saved.parent.mkdir(parents=True,exist_ok=True); saved.write_text(now); absent.touch() if not f.exists() else absent.unlink(missing_ok=True); f.parent.mkdir(exist_ok=True); put(f,add(now)); print('on from the next start of Chromium'); return 0
+    if saved.exists() and now==add(saved.read_text()):   # untouched since: put back the very same file
+        f.unlink() if absent.exists() else put(f,saved.read_text())
+    elif f.exists() and remove(now)!=now: put(f,remove(now))
+    saved.unlink(missing_ok=True); absent.unlink(missing_ok=True)
+    try: saved.parent.rmdir()
+    except OSError: pass
+    print('off from the next start of Chromium'); return 0
+sys.exit(main())

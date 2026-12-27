@@ -1,0 +1,189 @@
+{
+  "preflight": {
+    "args": [
+      131072,
+      360,
+      120,
+      8192,
+      12
+    ],
+    "labels": [
+      "gcc-default",
+      "gcc-g5000",
+      "gcc-passive",
+      "llvm-default",
+      "llvm-none",
+      "llvm-passive"
+    ],
+    "limit": 1,
+    "window": 11
+  },
+  "calibrate": {
+    "args": [
+      131072,
+      1600,
+      0,
+      8192,
+      12
+    ],
+    "labels": [
+      "gcc-default",
+      "gcc-g5000",
+      "gcc-passive",
+      "llvm-default",
+      "llvm-none",
+      "llvm-passive"
+    ],
+    "limit": 1,
+    "window": 11
+  },
+  "pacing": {
+    "args": [
+      131072,
+      840,
+      120,
+      8192,
+      12
+    ],
+    "labels": [
+      "gcc-default",
+      "gcc-g1000",
+      "gcc-g10000",
+      "gcc-g50000",
+      "gcc-passive",
+      "llvm-default",
+      "llvm-none",
+      "llvm-one",
+      "llvm-passive"
+    ],
+    "limit": 3,
+    "window": 15
+  },
+  "steady": {
+    "args": [
+      131072,
+      8500,
+      0,
+      8192,
+      12
+    ],
+    "labels": [
+      "gcc-default",
+      "gcc-g10000",
+      "gcc-g50000",
+      "llvm-default",
+      "llvm-u200",
+      "llvm-one"
+    ],
+    "limit": 3,
+    "window": 19
+  },
+  "burst": {
+    "args": [
+      131072,
+      840,
+      120,
+      8192,
+      12
+    ],
+    "labels": [
+      "gcc-default",
+      "gcc-g10000",
+      "gcc-g50000",
+      "llvm-default",
+      "llvm-u200",
+      "llvm-one"
+    ],
+    "limit": 3,
+    "window": 16
+  },
+  "frame": {
+    "args": [
+      196608,
+      720,
+      120,
+      32768,
+      24
+    ],
+    "labels": [
+      "gcc-default",
+      "gcc-g50000",
+      "llvm-default",
+      "llvm-u200",
+      "llvm-one",
+      "llvm-two"
+    ],
+    "limit": 3,
+    "window": 17
+  },
+  "busy": {
+    "labels": [
+      "gcc-default",
+      "gcc-default+local",
+      "gcc-t15",
+      "gcc-t15+local",
+      "llvm-one",
+      "llvm-one+local"
+    ],
+    "limit": 3,
+    "args": [
+      131072,
+      8500,
+      0,
+      8192,
+      12
+    ],
+    "window": 20
+  },
+  "paced": {
+    "labels": [
+      "gcc-default",
+      "gcc-default+local",
+      "gcc-t15",
+      "gcc-t15+local",
+      "llvm-one",
+      "llvm-one+local"
+    ],
+    "limit": 3,
+    "args": [
+      196608,
+      720,
+      120,
+      32768,
+      24
+    ],
+    "window": 20
+  },
+  "line": {
+    "args": [
+      131072,
+      8500,
+      0,
+      8192,
+      12
+    ],
+    "labels": [
+      "gcc-default",
+      "gcc-bind",
+      "llvm-one",
+      "llvm-one+bind"
+    ],
+    "window": 20
+  },
+  "loop": {
+    "args": [
+      196608,
+      720,
+      120,
+      32768,
+      24
+    ],
+    "labels": [
+      "gcc-default",
+      "gcc-bind",
+      "llvm-one",
+      "llvm-one+bind"
+    ],
+    "window": 17
+  }
+}

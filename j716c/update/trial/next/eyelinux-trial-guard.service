@@ -1,0 +1,13 @@
+# Only in the trial copy: if the desktop is not there in time, restart by itself into today's system.
+[Unit]
+Description=Return to today's system if the trial does not reach the desktop
+# From the very beginning, so that a drive or home folder that does not open is covered too; nothing else may stop it.
+DefaultDependencies=no
+IgnoreOnIsolate=yes
+ConditionPathExists=/etc/eyelinux-trial
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/eyelinux-trial/guard
+TimeoutStartSec=infinity
+[Install]
+WantedBy=sysinit.target

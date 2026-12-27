@@ -1,0 +1,145 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<meta charset="utf-8">
+<title>webgpu</title>
+<canvas id="c" width="256" height="256"></canvas>
+<pre id="result"></pre>
+<script src="common.js"></script>
+<script>
+'use strict';
+// WebGPU where the browser offers it: adapter identity, an exact compute result,
+// an exact render-and-copy result, submit latency and canvas frame pacing.
+// No adapter is a result, not a failure: this page never asks for unsafe flags.
+run(async () => {
+  T.available.navigator_gpu = !!navigator.gpu;
+  T.available.secure_context = window.isSecureContext;
+  if (!navigator.gpu) { note('navigator.gpu absent'); return; }
+  const adapter = await withTimeout(navigator.gpu.requestAdapter({powerPreference: 'high-performance'}), 10000, 'requestAdapter');
+  T.available.adapter = !!adapter;
+  if (!adapter) { note('requestAdapter returned null (no adapter, or blocklisted)'); return; }
+  const info = adapter.info || {};
+  T.adapter = {vendor: info.vendor || '', architecture: info.architecture || '', description: info.description || '',
+               fallback: !!(info.isFallbackAdapter ?? adapter.isFallbackAdapter),
+               features: [...adapter.features].sort(),
+               limits: {maxTextureDimension2D: adapter.limits.maxTextureDimension2D, maxBufferSize: adapter.limits.maxBufferSize,
+                        maxComputeInvocationsPerWorkgroup: adapter.limits.maxComputeInvocationsPerWorkgroup}};
+  T.adapter.software = T.adapter.fallback || /swiftshader|llvmpipe|lavapipe|software|cpu/i.test(`${T.adapter.vendor} ${T.adapter.architecture} ${T.adapter.description}`);
+  const device = await withTimeout(adapter.requestDevice(), 10000, 'requestDevice');
+  let lost = null;
+  device.lost.then((l) => { lost = l.reason + ': ' + l.message; });
+  const errors = [];
+  device.addEventListener('uncapturederror', (e) => errors.push(e.error.message.slice(0, 120)));
+
+  // 1. Compute: out[i] = i*i + 1 for 1024 elements.
+  const N = 1024;
+  const out = device.createBuffer({size: N * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC});
+  const rb = device.createBuffer({size: N * 4, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST});
+  const cp = device.createComputePipeline({layout: 'auto', compute: {module: device.createShaderModule({code: `
+    @group(0) @binding(0) var<storage, read_write> out: array<u32>;
+    @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) g: vec3<u32>) {
+      if (g.x < ${N}u) { out[g.x] = g.x * g.x + 1u; }
+    }`}), entryPoint: 'main'}});
+  let enc = device.createCommandEncoder();
+  let pass = enc.beginComputePass();
+  pass.setPipeline(cp);
+  pass.setBindGroup(0, device.createBindGroup({layout: cp.getBindGroupLayout(0), entries: [{binding: 0, resource: {buffer: out}}]}));
+  pass.dispatchWorkgroups(N / 64);
+  pass.end();
+  enc.copyBufferToBuffer(out, 0, rb, 0, N * 4);
+  device.queue.submit([enc.finish()]);
+  await withTimeout(rb.mapAsync(GPUMapMode.READ), 10000, 'compute mapAsync');
+  const u = new Uint32Array(rb.getMappedRange().slice(0));
+  rb.unmap();
+  let bad = 0;
+  for (let i = 0; i < N; i++) if (u[i] !== ((i * i + 1) >>> 0)) bad++;
+  check('compute i*i+1 exact for 1024 elements', bad === 0, `bad=${bad}, u[1023]=${u[1023]}`);
+
+  // 2. Render: left half red, right half green via scissor, copied to a buffer.
+  const tex = device.createTexture({size: [64, 64], format: 'rgba8unorm', usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC});
+  const module = device.createShaderModule({code: `
+    @group(0) @binding(0) var<uniform> color: vec4f;
+    @vertex fn vs(@builtin(vertex_index) v: u32) -> @builtin(position) vec4f {
+      var p = array<vec2f, 3>(vec2f(-1.0, -1.0), vec2f(3.0, -1.0), vec2f(-1.0, 3.0));
+      return vec4f(p[v], 0.0, 1.0);
+    }
+    @fragment fn fs() -> @location(0) vec4f { return color; }`});
+  const mkPipe = (format) => device.createRenderPipeline({layout: 'auto', vertex: {module, entryPoint: 'vs'},
+    fragment: {module, entryPoint: 'fs', targets: [{format}]}, primitive: {topology: 'triangle-list'}});
+  const rp = mkPipe('rgba8unorm');
+  const colorGroup = (pipe, rgba) => {
+    const b = device.createBuffer({size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST});
+    device.queue.writeBuffer(b, 0, new Float32Array(rgba));
+    return device.createBindGroup({layout: pipe.getBindGroupLayout(0), entries: [{binding: 0, resource: {buffer: b}}]});
+  };
+  const pix = device.createBuffer({size: 256 * 64, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST});
+  enc = device.createCommandEncoder();
+  const rpass = enc.beginRenderPass({colorAttachments: [{view: tex.createView(), loadOp: 'clear', storeOp: 'store', clearValue: [0, 0, 1, 1]}]});
+  rpass.setPipeline(rp);
+  rpass.setScissorRect(0, 0, 32, 64);
+  rpass.setBindGroup(0, colorGroup(rp, [1, 0, 0, 1]));
+  rpass.draw(3);
+  rpass.setScissorRect(32, 0, 32, 64);
+  rpass.setBindGroup(0, colorGroup(rp, [0, 1, 0, 1]));
+  rpass.draw(3);
+  rpass.end();
+  enc.copyTextureToBuffer({texture: tex}, {buffer: pix, bytesPerRow: 256, rowsPerImage: 64}, [64, 64]);
+  device.queue.submit([enc.finish()]);
+  await withTimeout(pix.mapAsync(GPUMapMode.READ), 10000, 'render mapAsync');
+  const px = new Uint8Array(pix.getMappedRange().slice(0));
+  pix.unmap();
+  const at = (x, y) => [...px.slice(y * 256 + x * 4, y * 256 + x * 4 + 4)];
+  check('render pass: scissored halves red and green exact', at(16, 32).join() === '255,0,0,255' && at(48, 32).join() === '0,255,0,255',
+    `${at(16, 32)} ${at(48, 32)}`);
+
+  // 3. Submit latency: a compute pass of 65536 invocations x 256 iterations, 30 times.
+  const heavy = device.createComputePipeline({layout: 'auto', compute: {module: device.createShaderModule({code: `
+    @group(0) @binding(0) var<storage, read_write> out: array<u32>;
+    @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) g: vec3<u32>) {
+      var x = g.x;
+      for (var k = 0u; k < 256u; k++) { x = x * 1664525u + 1013904223u; }
+      out[g.x % ${N}u] = x;
+    }`}), entryPoint: 'main'}});
+  const hg = device.createBindGroup({layout: heavy.getBindGroupLayout(0), entries: [{binding: 0, resource: {buffer: out}}]});
+  const lat = [];
+  for (let i = 0; i < 30; i++) {
+    const b = performance.now();
+    enc = device.createCommandEncoder();
+    pass = enc.beginComputePass();
+    pass.setPipeline(heavy);
+    pass.setBindGroup(0, hg);
+    pass.dispatchWorkgroups(1024);
+    pass.end();
+    device.queue.submit([enc.finish()]);
+    await withTimeout(device.queue.onSubmittedWorkDone(), 10000, 'onSubmittedWorkDone');
+    lat.push(performance.now() - b);
+  }
+  metric('compute_submit_ms', stats(lat));
+
+  // 4. Canvas presentation pacing, 120 frames.
+  const ctx = document.getElementById('c').getContext('webgpu');
+  T.available.canvas_context = !!ctx;
+  if (ctx) {
+    const format = navigator.gpu.getPreferredCanvasFormat();
+    ctx.configure({device, format, alphaMode: 'opaque'});
+    const cpipe = mkPipe(format);
+    const groups = [colorGroup(cpipe, [1, 0.5, 0, 1]), colorGroup(cpipe, [0, 0.5, 1, 1])];
+    const loop = await rafLoop(120, (i) => {
+      const e = device.createCommandEncoder();
+      const p = e.beginRenderPass({colorAttachments: [{view: ctx.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store',
+        clearValue: [(i % 60) / 60, 0, 0, 1]}]});
+      p.setPipeline(cpipe);
+      p.setBindGroup(0, groups[i % 2]);
+      p.setScissorRect(64, 64, 128, 128);
+      p.draw(3);
+      p.end();
+      device.queue.submit([e.finish()]);
+    });
+    metric('raf_interval_ms', loop.intervals);
+    metric('work_ms', loop.work_ms);
+  }
+  await device.queue.onSubmittedWorkDone();
+  check('no uncaptured WebGPU error', errors.length === 0, errors.join(' | '));
+  check('device not lost', lost === null, lost);
+  device.destroy();
+});
+</script>

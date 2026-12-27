@@ -1,0 +1,21 @@
+--- a/summit/bridge79/glfix/containment/contain.py
++++ b/summit/bridge79/glfix/containment/contain.py
+@@ -14,6 +14,7 @@
+ import json
+ import os
+ from pathlib import Path
++import pwd
+ import re
+ import resource
+ import secrets
+@@ -68,7 +69,9 @@
+     for path in writable:
+         cmd += ['--bind', str(path), str(path)]
+     cmd += ['--perms', '0700', '--size', str(p['scratch']), '--tmpfs', str(work), '--chdir', '/', '--clearenv']
+-    for k, v in (('PATH', '/usr/bin'), ('LC_ALL', 'C.UTF-8'), ('HOME', '/tmp'), ('TMPDIR', '/tmp')):
++    # The real home, read-only here: piglit.py finds the staged cmake through it. Temporary files go to TMPDIR.
++    home = pwd.getpwuid(os.getuid()).pw_dir
++    for k, v in (('PATH', '/usr/bin'), ('LC_ALL', 'C.UTF-8'), ('HOME', home), ('TMPDIR', '/tmp')):
+         cmd += ['--setenv', k, v]
+     return cmd + ['--', '/usr/bin/python3', '-IB', str(Path(__file__).resolve()), '_session', kind, str(seconds)]
+ 

@@ -1,0 +1,23 @@
+[numbers]
+ok   cpu and gpu are percentages (2.1, 0.0)
+ok   memory matches /proc/meminfo, in GiB 13.6
+ok   shared file is private and fully allocated 
+ok   ends when the shell goes away 
+[lows]
+ok   twice a second while shown 12 in 6 s
+ok   average, 377.4 expected 377.6
+ok   1% low, 100 expected 100.0
+ok   0.1% low, 100 expected 99.9
+ok   name of the program headless
+ok   gone two seconds after the game stops 
+[hidden]
+ok   overlay hidden: no frame is recorded 
+ok   shown: frames are recorded 200
+ok   hidden again: recording stops 
+[killed]
+ok   sampler killed: recording stops by itself 
+[two]
+ok   two at once, 60 and 144 expected [60.0, 144.0]
+[off]
+ok   EYELINUX_FRAMES_OFF=1 works 
+All good.

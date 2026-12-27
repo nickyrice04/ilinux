@@ -1,0 +1,35 @@
+{
+  "url": "https://www.youtube.com/watch?v=Ok3GlG5YtIg",
+  "channel": "Techy Wecki",
+  "title": "Local Ai Just Changed Forever On The Mac",
+  "published": "2026-12-20T11:05:43-08:00",
+  "duration_s": 459,
+  "transcript": "English ASR",
+  "previews": "public storyboard 320x180 per frame, sb0",
+  "full_video": "HTTP 403, no playback",
+  "author_reported": {
+    "board": "M3 MacBook Air with thermal pad modification",
+    "prompt_tokens_approx": 20000,
+    "repeats": 30,
+    "ane": {
+      "sec": 220,
+      "battery_points": [
+        43,
+        40
+      ]
+    },
+    "gpu": {
+      "sec": 628,
+      "battery_points": [
+        56,
+        44
+      ]
+    }
+  },
+  "observed_sha256": {
+    "public.en.json3": "b580f21eb933396d2e2d530c3f823b0f67e5b4c496fc93255752727a2a43cb94",
+    "preview1.webp": "448e0689b6982a0040789beb4156c34e5ad98341adad9578819a20f8e44cbf55",
+    "preview5.webp": "0af8d2f7dda82c26323b5da8723826e88cdb0c80998c0123f020d7151bf6ef9f",
+    "preview6.webp": "0e540f8d662aabe0774bb2474fc36c6bd5d58aab7b1b9ed43f77112a7b899056"
+  }
+}

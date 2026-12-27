@@ -1,0 +1,52 @@
+== d1c sources and generated headers (09:56:08)
+archive                            rc   0     341 ms
+agx_pipe.c: orig-d1c copy matches d1c183b2c39
+agx_query.c: orig-d1c copy matches d1c183b2c39
+gen_pack                           rc   0      46 ms
+nir_opcodes_h                      rc   0      97 ms
+nir_builder_opcodes_h              rc   0     139 ms
+nir_intrinsics_h                   rc   0      97 ms
+nir_intrinsics_indices_h           rc   0      92 ms
+builtin_types_h                    rc   0      86 ms
+u_format_gen_h                     rc   0     374 ms
+shader_stats_h                     rc   0      94 ms
+flags: 167 from the build database, plus -Wno-c2x-extensions (libasahi c_args)
+== stage 1: d1c headers, 27.0.0-devel libagx_shaders.h, libagx.h, libpoly.h stand-ins (09:56:09)
+s1-agx_pipe-orig                   rc   1     270 ms
+    At top level:
+    cc1: note: unrecognized command-line option ‘-Wno-c2x-extensions’ may have been intended to silence earlier diagnostics
+    cc1: note: unrecognized command-line option ‘-Wno-c2x-extensions’ may have been intended to silence earlier diagnostics
+s1-agx_pipe-patched                rc   1     257 ms
+    At top level:
+    cc1: note: unrecognized command-line option ‘-Wno-c2x-extensions’ may have been intended to silence earlier diagnostics
+    cc1: note: unrecognized command-line option ‘-Wno-c2x-extensions’ may have been intended to silence earlier diagnostics
+s1-agx_query-orig                  rc   0     496 ms
+s1-agx_query-patched               rc   0     511 ms
+s1 agx_pipe: orig 2 errors 0 warnings, object no | patched 2 errors 0 warnings, object no
+  diagnostics only in patched: 0, only in orig: 0
+  added lines: 13, diagnostics on them: 0
+  first orig diagnostics:
+    src/gallium/drivers/asahi/agx_pipe.c:2961:78: error: macro ‘libagx_fill_uint4’ requires 10 arguments, but only 9 given
+    src/gallium/drivers/asahi/agx_pipe.c:2959:10: error: ‘libagx_fill_uint4’ undeclared (first use in this function)
+s1 agx_query: orig 0 errors 0 warnings, object yes | patched 0 errors 0 warnings, object yes
+  diagnostics only in patched: 0, only in orig: 0
+  added lines: 28, diagnostics on them: 0
+  first orig diagnostics:
+== stage 2: d1c libagx kernels through the 27.0.0-devel mesa_clc, vtn_bindgen2, asahi_clc (09:56:11)
+mesa_clc                           rc   0    1954 ms
+vtn_bindgen2                       rc   0     156 ms
+asahi_clc                          rc   0   16065 ms
+s2-agx_pipe-orig                   rc   0    1615 ms
+s2-agx_pipe-patched                rc   0    1618 ms
+s2-agx_query-orig                  rc   0     498 ms
+s2-agx_query-patched               rc   0     504 ms
+s2 agx_pipe: orig 0 errors 0 warnings, object yes | patched 0 errors 0 warnings, object yes
+  diagnostics only in patched: 0, only in orig: 0
+  added lines: 13, diagnostics on them: 0
+  first orig diagnostics:
+s2 agx_query: orig 0 errors 0 warnings, object yes | patched 0 errors 0 warnings, object yes
+  diagnostics only in patched: 0, only in orig: 0
+  added lines: 28, diagnostics on them: 0
+  first orig diagnostics:
+== end 09:56:34
+120M	private tmpfs work dir

@@ -1,0 +1,113 @@
+{
+ "camera strip": {
+  "edits": {},
+  "inputs": {
+   "summit/cutout/cutout.lua": "210c09e1e083c3832de31f67a53377970f987d832ab06e2dc713e7a28c863cf8",
+   "summit/cutout/local.cutout/Cutout.qml": "91e20ff2ff9b27a6c744bb0ea237ca8475415014a6220405ac997707468cc6af",
+   "summit/cutout/local.cutout/manifest.json": "c9d93af5d94411da12f31ef65557e8e4ef0650ef38cf9e9837528d4f3c81ce0e",
+   "summit/cutout/manage.py": "9b11e7ad62b7f39caa9fbc40b599e36728cca729f2c95d3304dbaea038d00a28",
+   "summit/system/checks/desktop/panels/Local.qml": "e8db7058cb4785172934b64e086293b3f80be1e81323a5f755de85b6f1913615",
+   "summit/system/checks/desktop/revision/revision.py": "2e36db220a67f346de9a73115ec72bc6c5b8fc54505b440f08ab663f68ba9186",
+   "summit/system/floating/carry/candidate/cutout.lua": "cf0a6e33f31ee57c80c52b0ac2b684484e994c916887608eb38a51db3e089394"
+  },
+  "patch": null
+ },
+ "health check": {
+  "edits": {
+   "summit/ai/release_once.py": [
+    null,
+    "e1316a1719ef2d9afb9284ba0e506bd1b53617b6374f932202f64f43ba670289"
+   ],
+   "summit/eyelinux/src/health.py": [
+    "c5979a3ce70b57927872c1b9d46acce28b902bcd95f344cbe2519b3836519a7e",
+    "0387919815783860ac6c951ec3cadf34eb459dab59d283888f240b3791823491"
+   ],
+   "summit/eyelinux/tests/test_deploy.py": [
+    "3e2df3f663fcb9950e67fbdc82221441f749e9f7a4948ac2993dfd19d784139c",
+    "41f1f238c36ae69f218c1002c1833bc3c20b3b0148ded4124a420830c35d457b"
+   ]
+  },
+  "inputs": {
+   "summit/ai/release.py": "f40a9028f3e393031568763ea977427ea4affb77624b9018c22309c186c211f7",
+   "summit/eyelinux/bin/deploy.py": "183f7ebf7f007e6469bfcee35dfb6278792abfa26ececc04434c673dcded5ce2"
+  },
+  "patch": "ff38dd45410f561ae275b0803ab810c6e8641f9568c3065b2c33552ab8d7fa7c"
+ },
+ "launcher window": {
+  "edits": {
+   "summit/eyelinux/src/Main.qml": [
+    "63c9a0818b93fd5b16ff755d668224cee67ffa1400cff263448b884b6ee4b93b",
+    "b32169bbd2516ef1dc17122f523a13afd96d172771ebde94f6200a03500c9ad3"
+   ],
+   "summit/eyelinux/src/backend.cpp": [
+    "692f78b77376cef791888e12f5f92fdfd7ef4e9f6a761976532f8f29185bf4ea",
+    "5717574ca589131e613e1dec6503251aaafbebcf23c2a3e2c5c24ac3e94105f0"
+   ],
+   "summit/eyelinux/src/i18n/da.json": [
+    "9dcab09ddb4fbb5f48e72db70de66dd80af96285f1ea41b49a734071c58acc9d",
+    "3a136af7b9974812d74498ec6cab7b0288e2e6906bd3cba213e22ca15c9734b5"
+   ],
+   "summit/eyelinux/src/theme.cpp": [
+    "b8b974c120660fed84c647e65462dfa8588f75d4d3abe6f5d474b7d40a7f7b47",
+    "380a082634cd816bf0275d2caf44f0a7b26b75927d95717b87843247eb88ac2a"
+   ],
+   "summit/eyelinux/src/theme.h": [
+    "f690848d7f7b3f636ca6e29ca0eab06764525cc05579f81d001f3cb4c276cfac",
+    "b30e995f793a2cd8efb768d2590bebd3c6139a948095a2ddfe6f06e98fce5b7d"
+   ],
+   "summit/eyelinux/tests/eyelinux_tests.cpp": [
+    "55b3bd685e1cf7ea2e605e5aa848068fa52f1513c778ec8431a3ca2c11a881c3",
+    "bd68538d519c5a4e5acfd539bcfc1d2aa993629b47a2588eeeed1f173f6a0778"
+   ]
+  },
+  "inputs": {
+   "summit/eyelinux/bin/deploy.py": "183f7ebf7f007e6469bfcee35dfb6278792abfa26ececc04434c673dcded5ce2"
+  },
+  "patch": "987546a27e3ccc58f9220b14ffe9f91814352250bcd16606b50ab0221b7e66b2"
+ },
+ "local files": {
+  "edits": {
+   "summit/desktop/file_handlers.py": [
+    "54fac36b42276a94256682a20f498baec280865ae48c46e6eb25d72f615c1093",
+    "7822bf0a510ab3ebeb42e426c9869c4d44e8476226567d09c88dbbde9e596326"
+   ],
+   "summit/desktop/project_open.py": [
+    "166dbb318ec84e3767b7206dc07f069f098ce42735c2a8b04241a803587ec8bf",
+    "fd69a3c60b1c4fbc5c9673d3687f6a34e098ec297c0f98f621791ae83e930f9d"
+   ]
+  },
+  "inputs": {
+   "summit/desktop/deploy.py": "584f7ad8522ff92b35d30c203e591756c8f87f2f319acf27d972c16e6a484b64",
+   "summit/system/checks/open/edge/blender-backup.xml": "0c1efc3dc1f1e35089780ec3587459f91dc6ae5ed3a77d142257d488e0060076",
+   "summit/system/checks/open/final/two-types.patch": "0f14497094821a374d8797a1fc7c37f667bcb339273f18a5781957e813aa4a5b",
+   "summit/system/checks/open/native/open-local.c": "b031b4178aa9b5b592ef14c179a66d6c18d028bf2e8d0861094b39876847947d",
+   "summit/system/filebridge/candidate/open.bash": "c1df3c3ca75998338ef95c8b2cd28616f063d94fcdf2b9190471a795a4ab579b",
+   "summit/system/filebridge/candidate/setup.py": "d50a56eedec584f9ea9aa4fe89ef53b7dc3003542729924af9e26e37ea9ad59a"
+  },
+  "patch": "eda1a190ff6061c6e88230ec55b135f4779f7fa544e424971e797bb0c742cba1"
+ },
+ "startup cache": {
+  "edits": {
+   "parity/src/install-creative.py": [
+    "4628573e51318430e8c32835799ec9186231b47de009db35a2f24f508046a68e",
+    "4c123d8dde516cc0a31c75c80df170ac850b535ca92d88c5c5489fada9791dcb"
+   ]
+  },
+  "inputs": {
+   "parity/src/blender_launch.py": "4e881ff3737b4bc0123be29b9d5f6381cb8650d52774d590801e881a9243e1b9",
+   "parity/src/creative.py": "2659c04bc837143d267a8035119a3001dd8f78d21972c508ca4c1a94e788376f",
+   "parity/src/local_files.py": "ea1e9c1460be1a6481dc99f097fc3eee2eb83a268558ba740abe2bc2de95af46"
+  },
+  "patch": "818d4afe4faad898ececc2c93a3285153d56d997851b3db8353fda88a5489344"
+ },
+ "window sharing": {
+  "edits": {
+   "summit/system/portals/reference/xdph-1.4.1/src/portals/Screencopy.cpp": [
+    "40067d6244cd478259a75cb74d1cbac53c41177b374c33bedd0e375dacc8186c",
+    "3ad30250c853497b392471637e23570a035511fd3aa1342757276ae14be20a72"
+   ]
+  },
+  "inputs": {},
+  "patch": "b33b3a553a8f0f705b37df65b8e7a9fba046ec827b28af540cb057544ee701a8"
+ }
+}

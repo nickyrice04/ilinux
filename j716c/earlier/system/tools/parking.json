@@ -1,0 +1,95 @@
+{
+  "common": {
+    "direct": {
+      "enter to idle core": 1,
+      "exit to idle core": 1,
+      "idle core to performance update": 1,
+      "timer core to performance update": 1,
+      "timer update to timer core": 1
+    },
+    "evidence": {
+      "dispatch_between_images_established": false,
+      "hardware_settings_known": false,
+      "possible_return_without_direct_call": {
+        "enter to idle core": false,
+        "exit to idle core": false,
+        "idle core to performance update": true,
+        "timer update to timer core": false
+      }
+    },
+    "image": "ApplePMGR",
+    "matches": [
+      "25G83"
+    ],
+    "sha256": "a74c641b1445c3347d72840a95a08cdff344a14fed8700c2ff9fb75a0a4d0b0f",
+    "sites": {
+      "enter": {
+        "calls": 5,
+        "indirect": 1,
+        "limitations": 4,
+        "unnamed": 4
+      },
+      "exit": {
+        "calls": 5,
+        "indirect": 1,
+        "limitations": 4,
+        "unnamed": 4
+      },
+      "idle core": {
+        "calls": 34,
+        "indirect": 8,
+        "limitations": 5,
+        "unnamed": 22
+      },
+      "performance update": {
+        "calls": 22,
+        "indirect": 6,
+        "limitations": 5,
+        "unnamed": 12
+      },
+      "timer core": {
+        "calls": 17,
+        "indirect": 0,
+        "limitations": 5,
+        "unnamed": 12
+      },
+      "timer update": {
+        "calls": 2,
+        "indirect": 1,
+        "limitations": 4,
+        "unnamed": 1
+      }
+    },
+    "tool": "Craft Anything 0.7.0",
+    "uuid": "b05caebecfe83e069a9db1598abc9999"
+  },
+  "soc": {
+    "direct": {},
+    "evidence": {
+      "dispatch_between_images_established": false,
+      "hardware_settings_known": false,
+      "possible_return_without_direct_call": {}
+    },
+    "image": "AppleT6050PMGR",
+    "matches": [
+      "25G83"
+    ],
+    "sha256": "45e8d9c2663bdde29b7f71f8317d782983064a0a919a94c240bd194cf2bf143e",
+    "sites": {
+      "enter": {
+        "calls": 4,
+        "indirect": 4,
+        "limitations": 4,
+        "unnamed": 4
+      },
+      "exit": {
+        "calls": 2,
+        "indirect": 2,
+        "limitations": 4,
+        "unnamed": 2
+      }
+    },
+    "tool": "Craft Anything 0.7.0",
+    "uuid": "df6a7ea64afe31e8a749b02969fbd88a"
+  }
+}

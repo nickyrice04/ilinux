@@ -1,0 +1,78 @@
+{
+  "direct": {
+    "embedded_io to issue": 1,
+    "embedded_io to store": 1,
+    "embedded_sync to command": 0,
+    "embedded_sync to issue": 0,
+    "issue to command": 1,
+    "ordinary_io to issue": 0,
+    "ordinary_io to store": 1,
+    "ordinary_sync to command": 1
+  },
+  "evidence": {
+    "embedded_io": {
+      "argument_flow": "consistent with block zero, conditional on stack and register provenance",
+      "call_has_bypass": true,
+      "flush_rate_known": false,
+      "indexed_by_public_signature": true,
+      "nonzero_skips_direct_site": true
+    },
+    "embedded_sync": {
+      "conditions": 2,
+      "early_success": true,
+      "indirect_callee_resolved": false,
+      "indirect_tail": true
+    }
+  },
+  "image": "IONVMeFamily",
+  "matches": [
+    "25G83"
+  ],
+  "sha256": "5eb0c57be927c1bdf51f89146c100ee52975ade843014a2d8e809463c5c8a45a",
+  "sites": {
+    "command": {
+      "calls": 0,
+      "indirect": 0,
+      "limitations": 4,
+      "unnamed": 0
+    },
+    "embedded_io": {
+      "calls": 63,
+      "indirect": 18,
+      "limitations": 5,
+      "unnamed": 39
+    },
+    "embedded_sync": {
+      "calls": 0,
+      "indirect": 0,
+      "limitations": 4,
+      "unnamed": 0
+    },
+    "issue": {
+      "calls": 9,
+      "indirect": 2,
+      "limitations": 4,
+      "unnamed": 4
+    },
+    "ordinary_io": {
+      "calls": 36,
+      "indirect": 11,
+      "limitations": 5,
+      "unnamed": 20
+    },
+    "ordinary_sync": {
+      "calls": 15,
+      "indirect": 3,
+      "limitations": 4,
+      "unnamed": 7
+    },
+    "store": {
+      "calls": 5,
+      "indirect": 0,
+      "limitations": 5,
+      "unnamed": 0
+    }
+  },
+  "tool": "Craft Anything 0.7.0",
+  "uuid": "b2c097413c2630e1965f08ca87e6896a"
+}

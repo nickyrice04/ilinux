@@ -1,0 +1,6 @@
+ok   signed by the known key: aurora-userpages-7.3.0.aurora1-100-aarch64.pkg.tar.xz
+ok   signed by the known key: linux-aurora-7.3.0.aurora1-100-aarch64.pkg.tar.xz
+ok   signed by the known key: linux-aurora-headers-7.3.0.aurora1-100-aarch64.pkg.tar.xz
+ok   kernel package equals the release list on GitHub (all tags) 024a35aff0d13b1d
+ok   and pacman's own list
+ok   source as named in the package recipe

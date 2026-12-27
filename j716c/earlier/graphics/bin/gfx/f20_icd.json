@@ -1,0 +1,8 @@
+{
+ "ICD": {
+  "api_version": "1.4.370",
+  "library_arch": "64",
+  "library_path": "/home/omarchy/Projects/eyelinux/summit/graphics/bin/sys/vulkan-aurora-6ef90e9-agxmov/usr/lib/libvulkan_aurora.so"
+ },
+ "file_format_version": "1.0.1"
+}

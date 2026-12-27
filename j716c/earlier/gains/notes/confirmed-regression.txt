@@ -1,0 +1,26 @@
+adaptive/test_policy.py 28
+adaptive/test_setup.py 3
+adaptive/response/tests.py 14
+adaptive/response/test_setup.py 2
+adaptive/light/tests.py 57
+adaptive/test_available.py 4
+adaptive/test_checkpoint.py 7
+adaptive/test_prompt.py 19
+adaptive/test_match.py 7
+adaptive/test_protocols.py 29
+adaptive/test_decline.py 12
+adaptive/test_daily.py 20
+adaptive/test_acceptance.py 10
+adaptive/cadence/tests.py 66
+adaptive/matrix/test_option.py 5
+adaptive/arrays/tests.py 7
+overnight/tests/test_lock.py 2
+overnight/tests/test_text.py 7
+overnight/tests/test_document.py 8
+overnight/tests/test_parallel.py 5
+overnight/tests/test_recovery.py 7
+auto/test.py 8
+cpu/test_balanced.py 17
+cpu/tests.py 13
+emitted 28
+Passed 385 checks across 25 test runs, including the emitted controller.

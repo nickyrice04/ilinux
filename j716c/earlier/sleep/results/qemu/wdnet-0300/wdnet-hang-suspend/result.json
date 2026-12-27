@@ -1,0 +1,86 @@
+{
+ "pass": true,
+ "secs": 10,
+ "hang": "suspend",
+ "mode": "sleep",
+ "ready_at_load": 1,
+ "reset": true,
+ "reset_after_s": 10.9,
+ "bark_ms": 9980,
+ "recorder": {
+  "valid": true,
+  "classification": "record",
+  "size": 2097152,
+  "bad": 0,
+  "nr": 16382,
+  "phys": 2139996160,
+  "boot_real_s": 1797840022,
+  "state": "warned",
+  "transitions": 1,
+  "warnings": 1,
+  "release": "7.3.0",
+  "note": "pmhang.1",
+  "entries": 166,
+  "last_seq": 166,
+  "open": [
+   {
+    "dev": "pmhang.1",
+    "drv": "pmhang",
+    "phase": "dpm_suspend",
+    "info": "bus ",
+    "verb": "suspend",
+    "seq": 165,
+    "pid": 1,
+    "age_ms": 2239,
+    "warned": true
+   }
+  ],
+  "callbacks_done": 153,
+  "last_phase": "dpm_suspend start",
+  "notes": [
+   "note load load 7.3.0 (0)",
+   "note arm suspend_prepare (1)",
+   "note warn bus  pmhang pmhang.1 (2)"
+  ],
+  "tail": [
+   "    147     0.558354 cpu1 pid 1: clockevents clockevent0 dpm_prepare suspend done 5 us",
+   "    148     0.558362 cpu1 pid 1: clockevents clockevent1 dpm_prepare suspend done 4 us",
+   "    149     0.558371 cpu1 pid 1: clockevents broadcast dpm_prepare suspend done 4 us",
+   "    150     0.558379 cpu1 pid 1: tty ptmx dpm_prepare suspend done 4 us",
+   "    151     0.558387 cpu1 pid 1: rtc rtc0 dpm_prepare suspend done 20 us",
+   "    152     0.558413 cpu1 pid 1: alarmtimer alarmtimer.0.auto dpm_prepare suspend done 5 us",
+   "    153     0.558422 cpu1 pid 1: ramoops ramoops dpm_prepare suspend done 5 us",
+   "    154     0.558431 cpu1 pid 1: pmsg pmsg0 dpm_prepare suspend done 4 us",
+   "    155     0.558439 cpu1 pid 1: platform wdnetsim dpm_prepare suspend done 4 us",
+   "    156     0.558448 cpu1 pid 1: pmhang pmhang.0 dpm_prepare suspend done 115 us",
+   "    157     0.558569 cpu1 pid 1: pmhang pmhang.1 dpm_prepare suspend done 30 us",
+   "    158     0.558604 cpu1 pid 1: pmhang pmhang.2 dpm_prepare suspend done 17 us",
+   "    159     0.558626 cpu1 pid 1: vc vcs63 dpm_prepare suspend done 5 us",
+   "    160     0.558635 cpu1 pid 1: vc vcsu63 dpm_prepare suspend done 4 us",
+   "    161     0.558643 cpu1 pid 1: vc vcsa63 dpm_prepare suspend done 4 us",
+   "    162     0.558664 cpu1 pid 1: phase dpm_prepare done (2)",
+   "    163     0.558774 cpu1 pid 1: phase dpm_suspend start (2)",
+   "    164     0.559917 cpu1 pid 1: pmhang pmhang.2 dpm_suspend bus suspend done 154 us",
+   "    165     0.560502 cpu1 pid 1: pmhang pmhang.1 dpm_suspend bus suspend start",
+   "    166     2.800007 cpu1 pid 45: note warn bus  pmhang pmhang.1 (2)"
+  ],
+  "slowest": [
+   " faux dpm_prepare suspend done 590 us",
+   "pmhang pmhang.2 dpm_suspend bus suspend done 154 us",
+   "pmhang pmhang.0 dpm_prepare suspend done 115 us",
+   "platform psci dpm_prepare suspend done 101 us",
+   "rtc-pl031 9010000.pl031 dpm_prepare suspend done 91 us",
+   "tty tty30 dpm_prepare suspend done 35 us",
+   "pmhang pmhang.1 dpm_prepare suspend done 30 us",
+   "uart-pl011 9000000.pl011 dpm_prepare suspend done 26 us",
+   "rtc rtc0 dpm_prepare suspend done 20 us",
+   "pmhang pmhang.2 dpm_prepare suspend done 17 us"
+  ]
+ },
+ "pstore": {
+  "console-ramoops-0": 9610
+ },
+ "trace_lines": 367,
+ "last_boot_info": "ffffc00080000000\t[kernel]\nffffc00078820000\treed_solomon\nffffc00078838000\tramoops\nffffc00078860000\teyepmwd\nffffc00078894000\tpmhang",
+ "seconds": 17.2
+}

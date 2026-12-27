@@ -1,0 +1,15 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# Run the bundled offline tests (synthetic fixture trees only) in WORKDIR
+# (default: a new directory under ${TMPDIR:-/tmp}). Exit 0 when all pass.
+set -u
+here=$(dirname "$(readlink -f "$0")")
+lib=$here/../libexec/device-readiness
+work=${1:-$(mktemp -d "${TMPDIR:-/tmp}/device-readiness-selftest.XXXXXX")}
+rc=0
+for t in test_readiness.py test_drift.py optin/test_optin.py; do
+	echo "== $t"
+	nice -n 19 python3 -I -B "$lib/$t" "$work/$(basename "$t" .py)" || rc=1
+done
+echo "work directory: $work"
+exit $rc

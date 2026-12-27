@@ -1,0 +1,7 @@
+{
+ "wdnet-ok": true,
+ "wdnet-slow-ok": true,
+ "wdnet-hang-suspend": true,
+ "wdnet-hang-resume": true,
+ "wdnet-off-hang": true
+}

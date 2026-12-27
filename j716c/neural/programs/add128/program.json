@@ -1,0 +1,109 @@
+{
+ "name": "add128",
+ "tasks": 1,
+ "surfaces": [
+  [
+   256,
+   1
+  ],
+  [
+   256,
+   1
+  ],
+  [
+   256,
+   2
+  ]
+ ],
+ "cases": [
+  {
+   "inputs": [
+    "in0_0.bin",
+    "in0_1.bin"
+   ],
+   "expected": "out0.bin"
+  },
+  {
+   "inputs": [
+    "in1_0.bin",
+    "in1_1.bin"
+   ],
+   "expected": "out1.bin"
+  },
+  {
+   "inputs": [
+    "in2_0.bin",
+    "in2_1.bin"
+   ],
+   "expected": "out2.bin"
+  },
+  {
+   "inputs": [
+    "in3_0.bin",
+    "in3_1.bin"
+   ],
+   "expected": "out3.bin"
+  },
+  {
+   "inputs": [
+    "in4_0.bin",
+    "in4_1.bin"
+   ],
+   "expected": "out4.bin"
+  },
+  {
+   "inputs": [
+    "in5_0.bin",
+    "in5_1.bin"
+   ],
+   "expected": "out5.bin"
+  },
+  {
+   "inputs": [
+    "in6_0.bin",
+    "in6_1.bin"
+   ],
+   "expected": "out6.bin"
+  },
+  {
+   "inputs": [
+    "in7_0.bin",
+    "in7_1.bin"
+   ],
+   "expected": "out7.bin"
+  }
+ ],
+ "sha256": {
+  "generic.bin": "03d58fcb0206497b4e0a55c89d34dd8afa996d7f8049df51dee77dd576c396b5",
+  "in0_0.bin": "f19a21c4e7ba1d16dd513da1e134e4ead1cb2959e6135af36a1c312e82ca7869",
+  "in0_1.bin": "223a71e76d6669dec90f8238e77024e80d7c2d86d701231012d235158558c910",
+  "in1_0.bin": "f19a21c4e7ba1d16dd513da1e134e4ead1cb2959e6135af36a1c312e82ca7869",
+  "in1_1.bin": "fd8fb32b545a22a3c11e60098c398820b95254835552eacb5486b8c8c42f35a1",
+  "in2_0.bin": "f19a21c4e7ba1d16dd513da1e134e4ead1cb2959e6135af36a1c312e82ca7869",
+  "in2_1.bin": "ad82523da4788f4f8b7dfc7f5adbd3bce9858dd31c217dea8d85f8450e521e2e",
+  "in3_0.bin": "f19a21c4e7ba1d16dd513da1e134e4ead1cb2959e6135af36a1c312e82ca7869",
+  "in3_1.bin": "ec923ba544d276b5aa4004c6744ea2b55f3a47e55dd66bf8cd6bf1ecf66ac70a",
+  "in4_0.bin": "f19a21c4e7ba1d16dd513da1e134e4ead1cb2959e6135af36a1c312e82ca7869",
+  "in4_1.bin": "bea9191d7885110149a3c6830ca3cf58375462b5596acb8ae2c3e4ae25042a80",
+  "in5_0.bin": "f19a21c4e7ba1d16dd513da1e134e4ead1cb2959e6135af36a1c312e82ca7869",
+  "in5_1.bin": "39390f3994d8484b9c147e6911570e341f7c0c427ae550dd9b1ccfb3fcaa9063",
+  "in6_0.bin": "f19a21c4e7ba1d16dd513da1e134e4ead1cb2959e6135af36a1c312e82ca7869",
+  "in6_1.bin": "5698f77930e055abed29a19628a392808755dcf4489e3ee37cd757eab52cdd8d",
+  "in7_0.bin": "f19a21c4e7ba1d16dd513da1e134e4ead1cb2959e6135af36a1c312e82ca7869",
+  "in7_1.bin": "62d79d08d22a4945be8306702e903c945c6d5a999a6cf7d906498a8d5d978264",
+  "operation.bin": "95e2d6adc8226609ab4f2f8f64d5211dcc4d84b5a78402ad47b5cd85c13b8e67",
+  "out0.bin": "9ec0c767d636994448d7ec3ed7fed66af77f0dd2a561c5bb99cfe46a8d1923bb",
+  "out1.bin": "1a8bbab4eb9ea8e3d2304a1964fc7b6bca2b43aaaf075d11b9507bf8f7b0a931",
+  "out2.bin": "60569abe3164cb26663c2286c69413fc746d4a1f97101b0ff015f4fa23b07124",
+  "out3.bin": "0ad9f5b13e457d7f40197978f88bcc4f5f521ca4626b40bc751f61b15ddde204",
+  "out4.bin": "f24c44f3224d27dc3ebf13ae28fdd45d9e7c2672d96bf57c75960003428dab6e",
+  "out5.bin": "ba9db13f786a49d9145d46c3eac5d28a0e2942d9040f3775f023ce79df639f55",
+  "out6.bin": "e80d14ef054988030a0c3569ac3bd8499de7d6a970ab5962e310ddf845f2d9c6",
+  "out7.bin": "e78361c69ac55f4769e3ea06d8d9d03403c774d06b3222b10cbce53eadc3bddc",
+  "procedure.bin": "e1b5d004fbc7d729f6915d4c727a276bb4f1f2ead1b9b20c17897aa995d0e42d",
+  "program.hwx": "1a614bc1b873c51fe39fc7d3ecc2ba8f45374df4599de6b4a75c5d6c59b79de5",
+  "text-properties.bin": "a31a3eb6d28b9807f42feb7cc1d0cb3d9db6c979fedc791249c237c2a06f2a8e"
+ },
+ "source": "Vane f5eba5db, Lean 4.35.0",
+ "license": "MIT"
+}

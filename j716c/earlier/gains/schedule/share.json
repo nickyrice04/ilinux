@@ -1,0 +1,78 @@
+{
+  "preflight": {
+    "labels": [
+      "normal",
+      "same",
+      "strong",
+      "early",
+      "local"
+    ],
+    "seconds": 8,
+    "workers": 0,
+    "tiles": 1590,
+    "min_overlap": 4,
+    "window": 17,
+    "limit": 1
+  },
+  "desktop": {
+    "labels": [
+      "normal",
+      "priority",
+      "strong",
+      "early",
+      "small",
+      "hybrid"
+    ],
+    "seconds": 8,
+    "workers": 0,
+    "tiles": 1700,
+    "min_overlap": 4,
+    "window": 18,
+    "limit": 3
+  },
+  "loaded": {
+    "labels": [
+      "normal",
+      "same",
+      "low",
+      "gentle",
+      "local",
+      "spare"
+    ],
+    "seconds": 8,
+    "workers": 1,
+    "tiles": 1650,
+    "min_overlap": 4,
+    "window": 19,
+    "limit": 3
+  },
+  "priority": {
+    "labels": [
+      "normal",
+      "gentle",
+      "nice",
+      "slow"
+    ],
+    "seconds": 8,
+    "workers": 1,
+    "tiles": 1650,
+    "min_overlap": 4,
+    "window": 19
+  },
+  "classes": {
+    "labels": [
+      "normal",
+      "gentle",
+      "idlejob",
+      "nice",
+      "batchjob",
+      "slow"
+    ],
+    "seconds": 8,
+    "workers": 1,
+    "tiles": 1650,
+    "min_overlap": 4,
+    "window": 19,
+    "limit": 4
+  }
+}

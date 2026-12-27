@@ -1,0 +1,123 @@
+{
+ "clip-av1.ivf": {
+  "codec": "av1",
+  "bit_depth": 8,
+  "width": 256,
+  "height": 144,
+  "frames": 60,
+  "sha256": "f315f18ae92d0933c76f42985fa3759ce8f9763a429a5fd2b44b54975a047882",
+  "source": "webapps",
+  "avd": true,
+  "gst": true
+ },
+ "clip-av1.webm": {
+  "codec": "av1",
+  "bit_depth": 8,
+  "width": 256,
+  "height": 144,
+  "frames": 60,
+  "sha256": "964fdd3394c8d1f3cae6214104804ae061fad4883de7374b914686d54dbffe1e",
+  "source": "webapps",
+  "avd": true,
+  "gst": false
+ },
+ "clip-vp9.ivf": {
+  "codec": "vp9",
+  "bit_depth": 8,
+  "width": 256,
+  "height": 144,
+  "frames": 60,
+  "sha256": "88813e50dea176048cd93c9e0bab830e32052afaf03a2ef6c9ed2526460c347a",
+  "source": "webapps",
+  "avd": true,
+  "gst": true
+ },
+ "clip-h264.264": {
+  "codec": "h264",
+  "bit_depth": 8,
+  "width": 256,
+  "height": 144,
+  "frames": 60,
+  "sha256": "33a899317f0a94e3c4710b0eb5bfaf17a4ced73cb3638e0946aa38d0608490c3",
+  "source": "webapps",
+  "avd": true,
+  "gst": true
+ },
+ "clip-h264.mp4": {
+  "codec": "h264",
+  "bit_depth": 8,
+  "width": 256,
+  "height": 144,
+  "frames": 60,
+  "sha256": "a734f32e63fe3f6e404418e113243b746ebcd537e2e971de208059dce51e5a8d",
+  "source": "webapps",
+  "avd": true,
+  "gst": false
+ },
+ "clip-hevc.hevc": {
+  "codec": "hevc",
+  "bit_depth": 8,
+  "width": 256,
+  "height": 144,
+  "frames": 60,
+  "sha256": "d4795ea015e4913a05b74d0f14513c2804cf6baede69cf921b0b0e3e16b3ef6f",
+  "source": "make_extra.sh",
+  "avd": true,
+  "gst": true
+ },
+ "clip-h264hi10.264": {
+  "codec": "h264",
+  "bit_depth": 10,
+  "width": 256,
+  "height": 144,
+  "frames": 60,
+  "sha256": "fd09046eb5d7b269c55c09de98fcbe04a104bc4cb4f0627cf3e92dedcad51958",
+  "source": "make_extra.sh",
+  "avd": true,
+  "gst": true
+ },
+ "clip-vp9p2.ivf": {
+  "codec": "vp9",
+  "bit_depth": 10,
+  "width": 256,
+  "height": 144,
+  "frames": 60,
+  "sha256": "e28acc9f3671b0001ebae3fbd637eb8f68ea3a5da1e9f476a97867ff11756b4f",
+  "source": "make_extra.sh",
+  "avd": true,
+  "gst": true
+ },
+ "clip-av1-10.ivf": {
+  "codec": "av1",
+  "bit_depth": 10,
+  "width": 256,
+  "height": 144,
+  "frames": 60,
+  "sha256": "eba1f2e28674e23db4d919ef4509e1e98f49fa304dce6763a7b6dba23864e4c7",
+  "source": "make_extra.sh",
+  "avd": true,
+  "gst": true
+ },
+ "clip-vp8.ivf": {
+  "codec": "vp8",
+  "bit_depth": 8,
+  "width": 256,
+  "height": 144,
+  "frames": 60,
+  "sha256": "117b60aa0802df99d2f327ffaea288cf89352fab2e3999814bca2efa5e0b4612",
+  "source": "make_extra.sh",
+  "avd": false,
+  "gst": false
+ },
+ "clip-mpeg2.m2v": {
+  "codec": "mpeg2",
+  "bit_depth": 8,
+  "width": 256,
+  "height": 144,
+  "frames": 60,
+  "sha256": "e1e7a6c5d28787a91675525df0f5f541cde8e3e17143bf2fd0b85e9b8d5ab414",
+  "source": "make_extra.sh",
+  "avd": false,
+  "gst": false
+ }
+}

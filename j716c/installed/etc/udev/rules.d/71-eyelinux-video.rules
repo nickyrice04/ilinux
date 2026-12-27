@@ -1,0 +1,3 @@
+# Fixed names for the video decoder. They are the only video devices Chromium's decoder sandbox may open.
+SUBSYSTEM=="video4linux", KERNEL=="video[0-9]*", DRIVERS=="avd", SYMLINK+="video-dec0"
+SUBSYSTEM=="media", KERNEL=="media[0-9]*", DRIVERS=="avd", SYMLINK+="media-dec0"

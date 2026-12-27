@@ -1,0 +1,121 @@
+{
+  "start": 42639.789850536,
+  "jobs": [
+    {
+      "inside": {
+        "tag": "inside",
+        "pid": 245983,
+        "inode": 23515,
+        "scope": "eye30914dfa812bdac4a.scope",
+        "limits": {
+          "memory.max": 1073741824,
+          "memory.high": 805306368,
+          "memory.swap.max": 0,
+          "pids.max": 16,
+          "cpu.weight": 30
+        },
+        "at": 42639.562405307
+      },
+      "ready": {
+        "tag": "ready",
+        "at": 42639.586933078
+      },
+      "result": {
+        "tag": "result",
+        "start": 42639.789850536,
+        "sha": "c8f0f8a3920e839718b1343e6781fd80a3e9b1024fbcd7078eb30f54e806b028",
+        "elapsed": 4.146205853001447,
+        "groups": {
+          "": 0,
+          "LICENSES": 81940,
+          "LICENSE": 9160,
+          "include": 263953,
+          "share": 5227,
+          "lib/other": 98748938,
+          "lib/libclang-cpp.so": 0,
+          "lib/libclang-cpp.so.23.1": 65268176,
+          "lean": 0,
+          "lean.private": 1366896952,
+          "lean.server": 32262848,
+          "lean.ir": 380691064,
+          "lean.olean": 349053840,
+          "lean.ilean": 87507079,
+          "lean.sig": 447568,
+          "lean.a": 428850768,
+          "lean.so": 269580792,
+          "lib/clang": 409176,
+          "src": 29094948,
+          "bin": 86515087
+        },
+        "counts": {
+          "": 1,
+          "LICENSES": 1,
+          "LICENSE": 1,
+          "include": 41,
+          "share": 3,
+          "lib/other": 46,
+          "lib/libclang-cpp.so": 1,
+          "lib/libclang-cpp.so.23.1": 1,
+          "lean": 302,
+          "lean.private": 2543,
+          "lean.server": 2543,
+          "lean.ir": 2543,
+          "lean.olean": 2546,
+          "lean.ilean": 2546,
+          "lean.sig": 2543,
+          "lean.a": 13,
+          "lean.so": 5,
+          "lib/clang": 7,
+          "src": 2867,
+          "bin": 18
+        },
+        "large": [
+          [
+            "lean-4.35.0-linux_aarch64/lib/lean/libLean.a",
+            335844744
+          ],
+          [
+            "lean-4.35.0-linux_aarch64/lib/lean/libleanshared.so",
+            253836400
+          ],
+          [
+            "lean-4.35.0-linux_aarch64/lib/libLLVM.so.23.1",
+            74542160
+          ]
+        ]
+      },
+      "finished": {
+        "tag": "finished",
+        "usage": {
+          "memory.events": {
+            "low": 0,
+            "high": 0,
+            "max": 0,
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0,
+            "sock_throttled": 0
+          },
+          "pids.events": {
+            "max": 0
+          },
+          "cpu.stat": {
+            "usage_usec": 4161167,
+            "user_usec": 3543323,
+            "system_usec": 617844,
+            "nice_usec": 3499070,
+            "nr_periods": 0,
+            "nr_throttled": 0,
+            "throttled_usec": 0,
+            "nr_bursts": 0,
+            "burst_usec": 0
+          },
+          "memory.peak": 37634048,
+          "pids.peak": 8
+        },
+        "at": 42643.9870438
+      }
+    }
+  ],
+  "observed_end": 42644.036457494
+}

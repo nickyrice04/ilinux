@@ -1,0 +1,265 @@
+{
+ "what": "after fix",
+ "rehearsal": true,
+ "started": "2026-12-23 16:35:41",
+ "complete": true,
+ "steps": [
+  "16:35:41  camera light should be OFF  asking the driver which sizes it has",
+  "16:35:42  camera light should be ON   about 2 s: a headless page insists on 1280x720, the first use since the start",
+  "16:35:44  camera light should be OFF  page closed",
+  "16:35:44  camera light should be ON   1280x720 for 6 s",
+  "16:35:50  camera light should be OFF  stopped",
+  "16:35:51  camera light should be ON   1920x1080 for 6 s",
+  "16:35:57  camera light should be OFF  stopped"
+ ],
+ "kernel_notes": [],
+ "before": {
+  "ok": true,
+  "driver": "apple-isp",
+  "card": "MacBook Pro Camera",
+  "sizes": [
+   {
+    "fourcc": "NV12",
+    "width": 1920,
+    "height": 1080,
+    "fps": [
+     30,
+     25,
+     24,
+     20,
+     15
+    ]
+   },
+   {
+    "fourcc": "NV12",
+    "width": 640,
+    "height": 480,
+    "fps": [
+     30,
+     25,
+     24,
+     20,
+     15
+    ]
+   },
+   {
+    "fourcc": "NV12",
+    "width": 1280,
+    "height": 720,
+    "fps": [
+     30,
+     25,
+     24,
+     20,
+     15
+    ]
+   },
+   {
+    "fourcc": "NV12",
+    "width": 1280,
+    "height": 960,
+    "fps": [
+     30,
+     25,
+     24,
+     20,
+     15
+    ]
+   },
+   {
+    "fourcc": "NV12",
+    "width": 1080,
+    "height": 1080,
+    "fps": [
+     30,
+     25,
+     24,
+     20,
+     15
+    ]
+   }
+  ],
+  "current": {
+   "width": 1920,
+   "height": 1080,
+   "stride": 1920,
+   "size": 3110400,
+   "fourcc": "NV12"
+  },
+  "fps": 30,
+  "asked_1280x720_got": {
+   "width": 1280,
+   "height": 720,
+   "stride": 1280,
+   "size": 1382400,
+   "fourcc": "NV12"
+  },
+  "controls": {
+   "Power Line Frequency": {
+    "id": 9963800,
+    "value": 1,
+    "default": 1,
+    "min": 0,
+    "max": 2,
+    "flags": 0
+   },
+   "Exposure, Dynamic Framerate": {
+    "id": 10094851,
+    "value": 1,
+    "default": 1,
+    "min": 0,
+    "max": 1,
+    "flags": 0
+   }
+  }
+ },
+ "sizes_before_first_use": [
+  [
+   1920,
+   1080
+  ],
+  [
+   640,
+   480
+  ],
+  [
+   1280,
+   720
+  ],
+  [
+   1280,
+   960
+  ],
+  [
+   1080,
+   1080
+  ]
+ ],
+ "strict_page_first_use": {
+  "cameras": 1,
+  "opened_ms": 2,
+  "settings": {
+   "width": 1280,
+   "height": 720,
+   "frameRate": 20,
+   "resizeMode": "none"
+  },
+  "first_frame_ms": 58,
+  "ok": true
+ },
+ "sizes_after_first_use": [
+  [
+   1920,
+   1080
+  ],
+  [
+   640,
+   480
+  ],
+  [
+   1280,
+   720
+  ],
+  [
+   1280,
+   960
+  ],
+  [
+   1080,
+   1080
+  ]
+ ],
+ "1280x720": {
+  "asked": [
+   1280,
+   720,
+   30
+  ],
+  "got": {
+   "width": 1280,
+   "height": 720,
+   "stride": 1280,
+   "size": 1382400,
+   "fourcc": "NV12"
+  },
+  "frames": 141,
+  "start_ms": 150.2,
+  "first_frame_ms": 352.4,
+  "stop_ms": 0.0,
+  "timing": {
+   "fps": 24.0,
+   "gap_ms_median": 41.67,
+   "gap_ms_p99": 41.67,
+   "gap_ms_max": 41.67,
+   "lost": 0,
+   "bad": 0
+  },
+  "picture": {
+   "measured_frames": 10,
+   "gain": 1024.0,
+   "exposure_100us": 416.0,
+   "y": 124.56,
+   "p05": 92.0,
+   "p50": 120.0,
+   "p95": 184.0,
+   "clip_hi": 0.0,
+   "clip_lo": 0.0,
+   "cb": 126.0,
+   "cr": 126.0,
+   "noise_space": 1.913,
+   "noise_time": 1.971,
+   "sharp": 4.519,
+   "bands": 0.0789
+  }
+ },
+ "1920x1080": {
+  "asked": [
+   1920,
+   1080,
+   30
+  ],
+  "got": {
+   "width": 1920,
+   "height": 1080,
+   "stride": 1920,
+   "size": 3110400,
+   "fourcc": "NV12"
+  },
+  "frames": 141,
+  "start_ms": 150.1,
+  "first_frame_ms": 353.2,
+  "stop_ms": 0.0,
+  "timing": {
+   "fps": 24.0,
+   "gap_ms_median": 41.67,
+   "gap_ms_p99": 41.67,
+   "gap_ms_max": 41.67,
+   "lost": 0,
+   "bad": 0
+  },
+  "picture": {
+   "measured_frames": 10,
+   "gain": 1024.0,
+   "exposure_100us": 416.0,
+   "y": 125.295,
+   "p05": 93.0,
+   "p50": 120.0,
+   "p95": 184.0,
+   "clip_hi": 0.0,
+   "clip_lo": 0.0,
+   "cb": 126.0,
+   "cr": 126.0,
+   "noise_space": 1.915,
+   "noise_time": 1.972,
+   "sharp": 4.562,
+   "bands": 0.0903
+  }
+ },
+ "restored": {
+  "width": 1920,
+  "height": 1080,
+  "stride": 1920,
+  "size": 3110400,
+  "fourcc": "NV12"
+ }
+}

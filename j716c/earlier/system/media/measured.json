@@ -1,0 +1,273 @@
+{
+ "note": "Mock codecs writing 4 KiB every 20 ms. Counts, not performance. Bytes depend on timing.",
+ "kernel": "7.3.0-1-58-ARCH",
+ "python": "3.14.8",
+ "patches": {
+  "export-filter-on-guards.patch": "28b613527d76bf9ad6321a5f73109e3a8192b4e16d39c15a3f1ea551f9a9c951",
+  "export-filter.patch": "cfcf5d5bdcd6615c246af5155152030cb8098a5f2fb3ed7bd01938b21f7ec3b1",
+  "lifetime-on-combined.patch": "16f44b7d6389050aba96bee81726becdc3241cd052669864c71f0ab8b7199b23",
+  "lifetime.patch": "a5a772c7b6e609be843d5c330f44ee9b96f06e1bccd70ce5723db7ddf86deab5"
+ },
+ "rows": [
+  {
+   "tool": "studio",
+   "event": "killed",
+   "version": "before",
+   "codecs": 1,
+   "survivors": 1,
+   "left_names": 2,
+   "left_bytes": 147456,
+   "still_growing": true,
+   "published": false
+  },
+  {
+   "tool": "studio",
+   "event": "killed",
+   "version": "tied",
+   "codecs": 1,
+   "survivors": 0,
+   "left_names": 2,
+   "left_bytes": 28672,
+   "still_growing": false,
+   "published": false
+  },
+  {
+   "tool": "studio",
+   "event": "killed",
+   "version": "tied, unnamed",
+   "codecs": 1,
+   "survivors": 0,
+   "left_names": 0,
+   "left_bytes": 0,
+   "still_growing": false,
+   "published": false
+  },
+  {
+   "tool": "studio",
+   "event": "terminal",
+   "version": "before",
+   "codecs": 1,
+   "survivors": 0,
+   "left_names": 2,
+   "left_bytes": 28672,
+   "still_growing": false,
+   "published": false
+  },
+  {
+   "tool": "studio",
+   "event": "terminal",
+   "version": "tied",
+   "codecs": 1,
+   "survivors": 0,
+   "left_names": 0,
+   "left_bytes": 0,
+   "still_growing": false,
+   "published": false
+  },
+  {
+   "tool": "studio",
+   "event": "terminal",
+   "version": "tied, unnamed",
+   "codecs": 1,
+   "survivors": 0,
+   "left_names": 0,
+   "left_bytes": 0,
+   "still_growing": false,
+   "published": false
+  },
+  {
+   "tool": "studio",
+   "event": "terminated",
+   "version": "before",
+   "codecs": 1,
+   "survivors": 0,
+   "left_names": 0,
+   "left_bytes": 0,
+   "still_growing": false,
+   "published": false
+  },
+  {
+   "tool": "studio",
+   "event": "terminated",
+   "version": "tied",
+   "codecs": 1,
+   "survivors": 0,
+   "left_names": 0,
+   "left_bytes": 0,
+   "still_growing": false,
+   "published": false
+  },
+  {
+   "tool": "studio",
+   "event": "terminated",
+   "version": "tied, unnamed",
+   "codecs": 1,
+   "survivors": 0,
+   "left_names": 0,
+   "left_bytes": 0,
+   "still_growing": false,
+   "published": false
+  },
+  {
+   "tool": "shots",
+   "event": "killed",
+   "version": "before",
+   "codecs": 2,
+   "survivors": 2,
+   "left_names": 4,
+   "left_bytes": 37888,
+   "still_growing": true,
+   "published": false
+  },
+  {
+   "tool": "shots",
+   "event": "killed",
+   "version": "tied",
+   "codecs": 2,
+   "survivors": 0,
+   "left_names": 4,
+   "left_bytes": 7168,
+   "still_growing": false,
+   "published": false
+  },
+  {
+   "tool": "shots",
+   "event": "terminal",
+   "version": "before",
+   "codecs": 2,
+   "survivors": 0,
+   "left_names": 4,
+   "left_bytes": 7168,
+   "still_growing": false,
+   "published": false
+  },
+  {
+   "tool": "shots",
+   "event": "terminal",
+   "version": "tied",
+   "codecs": 2,
+   "survivors": 0,
+   "left_names": 0,
+   "left_bytes": 0,
+   "still_growing": false,
+   "published": false
+  },
+  {
+   "tool": "shots",
+   "event": "terminated",
+   "version": "before",
+   "codecs": 2,
+   "survivors": 0,
+   "left_names": 0,
+   "left_bytes": 0,
+   "still_growing": false,
+   "published": false
+  },
+  {
+   "tool": "shots",
+   "event": "terminated",
+   "version": "tied",
+   "codecs": 2,
+   "survivors": 0,
+   "left_names": 0,
+   "left_bytes": 0,
+   "still_growing": false,
+   "published": false
+  },
+  {
+   "tool": "export",
+   "event": "killed",
+   "version": "before",
+   "codecs": 1,
+   "survivors": 1,
+   "left_names": 2,
+   "left_bytes": 151552,
+   "still_growing": true,
+   "published": false
+  },
+  {
+   "tool": "export",
+   "event": "killed",
+   "version": "tied",
+   "codecs": 1,
+   "survivors": 0,
+   "left_names": 2,
+   "left_bytes": 28672,
+   "still_growing": false,
+   "published": false
+  },
+  {
+   "tool": "export",
+   "event": "terminal",
+   "version": "before",
+   "codecs": 1,
+   "survivors": 0,
+   "left_names": 2,
+   "left_bytes": 28672,
+   "still_growing": false,
+   "published": false
+  },
+  {
+   "tool": "export",
+   "event": "terminal",
+   "version": "tied",
+   "codecs": 1,
+   "survivors": 0,
+   "left_names": 0,
+   "left_bytes": 0,
+   "still_growing": false,
+   "published": false
+  },
+  {
+   "tool": "export",
+   "event": "terminated",
+   "version": "before",
+   "codecs": 1,
+   "survivors": 1,
+   "left_names": 2,
+   "left_bytes": 151552,
+   "still_growing": true,
+   "published": false
+  },
+  {
+   "tool": "export",
+   "event": "terminated",
+   "version": "tied",
+   "codecs": 1,
+   "survivors": 0,
+   "left_names": 0,
+   "left_bytes": 0,
+   "still_growing": false,
+   "published": false
+  },
+  {
+   "tool": "filter",
+   "event": "killed",
+   "version": "before",
+   "codecs": 3,
+   "survivors": 3,
+   "left_names": 0,
+   "left_bytes": 0,
+   "still_growing": false,
+   "published": false
+  },
+  {
+   "tool": "filter",
+   "event": "killed",
+   "version": "tied",
+   "codecs": 3,
+   "survivors": 0,
+   "left_names": 0,
+   "left_bytes": 0,
+   "still_growing": false,
+   "published": false
+  }
+ ],
+ "idle_wait": {
+  "seconds": 2,
+  "voluntary_context_switches": {
+   "before": 61,
+   "after": 4
+  }
+ }
+}

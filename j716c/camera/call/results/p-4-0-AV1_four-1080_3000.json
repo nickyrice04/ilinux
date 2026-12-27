@@ -1,0 +1,203 @@
+{
+ "what": "call power, software encoding",
+ "case": "AV1:four-1080:3000",
+ "started": "2026-12-23 19:15:57",
+ "before": {
+  "plugged": "1",
+  "battery": "Full",
+  "screen": "210/600"
+ },
+ "after": {
+  "plugged": "1",
+  "battery": "Full",
+  "screen": "210/600"
+ },
+ "ok": true,
+ "windows": {
+  "rest1": {
+   "watts_mean": 9.016,
+   "watts_median": 9.008,
+   "watts_sd": 0.133,
+   "samples": 39,
+   "browser_cores": 0.102,
+   "other_cores": 0.07
+  },
+  "send1": {
+   "watts_mean": 12.031,
+   "watts_median": 11.487,
+   "watts_sd": 1.836,
+   "samples": 40,
+   "browser_cores": 2.192,
+   "other_cores": 0.11
+  },
+  "send2": {
+   "watts_mean": 11.476,
+   "watts_median": 11.014,
+   "watts_sd": 1.415,
+   "samples": 40,
+   "browser_cores": 2.256,
+   "other_cores": 0.21
+  },
+  "rest2": {
+   "watts_mean": 8.441,
+   "watts_median": 7.957,
+   "watts_sd": 0.756,
+   "samples": 40,
+   "browser_cores": 0.122,
+   "other_cores": 0.14
+  }
+ },
+ "call": {
+  "case": "AV1:four-1080:3000",
+  "plan": [
+   "rest1",
+   "send1",
+   "send2",
+   "rest2"
+  ],
+  "secs": 8.0,
+  "done": {
+   "ok": true,
+   "settings": {
+    "aspectRatio": 1.7777777777777777,
+    "deviceId": "87db07755a54e3e402990703221fa380cc31502e69077b92928ae5540b913935",
+    "frameRate": 30,
+    "groupId": "20535b6377efad810399cec2c9f9f2405bc400a6519da7f1afb48bcc9ec58a43",
+    "height": 1080,
+    "resizeMode": "none",
+    "width": 1920
+   }
+  },
+  "renderer_sandboxed": true,
+  "windows": [
+   {
+    "name": "rest1",
+    "cores": 0.102,
+    "by_process": {
+     "VideoCaptureService": 0.081,
+     "renderer": 0.014
+    },
+    "codec": "video/AV1 level-idx=5;profile=0;tier=0;x-google-start-bitrate=3000",
+    "estimate_kbit": 3000,
+    "streams": [
+     {
+      "rid": null,
+      "encoder": null,
+      "hardware": null,
+      "size": [
+       null,
+       null
+      ],
+      "frames": 0,
+      "fps": 0.0,
+      "encode_ms": null,
+      "kbit": 0,
+      "qp": null,
+      "keyframes": 0,
+      "limited_by": "none",
+      "size_changes": 0,
+      "mode": null
+     }
+    ]
+   },
+   {
+    "name": "send1",
+    "cores": 2.192,
+    "by_process": {
+     "VideoCaptureService": 0.04,
+     "renderer": 2.139
+    },
+    "codec": "video/AV1 level-idx=5;profile=0;tier=0;x-google-start-bitrate=3000",
+    "estimate_kbit": 6095,
+    "streams": [
+     {
+      "rid": null,
+      "encoder": "libaom",
+      "hardware": false,
+      "size": [
+       1920,
+       1080
+      ],
+      "frames": 240,
+      "fps": 29.98,
+      "encode_ms": 14.4,
+      "kbit": 3020,
+      "qp": 134.0,
+      "keyframes": 3,
+      "limited_by": "none",
+      "size_changes": 0,
+      "mode": "L1T1"
+     }
+    ]
+   },
+   {
+    "name": "send2",
+    "cores": 2.256,
+    "by_process": {
+     "VideoCaptureService": 0.052,
+     "NetworkService": 0.011,
+     "renderer": 2.186
+    },
+    "codec": "video/AV1 level-idx=5;profile=0;tier=0;x-google-start-bitrate=3000",
+    "estimate_kbit": 6095,
+    "streams": [
+     {
+      "rid": null,
+      "encoder": "libaom",
+      "hardware": false,
+      "size": [
+       1920,
+       1080
+      ],
+      "frames": 240,
+      "fps": 29.98,
+      "encode_ms": 14.74,
+      "kbit": 2999,
+      "qp": 135.2,
+      "keyframes": 3,
+      "limited_by": "none",
+      "size_changes": 0,
+      "mode": "L1T1"
+     }
+    ]
+   },
+   {
+    "name": "rest2",
+    "cores": 0.122,
+    "by_process": {
+     "VideoCaptureService": 0.1,
+     "renderer": 0.015
+    },
+    "codec": "video/AV1 level-idx=5;profile=0;tier=0;x-google-start-bitrate=3000",
+    "estimate_kbit": 6095,
+    "streams": [
+     {
+      "rid": null,
+      "encoder": "libaom",
+      "hardware": false,
+      "size": [
+       null,
+       null
+      ],
+      "frames": 0,
+      "fps": 0.0,
+      "encode_ms": null,
+      "kbit": 0,
+      "qp": null,
+      "keyframes": 0,
+      "limited_by": "none",
+      "size_changes": 0,
+      "mode": "L1T1"
+     }
+    ]
+   }
+  ]
+ },
+ "sending_costs_watts": 2.77,
+ "each": [
+  2.48,
+  3.06
+ ],
+ "paused_drift_watts": 1.05,
+ "usable": false
+}

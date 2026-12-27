@@ -1,0 +1,147 @@
+{
+ "vane": {
+  "url": "https://github.com/aurora-silicon/vane",
+  "commit": "3176eeb1f48345aa85e2194e72446bdb43e39c91",
+  "license": "MIT, Copyright (c) 2026 Bartosz Nitka",
+  "used_for": "compiler, simulator, denoiser fixture; compiler code is unchanged since f5eba5db"
+ },
+ "lean": {
+  "version": "4.35.0",
+  "sha256": "c8f0f8a3920e839718b1343e6781fd80a3e9b1024fbcd7078eb30f54e806b028",
+  "license": "Apache-2.0"
+ },
+ "kernel_interface": {
+  "url": "https://github.com/aurora-silicon/linux",
+  "commit": "84734bd09c79",
+  "file": "include/uapi/drm/ane_accel.h",
+  "license": "(GPL-2.0-only WITH Linux-syscall-note) OR MIT",
+  "used_for": "structures and request numbers, rewritten in live/engine.py"
+ },
+ "kernel_selftest": {
+  "commit": "84734bd09c79",
+  "file": "tools/testing/selftests/drivers/ane/h16-sections.py",
+  "license": "GPL-2.0-only",
+  "used_for": "comparison in test/test_live.py only, not copied"
+ },
+ "models": {
+  "selfie": {
+   "repo": "onnx-community/mediapipe_selfie_segmentation",
+   "revision": "be49485c8e027524be38591817fc5cd31bd9d00e",
+   "sha256": "3241ac4ad8aa35bdaf33946776db29f7c283a413aa0b0dacb9483594b4531aad",
+   "license": "Apache-2.0"
+  },
+  "ocr": {
+   "repo": "monkt/paddleocr-onnx",
+   "revision": "7b02d0a30a07ba2b92ad1ff5a8941ae2c633de65",
+   "files": [
+    "detection/v3/det.onnx",
+    "languages/english/rec.onnx"
+   ],
+   "license": "Apache-2.0"
+  },
+  "clip": {
+   "repo": "Xenova/clip-vit-base-patch32",
+   "revision": "6b7c523703ae26e39be4b03774966f8571c7f523",
+   "license": "MIT"
+  },
+  "whisper": {
+   "repo": "onnx-community/whisper-tiny",
+   "revision": "ff4177021cc41f7db950912b73ea4fdf7d01d8e7",
+   "license": "MIT upstream (openai/whisper); none stated in this repository"
+  },
+  "moonshine": {
+   "repo": "onnx-community/moonshine-tiny-ONNX",
+   "revision": "a6da1241cd305dcd64eab1edbd615f2bb9aabb95",
+   "license": "MIT"
+  },
+  "denoise": {
+   "repo": "github.com/Xiaobin-Rong/gtcrn",
+   "revision": "502ebfab64da7c4a9af78dcb9c6ceef1ebb01c73",
+   "license": "MIT"
+  }
+ },
+ "python": {
+  "onnx": "1.24.0",
+  "onnxruntime": "1.32.0",
+  "numpy": "2.5.5",
+  "onnxruntime_note": "MIT. Telemetry is on by default in 1.32; every use here sets ORT_DISABLE_TELEMETRY=1"
+ },
+ "gpu_arm": {
+  "ncnn": {
+   "version": "1.0.20261020",
+   "license": "BSD-3-Clause",
+   "sha256": "e48c31b57f1f9feea80d5908d11c68c834ef1e477287d1ba7b40e1b90a87eeb0"
+  },
+  "pnnx": {
+   "version": "20261020",
+   "license": "BSD-3-Clause",
+   "sha256": "13727adb291bf8061a4cc95c8b911ff2459b406144ad3c86e755b6e3f8953427",
+   "used_for": "turns the blur model into ncnn's format; only for the comparison"
+  }
+ },
+ "pillow": {
+  "version": "13.0.0",
+  "license": "MIT-CMU",
+  "used_for": "reads photographs in blur/; not installed"
+ },
+ "photographs": {
+  "list": "blur/photos/list.tsv",
+  "source": "stocksnap.io, found through api.openverse.org",
+  "license": "CC0 1.0"
+ },
+ "text": {
+  "models": {
+   "source": "huggingface.co/PaddlePaddle/PP-OCRv6_{size}_{det,rec}_onnx, file inference.onnx",
+   "license": "Apache-2.0, as stated by each repository at the revision below",
+   "shipped": "tiny_det and small_rec, converted to ncnn, 16-bit, last layer of small_rec cut to 351 characters",
+   "files": {
+    "tiny_det": {
+     "revision": "2ba1506c0380b8f0b03dd142459aac66d4421f6c",
+     "sha256": "193bab7a04fca699a6c82e6abb5b81bdb28177f0abd4062552b04908dafb19f8"
+    },
+    "small_det": {
+     "revision": "28fe5895c24fd108c19eb3e8479f4ab385fbfc62",
+     "sha256": "d73e0058b7a8086bbd57f3d10b8bcd4ff95363f67e06e2762b5e814fe9c9410e"
+    },
+    "medium_det": {
+     "revision": "61323801669c338b7891481ec7bac61ce31b576a",
+     "sha256": "eb13b44b25bb36f89528b68720af8a61d9cf381176107f465db1757b65d086e1"
+    },
+    "tiny_rec": {
+     "revision": "2612ab37152ae0a677521bae4e1e3d4fb4cf7c30",
+     "sha256": "9ef676d6ed3c88256a2d92c640c44f25b0c40947e111b14b8be8f594091563e6"
+    },
+    "small_rec": {
+     "revision": "b8f84f0b80c529de40b4fbb3544b84fa7233a513",
+     "sha256": "5435fd747c9e0efe15a96d0b378d5bd157e9492ed8fd80edf08f30d02fa24634"
+    },
+    "medium_rec": {
+     "revision": "50c7eacafc52fa7bcf4194e8cd08e46f8558504b",
+     "sha256": "9c09abf0957f7968c7586464b7397b84ad2387a0497a351af40e9acc71b673ba"
+    }
+   }
+  },
+  "ncnn": {
+   "url": "https://github.com/Tencent/ncnn/archive/refs/tags/20261020.tar.gz",
+   "sha256": "968d8d8e65ccadc803322f8238736176e0f9c929fcf484895f58a63e6b227127",
+   "license": "BSD-3-Clause; parts of the math code zlib. Both texts must go with the program",
+   "used_for": "linked into screen-text, built from source without network"
+  },
+  "tessdata_best": {
+   "url": "https://github.com/tesseract-ocr/tessdata_best/raw/4.1.0/eng.traineddata",
+   "sha256": "8280aed0782fe27257a68ea10fe7ef324ca0f8d85bd2fd145d1c2b560bcb66ba",
+   "license": "Apache-2.0",
+   "used_for": "comparison only"
+  },
+  "photographs": {
+   "list": "text/photos/found.tsv, text/photos/found2.tsv",
+   "source": "Wikimedia Commons",
+   "license": "CC0 1.0",
+   "used_for": "tests only"
+  },
+  "automatic_regions": {
+   "source": "texts of files already on this machine under /usr (see text/bulk.py)",
+   "used_for": "tests only, not to be published"
+  }
+ }
+}

@@ -7,6 +7,11 @@ Patches are derivative works and keep the licence of what they modify:
 
 * Linux kernel patches (kernel/patches/, kernel/experiments/,
   omarchy-arm64/kernel/): GPL-2.0, like the kernel.
+* Kernel patches and modules below j716c/ (camera, export, palm, wake and
+  j716c/earlier/): GPL-2.0, like the kernel. Mesa patches in
+  j716c/earlier/graphics/: MIT, like Mesa.
+* Wayland protocol files (*protocol*, idle.[ch], power.[ch]) keep the notice
+  in their header.
 * QEMU patches (virtualization/qemu/patches/qemu/): GPL-2.0, like QEMU.
 * virglrenderer patches (virtualization/qemu/patches/virglrenderer/) and Mesa
   patches (omarchy-arm64/packages/mesa-virgl-video/patches/): MIT, like the

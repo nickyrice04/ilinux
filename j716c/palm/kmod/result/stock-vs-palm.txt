@@ -1,0 +1,28 @@
+A result/hid-magicmouse-original-rebuilt.ko
+  87824 bytes without signature, signed: False
+B result/hid-magicmouse-palm.ko
+  88032 bytes without signature, signed: False
+sha256 without signature: 2e1e8c899a7e67f8 5c4e6d96dbc04032 files differ
+section order: same
+byte-identical sections (26): .altinstructions __jump_table .bss .data .plt .init.plt .text.ftrace_trampoline .init.text.ftrace_trampoline .init.text .rela.init.text .exit.text .rela.exit.text __param .modinfo .init.data .rela.init.data .exit.data .rela.exit.data __dyndbg .comment .gnu.linkonce.this_module .rela.gnu.linkonce.this_module .note.Linux .note.gnu.property .note.GNU-stack .shstrtab
+different sections (14):
+  .text                              26224   26296
+  .rodata                             3801    3813
+  .rela.text                         19944   20016  relocations by name: DIFFER
+  .rela.altinstructions                 48      48  relocations by name: DIFFER
+  .rela__jump_table                   1224    1224  relocations by name: DIFFER
+  .rela.rodata                         384     384  relocations by name: same
+  .rela.data                           360     360  relocations by name: DIFFER
+  .rela__param                        2208    2208  relocations by name: same
+  .rela__dyndbg                       1152    1152  relocations by name: DIFFER
+  .llvm_addrsig                        306     306  6 bytes differ
+  .note.gnu.build-id                    36      36  20 bytes differ
+  .symtab                             8184    8208
+  .strtab                             6609    6637
+  .BTF                                6873    6895
+symbols needed from the kernel and other modules: 88 89 ['of_machine_compatible_match'] | from the neural engine driver: []
+functions: 55 55 only in A: [] only in B: []
+functions with the same code: 53; moved offsets only: 18
+functions with different code: [('magicmouse_probe', 'code differs, 2024 -> 2084 bytes'), ('magicmouse_raw_event_mtp', 'code differs, 4216 -> 4228 bytes')]
+modinfo: same
+vermagic: ['vermagic=7.3.0-1-58-ARCH SMP preempt mod_unload aarch64'] depends: ['depends=hid-apple-mtp-haptic']

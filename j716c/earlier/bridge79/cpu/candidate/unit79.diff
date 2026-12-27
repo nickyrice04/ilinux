@@ -1,0 +1,29 @@
+--- /etc/systemd/system/eyelinux-cpu.service
++++ /etc/systemd/system/eyelinux-cpu79.service
+@@ -1,5 +1,6 @@
+ [Unit]
+-Description=Load-aware CPU requests for iLinux on J716c
++Description=Load-aware CPU requests for iLinux on J716c (build 79, stage A)
++ConditionKernelVersion=7.3.0-1-79-ARCH
+ Wants=ilinux-cpu-ceiling.service ilinux-thermald.service
+ After=ilinux-cpu-ceiling.service ilinux-thermald.service
+ PartOf=ilinux-thermald.service
+@@ -10,15 +11,15 @@
+ [Service]
+ Type=notify
+ NotifyAccess=main
+-ExecStart=/usr/bin/python3 -I -S -B /usr/local/lib/eyelinux-cpu.py --service
+-ExecStopPost=/usr/bin/python3 -I -S -B /usr/local/lib/eyelinux-cpu.py --restore
++ExecStart=/usr/bin/python3 -I -S -B /usr/local/lib/eyelinux-cpu79.py --service
++ExecStopPost=/usr/bin/python3 -I -S -B /usr/local/lib/eyelinux-cpu79.py --restore
+ WatchdogSec=4s
+ WatchdogSignal=SIGKILL
+ TimeoutStartSec=10s
+ TimeoutStopSec=5s
+ Restart=on-failure
+ RestartSec=4s
+-RuntimeDirectory=eyelinux-cpu
++RuntimeDirectory=eyelinux-cpu79
+ RuntimeDirectoryMode=0755
+ RuntimeDirectoryPreserve=restart
+ UMask=0022

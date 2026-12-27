@@ -1,0 +1,16 @@
+test_back_off_halves_repeat_dims_for_a_reader (__main__.Dimmer.test_back_off_halves_repeat_dims_for_a_reader) ... ok
+test_replay_follows_the_real_policy_source (__main__.Dimmer.test_replay_follows_the_real_policy_source) ... ok
+test_watching_input_in_the_dimmer_fixes_only_the_flash (__main__.Dimmer.test_watching_input_in_the_dimmer_fixes_only_the_flash) ... ok
+test_blank_waits_305_s_after_the_last_window_event (__main__.Guard.test_blank_waits_305_s_after_the_last_window_event) ... ok
+test_forced_idle_is_the_one_difference (__main__.Guard.test_forced_idle_is_the_one_difference) ... ok
+test_inhibitor_restores_at_once_and_restarts_the_wait (__main__.Guard.test_inhibitor_restores_at_once_and_restarts_the_wait) ... ok
+test_installed_code_fails_that_check (__main__.Guard.test_installed_code_fails_that_check) ... ok
+test_one_window_brightens_an_untouched_panel (__main__.Guard.test_one_window_brightens_an_untouched_panel) ... ok
+test_touch_restores_at_once (__main__.Guard.test_touch_restores_at_once) ... ok
+test_window_events_change_nothing (__main__.Guard.test_window_events_change_nothing) ... ok
+test_wrong_guards_are_caught (__main__.Guard.test_wrong_guards_are_caught) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.934s
+
+OK

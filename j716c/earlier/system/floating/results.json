@@ -1,0 +1,374 @@
+{
+ "cost, F11 on": {
+  "columns": "messages to apps, timer wakeups, idle rechecks, real idle changes",
+  "stock": [
+   1,
+   0,
+   1,
+   0
+  ],
+  "Installed": [
+   2,
+   2,
+   3,
+   0
+  ],
+  "Candidate": [
+   2,
+   2,
+   3,
+   0
+  ],
+  "RestoreAfter": [
+   2,
+   2,
+   3,
+   0
+  ],
+  "Patched": [
+   2,
+   2,
+   3,
+   0
+  ]
+ },
+ "cost, F11 in a game": {
+  "columns": "messages to apps, timer wakeups, idle rechecks, real idle changes",
+  "stock": [
+   1,
+   0,
+   1,
+   1
+  ],
+  "Installed": [
+   2,
+   2,
+   3,
+   3
+  ],
+  "Candidate": [
+   2,
+   2,
+   3,
+   3
+  ],
+  "RestoreAfter": [
+   2,
+   2,
+   3,
+   3
+  ],
+  "Patched": [
+   2,
+   2,
+   3,
+   3
+  ]
+ },
+ "cost, F11 out of a game": {
+  "columns": "messages to apps, timer wakeups, idle rechecks, real idle changes",
+  "stock": [
+   1,
+   0,
+   1,
+   1
+  ],
+  "Installed": [
+   2,
+   2,
+   1,
+   1
+  ],
+  "Candidate": [
+   2,
+   2,
+   1,
+   1
+  ],
+  "RestoreAfter": [
+   2,
+   2,
+   1,
+   1
+  ],
+  "Patched": [
+   2,
+   2,
+   1,
+   1
+  ]
+ },
+ "cost, Alt+Tab from a full-screen game to a tiled window": {
+  "columns": "messages to apps, timer wakeups, idle rechecks, real idle changes",
+  "stock": [
+   2,
+   0,
+   3,
+   1
+  ],
+  "Installed": [
+   4,
+   2,
+   3,
+   1
+  ],
+  "Candidate": [
+   4,
+   2,
+   5,
+   1
+  ],
+  "RestoreAfter": [
+   4,
+   2,
+   5,
+   1
+  ],
+  "Patched": [
+   4,
+   2,
+   5,
+   1
+  ]
+ },
+ "cost, window opens over a full-screen game, floating workspace": {
+  "columns": "messages to apps, timer wakeups, idle rechecks, real idle changes",
+  "stock": [
+   1,
+   0,
+   2,
+   0
+  ],
+  "Installed": [
+   3,
+   3,
+   3,
+   1
+  ],
+  "Candidate": [
+   3,
+   3,
+   3,
+   1
+  ],
+  "RestoreAfter": [
+   4,
+   6,
+   4,
+   2
+  ],
+  "Patched": [
+   1,
+   1,
+   2,
+   0
+  ]
+ },
+ "named Installed": {
+  "passed": 11,
+  "of": 26,
+  "failed": [
+   "floating workspace: F11",
+   "floating workspace: another window opens",
+   "floating workspace: at its own size",
+   "floating workspace: toolbar view, another window opens",
+   "titlebar: floating window, F11",
+   "game: still does when a window opens",
+   "toolbar view: Alt+Tab away",
+   "toolbar view: and back",
+   "toolbar view: back after a reload",
+   "toolbar view: Alt+Tab during a video and back",
+   "toolbar view: Super+F twice forgets it",
+   "toolbar view: group tab and back",
+   "toolbar view: undo gives stock full screen back",
+   "carry a window along: onto a full-screen one",
+   "carry a window along: leave"
+  ]
+ },
+ "named InstalledFloating": {
+  "passed": 17,
+  "of": 26,
+  "failed": [
+   "toolbar view: Alt+Tab away",
+   "toolbar view: and back",
+   "toolbar view: back after a reload",
+   "toolbar view: Alt+Tab during a video and back",
+   "toolbar view: Super+F twice forgets it",
+   "toolbar view: group tab and back",
+   "toolbar view: undo gives stock full screen back",
+   "carry a window along: onto a full-screen one",
+   "carry a window along: leave"
+  ]
+ },
+ "named Candidate": {
+  "passed": 13,
+  "of": 26,
+  "failed": [
+   "floating workspace: F11",
+   "floating workspace: another window opens",
+   "floating workspace: at its own size",
+   "floating workspace: toolbar view, another window opens",
+   "titlebar: floating window, F11",
+   "game: still does when a window opens",
+   "toolbar view: and back",
+   "toolbar view: back after a reload",
+   "toolbar view: Alt+Tab during a video and back",
+   "toolbar view: group tab and back",
+   "toolbar view: undo gives stock full screen back",
+   "carry a window along: onto a full-screen one",
+   "carry a window along: leave"
+  ]
+ },
+ "named RestoreAfter": {
+  "passed": 18,
+  "of": 26,
+  "failed": [
+   "floating workspace: and is on top",
+   "toolbar view: and back",
+   "toolbar view: back after a reload",
+   "toolbar view: Alt+Tab during a video and back",
+   "toolbar view: group tab and back",
+   "toolbar view: undo gives stock full screen back",
+   "carry a window along: onto a full-screen one",
+   "carry a window along: leave"
+  ]
+ },
+ "named Patched": {
+  "passed": 26,
+  "of": 26,
+  "failed": []
+ },
+ "random, the review's actions": {
+  "Candidate": {
+   "differ": 80,
+   "deliberate": 239,
+   "wrong strip": 0,
+   "left over": 0,
+   "idle wakeups": 0
+  },
+  "Patched": {
+   "differ": 27,
+   "deliberate": 251,
+   "wrong strip": 0,
+   "left over": 0,
+   "idle wakeups": 0
+  }
+ },
+ "random, floating workspace, titlebars": {
+  "Installed": {
+   "differ": 988,
+   "deliberate": 0,
+   "wrong strip": 0,
+   "left over": 0,
+   "idle wakeups": 0
+  },
+  "InstalledFloating": {
+   "differ": 138,
+   "deliberate": 59,
+   "wrong strip": 0,
+   "left over": 0,
+   "idle wakeups": 0
+  },
+  "Candidate": {
+   "differ": 988,
+   "deliberate": 0,
+   "wrong strip": 0,
+   "left over": 0,
+   "idle wakeups": 0
+  },
+  "RestoreAfter": {
+   "differ": 30,
+   "deliberate": 105,
+   "wrong strip": 0,
+   "left over": 0,
+   "idle wakeups": 0
+  },
+  "Patched": {
+   "differ": 26,
+   "deliberate": 110,
+   "wrong strip": 0,
+   "left over": 0,
+   "idle wakeups": 0
+  }
+ },
+ "random, normal workspace, with carrying": {
+  "Installed": {
+   "differ": 597,
+   "deliberate": 52,
+   "wrong strip": 0,
+   "left over": 0,
+   "idle wakeups": 0
+  },
+  "Candidate": {
+   "differ": 116,
+   "deliberate": 116,
+   "wrong strip": 0,
+   "left over": 0,
+   "idle wakeups": 0
+  },
+  "Patched": {
+   "differ": 33,
+   "deliberate": 130,
+   "wrong strip": 0,
+   "left over": 0,
+   "idle wakeups": 0
+  }
+ },
+ "faults caught": {
+  "titlebar rule missing": [
+   "F11",
+   "another window opens",
+   "toolbar view, another window opens",
+   "floating window, F11"
+  ],
+  "unset still obeyed": [
+   "another window opens",
+   "at its own size",
+   "toolbar view, another window opens",
+   "still does when a window opens"
+  ],
+  "carried window not adopted": [
+   "onto a full-screen one",
+   "leave"
+  ],
+  "toolbar view forgotten": [
+   "and back",
+   "back after a reload",
+   "Alt+Tab during a video and back",
+   "group tab and back",
+   "undo gives stock full screen back"
+  ],
+  "toolbar view remembered after leaving": [
+   "left with the maximize key, no tags stay"
+  ],
+  "maximize on the external display not recorded": [
+   "maximized on the external display, moved here"
+  ],
+  "undo leaves a tag": [
+   "undo while a neighbour is full screen, no tags stay"
+  ],
+  "maximized never recorded": [
+   "a maximized one stays maximized"
+  ]
+ },
+ "files": {
+  "candidate": {
+   "base": "dfd003a72898788a45770b54a76238a6199ba32629912b5434a7b25f2cb727bf",
+   "patched": "c6bbeff05e9f0b612446970c957c58702f9498a60a3e2d473efe67ac0ecc9bcf"
+  },
+  "installed": {
+   "base": "210c09e1e083c3832de31f67a53377970f987d832ab06e2dc713e7a28c863cf8",
+   "patched": "c4e897b4e0678604d91da8e5f215a1558f439311b78ac0750a8a4f73be8bcb1c"
+  }
+ },
+ "port Installed": {
+  "sequences": 2000,
+  "differ": 1205,
+  "same as saved": true
+ },
+ "port Candidate": {
+  "sequences": 2000,
+  "differ": 12,
+  "same as saved": true
+ }
+}

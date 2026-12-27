@@ -1,0 +1,67 @@
+Desktop verification
+2026-12-27T03:41:50-05:00
+7.3.0-1-58-ARCH
+check: 0 files changed
+readahead  installed, 2418 of 2418 listed files exist
+readahead  last run: 967 files, 2227 MiB, 0 listed files not found, 0 incomplete reads
+blender    installed, every compiled file matches its source
+pipes      not installed
+files-menu not installed
+ActiveState=inactive
+Result=success
+ExecMainStatus=0
+CPUUsageNSec=35853000
+ok   files installed and unchanged
+ok   frame counter registered for Vulkan programs
+ok   key: SUPER+CTRL+G
+ok   in the bar
+ok   the shell runs this version, 1.3.0
+ok   numbers arrive: CPU 2%, GPU 0%, 13.6 GB
+OK: both M5 counter formats, frequency fields, invalid and incomplete records
+OK: directory probes, new clients, coalescing, watch loss, missing device directory
+[numbers]
+ok   cpu and gpu are percentages (1.9, 0.0)
+ok   memory matches /proc/meminfo, in GiB 14.25
+ok   shared file is private and fully allocated 
+ok   ends when the shell goes away 
+[lows]
+ok   twice a second while shown 12 in 6 s
+ok   average, 377.4 expected 377.6
+ok   1% low, 100 expected 99.9
+ok   0.1% low, 100 expected 99.8
+ok   name of the program headless
+ok   gone two seconds after the game stops 
+[hidden]
+ok   overlay hidden: no frame is recorded 
+ok   shown: frames are recorded 200
+ok   hidden again: recording stops 
+[killed]
+ok   sampler killed: recording stops by itself 
+[two]
+ok   two at once, 60 and 144 expected [60.0, 144.0]
+[off]
+ok   EYELINUX_FRAMES_OFF=1 works 
+All good.
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.050s
+
+OK
+Testing the installer on temporary fixtures
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK
+apply: 2 files changed
+check: 0 files changed
+undo: 2 files changed
+check: 0 files changed
+d72f902c2d33d14beae64c7a6fd87372d11606f3c651ecd00dcaadbd706b6b07  /home/omarchy/.local/lib/eyelinux-stats/eyelinux-stats
+7c016f6648291eba7731baac45fd16c2f0b21ec780199f225973923b6700c713  /home/omarchy/.local/share/launch-readahead/launch-readahead
+fcad68a0a9183d2be5205d34caca71bf1b017f7a26dce583df42c85a45573792  /home/omarchy/.config/launch-readahead/10-chatgpt.list
+9495e3c77a4da1c28d9e10ce551abc64514a4d876a85d43cd802f45e3a6fbfac  /home/omarchy/.config/launch-readahead/20-chromium.list
+32b111a875b0212e1f0207adc754cd78015686c48318cacfe9c7c1c5f6398e9d  /home/omarchy/.config/launch-readahead/30-foot.list
+0a75c373bfdf5a68ddfcee92e2a783ac7850ea61afbdf979349f652fe6a5d712  /home/omarchy/.config/launch-readahead/40-claude.list
+60a04005cd98ac8c4b668f4590e6911d3da8aa45e448f4ceedec637b8f6ae0fc  /home/omarchy/.config/launch-readahead/50-orca.list
+ea93368679dd2fe6416c36a251a6f178a8dd77a7112d31ac66baf0474707cb1d  /home/omarchy/.config/launch-readahead/60-nautilus.list

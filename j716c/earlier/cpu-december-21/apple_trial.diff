@@ -1,0 +1,20 @@
+--- platform-trial.py
++++ apple_trial.py
+@@ -3,7 +3,7 @@
+ """
+ from pathlib import Path
+ import contextlib,fcntl,hashlib,importlib,os,json,select,signal,subprocess as sp,sys,time,tempfile,types,resource
+-HERE=Path(__file__).resolve().parent
++HERE=Path(__file__).resolve().parents[2]/"parity/src"
+ sys.path.insert(0,str(HERE))
+ import labkit as l,watch,cyber
+ from labkit import b,need,sha,read
+@@ -93,7 +93,7 @@
+          sys.stdin.isatty()and sys.stderr.isatty(),'use a normal local Terminal with sudo')
+     need(G.identity()==b'balanced','Apple mode changed')
+     G.health(53)
+-    sp.run([*SUDO,'-v'],check=True,timeout=120)
++    need(sp.check_output([*SUDO,'-n','--','/usr/bin/id','-u'],stdin=sp.DEVNULL,timeout=6)==b'0\n','noninteractive sudo unavailable')
+ @contextlib.contextmanager
+ def switch(active):
+     if not active:

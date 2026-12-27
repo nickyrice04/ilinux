@@ -1,0 +1,17 @@
+ok   identical: drivers/soc/apple/keybag.rs
+ok   identical: drivers/soc/apple/keybag_identity.rs
+ok   identical: tools/aurora-sep/HOST-STATE.md
+ok   identical: tools/aurora-sep/host-state-check.py
+ok   every constant of 58 unchanged: store.rs (27 in 58)
+ok   every constant of 58 unchanged: xart_store.rs (18 in 58)
+ok   every constant of 58 unchanged: xart_guard.rs (12 in 58)
+ok   every constant of 58 unchanged: catacomb.rs (3 in 58)
+ok   driver setting xart_guard means the same: xart_guard:-1: the platform's level, 1 on M2 and M3 Macs and 0 on M1 Macs and the MacBook Neo; 0: off; 1: refuse the enc
+ok   driver setting xarm_trace means the same: xarm_trace:Opt-in xART opcode/status trace without payloads or key material (u8)
+store.rs: 63 functions in 58, the same in 100: 53; changed: sync, load, create, write_superblock, can_write, read, write, new, restore_power; gone: commit; new: load_table, refresh, encode_slot, encode_superblock, fail_sync, live_store_keeps_old_state_after_commit_write_failure, live_store_recovers_after_a_partial_commit_write, failed_reload_never_uses_or_reinitialises_the_store, live_store_tracks_written_superblock_after_commit_sync_failure
+xart_store.rs: 33 functions in 58, the same in 100: 23; changed: new, matches, open_file, scan, repair_disk, find_free, delete_slot, write, delete, live_keys; gone: none; new: read_block_exact, write_block_exact, size, sync, is_free, is_live, mark_pending_delete, live_count, write_zero_block, flush_pending_deletes, seed_record, set_fail_write_at, set_fail_sync_at, set_persist_on_sync_fail, slot_kind, snapshot_durable, seeded_disk, test_write_delete_old_error_retried_and_reopens_writable, test_write_sync_error_drops_dirty_pages_and_preserves_old_key, test_write_sync_error_after_persist_cleans_unacked_slot, test_delete_old_sync_error_rewrites_zero_block_on_retry, test_delete_flushes_pending_old_before_zeroing_live, test_delete_sync_error_keeps_pending_and_retries_on_none_branch
+xart_guard.rs: 98 functions in 58, the same in 100: 93; changed: open, with_file, check, refuse, refuse_unsaved; gone: none; new: report_refusal, a_test_guard_leaves_the_device_refusal_count_alone
+catacomb.rs: 8 functions in 58, the same in 100: 0; changed: path_for, is_kind, writable, prepare_missing_owner, write, read, is_saved, is_absent; gone: none; new: from, deref, fixed_path
+names of state files: 58 / 100
+apple-sep-catacomb-master.bin apple-sep-catacomb-owner.bin apple-sep-catacomb-user.bin aurora-sep-host-state.bin aurora-sep-keybag.bin aurora-sep-policy-change aurora-sep-refkey.bin aurora-sep-refkey-v2.bin aurora-sep-touchid-lockout.bin aurora-sep-xart-allow-once.bin aurora-sep-xart-owned.bin aurora-sep-xart-policy-previous.bin
+apple-sep-catacomb-bag-{}.bin apple-sep-catacomb-master.bin apple-sep-catacomb-owner.bin apple-sep-catacomb-user.bin aurora-sep-host-state.bin aurora-sep-identity-mirror.service aurora-sep-keybag.bin aurora-sep-policy-change aurora-sep-refkey.bin aurora-sep-refkey-v2.bin aurora-sep-touchid-lockout.bin aurora-sep-xart-allow-once.bin aurora-sep-xart-owned.bin aurora-sep-xart-policy-previous.bin

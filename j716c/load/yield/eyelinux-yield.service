@@ -1,0 +1,15 @@
+[Unit]
+Description=Builds give way to the desktop
+
+[Service]
+ExecStart=%h/.local/lib/eyelinux-yield/yieldd %h/.local/lib/eyelinux-yield/programs.txt
+# On stop it puts a running build back where it was. After a crash it starts again. If the kernel refuses the pressure alert it stays off.
+Restart=on-abnormal
+RestartSec=10
+TimeoutStopSec=5
+MemoryMax=32M
+TasksMax=8
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

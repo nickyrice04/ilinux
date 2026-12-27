@@ -1,0 +1,162 @@
+--- a/contain_check.py
++++ b/contain_check.py
+@@ -8,7 +8,7 @@
+ Each scenario starts this file's `inner` payload in a transient user scope through the same run_scoped() that
+ `qual.py gpu` uses. The payload runs the real containment step (contain_inner: cgroupfs and `systemctl show` checks,
+ parent-death signal, entry file) and then does one small thing: exits, allocates, writes tmpfs, starts threads or
+-sleeps. Caps are tiny (64 MiB, 16 tasks, 3 to 15 s), so the worst case is one 64 MiB cgroup being OOM-killed inside
++sleeps. Caps are tiny (64 MiB, 16 tasks, 3 to 40 s), so the worst case is one 64 MiB cgroup being OOM-killed inside
+ itself. No GPU, device, bwrap, app, build or sudo; nothing outside these b79g-chk scopes is signalled; no OOM score
+ is changed. Results go to limits/evidence/contain-check-<stamp>.json.
+ 
+@@ -27,6 +27,8 @@
+ PLAN = ['C1']
+ STEPS = {'C1': {'timeout': 1, 'gpu': False, 'expected': 1}}
+ SMALL = {'memory_max': 64 * MiB, 'tasks_max': 16}
++COMPANION_S = 40        # outlasts every bounded wait of a two-scope scenario, so its own end is never mistaken for harm
++GONE = ('not-found', 'inactive')
+ 
+ SCENARIOS = {
+     'verify': dict(runtime=20, payload='ok', expect={'state': 'finished', 'rc': 0, 'checks_ok': True, 'gone': True},
+@@ -92,7 +94,8 @@
+         if s.get('other'):
+             row['other'] = 'a second b79g-chk scope (sleep) started first by this check and ended by it afterwards'
+         if s.get('signal'):
+-            row['entry_process'] = [L.HOST.python, '-IB', str(Path(__file__).resolve()), 'outer', name, '<work dir>']
++            row['entry_process'] = [L.HOST.python, '-IB', str(Path(__file__).resolve()), 'outer', name, '<work dir>',
++                                    scenario_stamp(t, i)]
+         out.append(row)
+     return out
+ 
+@@ -151,12 +154,11 @@
+     return 0
+ 
+ 
+-def outer(name, work):
++def outer(name, work, stamp):
+     """An entry process of its own (sigterm, sigkill scenarios): run_scoped with a sleep payload, so the check can
+-    signal it while its scope is active."""
++    signal it while its scope is active. The check chooses the stamp, so it knows the unit name in advance."""
+     host = CaptureHost(work)
+     L.HOST = host
+-    stamp = scenario_stamp(host.now(), list(SCENARIOS).index(name))
+     unit = L.unit_name(BUILD, SUBSET, stamp, host.pid())
+     end = L.run_scoped(unit, caps_for(name), inner_argv(name), L.entry_path(work, unit), stamp)
+     print(json.dumps({k: v for k, v in end.items() if k != 'argv'}, default=str), flush=True)
+@@ -191,8 +193,18 @@
+             bad.append(f'{k}: entry check gave {extra.get(k)!r}, want {e[k]!r}')
+     if e.get('other_alive') and extra.get('other_state') != 'active':
+         bad.append(f'the other run\'s scope is {extra.get("other_state")!r} after this scenario, want active')
+-    if e.get('own_gone') and extra.get('own_state') not in ('not-found', 'inactive'):
+-        bad.append(f'own scope is {extra.get("own_state")!r} ~1 s after the signal, want gone')
++    if e.get('own_gone'):
++        want = -getattr(signal, SCENARIOS[name]['signal'])
++        if not extra.get('handshake') or extra.get('own_before') != 'active':
++            bad.append(f'nothing tested: handshake {extra.get("handshake")!r}, own scope {extra.get("own_before")!r} '
++                       'before the signal, want a verified active scope')
++        else:
++            if extra.get('own_state') not in GONE:
++                bad.append(f'own scope is {extra.get("own_state")!r} ~1 s after the signal, want gone')
++            if extra.get('entry_rc') != want:
++                bad.append(f'entry process ended with {extra.get("entry_rc")!r}, want {want} (the signal)')
++            if not (extra.get('own_left_s') or 0) > 0:
++                bad.append('own scope was observed after its RuntimeMaxSec: its end does not show the signal worked')
+     return bad
+ 
+ 
+@@ -233,7 +245,7 @@
+     unit = L.unit_name(BUILD, SUBSET, stamp, host.pid())
+     entry = L.entry_path(work, unit)
+     entry.parent.mkdir(parents=True, exist_ok=True)
+-    caps = caps_for(name)
++    caps = dict(caps_for(name), runtime_s=COMPANION_S, design_worst_s=COMPANION_S)
+     env = dict(host.environ, B79G_SCOPE=unit, B79G_STAMP=stamp, B79G_ENTRY=str(entry), B79G_OUTER_PID=str(host.pid()),
+                B79G_CAPS=json.dumps(caps, sort_keys=True), B79G_PARENT='null')
+     proc = host.spawn(L.scope_argv(unit, caps, inner_argv(name, 'sleep')), env)
+@@ -254,12 +266,23 @@
+     _wait(host, lambda: proc.poll() is not None, 3)
+ 
+ 
++def end_entry(host, unit, child):
++    """Cleanup after a signal scenario, whatever happened: the entry process first (SIGTERM ends its own scope), then
++    its scope by exact name, which only this child could have created. Normally there is nothing left to end."""
++    for sig in (signal.SIGTERM, signal.SIGKILL):
++        if child.poll() is None:                # not reaped yet, so the pid is still this child's
++            host.kill(child.pid, sig)
++            _wait(host, lambda: child.poll() is not None, 5)
++    if _state(host, unit)[0] not in GONE:
++        host.run([host.systemctl, '--user', 'kill', '--signal=SIGKILL', unit])
++
++
+ def run_one(name, work, stamp, host):
+     s = SCENARIOS[name]
+     caps = caps_for(name)
+     unit = L.unit_name(BUILD, SUBSET, stamp, host.pid())
+     entry = L.entry_path(work, unit)
+-    grace, extra, end, other = L.OUTER_GRACE_S, {}, None, None
++    grace, extra, end, other, own = L.OUTER_GRACE_S, {}, None, None, None
+     try:
+         if s.get('other'):
+             other = start_other(name, work, scenario_stamp(host.now(), 50 + list(SCENARIOS).index(name)), host)
+@@ -271,19 +294,25 @@
+             stop, _ = L.before_scope(unit)
+             extra['busy'] = stop and stop['exit']
+         elif s.get('signal'):
+-            child = host.spawn([host.python, '-IB', str(Path(__file__).resolve()), 'outer', name, str(work)],
++            child = host.spawn([host.python, '-IB', str(Path(__file__).resolve()), 'outer', name, str(work), stamp],
+                                dict(host.environ))
+-            own = {}
+-
+-            def started():
+-                own.update(next((L.read_entry(p) or {} for p in (work / '.entry').glob('*.json')
+-                                 if other[0] not in p.name), {}))
+-                return bool(own) or child.poll() is not None
+-            _wait(host, started, 10)
+-            host.kill(child.pid, getattr(signal, s['signal']))
+-            _wait(host, lambda: child.poll() is not None, 5)
+-            host.sleep(1)
+-            extra['own_state'] = _state(host, own.get('unit', ''))[0] if own.get('unit') else 'never started'
++            own = (L.unit_name(BUILD, SUBSET, stamp, child.pid), child)
++            want = {'state': 'contained', 'unit': own[0], 'stamp': stamp, 'outer_pid': child.pid}
++            ent = {}
++
++            def answered():                     # this child's own entry file only: earlier scenarios leave theirs
++                ent.update(L.read_entry(L.entry_path(work, own[0])) or {})
++                return bool(ent) or child.poll() is not None
++            _wait(host, answered, 10)
++            extra.update(own_unit=own[0], handshake=all(ent.get(k) == v for k, v in want.items()),
++                         own_before=_state(host, own[0])[0])
++            if extra['handshake'] and extra['own_before'] == 'active' and child.poll() is None:
++                host.kill(child.pid, getattr(signal, s['signal']))
++                _wait(host, lambda: child.poll() is not None, 5)
++                extra['entry_rc'] = child.poll()
++                host.sleep(1)
++                extra['own_state'] = _state(host, own[0])[0]
++                extra['own_left_s'] = round((ent.get('ends_mono') or 0) - host.mono(), 2)
+         elif s.get('direct'):                   # no systemd-run: the runner alone, with the scope environment
+             entry.parent.mkdir(parents=True, exist_ok=True)
+             env = dict(host.environ, B79G_SCOPE=unit, B79G_STAMP=stamp, B79G_ENTRY=str(entry),
+@@ -301,8 +330,12 @@
+             extra['other_state'] = _state(host, other[0])[0]
+     finally:
+         L.OUTER_GRACE_S = grace
+-        if other:
+-            end_other(host, *other)
++        try:
++            if own:
++                end_entry(host, *own)
++        finally:
++            if other:
++                end_other(host, *other)
+     stdout = ''
+     if getattr(host, 'out', None):
+         with host.out.open('rb') as stream:
+@@ -344,7 +377,7 @@
+     if argv[:1] == ['inner']:
+         return inner(argv[1])
+     if argv[:1] == ['outer']:
+-        return outer(argv[1], Path(argv[2]))
++        return outer(argv[1], Path(argv[2]), argv[3])
+     if argv[:1] == ['run']:
+         if '--approved' not in argv:
+             print(json.dumps({'error': 'run mode creates real scopes; it needs the owner\'s approval (--approved)'}))

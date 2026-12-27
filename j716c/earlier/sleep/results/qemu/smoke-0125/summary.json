@@ -1,0 +1,4 @@
+{
+ "hang-suspend-panic": true,
+ "hang-resume-warm": true
+}

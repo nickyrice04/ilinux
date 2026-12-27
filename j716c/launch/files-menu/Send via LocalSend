@@ -1,0 +1,5 @@
+#!/bin/bash
+# Files > Scripts > Send via LocalSend. Same command as the Python extension it stands in for.
+mapfile -t paths < <(printf '%s' "${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS:-}" | grep .)
+(( ${#paths[@]} )) || exit 0
+exec localsend --headless send "${paths[@]}"

@@ -1,0 +1,257 @@
+--- a/summit/eyelinux/src/backend.cpp
++++ b/summit/eyelinux/src/backend.cpp
+@@ -24,6 +24,23 @@
+     return (!owner || owner == getuid()) &&
+            !(f.permissions() & (QFile::WriteGroup | QFile::WriteOther));
+ }
++// Numbers and known signals only. The helper's own text never reaches the window.
++QVariantMap headroomSample(const QJsonObject &h) {
++    if (h.value("schema").toString()!="eyelinux-headroom/1" || !h.value("attention").isObject()) return {};
++    const auto low=h.value("attention").toObject(), shared=h.value("shared_memory").toObject(), ram=h.value("ram").toObject();
++    const bool space=low.contains("shared-space-low"), files=low.contains("shared-files-low"), little=low.contains("ram-low");
++    QVariantMap out{{"space_low",space},{"files_low",files},{"ram_low",little},{"stalls",low.contains("memory-stalls")}};
++    const double most=16*1024*1024; // MiB
++    const double size=shared.value("size_mib").toDouble(-1), free=shared.value("free_mib").toDouble(-1);
++    const double total=ram.value("total_mib").toDouble(-1), available=ram.value("available_mib").toDouble(-1);
++    if (size>0 && size<=most && free>=0 && free<=size) {
++        out["shared_free"]=free;
++        out["shared_size"]=size;
++    } else if (space || files) return {};
++    if (total>0 && total<=most && available>=0 && available<=total) out["ram_available"]=available;
++    else if (little) return {};
++    return out;
++}
+ bool listOfStrings(const QJsonValue &v) {
+     if (!v.isArray() || v.toArray().size() > 512) return false;
+     for (const auto &s : v.toArray())
+@@ -365,6 +382,8 @@
+     const int matched=apps.value("matched").toInt(-1), expected=apps.value("expected").toInt(-1);
+     if (matched>=0 && matched<=expected && expected>0 && expected<=128)
+         result["apps"]=QVariantMap{{"matched",matched},{"expected",expected}};
++    const auto headroom=headroomSample(value.value("headroom").toObject());
++    if (!headroom.isEmpty()) result["headroom"]=headroom;
+     if (!result.contains("thermal_age_s") || result["thermal_age_s"].toDouble() > 3) {
+         result.remove("die_C");
+         result.remove("system_W");
+@@ -413,6 +432,14 @@
+         m_checks.clear();
+     } else {
+         next["at"] = QDateTime::currentDateTime();
++        // The full check has no memory sample. Keep the last one with its own time, so a warning does not just vanish.
++        const bool sampled=next.contains("headroom");
++        auto headroom=(sampled ? next : m_info).value("headroom").toMap();
++        if (!headroom.isEmpty()) {
++            if (sampled) headroom["at"]=next["at"];
++            headroom["older"]=!sampled;
++            next["headroom"]=headroom;
++        }
+         m_info = next;
+         if (m_verify) {
+             m_checks = m_info.value("verified").toStringList();
+--- a/summit/eyelinux/src/Main.qml
++++ b/summit/eyelinux/src/Main.qml
+@@ -39,6 +39,32 @@
+         return (typeof value === "number" && isFinite(value)) ?
+                 value.toLocaleString(Qt.locale(), "f", digits) : "—"
+     }
++    function amount(mib) {
++        return mib < 1024 ? number(mib, 0) + " MiB" : number(mib / 1024, 1) + " GiB"
++    }
++    // Empty when nothing is low or there is no sample. Neither means that a job will fit.
++    function headroomText() {
++        const language = translator.language
++        const h = win.snapshot.headroom
++        if (!h) return ""
++        const shared = h.space_low || h.files_low
++        if (!shared && !h.ram_low && !h.stalls) return ""
++        const facts = []
++        if (h.space_low)
++            facts.push(qsTr("Shared memory is nearly full: %1 of %2 free.").arg(amount(h.shared_free)).arg(amount(h.shared_size)))
++        if (h.files_low) facts.push(qsTr("Shared memory can hold few more files."))
++        if (shared && !h.ram_low && typeof h.ram_available === "number")
++            facts.push(qsTr("Apps can fail or close when they need more, even with %1 of RAM available.").arg(amount(h.ram_available)))
++        else if (shared) facts.push(qsTr("Apps can fail or close when they need more."))
++        if (h.ram_low) facts.push(qsTr("Little RAM is available: %1.").arg(amount(h.ram_available)))
++        if (h.stalls) facts.push(qsTr("Programs were recently waiting for memory, so apps can stall."))
++        const advice = [qsTr("Save your work if you can, then close programs you no longer need.")]
++        if (shared) advice.push(qsTr("This does not always free shared memory. If it stays low, save everything and restart when convenient."))
++        const time = h.at.toLocaleTimeString(Qt.locale(), "hh:mm:ss")
++        const measured = h.older ? qsTr("Measured at %1. The latest check has no newer memory reading.").arg(time) :
++                                   qsTr("Measured at %1. Refresh for a new reading.").arg(time)
++        return [facts.join(" "), advice.join(" "), measured].join("\n")
++    }
+     function selectPage(n) {
+         if (help.opened || choosingFile || memory.visible) return
+         page = (n + catalog.pages.length) % catalog.pages.length
+@@ -392,6 +418,31 @@
+                                 }
+                             }
+                         }
++                        RowLayout {
++                            objectName: "headroomNotice"
++                            visible: win.page === 0 && headroom.text.length > 0
++                            Layout.fillWidth: true
++                            Layout.topMargin: 17
++                            spacing: 10
++                            Mark {
++                                Layout.alignment: Qt.AlignTop
++                                width: 17
++                                kind: "alert"
++                                ink: win.caution
++                            }
++                            Type {
++                                id: headroom
++                                objectName: "headroomText"
++                                Layout.fillWidth: true
++                                text: win.headroomText()
++                                color: win.caution
++                                font.pixelSize: 13
++                                lineHeight: 1.21
++                                wrapMode: Text.WordWrap
++                                Accessible.role: Accessible.AlertMessage
++                                Accessible.name: text
++                            }
++                        }
+                         Line { Layout.topMargin: 23 }
+                         Repeater {
+                             model: win.current.rows
+--- a/summit/eyelinux/src/i18n/da.json
++++ b/summit/eyelinux/src/i18n/da.json
+@@ -18,6 +18,16 @@
+   "Use Model memory to unload an idle DSH model before rendering or switching chats. In a terminal, use /quit.": "Brug Modelhukommelse til at frigøre en inaktiv DSH-model før rendering eller skift af chat. Brug /quit i terminalen.",
+   "Model memory": "Modelhukommelse",
+   "Available RAM": "Ledig RAM",
++  "Shared memory is nearly full: %1 of %2 free.": "Den delte hukommelse er næsten fuld: %1 ud af %2 er ledig.",
++  "Shared memory can hold few more files.": "Der er kun plads til få filer mere i den delte hukommelse.",
++  "Apps can fail or close when they need more, even with %1 of RAM available.": "Programmer kan fejle eller lukke, når de skal bruge mere, selvom der er %1 ledig RAM.",
++  "Apps can fail or close when they need more.": "Programmer kan fejle eller lukke, når de skal bruge mere.",
++  "Little RAM is available: %1.": "Der er kun lidt ledig RAM: %1.",
++  "Programs were recently waiting for memory, so apps can stall.": "Programmer har for nylig ventet på hukommelse og kan derfor gå i stå.",
++  "Save your work if you can, then close programs you no longer need.": "Gem dit arbejde, hvis du kan, og luk derefter programmer, du ikke skal bruge.",
++  "This does not always free shared memory. If it stays low, save everything and restart when convenient.": "Det frigiver ikke altid delt hukommelse. Hvis der fortsat mangler plads, så gem alt, og genstart, når det passer dig.",
++  "Measured at %1. Refresh for a new reading.": "Målt kl. %1. Opdatér for at få en ny måling.",
++  "Measured at %1. The latest check has no newer memory reading.": "Målt kl. %1. Den seneste kontrol har ingen nyere hukommelsesmåling.",
+   "GPU allocation room": "Plads til GPU-allokering",
+   "DSH is closed": "DSH er lukket",
+   "DSH has no model loaded": "DSH har ingen indlæst model",
+--- a/summit/eyelinux/tests/eyelinux_tests.cpp
++++ b/summit/eyelinux/tests/eyelinux_tests.cpp
+@@ -24,6 +24,11 @@
+     }
+     return s;
+ }
++static QByteArray lowSample(const QByteArray &codes, int free = 31) {
++    return sample().replace("\"failures\":",QByteArray(R"("headroom":{"schema":"eyelinux-headroom/1","shared_memory":{"size_mib":62512,"free_mib":)")+
++        QByteArray::number(free)+R"(},"ram":{"total_mib":125024,"available_mib":73216},"attention":{)"+codes+
++        R"(},"notes":{"no-swap":"private"},"caveat":"private"},"failures":)");
++}
+ static QByteArray documentFixture() {
+     return R"({"context":32768,"source_tokens":12480,"template_tokens":98,"reserved":8,"reply_tokens":512,"question_room":19670,"fits":true})";
+ }
+@@ -255,6 +260,106 @@
+         QVERIFY(Backend::parse(sample().replace("0.3","13.1"),false,&v));
+         QVERIFY(!v.contains("die_C") && !v.contains("system_W"));
+     }
++    void headroomFields() {
++        QVariantMap v;
++        QVERIFY(Backend::parse(sample(),false,&v));
++        QVERIFY(!v.contains("headroom"));
++        const QByteArray space=R"("shared-space-low":"private")";
++        QVERIFY(Backend::parse(lowSample(space+R"(,"future-code":"private")"),false,&v));
++        const auto h=v.value("headroom").toMap();
++        QCOMPARE(h.size(),7);
++        QVERIFY(h["space_low"].toBool() && !h["files_low"].toBool() && !h["ram_low"].toBool() && !h["stalls"].toBool());
++        QCOMPARE(h["shared_free"].toDouble(),31.0);
++        QCOMPARE(h["shared_size"].toDouble(),62512.0);
++        QCOMPARE(h["ram_available"].toDouble(),73216.0);
++        for (const auto &value : h) QVERIFY(value.toString()!="private");
++        QVERIFY(Backend::parse(lowSample({},60000),false,&v));
++        QVERIFY(v.contains("headroom") && !v["headroom"].toMap()["space_low"].toBool());
++        for (const auto &bad : {lowSample(space,-1),lowSample(space,62513),lowSample(space).replace("headroom/1","headroom/2"),
++                                lowSample(space).replace("\"size_mib\":62512","\"size_mib\":\"62512\""),
++                                lowSample(R"("ram-low":"private")").replace("73216","null")}) {
++            QVERIFY(Backend::parse(bad,false,&v));
++            QVERIFY(!v.contains("headroom"));
++            QCOMPARE(v["power"].toString(),"AC");
++        }
++        QVERIFY(Backend::parse(lowSample(space).replace("73216","null"),false,&v));
++        QVERIFY(v.contains("headroom") && !v["headroom"].toMap().contains("ram_available"));
++    }
++    void headroomNotice() {
++        QTemporaryDir tmp;
++        QVERIFY(tmp.isValid());
++        const auto root=tmp.path(), language=root+"/settings/language", health=root+"/.local/bin/eyelinux-health";
++        put(language,"en\n");
++        put(root+"/current/theme/colors.toml","accent = \"#509475\"\n");
++        const auto answer=[&](const QByteArray &snapshot) {
++            put(health,"#!/bin/sh\nif [ \"$2\" = '--verify' ]; then echo '"+sample(true)+"'; else echo '"+snapshot+"'; fi\n",true);
++        };
++        answer(sample());
++        Backend backend(root);
++        backend.refresh();
++        QTRY_VERIFY(!backend.busy());
++        Theme theme(root+"/current");
++        Translator translator(language);
++        QCoreApplication::installTranslator(&translator);
++        QQmlApplicationEngine engine;
++        QObject::connect(&translator,&Translator::changed,&engine,&QQmlEngine::retranslate);
++        engine.rootContext()->setContextProperty("backend",&backend);
++        engine.rootContext()->setContextProperty("translator",&translator);
++        engine.rootContext()->setContextProperty("theme",&theme);
++        engine.load(QUrl("qrc:/Main.qml"));
++        QVERIFY(!engine.rootObjects().isEmpty());
++        auto *window=qobject_cast<QQuickWindow *>(engine.rootObjects().at(0));
++        QVERIFY(window && QTest::qWaitForWindowExposed(window));
++        auto *notice=window->findChild<QQuickItem *>("headroomNotice");
++        auto *text=window->findChild<QQuickItem *>("headroomText");
++        auto *details=window->findChild<QQuickItem *>("details");
++        QVERIFY(notice && text && details);
++        const auto snap=[&](const QString &name) {
++            QTest::qWait(110);
++            QVERIFY(window->grabWindow().save("ui-headroom-"+name+".png"));
++        };
++        QVERIFY(!notice->isVisible() && text->property("text").toString().isEmpty());
++        const auto height=details->property("contentHeight").toReal();
++        const auto refresh=[&](bool full) {
++            backend.refresh(full);
++            QTRY_VERIFY(!backend.busy());
++            QVERIFY(backend.problem().isEmpty());
++        };
++        answer(lowSample(R"("shared-space-low":"private")"));
++        refresh(false);
++        QTRY_VERIFY(notice->isVisible());
++        QVERIFY(text->property("text").toString().contains("31 MiB"));
++        QVERIFY(!text->property("text").toString().contains("private"));
++        QTRY_VERIFY(details->property("contentHeight").toReal()>height);
++        snap("low");
++        const auto at=backend.info()["headroom"].toMap()["at"];
++        refresh(true); // The full check has no sample. Keep the warning and its time.
++        QCOMPARE(backend.info()["headroom"].toMap()["at"],at);
++        QVERIFY(backend.info()["headroom"].toMap()["older"].toBool());
++        QVERIFY(notice->isVisible() && text->property("text").toString().contains("no newer memory reading"));
++        QTest::keyClick(window,Qt::Key_2);
++        QTRY_VERIFY(!notice->isVisible());
++        QTest::keyClick(window,Qt::Key_1);
++        QTRY_VERIFY(notice->isVisible());
++        put(language,"da\n");
++        QTRY_VERIFY(text->property("text").toString().contains("31 MiB ud af"));
++        window->resize(670,476);
++        snap("small-danish");
++        QVERIFY(text->mapToScene({text->width(),0}).x()<=window->width());
++        QVERIFY(text->property("contentWidth").toReal()<=text->width()+1);
++        QVERIFY(!text->property("truncated").toBool());
++        answer(lowSample({},60000));
++        refresh(false);
++        QTRY_VERIFY(!notice->isVisible());
++        answer(lowSample(R"("shared-space-low":"private")"));
++        refresh(false);
++        QTRY_VERIFY(notice->isVisible());
++        put(health,"#!/bin/sh\nexit 2\n",true);
++        backend.refresh();
++        QTRY_VERIFY(!backend.busy());
++        QVERIFY(!backend.problem().isEmpty() && !notice->isVisible());
++        QCoreApplication::removeTranslator(&translator);
++    }
+     void missing() {
+         QTemporaryDir tmp;
+         Backend backend(tmp.path());

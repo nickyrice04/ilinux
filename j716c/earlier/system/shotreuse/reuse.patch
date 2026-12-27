@@ -1,0 +1,67 @@
+--- a/summit/media/shots/encode.py
++++ b/summit/media/shots/encode.py
+@@ -220,13 +220,18 @@
+                 print('',file=sys.stderr)
+ 
+ 
+-def validate(job,base,details,audio_digest):
++def validate(job,base,details,audio_digest,copied):
+     for mode,p in job.plans.items():
+         info=details['outputs'][mode]
+         path=base/info['file']
+         expected=(None,audio_digest) if p.audio_copy else None
+         info['bytes']=studio.verify_result(path,p,job.clip,expected)
++        prior=copied.get(mode)
++        if prior and rt.signature(path.lstat())==prior['identity']:
++            info['sha256']=prior['sha256']  # Already hashed, and nothing has touched the file since.
++            continue
+         info['sha256']=native.sha(path)
++        need(not prior or info['sha256']==prior['sha256'],'A reused movie changed before it was saved.')
+ 
+ 
+ def execute(job,base,details,reuse,show=False):
+@@ -245,7 +250,7 @@
+             details['processing']=convert(job,base,wave,show)
+             details['reused']=False
+         details['conversion_s']=round(time.monotonic()-begin,5)
+-        validate(job,base,details,audio_digest)
++        validate(job,base,details,audio_digest,reuse.checked if reuse else {})
+         if wave:
+             wave.verify()
+     details['total_s']=round(time.monotonic()-begin,5)
+--- a/summit/media/shots/ledger.py
++++ b/summit/media/shots/ledger.py
+@@ -13,7 +13,7 @@
+ import encode
+ import native
+ import movie
+-from runtime import Source, Error, need, read_sidecar
++from runtime import Source, Error, need, read_sidecar, signature
+ import timeline
+ 
+ VERSION = 1
+@@ -79,6 +79,8 @@
+                 with os.fdopen(os.dup(src.fd),'rb') as f:
+                     shutil.copyfileobj(f,out,4<<20)
+         src.verify()
++    # Taken before hashing, so any later write makes it stale. encode.validate then reads the copy again.
++    info['identity']=signature(dest.lstat())
+     need(native.sha(dest)==info['sha256'],'A prior delivery failed SHA-256 verification.')
+     return 'clone' if cloned else 'copy'
+ 
+@@ -92,6 +94,7 @@
+                                              for mode,row in shot['outputs'].items()}
+ 
+     def __call__(self,record,staged):
++        self.checked={}
+         old=self.index.get(record['fingerprint'])
+         if not old:
+             return None
+@@ -101,6 +104,7 @@
+             name,size,digest=old[variant]
+             src={'file':name,'bytes':size,'sha256':digest}
+             methods[variant]=checked_copy(self.base/src['file'],staged/item['file'],src)
++            self.checked[variant]=src
+         return dict(frames=record['count'],recovered=methods)
+ 
+ 

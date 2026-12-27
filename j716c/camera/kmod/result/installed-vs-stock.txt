@@ -1,0 +1,15 @@
+A /usr/lib/modules/7.3.0-1-58-ARCH/kernel/drivers/media/platform/apple/isp/apple-isp.ko
+  286536 bytes without signature, signed: True
+B result/apple-isp-stock.ko
+  286536 bytes without signature, signed: False
+sha256 without signature: a8adb66bcc1629ac 9e4c4d4312f8e514 files differ
+section order: same
+byte-identical sections (40): .altinstructions __bug_table __jump_table .text .bss .data .rodata .plt .init.plt .text.ftrace_trampoline .init.text.ftrace_trampoline .rela.text .rela.altinstructions .rela__bug_table .rela.rodata .comment .llvm_addrsig .rela__jump_table __dyndbg .rela__dyndbg .data..read_mostly .init.text .rela.init.text .exit.text .rela.exit.text .init.data .rela.init.data .exit.data .rela.exit.data .modinfo .rela.data .gnu.linkonce.this_module .rela.gnu.linkonce.this_module .note.Linux .note.gnu.property .note.GNU-stack .symtab .shstrtab .strtab .BTF
+different sections (1):
+  .note.gnu.build-id                    36      36  20 bytes differ
+symbols needed from the kernel and other modules: 197 197 same | from the neural engine driver: ['apple_ane_get', 'apple_ane_peer_attach', 'apple_ane_peer_detach', 'apple_ane_put', 'vb2_plane_cookie']
+functions: 205 205 only in A: [] only in B: []
+functions with the same code: 205; moved offsets only: 0
+functions with different code: none
+modinfo: same
+vermagic: ['vermagic=7.3.0-1-58-ARCH SMP preempt mod_unload aarch64'] depends: ['depends=ane_t6021,videodev,appledrm,videobuf2-common,mc,videobuf2-dma-sg,videobuf2-v4l2']

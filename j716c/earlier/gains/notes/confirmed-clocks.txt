@@ -1,0 +1,6 @@
+cpu
+reference rate=28380.6715 active_W=14.2163 cycle_J=783.9243 cycle_eff=1628.667 cycle_eff_relative=1.6176 ms99=0.0728 on_time=21600 rate_relative=0.6786
+observe rate=28537.6504 active_W=14.2771 cycle_J=785.0762 cycle_eff=1635.769 cycle_eff_relative=1.6247 ms99=0.0767 on_time=21600 GHz=3.086 rate_relative=0.6824 frequency_relative=0.671 throughput_relative_per_GHz=1.0169 busy=0.9873
+mixed
+reference rate=28035.0508 active_W=19.348 cycle_J=1028.2384 cycle_eff=1221.3856 cycle_eff_relative=1.291 ms99=2.0789 on_time=21600 rate_relative=0.6715
+observe rate=28099.7521 active_W=18.9404 cycle_J=1009.4976 cycle_eff=1252.6797 cycle_eff_relative=1.3241 ms99=2.5951 on_time=21600 GHz=3.0371 rate_relative=0.673 frequency_relative=0.6603 throughput_relative_per_GHz=1.0192 busy=0.9879

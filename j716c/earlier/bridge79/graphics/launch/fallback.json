@@ -1,0 +1,6 @@
+{
+ "lvp_icd": "/home/omarchy/Projects/eyelinux/summit/bridge79/graphics/lab/profiles/lvp_icd.json",
+ "lvp_sha256": "06d4d6a922591577b772d1f35e860d33d1fe9d2b74a80c6fc37231ec0a78e430",
+ "lvp_so": "/home/omarchy/Projects/eyelinux/parity/bin/recent/bin/sys/vulkan-lavapipe-aurora/usr/lib/libvulkan_lvp.so",
+ "note": "Mesa 27.0.0-devel git-53d0ae50e0 lavapipe (LLVM 23.1.7); the installed Mesa has no software GL, so OpenGL goes through Zink on it"
+}

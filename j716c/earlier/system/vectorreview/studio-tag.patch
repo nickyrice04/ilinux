@@ -1,0 +1,12 @@
+--- a/summit/media/studio.py
++++ b/summit/media/studio.py
+@@ -126,6 +126,9 @@
+         target = 'yuv420p' if pixel == 'yuv420p' else 'yuv422p10'
+         steps = [f'scale={w}:{h}:flags=bicubic:in_range=pc:out_range=tv:out_color_matrix=bt709',
+                  'format=yuv444p12le',
++                 # Match the overrides below, or FFmpeg rebuilds its gamma tables
++                 # on every frame of a sequence without an sRGB chunk.
++                 'setparams=color_primaries=bt709:color_trc=iec61966-2-1',
+                  'colorspace=ispace=bt709:iprimaries=bt709:itrc=iec61966-2-1:irange=tv:'
+                  f'all=bt709:range=tv:format={target}']
+     else:

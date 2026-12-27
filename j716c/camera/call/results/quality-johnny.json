@@ -1,0 +1,130 @@
+[
+ {
+  "case": "VP8:johnny-720:1500",
+  "frames": 270,
+  "unreadable": 0,
+  "sent_kbit": 1500,
+  "sizes": [
+   [
+    1280,
+    720
+   ]
+  ],
+  "vmaf": 93.3,
+  "vmaf_worst_5pct": 91.9,
+  "ssim": 0.9876,
+  "psnr_y": 39.81
+ },
+ {
+  "case": "VP9:johnny-720:1500",
+  "frames": 270,
+  "unreadable": 0,
+  "sent_kbit": 1499,
+  "sizes": [
+   [
+    1280,
+    720
+   ]
+  ],
+  "vmaf": 94.9,
+  "vmaf_worst_5pct": 94.0,
+  "ssim": 0.9916,
+  "psnr_y": 41.36
+ },
+ {
+  "case": "AV1:johnny-720:1500",
+  "frames": 270,
+  "unreadable": 0,
+  "sent_kbit": 1503,
+  "sizes": [
+   [
+    1280,
+    720
+   ]
+  ],
+  "vmaf": 96.1,
+  "vmaf_worst_5pct": 95.4,
+  "ssim": 0.9935,
+  "psnr_y": 42.51
+ },
+ {
+  "case": "H264:johnny-720:1500",
+  "frames": 270,
+  "unreadable": 0,
+  "sent_kbit": 1499,
+  "sizes": [
+   [
+    1280,
+    720
+   ]
+  ],
+  "vmaf": 94.4,
+  "vmaf_worst_5pct": 93.6,
+  "ssim": 0.9912,
+  "psnr_y": 41.01
+ },
+ {
+  "case": "VP8:johnny-1080:3000",
+  "frames": 270,
+  "unreadable": 0,
+  "sent_kbit": 3004,
+  "sizes": [
+   [
+    1920,
+    1080
+   ]
+  ],
+  "vmaf": 93.6,
+  "vmaf_worst_5pct": 92.4,
+  "ssim": 0.9889,
+  "psnr_y": 39.1
+ },
+ {
+  "case": "VP9:johnny-1080:3000",
+  "frames": 270,
+  "unreadable": 0,
+  "sent_kbit": 3001,
+  "sizes": [
+   [
+    1920,
+    1080
+   ]
+  ],
+  "vmaf": 94.5,
+  "vmaf_worst_5pct": 93.9,
+  "ssim": 0.9895,
+  "psnr_y": 39.37
+ },
+ {
+  "case": "AV1:johnny-1080:3000",
+  "frames": 270,
+  "unreadable": 0,
+  "sent_kbit": 3003,
+  "sizes": [
+   [
+    1920,
+    1080
+   ]
+  ],
+  "vmaf": 95.0,
+  "vmaf_worst_5pct": 94.3,
+  "ssim": 0.9912,
+  "psnr_y": 39.89
+ },
+ {
+  "case": "H264:johnny-1080:3000",
+  "frames": 270,
+  "unreadable": 0,
+  "sent_kbit": 2999,
+  "sizes": [
+   [
+    1920,
+    1080
+   ]
+  ],
+  "vmaf": 93.8,
+  "vmaf_worst_5pct": 92.8,
+  "ssim": 0.9893,
+  "psnr_y": 39.27
+ }
+]

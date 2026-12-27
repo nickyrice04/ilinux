@@ -1,0 +1,168 @@
+{
+  "still-passive": {
+    "totals": {
+      "commits": 2,
+      "presented": 2,
+      "discarded": 0,
+      "skipped_full": 0,
+      "over_one_and_half_intervals": 0,
+      "work_over_8ms": 0
+    },
+    "medians": {
+      "system_W": 8.3295,
+      "process_ms": 0.0984
+    }
+  },
+  "frame-passive": {
+    "totals": {
+      "commits": 2399,
+      "presented": 2399,
+      "discarded": 0,
+      "skipped_full": 0,
+      "over_one_and_half_intervals": 1,
+      "work_over_8ms": 0
+    },
+    "medians": {
+      "system_W": 11.8493,
+      "feedback_hz": 119.95,
+      "delta_p99_ms": 8.4625,
+      "commit_to_present_p50_ms": 15.0025,
+      "commit_to_present_p99_ms": 15.3015,
+      "work_p99_ms": 0.001,
+      "process_ms": 38.435
+    }
+  },
+  "timer-passive": {
+    "totals": {
+      "commits": 2400,
+      "presented": 2400,
+      "discarded": 0,
+      "skipped_full": 0,
+      "over_one_and_half_intervals": 0,
+      "work_over_8ms": 0
+    },
+    "medians": {
+      "system_W": 12.0098,
+      "feedback_hz": 120.0,
+      "delta_p99_ms": 8.457,
+      "commit_to_present_p50_ms": 10.63,
+      "commit_to_present_p99_ms": 10.724,
+      "work_p99_ms": 0.001,
+      "process_ms": 40.035
+    }
+  },
+  "frame-packed": {
+    "totals": {
+      "commits": 2400,
+      "presented": 2400,
+      "discarded": 0,
+      "skipped_full": 0,
+      "over_one_and_half_intervals": 0,
+      "work_over_8ms": 0
+    },
+    "medians": {
+      "system_W": 15.1021,
+      "feedback_hz": 120.0,
+      "delta_p99_ms": 8.4685,
+      "commit_to_present_p50_ms": 12.7695,
+      "commit_to_present_p99_ms": 13.362,
+      "work_p99_ms": 5.308,
+      "process_ms": 2429.5205
+    }
+  },
+  "timer-packed": {
+    "totals": {
+      "commits": 2400,
+      "presented": 2399,
+      "discarded": 1,
+      "skipped_full": 0,
+      "over_one_and_half_intervals": 1,
+      "work_over_8ms": 0
+    },
+    "medians": {
+      "system_W": 15.0275,
+      "feedback_hz": 119.95,
+      "delta_p99_ms": 8.4345,
+      "commit_to_present_p50_ms": 9.827,
+      "commit_to_present_p99_ms": 11.453,
+      "work_p99_ms": 5.735,
+      "process_ms": 2814.529
+    }
+  },
+  "frame-serial": {
+    "totals": {
+      "commits": 2400,
+      "presented": 2400,
+      "discarded": 0,
+      "skipped_full": 0,
+      "over_one_and_half_intervals": 0,
+      "work_over_8ms": 0
+    },
+    "medians": {
+      "system_W": 16.3272,
+      "feedback_hz": 120.0,
+      "delta_p99_ms": 8.467,
+      "commit_to_present_p50_ms": 12.3005,
+      "commit_to_present_p99_ms": 13.166,
+      "work_p99_ms": 4.082,
+      "process_ms": 2230.2035
+    }
+  },
+  "timer-serial": {
+    "totals": {
+      "commits": 2400,
+      "presented": 2400,
+      "discarded": 0,
+      "skipped_full": 0,
+      "over_one_and_half_intervals": 0,
+      "work_over_8ms": 0
+    },
+    "medians": {
+      "system_W": 16.8012,
+      "feedback_hz": 120.0,
+      "delta_p99_ms": 8.4565,
+      "commit_to_present_p50_ms": 11.992,
+      "commit_to_present_p99_ms": 12.7405,
+      "work_p99_ms": 7.0075,
+      "process_ms": 2456.8675
+    }
+  },
+  "frame-drain": {
+    "totals": {
+      "commits": 2399,
+      "presented": 2399,
+      "discarded": 0,
+      "skipped_full": 0,
+      "over_one_and_half_intervals": 1,
+      "work_over_8ms": 0
+    },
+    "medians": {
+      "system_W": 15.0327,
+      "feedback_hz": 119.95,
+      "delta_p99_ms": 8.477,
+      "commit_to_present_p50_ms": 12.712,
+      "commit_to_present_p99_ms": 13.297,
+      "work_p99_ms": 4.8895,
+      "process_ms": 2402.835
+    }
+  },
+  "frame-resident": {
+    "totals": {
+      "commits": 2400,
+      "presented": 2400,
+      "discarded": 0,
+      "skipped_full": 0,
+      "over_one_and_half_intervals": 0,
+      "work_over_8ms": 0
+    },
+    "medians": {
+      "system_W": 13.8057,
+      "feedback_hz": 120.0,
+      "delta_p99_ms": 8.464,
+      "commit_to_present_p50_ms": 13.412,
+      "commit_to_present_p99_ms": 14.096,
+      "work_p99_ms": 1.8555,
+      "process_ms": 185.865
+    }
+  }
+}

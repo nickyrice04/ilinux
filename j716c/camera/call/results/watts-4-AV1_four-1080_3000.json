@@ -1,0 +1,200 @@
+{
+ "what": "call power, software encoding",
+ "case": "AV1:four-1080:3000",
+ "started": "2026-12-23 18:54:38",
+ "before": {
+  "plugged": "1",
+  "battery": "Full",
+  "screen": "210/600"
+ },
+ "after": {
+  "plugged": "1",
+  "battery": "Full",
+  "screen": "210/600"
+ },
+ "ok": true,
+ "windows": {
+  "rest1": {
+   "watts_mean": 8.154,
+   "watts_median": 8.125,
+   "watts_sd": 0.186,
+   "samples": 55,
+   "browser_cores": 0.02,
+   "other_cores": 0.03
+  },
+  "send1": {
+   "watts_mean": 16.238,
+   "watts_median": 16.295,
+   "watts_sd": 0.515,
+   "samples": 55,
+   "browser_cores": 0.722,
+   "other_cores": 0.23
+  },
+  "send2": {
+   "watts_mean": 16.195,
+   "watts_median": 16.406,
+   "watts_sd": 0.518,
+   "samples": 55,
+   "browser_cores": 0.715,
+   "other_cores": 0.22
+  },
+  "rest2": {
+   "watts_mean": 8.224,
+   "watts_median": 8.166,
+   "watts_sd": 0.212,
+   "samples": 55,
+   "browser_cores": 0.021,
+   "other_cores": 0.04
+  }
+ },
+ "call": {
+  "case": "AV1:four-1080:3000",
+  "plan": [
+   "rest1",
+   "send1",
+   "send2",
+   "rest2"
+  ],
+  "secs": 11.0,
+  "done": {
+   "ok": true,
+   "settings": {
+    "aspectRatio": 1.7777777777777777,
+    "deviceId": "aab5b556ab67345baff6bd141984fcddb05c4245cb55e3b7c26305665fc31e9a",
+    "frameRate": 30,
+    "groupId": "3cb9e1647b72e1a9255f8b352177a547c6fe2f2560f5f40feaebc117af964092",
+    "height": 1080,
+    "resizeMode": "none",
+    "width": 1920
+   }
+  },
+  "renderer_sandboxed": true,
+  "windows": [
+   {
+    "name": "rest1",
+    "cores": 0.02,
+    "by_process": {
+     "VideoCaptureService": 0.015
+    },
+    "codec": "video/AV1 level-idx=5;profile=0;tier=0;x-google-start-bitrate=3000",
+    "estimate_kbit": 3000,
+    "streams": [
+     {
+      "rid": null,
+      "encoder": null,
+      "hardware": null,
+      "size": [
+       null,
+       null
+      ],
+      "frames": 0,
+      "fps": 0.0,
+      "encode_ms": null,
+      "kbit": 0,
+      "qp": null,
+      "keyframes": 0,
+      "limited_by": "none",
+      "size_changes": 0,
+      "mode": null
+     }
+    ]
+   },
+   {
+    "name": "send1",
+    "cores": 0.722,
+    "by_process": {
+     "VideoCaptureService": 0.018,
+     "renderer": 0.697
+    },
+    "codec": "video/AV1 level-idx=5;profile=0;tier=0;x-google-start-bitrate=3000",
+    "estimate_kbit": 6139,
+    "streams": [
+     {
+      "rid": null,
+      "encoder": "libaom",
+      "hardware": false,
+      "size": [
+       1920,
+       1080
+      ],
+      "frames": 330,
+      "fps": 29.99,
+      "encode_ms": 5.08,
+      "kbit": 2992,
+      "qp": 118.7,
+      "keyframes": 0,
+      "limited_by": "none",
+      "size_changes": 0,
+      "mode": "L1T1"
+     }
+    ]
+   },
+   {
+    "name": "send2",
+    "cores": 0.715,
+    "by_process": {
+     "VideoCaptureService": 0.019,
+     "renderer": 0.691
+    },
+    "codec": "video/AV1 level-idx=5;profile=0;tier=0;x-google-start-bitrate=3000",
+    "estimate_kbit": 6139,
+    "streams": [
+     {
+      "rid": null,
+      "encoder": "libaom",
+      "hardware": false,
+      "size": [
+       1920,
+       1080
+      ],
+      "frames": 330,
+      "fps": 29.99,
+      "encode_ms": 5.0,
+      "kbit": 3001,
+      "qp": 118.3,
+      "keyframes": 0,
+      "limited_by": "none",
+      "size_changes": 0,
+      "mode": "L1T1"
+     }
+    ]
+   },
+   {
+    "name": "rest2",
+    "cores": 0.021,
+    "by_process": {
+     "VideoCaptureService": 0.015
+    },
+    "codec": "video/AV1 level-idx=5;profile=0;tier=0;x-google-start-bitrate=3000",
+    "estimate_kbit": 6139,
+    "streams": [
+     {
+      "rid": null,
+      "encoder": "libaom",
+      "hardware": false,
+      "size": [
+       null,
+       null
+      ],
+      "frames": 0,
+      "fps": 0.0,
+      "encode_ms": null,
+      "kbit": 0,
+      "qp": null,
+      "keyframes": 0,
+      "limited_by": "none",
+      "size_changes": 0,
+      "mode": "L1T1"
+     }
+    ]
+   }
+  ]
+ },
+ "sending_costs_watts": 8.03,
+ "each": [
+  8.08,
+  7.97
+ ],
+ "paused_drift_watts": 0.07,
+ "usable": true
+}

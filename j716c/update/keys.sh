@@ -1,0 +1,3 @@
+# every key binding Hyprland loaded, and those that would do two things at once
+hyprctl binds -j > /mnt/out/keys-$1.json; jq -r '.[]|"\(.modmask)|\(if .key=="" then "code:\(.keycode)" else .key end)|\(.description)"' /mnt/out/keys-$1.json | sort > /mnt/out/keys-$1.txt
+echo "$1: $(wc -l < /mnt/out/keys-$1.txt) bindings"; jq -r '.[]|select(.release==false)|"\(.modmask)|\((if .key=="" then "code:\(.keycode)" else .key end)|ascii_downcase)|\(.submap)\t\(.description)"' /mnt/out/keys-$1.json | sort | awk -F'\t' '{n[$1]++; d[$1]=d[$1]" / "$2} END{for(k in n) if(n[k]>1) print "twice: " k d[k]}' | sort

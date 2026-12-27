@@ -1,0 +1,56 @@
+--- /usr/local/lib/eyelinux-cpu.py
++++ /usr/local/lib/eyelinux-cpu-responsive.py
+@@ -22,7 +22,8 @@
+          b'E': (2304, BASE, False), b'D': (2652,1644,False),
+          b'Q': (2304,1644,False), b'F': (2964,BASE,False),
+          b'R': (2652,BASE,True), b'I': (2652,1344,False),
+-         b'L': (BASE,1644,False)}
++         b'L': (BASE,1644,False),
++         b'H': (2964,BASE,False), b'J': (2964,BASE,False)}
+ REQ = Path('/run/ilinux-cpu/request')
+ STATE = REQ.parent/'thermal.json'
+ CPU = Path('/sys/devices/system/cpu')
+@@ -83,7 +84,7 @@
+         self.busy = False
+         self.idle = False
+         self.arm = False
+-        self.stage = 0
++        self.stage = self.parallel = self.hold = 0
+ 
+     def choose(self, mode, busy, top, pinned, temp):
+         fast, idle, open_idle = MODES[mode]
+@@ -99,6 +100,13 @@
+             self.stage = 1
+         elif temp<=61:
+             self.stage = 0
++        if mode in (b'H',b'J'):
++            # Treat a short burst like light work. After three parallel samples use the
++            # measured all-core limit, retaining it through up to a second of lighter work.
++            self.parallel = min(3,self.parallel+1) if busy>=4 else 0
++            self.hold = 10 if self.parallel==3 else max(0,self.hold-1)
++            if self.hold:
++                fast = 2652 if mode==b'H' else 2304
+         # One strong sample for a large parallel burst, two for a single busy core.
+         demand = busy>=2.5 or (busy>=1.8 and top>=.45) or top>=.80
+         self.confirm = min(4,self.confirm+1) if demand else 0
+@@ -292,8 +300,9 @@
+             return self.set(BASE,'observing')
+         busy, top = utilization(old,self.prev)
+         if self.token[0]==BASE*1000 and not self.policy.busy and not self.cooling and (
+-                code in (b'A',b'E',b'F') and busy<1.8 and top<.8):
+-            self.policy.confirm = 0
++                code in (b'A',b'E',b'F',b'H',b'J') and busy<1.8 and top<.8):
++            self.policy.confirm = self.policy.parallel = 0
++            self.policy.hold = max(0,self.policy.hold-1)
+             return 'ready'
+         s = json.loads(STATE.read_bytes())
+         temperature = health(s,time.time())
+@@ -405,6 +414,8 @@
+                 next_watchdog = start+1.1
+                 shown = status
+             delay = .8 if reason in ('battery','display off','stock selected','external control') else .20
++            if code in ('H','J') and delay==.2:
++                delay = .10
+             time.sleep(max(.01,start+delay-CLOCK()))
+     finally:
+         os.close(inhibit)

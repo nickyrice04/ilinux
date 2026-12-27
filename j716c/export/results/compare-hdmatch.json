@@ -1,0 +1,56 @@
+{
+ "when": "2026-12-24 19:10:40",
+ "kernel": "7.3.0-1-58-ARCH",
+ "frames": 240,
+ "rate": null,
+ "runs": [
+  {
+   "group": "hdmatch",
+   "case": "omarchy-1080p",
+   "run": 0,
+   "s": 1.12,
+   "fps": 214.4,
+   "J_plus4": 148.1,
+   "idle_W": 12.1,
+   "mbps": 9.08,
+   "sha": "4f1a8c5585f9c15a",
+   "J_job": 86.1
+  },
+  {
+   "group": "hdmatch",
+   "case": "chip-6.4M+clock",
+   "run": 0,
+   "s": 1.049,
+   "fps": 228.8,
+   "J_plus4": 53.8,
+   "idle_W": 8.26,
+   "mbps": 6.42,
+   "sha": "3059d3d6a95b4107",
+   "J_job": 12.1
+  },
+  {
+   "group": "hdmatch",
+   "case": "chip-8M+clock",
+   "run": 0,
+   "s": 1.047,
+   "fps": 229.1,
+   "J_plus4": 74.9,
+   "idle_W": 8.43,
+   "mbps": 8.01,
+   "sha": "c72dd56d8f6d2b77",
+   "J_job": 32.3
+  },
+  {
+   "group": "hdmatch",
+   "case": "chip264-11.5M+clock",
+   "run": 0,
+   "s": 1.008,
+   "fps": 238.1,
+   "J_plus4": 90.1,
+   "idle_W": 8.23,
+   "mbps": 11.57,
+   "sha": "a6d1e84da58ec088",
+   "J_job": 48.9
+  }
+ ]
+}

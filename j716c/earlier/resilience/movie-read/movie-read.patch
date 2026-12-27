@@ -1,0 +1,97 @@
+--- a/summit/media/shots/ledger.py
++++ b/summit/media/shots/ledger.py
+@@ -118,7 +118,7 @@
+         with Source(path) as src:
+             need(native.sha(path)==data['artifacts'][name],'Modified project file at '+name)
+             if name.endswith('.otio'):
+-                timeline.validate(json.loads(read_sidecar(src,128<<20)),data,path.stem,base)
++                timeline.check_file(src,data,path.stem,base)
+             elif name.endswith('.m3u'):
+                 lines=read_sidecar(src,1<<20).decode('utf-8').splitlines()
+                 need(lines==[shot['outputs'][path.stem]['file'] for shot in data['shots']],
+--- a/summit/media/shots/timeline.py
++++ b/summit/media/shots/timeline.py
+@@ -1,10 +1,16 @@
+ """Frame-exact editorial interchange, including 29.97 and 59.94 drop-frame boundaries."""
+ from fractions import Fraction
+ import json
++import os
+ import re
+ 
+ import movie
+-from runtime import need
++from runtime import Source, need, read_sidecar
++
++LIMIT=128<<20
++ENCODER=json.JSONEncoder(indent=2,ensure_ascii=True,allow_nan=False)
++SLOT='clips'
++ROW='\n'+' '*10
+ 
+ 
+ def timecode_frame(code,rate):
+@@ -87,6 +93,10 @@
+ 
+ def validate(data,batch,variant,base):
+     need(data==timeline(batch,variant),'Unexpected track, source range or movie settings in OTIO timeline.')
++    check_tracks(data,batch,variant,base)
++
++
++def check_tracks(data,batch,variant,base):
+     rate=Fraction(batch['fps'])
+     tracks=data['tracks']['children']
+     expect=['Video','Audio'] if any(s['wav'] for s in batch['shots']) else ['Video']
+@@ -111,13 +121,50 @@
+         need(cursor==batch['total_frames'],'OTIO duration mismatch.')
+ 
+ 
++def pieces(data):
++    """The exact bytes of a timeline file, one clip at a time."""
++    tracks=data['tracks']['children']
++    outline={**data,'tracks':{**data['tracks'],'children':[{**t,'children':[SLOT]} for t in tracks]}}
++    head,*tails=(ENCODER.encode(outline)+'\n').split(ENCODER.encode(SLOT))
++    need(len(tails)==len(tracks),'Unexpected timeline outline.')
++    yield head.encode('ascii')
++    for track,tail in zip(tracks,tails):
++        gap=''
++        for clip in track['children']:
++            # JSON escapes line breaks inside names, so each one here starts an indented row.
++            yield (gap+ENCODER.encode(clip).replace('\n',ROW)).encode('ascii')
++            gap=','+ROW
++        yield tail.encode('ascii')
++
++
++def same_file(src,data):
++    offset=0
++    for piece in pieces(data):
++        if os.pread(src.fd,len(piece),offset)!=piece:
++            return False
++        offset+=len(piece)
++    return not os.pread(src.fd,1,offset)
++
++
++def check_file(src,batch,variant,base):
++    """Compare a timeline as text without parsing it. Parse only a file that is written differently."""
++    expected=timeline(batch,variant)
++    if same_file(src,expected):
++        check_tracks(expected,batch,variant,base)
++        return
++    del expected
++    validate(json.loads(read_sidecar(src,LIMIT)),batch,variant,base)
++
++
+ def write(batch,base):
+     for variant in batch['variants']:
+         path=base/(variant+'.otio')
+-        encoded=json.dumps(timeline(batch,variant),indent=2,ensure_ascii=True,allow_nan=False)+'\n'
+-        with path.open('x',encoding='utf8') as f:
+-            f.write(encoded)
+-        validate(json.loads(path.read_bytes()),batch,variant,base)
++        with path.open('xb') as f:
++            for piece in pieces(timeline(batch,variant)):
++                f.write(piece)
++        with Source(path) as src:
++            check_file(src,batch,variant,base)
++            src.verify()
+         playlist=base/(variant+'.m3u')
+         with playlist.open('x',encoding='utf8') as f:
+             for shot in batch['shots']:

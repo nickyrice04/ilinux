@@ -1,0 +1,108 @@
+Subject: [PATCH 1/2 EXPERIMENTAL] helpers, inputmethodv2: write the grab keymap with a checked write
+
+CInputMethodKeyboardGrabV2::sendKeyboardData copies the keymap into a MAP_SHARED mapping of a sparse,
+unlinked /dev/shm file made by allocateSHMFile (ftruncate only). tmpfs allocates the pages on the first
+store, so when the shared tmpfs is full the memcpy faults and the compositor dies with SIGBUS
+(BUS_ADRERR at the first byte of the mapping). Seen once after another process had filled the shared
+/dev/shm.
+
+Add writeSHMFile(), a bounded pwrite loop that retries EINTR and short writes, never writes past the
+requested length, treats a write without progress as EIO and leaves the file offset alone, and use it
+for the keymap and its trailing NUL. On failure the error is logged, no keymap, modifiers or repeat
+info are sent, the descriptor is closed on return, and the keyboard is not remembered so that a later
+call can retry. On success the file contents, size, offset, descriptor and events are unchanged.
+---
+--- a/src/helpers/MiscFunctions.hpp
++++ b/src/helpers/MiscFunctions.hpp
+@@ -35,6 +35,7 @@
+ [[noreturn]] void                       throwError(const std::string& err);
+ Hyprutils::OS::CFileDescriptor          allocateSHMFile(size_t len);
+ bool                                    allocateSHMFilePair(size_t size, Hyprutils::OS::CFileDescriptor& rw_fd_ptr, Hyprutils::OS::CFileDescriptor& ro_fd_ptr);
++bool                                    writeSHMFile(int fd, const char* data, size_t len);
+ float                                   stringToPercentage(const std::string& VALUE, const float REL);
+ bool                                    isNvidiaDriverVersionAtLeast(int threshold);
+ std::expected<std::string, std::string> binaryNameForWlClient(wl_client* client);
+--- a/src/helpers/MiscFunctions.cpp
++++ b/src/helpers/MiscFunctions.cpp
+@@ -20,6 +20,7 @@
+ #include <sys/mman.h>
+ #include <sys/stat.h>
+ #include <fcntl.h>
++#include <unistd.h>
+ #include <iomanip>
+ #include <sstream>
+ #include <fstream>
+@@ -687,6 +688,31 @@
+     return true;
+ }
+ 
++// Fill (part of) a file made by allocateSHMFile or allocateSHMFilePair with pwrite instead of storing through a
++// shared mapping. tmpfs allocates pages lazily, so a store into a mapping of the sparse file raises SIGBUS when
++// the filesystem is full; a write reports the error (ENOSPC) instead. Retries EINTR and short writes, never writes
++// past len and gives up when a write makes no progress. The file offset is not changed. Sets errno on failure.
++bool writeSHMFile(int fd, const char* data, size_t len) {
++    size_t done = 0;
++    while (done < len) {
++        const ssize_t ret = pwrite(fd, data + done, len - done, sc<off_t>(done));
++        if (ret < 0) {
++            if (errno == EINTR)
++                continue;
++            return false;
++        }
++
++        if (ret == 0 || sc<size_t>(ret) > len - done) {
++            errno = EIO;
++            return false;
++        }
++
++        done += sc<size_t>(ret);
++    }
++
++    return true;
++}
++
+ float stringToPercentage(const std::string& VALUE, const float REL) {
+     if (VALUE.ends_with('%'))
+         return (std::stof(VALUE.substr(0, VALUE.length() - 1)) * REL) / 100.f;
+--- a/src/protocols/InputMethodV2.cpp
++++ b/src/protocols/InputMethodV2.cpp
+@@ -5,6 +5,7 @@
+ #include "../helpers/MiscFunctions.hpp"
+ #include <sys/mman.h>
+ #include "core/Compositor.hpp"
++#include <cerrno>
+ #include <cstring>
+ 
+ CInputMethodKeyboardGrabV2::CInputMethodKeyboardGrabV2(SP<CZwpInputMethodKeyboardGrabV2> resource_, SP<CInputMethodV2> owner_) : m_resource(resource_), m_owner(owner_) {
+@@ -32,22 +33,21 @@
+     if (keyboard == m_lastKeyboard)
+         return;
+ 
+-    m_lastKeyboard = keyboard;
+-
+     auto keymapFD = allocateSHMFile(keyboard->m_xkbKeymapV1String.length() + 1);
+     if UNLIKELY (!keymapFD.isValid()) {
+         LOGM(Log::ERR, "Failed to create a keymap file for keyboard grab");
+         return;
+     }
+ 
+-    void* data = mmap(nullptr, keyboard->m_xkbKeymapV1String.length() + 1, PROT_READ | PROT_WRITE, MAP_SHARED, keymapFD.get(), 0);
+-    if UNLIKELY (data == MAP_FAILED) {
+-        LOGM(Log::ERR, "Failed to mmap a keymap file for keyboard grab");
+-        return;
+-    }
+-
+-    memcpy(data, keyboard->m_xkbKeymapV1String.c_str(), keyboard->m_xkbKeymapV1String.length());
+-    munmap(data, keyboard->m_xkbKeymapV1String.length() + 1);
++    // Write the keymap and its trailing NUL instead of copying it through a shared mapping: on a full tmpfs the
++    // copy raises SIGBUS. On failure nothing is sent, keymapFD is closed on return and a later call retries.
++    if UNLIKELY (!writeSHMFile(keymapFD.get(), keyboard->m_xkbKeymapV1String.c_str(), keyboard->m_xkbKeymapV1String.length() + 1)) {
++        const int err = errno; // LOGM formats other text first
++        LOGM(Log::ERR, "Failed to write a keymap file for keyboard grab: {}", strerror(err));
++        return;
++    }
++
++    m_lastKeyboard = keyboard;
+ 
+     m_resource->sendKeymap(WL_KEYBOARD_KEYMAP_FORMAT_XKB_V1, keymapFD.get(), keyboard->m_xkbKeymapV1String.length() + 1);
+ 

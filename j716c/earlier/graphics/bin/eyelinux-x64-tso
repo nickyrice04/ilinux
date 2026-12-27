@@ -1,0 +1,23 @@
+#!/bin/sh
+# eyelinux-x64-tso: deployment candidate (not installed). Same as eyelinux-x64 (Box64 b1a1667, BOX64_DYNACACHE=0),
+# plus the Apple hardware TSO memory model requested inside Box64 by tso-preload.so, so translated x86-64 code keeps
+# x86 load/store ordering without Box64's software STRONGMEM barriers. Exec resets the mode, which is why it is
+# preloaded rather than set by this script. Evidence: runs/x86-tso (README, x86 section). Delete to roll back.
+set -eu
+case "${1-}" in
+    ''|-h|--help)
+        printf '%s\n' 'Usage: eyelinux-x64-tso [--] PROGRAM [ARG ...]' \
+          'Runs a trusted x86-64 Linux executable through Box64 with hardware TSO. This command is not a sandbox.'
+        test "$#" -gt 0 && exit 0
+        exit 2 ;;
+    --) shift ;;
+esac
+test "$#" -gt 0 || exit 2
+lab=$(/usr/bin/dirname -- "$(/usr/bin/realpath -- "$0")")
+box="$HOME/.local/share/eyelinux/box64-b1a1667/bin/box64"
+pre="$lab/tso-preload.so"
+test "$(/usr/bin/sha256sum < "$box" | /usr/bin/cut -c1-64)" = 728b11e49b036354fade0d16e24b22bb0dd1796bdfae1cb11702497304ca4196 || { echo 'Box64 changed since qualification' >&2; exit 2; }
+test "$(/usr/bin/sha256sum < "$pre" | /usr/bin/cut -c1-64)" = 9a9c4fecb65a14e906f319e43a909cc23fc5d3b9efea9c88f9c56b481c766b52 || { echo 'tso-preload.so changed' >&2; exit 2; }
+export BOX64_DYNACACHE=0
+export LD_PRELOAD="$pre${LD_PRELOAD:+:$LD_PRELOAD}"
+exec "$box" "$@"

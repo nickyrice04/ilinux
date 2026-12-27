@@ -1,0 +1,7 @@
+binding-portable-wt273m8y 4 of 4 faster and lower energy on both measures
+decode-bound-ll_vm7gx 4 of 4 faster and lower energy on both measures
+decode-confirm-t147fhg7 4 of 4 faster and lower energy on both measures
+decode-invariant-d2tzh72a 4 of 4 faster and lower energy on both measures
+decode-threadscan-iusgwbfp 3 of 3 faster and lower energy on both measures
+latency-full-eq8egrv2 4 of 4 faster and lower energy on both measures
+{"series":6,"pairs":23,"joint":23,"paired_pct":{"rate":{"n":23,"med":140.794950734363,"lo":95.54935657204236,"hi":211.9290686315201,"positive":23,"negative":0},"s":{"n":23,"med":-35.152476403445185,"lo":-61.40433732609557,"hi":-22.156822776419993,"positive":0,"negative":23},"p99_ms":{"n":23,"med":-88.45303260699573,"lo":-90.7434665337113,"hi":-70.48714744296602,"positive":0,"negative":23},"J":{"n":23,"med":-20.4753527990019,"lo":-37.20468884899002,"hi":-11.6700138638951,"positive":0,"negative":23},"equal_J":{"n":23,"med":-12.677347830450202,"lo":-23.423389745143265,"hi":-6.775401887854848,"positive":0,"negative":23}},"steps":{"15":{"count":5120,"over20":5,"total_ns":32899830952,"slow_ns":156628429},"18":{"count":5120,"over20":1301,"total_ns":80320933315,"slow_ns":44657900670}}}

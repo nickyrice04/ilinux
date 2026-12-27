@@ -1,0 +1,282 @@
+{
+  "validated": 23,
+  "failures": [
+    "20261222-033252-graph-pulse-base-944ca7",
+    "20261222-033311-graph-pulse-base-e402f1"
+  ],
+  "max_mC": 46165,
+  "peak_mib": 98.047,
+  "tasks_peak": 27,
+  "results": [
+    {
+      "run": "20261222-033217-graph-capture-base-636e81",
+      "case": "capture-base",
+      "observation": [
+        37,
+        0
+      ]
+    },
+    {
+      "run": "20261222-033228-graph-capture-pin-ca87d0",
+      "case": "capture-pin",
+      "observation": [
+        37,
+        38
+      ]
+    },
+    {
+      "run": "20261222-033233-graph-native-base-7314f3",
+      "case": "native-base",
+      "observation": [
+        0,
+        24.9
+      ]
+    },
+    {
+      "run": "20261222-033239-graph-native-pin-b88e27",
+      "case": "native-pin",
+      "observation": [
+        0,
+        26.6
+      ]
+    },
+    {
+      "run": "20261222-033246-graph-native-missing-9f136c",
+      "case": "native-missing",
+      "observation": [
+        0,
+        30.7
+      ]
+    },
+    {
+      "run": "20261222-033331-graph-pulse-base-b26aef",
+      "case": "pulse-base",
+      "observation": [
+        22,
+        24.7
+      ]
+    },
+    {
+      "run": "20261222-033338-graph-pulse-pin-faf5c8",
+      "case": "pulse-pin",
+      "observation": [
+        23,
+        24.4
+      ]
+    },
+    {
+      "run": "20261222-033344-graph-pulse-hold-9a785e",
+      "case": "pulse-hold",
+      "observation": [
+        0,
+        26.4
+      ]
+    },
+    {
+      "run": "20261222-033351-graph-pulse-missing-ec2a35",
+      "case": "pulse-missing",
+      "observation": [
+        0,
+        26.4
+      ]
+    },
+    {
+      "run": "20261222-033357-graph-pulse-start-f6881f",
+      "case": "pulse-start",
+      "observation": [
+        18,
+        19.2
+      ]
+    },
+    {
+      "run": "20261222-033404-graph-pulse-rec-09cf46",
+      "case": "pulse-rec",
+      "observation": [
+        25,
+        27
+      ]
+    },
+    {
+      "run": "20261222-033624-graph-pulse-api-hold-start-2f9827",
+      "case": "pulse-api-hold-start",
+      "observation": {
+        "open_ms": 1069.21,
+        "first_ms": 1069.24,
+        "steady_ms": 1389.23,
+        "add_ms": 1032.51,
+        "progressed": false,
+        "spkr_windows": 0,
+        "target_windows": 14,
+        "idle": null
+      }
+    },
+    {
+      "run": "20261222-033633-graph-pulse-api-plain-start-63efb9",
+      "case": "pulse-api-plain-start",
+      "observation": {
+        "open_ms": 15.23,
+        "first_ms": 15.25,
+        "steady_ms": 348.89,
+        "add_ms": 1048.35,
+        "progressed": true,
+        "spkr_windows": 21,
+        "target_windows": 14,
+        "idle": null
+      }
+    },
+    {
+      "run": "20261222-033639-graph-pulse-api-hold-hot-e70b4b",
+      "case": "pulse-api-hold-hot",
+      "observation": {
+        "open_ms": 16.35,
+        "first_ms": 16.38,
+        "steady_ms": 339.89,
+        "add_ms": 1687.11,
+        "progressed": true,
+        "spkr_windows": 0,
+        "target_windows": 14,
+        "idle": null
+      }
+    },
+    {
+      "run": "20261222-033646-graph-pulse-api-plain-hot-045161",
+      "case": "pulse-api-plain-hot",
+      "observation": {
+        "open_ms": 27.73,
+        "first_ms": 27.76,
+        "steady_ms": 347.85,
+        "add_ms": 1738.6,
+        "progressed": true,
+        "spkr_windows": 24,
+        "target_windows": 14,
+        "idle": null
+      }
+    },
+    {
+      "run": "20261222-033653-graph-pulse-api-rules-start-55a63a",
+      "case": "pulse-api-rules-start",
+      "observation": {
+        "open_ms": 1128.91,
+        "first_ms": 1128.94,
+        "steady_ms": 1470.33,
+        "add_ms": 1094.27,
+        "progressed": false,
+        "spkr_windows": 0,
+        "target_windows": 14,
+        "idle": null
+      }
+    },
+    {
+      "run": "20261222-033700-graph-pulse-api-rules-hot-59fb06",
+      "case": "pulse-api-rules-hot",
+      "observation": {
+        "open_ms": 31.03,
+        "first_ms": 31.06,
+        "steady_ms": 372.6,
+        "add_ms": 1677.05,
+        "progressed": true,
+        "spkr_windows": 0,
+        "target_windows": 14,
+        "idle": null
+      }
+    },
+    {
+      "run": "20261222-033707-graph-pulse-api-bridge-start-425fec",
+      "case": "pulse-api-bridge-start",
+      "observation": {
+        "open_ms": 17.02,
+        "first_ms": 17.05,
+        "steady_ms": 335.83,
+        "add_ms": 1112.54,
+        "progressed": true,
+        "spkr_windows": 0,
+        "target_windows": 14,
+        "idle": null
+      }
+    },
+    {
+      "run": "20261222-033713-graph-pulse-api-bridge-hot-f82eb4",
+      "case": "pulse-api-bridge-hot",
+      "observation": {
+        "open_ms": 36.94,
+        "first_ms": 36.97,
+        "steady_ms": 358.27,
+        "add_ms": 1790.62,
+        "progressed": true,
+        "spkr_windows": 0,
+        "target_windows": 14,
+        "idle": null
+      }
+    },
+    {
+      "run": "20261222-033751-graph-pulse-api-quiet-start-a14065",
+      "case": "pulse-api-quiet-start",
+      "observation": {
+        "open_ms": 16.29,
+        "first_ms": 16.31,
+        "steady_ms": 354.12,
+        "add_ms": 1114.44,
+        "progressed": true,
+        "spkr_windows": 0,
+        "target_windows": 14,
+        "idle": {
+          "sim.link": "suspended",
+          "sim.bridge": "suspended"
+        }
+      }
+    },
+    {
+      "run": "20261222-033758-graph-pulse-api-quiet-hot-d740cd",
+      "case": "pulse-api-quiet-hot",
+      "observation": {
+        "open_ms": 40.66,
+        "first_ms": 40.69,
+        "steady_ms": 359.12,
+        "add_ms": 1727.03,
+        "progressed": true,
+        "spkr_windows": 0,
+        "target_windows": 14,
+        "idle": {
+          "sim.usb": "suspended",
+          "sim.link": "suspended",
+          "sim.bridge": "suspended"
+        }
+      }
+    },
+    {
+      "run": "20261222-033806-graph-pulse-api-bridge-hot-45f12f",
+      "case": "pulse-api-bridge-hot",
+      "observation": {
+        "open_ms": 33.63,
+        "first_ms": 33.66,
+        "steady_ms": 359.25,
+        "add_ms": 1732.17,
+        "progressed": true,
+        "spkr_windows": 0,
+        "target_windows": 14,
+        "idle": {
+          "sim.usb": "running",
+          "sim.link": "running",
+          "sim.bridge": "running"
+        }
+      }
+    },
+    {
+      "run": "20261222-033814-graph-pulse-api-bridge-start-c1cd05",
+      "case": "pulse-api-bridge-start",
+      "observation": {
+        "open_ms": 19.01,
+        "first_ms": 19.04,
+        "steady_ms": 358.68,
+        "add_ms": 1113.99,
+        "progressed": true,
+        "spkr_windows": 0,
+        "target_windows": 14,
+        "idle": {
+          "sim.link": "suspended",
+          "sim.bridge": "suspended"
+        }
+      }
+    }
+  ]
+}

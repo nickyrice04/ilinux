@@ -1,0 +1,90 @@
+--- a/summit/system/workspacereview/candidate/cutout.lua
++++ b/summit/system/workspacereview/candidate/cutout.lua
+@@ -14,6 +14,17 @@
+   if tagged(w, name) ~= enabled then
+     hl.dispatch(dsp.tag({window = w, tag = (enabled and "+" or "-") .. name}))
+   end
++end
++-- Omarchy's floating workspaces bring a maximized window back to its own size
++-- when another one opens. Ours is maximized only inside Hyprland, and stock
++-- full screen ignores that request.
++local fullscreen = dsp.fullscreen
++dsp.fullscreen = function(t)
++  if type(t) == "table" and t.mode == "maximized" and t.action == "unset"
++    and t.window and type(t.window) ~= "string" and tagged(t.window, TAG) then
++    return function() end
++  end
++  return fullscreen(t)
+ end
+ local function panel(w)
+   local m = w.monitor
+@@ -88,9 +99,18 @@
+   if not heir or not managed[w.address] or managed[heir.address] or maximized[heir.address] then return end
+   local sibling = w.group and heir.group == w.group
+   if heir.fullscreen == 1 and (sibling or not heir.floating) then
++    local toolbar = tagged(heir, CHROME)
+     tag(heir, RESTORE, false)
+-    keep(heir, false, 2)
+-  end
++    keep(heir, toolbar, toolbar and 0 or 2)
++  end
++end
++-- A window carried in is reported before the one it takes full screen from.
++local function inherited(w)
++  for _, other in ipairs(hl.get_windows({tag = TAG})) do
++    if managed[other.address] and other.fullscreen == 0 and other.workspace
++      and w.workspace and other.workspace.id == w.workspace.id then return true end
++  end
++  return false
+ end
+ local function reconcile(w)
+   if paused or not w.mapped or w.hidden then return end
+@@ -106,13 +126,14 @@
+     if ours then
+       if inside == 0 then release(w, 0, 0)
+       else release(w, 2, managed[id] or (toolbar and 0 or 2)) end
+-    end
++    elseif inside ~= 2 then maximized[id] = inside == 1 or nil end
+   elseif inside == 2 then
+     if not ours then tag(w, RESTORE, maximized[id] == true) end
+     -- After "maximized", Hyprland records the toolbar view as client 1, not 0.
+     keep(w, client ~= 2, client == 2 and 2 or 0)
+   elseif not ours then
+-    maximized[id] = inside == 1 or nil
++    if inside ~= 1 then maximized[id] = nil
++    elseif w.floating or not inherited(w) then maximized[id] = true end
+   elseif inside == 0 and client == 2 and managed[id] == 0 then
+     -- F11 or a video asked for fullscreen from the toolbar view. Hyprland
+     -- drops mode 1 for that request. The tag brings the toolbar back later.
+@@ -120,6 +141,8 @@
+   elseif inside == 0 then
+     hand_over(w)
+     release(w, 0, 0)
++    -- Its toolbar view returns with full screen. A tag also survives a reload.
++    tag(w, CHROME, toolbar and w.workspace ~= nil and w.workspace.fullscreen_window ~= nil)
+   elseif moved_now then
+     -- A workspace transfer restores the internal mode, but the client one is
+     -- whatever the new workspace remembers. Carry ours to the other side.
+@@ -157,6 +180,14 @@
+ end
+ 
+ o.window({tag = TAG}, {border_size = 0, rounding = 0, decorate = false, no_shadow = true})
++-- Omarchy's titlebars keep their height even when they are not drawn. Browsers
++-- have a titlebar rule of their own, which Hyprland would drop with our tag.
++if hl.plugin and hl.plugin.hyprbars then
++  hl.window_rule({
++    match = {tag = TAG, class = o.chromium_browsers and "negative:" .. o.chromium_browsers},
++    ["hyprbars:no_bar"] = true
++  })
++end
+ hl.layer_rule({match = {namespace = "^eyelinux-cutout$"}, no_anim = true, animation = "none"})
+ hl.on("window.fullscreen", defer)
+ hl.on("window.open", defer)
+@@ -191,6 +222,7 @@
+       if w.fullscreen == 1 then release(w, 2, w.fullscreen_client) else release(w, 0, 0) end
+     end
+   end
++  for _, w in ipairs(hl.get_windows({tag = CHROME})) do tag(w, CHROME, false) end
+   edges()
+ end
+ 

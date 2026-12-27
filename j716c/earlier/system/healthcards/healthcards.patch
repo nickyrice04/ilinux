@@ -1,0 +1,47 @@
+--- a/summit/eyelinux/src/health.py
++++ b/summit/eyelinux/src/health.py
+@@ -36,10 +36,14 @@
+     need(m['board']=='apple,j716c','unexpected board')
+     usb=m['usb']
+     onboard=m['onboard']
++    cards={e['id'] for e in onboard['sound_cards'] if e['driver']}
++    # Audio means bound drivers, never a working microphone. Kernels 71 and later
++    # call the microphone's card AppleJ716Mic. None means only that name is there.
++    mic='AppleJ716HPAI' in cards or (None if 'AppleJ716Mic' in cards else False)
+     # Keep only binding booleans, even if future versions of the helper
+     # include more detail about connected hardware.
+     report=dict(camera=m['camera']['ready'] is True,
+-                audio={'AppleJ716','AppleJ716HPAI'}<={e['id'] for e in onboard['sound_cards'] if e['driver']},
++                audio='AppleJ716' in cards and mic,
+                 ports=sum(1 for p in usb['typec_ports'] if p['driver'])>=4)
+     for kind in ('dwc3','acio'):
+         report[kind]=sum(1 for c in usb['controllers'] if c['kind']==kind and
+@@ -49,6 +53,9 @@
+     return report
+ 
+ DEVICE_CHECK='Built-in camera, USB, radio and audio drivers'
++# speakerguardd-v2 -20 can't find AppleJ716Mic, -23 can. This check doesn't know
++# which one is installed.
++MIC_UNKNOWN='Microphone not confirmed. This kernel needs speakerguardd-v2 alpha.2-23 or later.'
+ # eyelinux-status --verify reports this after hashing the whole DSH runtime.
+ DSH_CHECK='DSH Local desktop and provider'
+ RELEASE='ai/release.py'
+@@ -64,7 +71,8 @@
+ def driver_problems(m,status):
+     # Only report names from our own schema. The helper may know about
+     # other blocking issues even if all seven driver groups are present.
+-    missing=['Device check failed — '+key for key,ok in status.items() if not ok]
++    missing=[MIC_UNKNOWN if ok is None else 'Device check failed — '+key
++             for key,ok in status.items() if not ok]
+     return missing or ([] if m.get('verdict')=='ready' else ['Device readiness check failed.'])
+ 
+ def devices(m):
+@@ -617,7 +625,7 @@
+         if 'apps' in r:print('Matching menu entries',r['apps']['matched'],'of',r['apps']['expected'])
+         if args.snapshot:
+             for k,v in r['devices'].items():
+-                if v:print(' OK ',k)
++                if v:print(' OK ',k,'drivers')
+             for name in r['failures']:print('FAIL',name)
+             for note in r.get('headroom',{}).get('attention',{}).values():print('Note',note)
+             return int(bool(r['failures']))

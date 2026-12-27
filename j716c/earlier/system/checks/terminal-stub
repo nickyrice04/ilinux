@@ -1,0 +1,4 @@
+#!/bin/sh
+# In tests this path can be eligible but must never be run.
+printf '%s\n' unexpected-terminal >> /output/terminal-executed
+exit 80

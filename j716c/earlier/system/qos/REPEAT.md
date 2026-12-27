@@ -1,0 +1,3 @@
+# Independent check of LMKJ
+
+At approximately 02:38:22 EST a niced one-core unit test of the offline add128 receipt verifier took 0.478 s on CPU 1. It may have overlapped the start of J in the first LMKJ block (023624). All four builds in that block succeeded. Keep that full block in the original sequence and run the entire LMKJ order again after MJLK, with no deliberate concurrent CPU work from this coordinator. Report the sensitivity of the choice to replacing the original block. Leave the original thresholds and the observed ambient background load intact. Do not choose between repetitions based on score.

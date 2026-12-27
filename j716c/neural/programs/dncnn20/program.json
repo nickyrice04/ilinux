@@ -1,0 +1,57 @@
+{
+ "name": "dncnn20",
+ "tasks": 21,
+ "surfaces": [
+  [
+   6144,
+   1
+  ],
+  [
+   6144,
+   2
+  ]
+ ],
+ "cases": [
+  {
+   "inputs": [
+    "in0_0.bin"
+   ],
+   "expected": "out0.bin"
+  },
+  {
+   "inputs": [
+    "in1_0.bin"
+   ],
+   "expected": "out1.bin"
+  },
+  {
+   "inputs": [
+    "in2_0.bin"
+   ],
+   "expected": "out2.bin"
+  },
+  {
+   "inputs": [
+    "in3_0.bin"
+   ],
+   "expected": "out3.bin"
+  }
+ ],
+ "sha256": {
+  "generic.bin": "b4b1717c22f2a607baef8b0d3b3e59650def94b24c8eadfc5b5a5dacee0428fc",
+  "in0_0.bin": "cfc2456e546f84c2767f2cd3ee6d0c2e34b4a06ba692559f4ea35c5124453892",
+  "in1_0.bin": "140cb2472683240b673f674d24d6ffdee766a2826280320342a68dde41aa1bdd",
+  "in2_0.bin": "ccb06c671e66962e8c7b25b12d4167b7465136326f0cab7471d22714c36e8095",
+  "in3_0.bin": "fd67da8d9bc6f84adfba0306c245acc350aec868faaf885e354a1697d7a7dfb1",
+  "operation.bin": "ef4fb3a8ff319cfacce6f565c08e0fafcdd84049aeaf0b2e78c1a8e58d29ea93",
+  "out0.bin": "0917dc6ac850f3762b9e9e2eebc5808952e8dd7873671171dd1e6d910bfc257b",
+  "out1.bin": "30c42aa2a7937ba368f6b7bb3a584df95cfc32b000067303eda68dc8691edcf7",
+  "out2.bin": "552eb06e8a311c795b4eb18856b501a082b95e675587b742020fccda52fff247",
+  "out3.bin": "24300d7c91fdcecd158708a80653ae026306ec902017e0b8c7fcba2998d3bb3e",
+  "procedure.bin": "e1b5d004fbc7d729f6915d4c727a276bb4f1f2ead1b9b20c17897aa995d0e42d",
+  "program.hwx": "45d4e68192b7a8d959bc8564f89128f1b635c1bb2cc39d7d73e4e51e99872864",
+  "text-properties.bin": "eb36129e8136ab0fe93b96ca712558ff1d16de519e94f1981934e853bcd0be70"
+ },
+ "source": "Vane f5eba5db, Lean 4.35.0, tests/models/dncnn20_fp16.onnx",
+ "license": "MIT"
+}

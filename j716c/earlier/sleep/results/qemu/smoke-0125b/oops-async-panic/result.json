@@ -1,0 +1,86 @@
+{
+ "pass": true,
+ "reboot_after_s": null,
+ "first_boot_tail": [
+  "[    0.000000] Kernel command line: console=ttyAMA0 rdinit=/init loglevel=8 panic=3 reserve_mem=2M:16K:eyepmwd reserve_mem=1M:16K:eyeoops reserve_mem=4M:16K:eyetrace trace_instance=eyepm^traceoff@eyetrace trace_instance=eyeprev=eyepm"
+ ],
+ "recorder": {
+  "valid": true,
+  "classification": "record",
+  "size": 2097152,
+  "bad": 0,
+  "nr": 16382,
+  "phys": 2139996160,
+  "boot_real_s": 1797834316,
+  "state": "panic",
+  "transitions": 1,
+  "warnings": 1,
+  "release": "7.3.0",
+  "note": "pmhang pmhang.1 stuck in dpm_suspend bus suspend for 6135 ms",
+  "entries": 212,
+  "last_seq": 212,
+  "open": [
+   {
+    "dev": "pmhang.1",
+    "drv": "pmhang",
+    "phase": "dpm_suspend",
+    "info": "bus ",
+    "verb": "suspend",
+    "seq": 167,
+    "pid": 39,
+    "age_ms": 6137,
+    "warned": true
+   }
+  ],
+  "callbacks_done": 198,
+  "last_phase": "dpm_suspend start",
+  "notes": [
+   "note load load 7.3.0 (0)",
+   "note arm suspend_prepare (1)",
+   "note warn bus  pmhang pmhang.1 (2)",
+   "note panic fatal (0)"
+  ],
+  "tail": [
+   "    193     0.435306 cpu1 pid 1: platform a001c00.virtio_mmio dpm_suspend bus suspend done 3 us",
+   "    194     0.435338 cpu1 pid 1: platform a001a00.virtio_mmio dpm_suspend bus suspend done 3 us",
+   "    195     0.435370 cpu1 pid 1: platform a001800.virtio_mmio dpm_suspend bus suspend done 3 us",
+   "    196     0.435401 cpu1 pid 1: platform a001600.virtio_mmio dpm_suspend bus suspend done 3 us",
+   "    197     0.435433 cpu1 pid 1: platform a001400.virtio_mmio dpm_suspend bus suspend done 3 us",
+   "    198     0.435464 cpu1 pid 1: platform a001200.virtio_mmio dpm_suspend bus suspend done 3 us",
+   "    199     0.435496 cpu1 pid 1: platform a001000.virtio_mmio dpm_suspend bus suspend done 3 us",
+   "    200     0.435528 cpu1 pid 1: platform a000e00.virtio_mmio dpm_suspend bus suspend done 3 us",
+   "    201     0.435560 cpu1 pid 1: platform a000c00.virtio_mmio dpm_suspend bus suspend done 3 us",
+   "    202     0.435592 cpu1 pid 1: platform a000a00.virtio_mmio dpm_suspend bus suspend done 3 us",
+   "    203     0.435624 cpu1 pid 1: platform a000800.virtio_mmio dpm_suspend bus suspend done 3 us",
+   "    204     0.435655 cpu1 pid 1: platform a000600.virtio_mmio dpm_suspend bus suspend done 4 us",
+   "    205     0.435688 cpu1 pid 1: platform a000400.virtio_mmio dpm_suspend bus suspend done 3 us",
+   "    206     0.435720 cpu1 pid 1: platform a000200.virtio_mmio dpm_suspend bus suspend done 3 us",
+   "    207     0.435752 cpu1 pid 1: platform a000000.virtio_mmio dpm_suspend bus suspend done 3 us",
+   "    208     0.435784 cpu1 pid 1: platform 9020000.fw-cfg dpm_suspend bus suspend done 3 us",
+   "    209     0.435816 cpu1 pid 1: platform platform-bus@c000000 dpm_suspend bus suspend done 3 us",
+   "    210     0.435848 cpu1 pid 1: platform psci dpm_suspend bus suspend done 3 us",
+   "    211     2.463750 cpu0 pid 42: note warn bus  pmhang pmhang.1 (2)",
+   "    212     6.562709 cpu0 pid 42: note panic fatal (0)"
+  ],
+  "slowest": [
+   "uart-pl011 9000000.pl011 dpm_suspend driver suspend done 8904 us",
+   " faux dpm_prepare suspend done 425 us",
+   "port 9000000.pl011:0.0 dpm_suspend driver suspend done 170 us",
+   "rtc rtc0 dpm_suspend class suspend done 143 us",
+   "pmhang pmhang.0 dpm_prepare suspend done 89 us",
+   "pmhang pmhang.2 dpm_suspend bus suspend done 88 us",
+   "alarmtimer alarmtimer.0.auto dpm_suspend bus suspend done 66 us",
+   "rtc-pl031 9010000.pl031 dpm_prepare suspend done 60 us",
+   "platform psci dpm_prepare suspend done 41 us",
+   "pmhang pmhang.1 dpm_prepare suspend done 20 us"
+  ]
+ },
+ "pstore": {
+  "console-ramoops-0": 9408,
+  "dmesg-ramoops-1": 30294,
+  "dmesg-ramoops-0": 14603
+ },
+ "trace_lines": 826,
+ "last_boot_info": "ffffc00080000000\t[kernel]\nffffc00078820000\treed_solomon\nffffc00078838000\teyepmwd\nffffc00078870000\tpmhang",
+ "seconds": 14.6
+}

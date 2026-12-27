@@ -1,0 +1,159 @@
+#!/usr/bin/python3 -IB
+"""Foreground trial check. Never changes boot state, opens a watchdog or reboots."""
+from pathlib import Path
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+
+SUMMIT = Path(__file__).resolve().parents[1]
+K = SUMMIT / 'kernel'
+TOOL = 'd6e7c4ad830dbdc7939eaec54feee7e560b4eba6b817e6b1028159def535dc9f'
+PLAN = SUMMIT / 'bootlab/validated' / TOOL / 'plans/c82817b6f0e1-guarded.json'
+TRIAL = '7.3.0-1-79-ARCH'
+DEFAULT = '7.3.0-1-58-ARCH'
+TARGET = 205
+STOP = 450
+
+
+def digest(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def matches():
+    src = ''.join(f'{p.name} {digest(p)}\n' for p in sorted((K / 'ktrial').glob('*.py')))
+    return (digest(PLAN) == '302c604504617f14ade0b4cc27f1d749af6bf892bd4ec3472710b4aca99d7eca'
+            and digest(K / 'ktrial.py') == 'c1a45a172b1d476d5fc832c1f6704efb709da8c778c8aafbe9f7291035b8ef07'
+            and hashlib.sha256(src.encode()).hexdigest() == TOOL)
+
+
+def uptime():
+    return int(time.clock_gettime(time.CLOCK_BOOTTIME))
+
+
+def read(p):
+    try:
+        return Path(p).read_text().strip()
+    except OSError:
+        return None
+
+
+def sample():
+    drm = Path('/sys/class/drm')
+    die = next((read(h/'temp1_input') for h in Path('/sys/class/hwmon').glob('hwmon*')
+                if read(h/'name') == 'macsmc_soc_die'), None)
+    return dict(kernel=os.uname().release, uptime=uptime(),
+                render=[(x/'device/driver/module').resolve().name for x in drm.glob('renderD*')
+                        if (x/'device/driver/module').exists()],
+                panel=[read(x/'enabled') for x in drm.glob('card*-eDP-*')],
+                backlight=read('/sys/class/backlight/apple-panel-bl/actual_brightness'),
+                ac=read('/sys/class/power_supply/macsmc-ac/online'), die_mC=die,
+                open_timeout=read('/sys/module/watchdog/parameters/open_timeout'),
+                handle_boot=read('/sys/module/watchdog/parameters/handle_boot_enabled'),
+                panic=read('/proc/sys/kernel/panic'))
+
+
+def run_checked(script, *args):
+    return subprocess.run(['/usr/bin/python3', '-IB', str(script), *args], cwd=K,
+                          stdin=subprocess.DEVNULL, capture_output=True, timeout=20,
+                          env={'PATH':'/usr/bin', 'LC_ALL':'C', 'HOME':str(Path.home())},
+                          text=True)
+
+
+def gather(folder, label, trial):
+    state = sample()
+    if trial:
+        result = run_checked(K/'ktrial.py', 'verify-boot', str(PLAN), '--save')
+        state['verify_rc'] = result.returncode
+        (folder/(label+'.txt')).write_text(result.stdout + result.stderr)
+        state['warning_count'] = 0
+        state['unsafe_units'] = []
+        for line in result.stdout.splitlines():
+            item = line.strip()
+            if item.startswith('WARN '):
+                state['warning_count'] += 1
+                if 'ilinux-thermald.service' in line or 'ilinux-cpu-ceiling.service' in line:
+                    state['unsafe_units'].append(item.split()[2])
+            if item.startswith(('BLOCK ', 'FAIL ', 'WARN ', 'CHECK:', 'PLANNED:', 'BACK:')):
+                if 'command line' in line or 'boot measurements' in line:
+                    print('Boot identity mismatch. Details in the private report.')
+                    continue
+                print(line, flush=True)
+    info = run_checked(SUMMIT/'ane/devices/readiness.py', 'check')
+    if info.returncode in (0, 1):
+        d = json.loads(info.stdout)
+        state['devices'] = dict(camera=d['camera']['ready'], verdict=d['verdict'],
+                                typec_ports=len(d['usb']['typec_ports']),
+                                **{k:len(v) for k,v in d['onboard'].items()})
+    else:
+        state['devices'] = {}
+    (folder/(label+'.json')).write_text(json.dumps(state, sort_keys=True, indent=2)+'\n')
+    print(f"Uptime {state['uptime']}s. Graphics {state['render']}, panel {state['panel']}.",
+          state['devices'], flush=True)
+    return state
+
+
+def healthy(s):
+    return (s.get('kernel') == TRIAL and s.get('verify_rc') == 0 and not s.get('unsafe_units')
+            and s.get('ac') == '1' and 'enabled' in s.get('panel', [])
+            and 'aurora' in s.get('render', []) and s.get('open_timeout') == '900'
+            and s.get('handle_boot') == 'Y' and s.get('panic') == '10'
+            and s.get('die_mC') is not None and 0 < int(s['die_mC']) < 80000)
+
+
+def main():
+    if os.geteuid() == 0 or len(sys.argv) != 1:
+        print('Run as the desktop user without arguments.')
+        return 2
+    os.umask(0o077)
+    release = os.uname().release
+    print(f'Running {release} at {uptime()} seconds.', flush=True)
+    trial = release == TRIAL
+    if not trial and release != DEFAULT:
+        print('Unexpected release. Check boot state with the operator before changing anything.')
+        return 2
+    if trial and uptime() >= STOP:
+        print('Trial time is short. Restart normally now.')
+        return 2
+    if not matches():
+        raise RuntimeError('Trial plan or checker changed')
+    out = Path(tempfile.mkdtemp(prefix='boot79-',dir=SUMMIT/'logs'))
+    print('Local report', out, flush=True)
+    state = gather(out, 'first', trial)
+    if not trial:
+        print('Build 58 is running. Stay here. Check the boot marker with the operator before another restart.')
+        return 0
+    if not healthy(state):
+        print('A trial check needs attention. Restart normally now.')
+        return 1
+    if state['uptime'] < TARGET and uptime() < STOP:
+        print('Stay at the keyboard with the lid open. This check finishes at 3 min 25 s of uptime.',
+              flush=True)
+        while uptime() < TARGET:
+            time.sleep(min(5, max(0, TARGET - uptime())))
+            watch = sample()
+            if not healthy(dict(watch, verify_rc=0)):
+                print('Power, temperature or display changed. Restart normally now.')
+                return 1
+        if uptime() < STOP:
+            state = gather(out, 'settled', True)
+    verified = healthy(state) and state['uptime'] >= TARGET
+    if not verified or state.get('warning_count') or state['devices'].get('verdict') != 'ready':
+        print('Review the report after returning to build 58.')
+    print('Report saved. Restart normally now. On build 58, return to this chat.')
+    return 0 if verified else 1
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except (Exception, KeyboardInterrupt) as exc:
+        print('Check interrupted.', type(exc).__name__)
+        if os.uname().release == TRIAL:
+            print('Restart normally now.')
+        else:
+            print('Stay here and check the trial marker before restarting.')
+        sys.exit(2)

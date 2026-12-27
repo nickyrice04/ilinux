@@ -1,0 +1,2 @@
+#!/bin/bash
+exec "$PALM_OUT/scripts/mod/modpost" -i /home/omarchy/Projects/eyelinux/summit/toolchain/sdk58/usr/lib/modules/7.3.0-1-58-ARCH/build/Module.symvers "$@"

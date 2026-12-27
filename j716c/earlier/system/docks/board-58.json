@@ -1,0 +1,179 @@
+{
+ "source": "summit/sleep/external/build/dtb/base.dtb, byte-identical to the installed build 58 t6050-j716c.dtb",
+ "sha256": "812fc0f71bb0a9f9b9604eef8dd7ea02325576eb55764dc9c1fa593be49b717e",
+ "nodes": {
+  "/": {
+   "compatible": "6170706c652c6a37313663006170706c652c7436303530006170706c652c61726d2d706c6174666f726d00"
+  },
+  "/soc@200000000/usb@2aa280000": {
+   "compatible": "6170706c652c74363035302d64776333006170706c652c74383130332d6477633300",
+   "status": "6f6b617900"
+  },
+  "/soc@200000000/usb@2aa280000/port": {},
+  "/soc@200000000/usb@2aa280000/port/endpoint": {
+   "phandle": "0000007e",
+   "remote-endpoint": "00000061"
+  },
+  "/soc@200000000/spmi@28a188000/usb-pd@c": {
+   "compatible": "6170706c652c736e3230313230327800",
+   "status": "6f6b617900"
+  },
+  "/soc@200000000/spmi@28a188000/usb-pd@c/connector": {
+   "compatible": "7573622d632d636f6e6e6563746f7200",
+   "label": "5553422d43204c656674205265617200"
+  },
+  "/soc@200000000/spmi@28a188000/usb-pd@c/connector/ports": {},
+  "/soc@200000000/spmi@28a188000/usb-pd@c/connector/ports/port@0": {},
+  "/soc@200000000/spmi@28a188000/usb-pd@c/connector/ports/port@0/endpoint": {
+   "phandle": "000000f4",
+   "remote-endpoint": "00000079"
+  },
+  "/soc@200000000/spmi@28a188000/usb-pd@c/connector/ports/port@1": {},
+  "/soc@200000000/spmi@28a188000/usb-pd@c/connector/ports/port@1/endpoint": {
+   "phandle": "00000143",
+   "remote-endpoint": "0000007a"
+  },
+  "/soc@200000000/spmi@28a188000/usb-pd@c/connector/ports/port@3": {},
+  "/soc@200000000/spmi@28a188000/usb-pd@c/connector/ports/port@3/endpoint": {
+   "phandle": "000000a3",
+   "remote-endpoint": "0000007b"
+  },
+  "/soc@200000000/spmi@28a188000/usb-pd@c/connector/ports/port@2": {},
+  "/soc@200000000/spmi@28a188000/usb-pd@c/connector/ports/port@2/endpoint@0": {
+   "phandle": "00000055",
+   "remote-endpoint": "0000007c"
+  },
+  "/soc@200000000/spmi@28a188000/usb-pd@c/connector/ports/port@2/endpoint@1": {
+   "phandle": "0000010d",
+   "remote-endpoint": "0000007d"
+  },
+  "/soc@200000000/spmi@28a188000/usb-pd@a": {
+   "compatible": "6170706c652c736e3230313230327800",
+   "status": "6f6b617900"
+  },
+  "/soc@200000000/spmi@28a188000/usb-pd@a/connector": {
+   "compatible": "7573622d632d636f6e6e6563746f7200",
+   "label": "5553422d43204c6566742046726f6e7400"
+  },
+  "/soc@200000000/spmi@28a188000/usb-pd@a/connector/ports": {},
+  "/soc@200000000/spmi@28a188000/usb-pd@a/connector/ports/port@0": {},
+  "/soc@200000000/spmi@28a188000/usb-pd@a/connector/ports/port@0/endpoint": {
+   "phandle": "00000061",
+   "remote-endpoint": "0000007e"
+  },
+  "/soc@200000000/spmi@28a188000/usb-pd@a/connector/ports/port@1": {},
+  "/soc@200000000/spmi@28a188000/usb-pd@a/connector/ports/port@1/endpoint": {
+   "phandle": "0000005e",
+   "remote-endpoint": "0000007f"
+  },
+  "/soc@200000000/spmi@28a188000/usb-pd@a/connector/ports/port@3": {},
+  "/soc@200000000/spmi@28a188000/usb-pd@a/connector/ports/port@3/endpoint": {
+   "phandle": "000000ac",
+   "remote-endpoint": "00000080"
+  },
+  "/soc@200000000/spmi@28a188000/usb-pd@a/connector/ports/port@2": {},
+  "/soc@200000000/spmi@28a188000/usb-pd@a/connector/ports/port@2/endpoint@0": {
+   "phandle": "00000056",
+   "remote-endpoint": "00000081"
+  },
+  "/soc@200000000/spmi@28a188000/usb-pd@a/connector/ports/port@2/endpoint@1": {
+   "phandle": "0000010e",
+   "remote-endpoint": "00000082"
+  },
+  "/soc@200000000/spmi@28a188000/usb-pd@8": {
+   "compatible": "6170706c652c736e3230313230327800",
+   "status": "6f6b617900"
+  },
+  "/soc@200000000/usb@382280000": {
+   "compatible": "6170706c652c74363035302d64776333006170706c652c74383130332d6477633300",
+   "status": "6f6b617900"
+  },
+  "/soc@200000000/usb@382280000/port": {},
+  "/soc@200000000/usb@382280000/port/endpoint": {
+   "phandle": "000000b8",
+   "remote-endpoint": "00000085"
+  },
+  "/soc@200000000/usb@38a280000": {
+   "compatible": "6170706c652c74363035302d64776333006170706c652c74383130332d6477633300",
+   "status": "64697361626c656400"
+  },
+  "/soc@200000000/acio@2a1ac0000": {
+   "compatible": "6170706c652c74363035302d757362342d6163696f00",
+   "status": "6f6b617900"
+  },
+  "/soc@200000000/acio@2a1ac0000/ports": {},
+  "/soc@200000000/acio@2a1ac0000/ports/port@1": {},
+  "/soc@200000000/acio@2a1ac0000/ports/port@1/endpoint": {
+   "phandle": "0000007b",
+   "remote-endpoint": "000000a3"
+  },
+  "/soc@200000000/acio@2a9ac0000": {
+   "compatible": "6170706c652c74363035302d757362342d6163696f00",
+   "status": "6f6b617900"
+  },
+  "/soc@200000000/acio@2a9ac0000/ports": {},
+  "/soc@200000000/acio@2a9ac0000/ports/port@1": {},
+  "/soc@200000000/acio@2a9ac0000/ports/port@1/endpoint": {
+   "phandle": "00000080",
+   "remote-endpoint": "000000ac"
+  },
+  "/soc@200000000/acio@389ac0000": {
+   "compatible": "6170706c652c74363035302d757362342d6163696f00",
+   "status": "64697361626c656400"
+  },
+  "/soc@200000000/spmi@28a1a8000/usb-pd@c": {
+   "compatible": "6170706c652c736e3230313230327800"
+  },
+  "/soc@200000000/spmi@28a1a8000/usb-pd@c/connector": {
+   "compatible": "7573622d632d636f6e6e6563746f7200",
+   "label": "5553422d4320526967687400"
+  },
+  "/soc@200000000/spmi@28a1a8000/usb-pd@c/connector/ports": {},
+  "/soc@200000000/spmi@28a1a8000/usb-pd@c/connector/ports/port@0": {},
+  "/soc@200000000/spmi@28a1a8000/usb-pd@c/connector/ports/port@0/endpoint": {
+   "phandle": "00000085",
+   "remote-endpoint": "000000b8"
+  },
+  "/soc@200000000/spmi@28a1a8000/usb-pd@c/connector/ports/port@1": {},
+  "/soc@200000000/spmi@28a1a8000/usb-pd@c/connector/ports/port@1/endpoint": {
+   "phandle": "00000078",
+   "remote-endpoint": "000000b9"
+  },
+  "/soc@200000000/spmi@28a1a8000/usb-pd@c/connector/ports/port@2": {},
+  "/soc@200000000/spmi@28a1a8000/usb-pd@c/connector/ports/port@2/endpoint@0": {
+   "phandle": "00000054",
+   "remote-endpoint": "000000ba"
+  },
+  "/soc@200000000/spmi@28a1a8000/usb-pd@c/connector/ports/port@2/endpoint@1": {
+   "phandle": "0000010c",
+   "remote-endpoint": "000000bb"
+  },
+  "/soc@200000000/spmi@28a1a8000/usb-pd@c/connector/ports/port@3": {},
+  "/soc@200000000/spmi@28a1a8000/usb-pd@c/connector/ports/port@3/endpoint": {
+   "phandle": "000000c6",
+   "remote-endpoint": "000000bc"
+  },
+  "/soc@200000000/acio@381ac0000": {
+   "compatible": "6170706c652c74363035302d757362342d6163696f00"
+  },
+  "/soc@200000000/acio@381ac0000/ports": {},
+  "/soc@200000000/acio@381ac0000/ports/port@1": {},
+  "/soc@200000000/acio@381ac0000/ports/port@1/endpoint": {
+   "phandle": "000000bc",
+   "remote-endpoint": "000000c6"
+  },
+  "/soc@200000000/usb@2a2280000": {
+   "compatible": "6170706c652c74363035302d64776333006170706c652c74383130332d6477633300",
+   "status": "6f6b617900"
+  },
+  "/soc@200000000/usb@2a2280000/port": {},
+  "/soc@200000000/usb@2a2280000/port/endpoint": {
+   "phandle": "00000079",
+   "remote-endpoint": "000000f4"
+  },
+  "/soc@200000000/usb@3953f0000": {
+   "compatible": "6170706c652c74363035302d7573622d6175737300",
+   "status": "64697361626c656400"
+  }
+ }
+}

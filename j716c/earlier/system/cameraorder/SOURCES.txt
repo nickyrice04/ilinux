@@ -1,0 +1,57 @@
+Kept here (text, used by the tests)
+
+chromium/     https://github.com/chromium/chromium/tree/153.0.8010.36
+              media/capture/video/video_capture_system_impl.cc, media/capture/video/linux/video_capture_device_factory_v4l2.cc,
+              media/capture/capture_switches.cc, content/browser/renderer_host/media/media_devices_{manager,dispatcher_host}.cc,
+              content/common/features.cc (as common_features.cc)
+pipewire/     https://github.com/PipeWire/pipewire/tree/1.6.11  src/pipewire/impl-{link,node}.c,
+              spa/plugins/v4l2/v4l2-source.c, spa/plugins/videoconvert/videoadapter.c
+wireplumber/  https://gitlab.freedesktop.org/pipewire/wireplumber/-/tree/0.5.18  src/scripts/monitors/v4l2/create-node.lua
+obs/          https://github.com/obsproject/obs-studio/tree/32.0.0  plugins/linux-v4l2/
+libcamera/    https://github.com/libcamera-org/libcamera/tree/v0.7.0  src/libcamera/pipeline/{simple,uvcvideo}/
+
+The driver, Chromium's chooser and PipeWire's v4l2-utils.c are read from ../camera/reference.
+Chromium 153.0.8010.36, PipeWire 1.6.11 and WirePlumber 0.5.18 match the packages installed on this laptop.
+OBS and libcamera are not installed; those are the versions I read.
+
+SHA-256 of the kept files
+
+  d613d4562f76a222ead29fdf2248bf20b194af74c3da93608814181d71e20315  chromium/capture_switches.cc
+  9d6df6348f8125b5640854c3e6e76c2ac5c45483c36250aaae2584c524a7232b  chromium/common_features.cc
+  96515d202941f282efed9be4a0e3a5530624146d9ccb11df2d2c3e2e66799d88  chromium/media_devices_dispatcher_host.cc
+  0c8c8aff22fbd7b45a4c3d6f13df6526346da8f1dcdecd70d80ac37a4aa8c609  chromium/media_devices_manager.cc
+  fa898396e666230b28d6e6adadabe061dc37e1bb06ed04024ec98cb4970a45dd  chromium/video_capture_device_factory_v4l2.cc
+  a649b66d3d99ae208222683c80b750dfdcfb849f24573561506f500f98b40933  chromium/video_capture_system_impl.cc
+  e025899e7a5748b8a8de487f0a9d4642d86b14ddbe3b4efd22af7dbed97c6ba9  libcamera/simple.cpp
+  67cf8c1262f58ad81d738b599b13a844dbe580ef210c303f972887f38db7a267  libcamera/uvcvideo.cpp
+  53ddb2381a4d2f6f311a39da3638ec2fbf29b2ad6a5401454f957adf716a93a1  obs/v4l2-helpers.c
+  e562188da6a736d1191da8601f8d49c1c6f937d53f82f7321a74e1b5970f2ed4  obs/v4l2-input.c
+  be744ca3f8c97f918ac8eb6ab8f6c5381d0af1962f82545a8a457256b3f40519  pipewire/impl-link.c
+  e193b599c362376d68e52cb55b4799b66e0e7547f1d16b208918c0ab80b0ad72  pipewire/impl-node.c
+  2568fbd28a1bcb812d1686605395eb5dd5d8d50208e9559c048dc0858b3c5645  pipewire/v4l2-source.c
+  3761a652b4079e64f5b8d687484455a36745622102b9b03a231b6ccb6ee1fe71  pipewire/videoadapter.c
+  8b9c4f6eb99d9ebd401f797d294fc288dd0a3991a4879a7e26b14274b31d89e3  wireplumber/v4l2-create-node.lua
+
+Read but not kept (SHA-256 of the copy read)
+
+Chromium 153.0.8010.36, third_party/blink/renderer/modules/mediastream/
+  c1e309d76c8a3d4062d782eb9426871eec020fa93b83157e5f515acbf5d4665e  media_stream_constraints_util_sets_test.cc          expected values copied into test_order.py
+  83fe8aad86ec3580eec6c1a58aaf80a171cad0d1fb658200a7a42ad62a4e696e  media_stream_constraints_util_video_device_test.cc  expected values copied into test_order.py
+  ace0c80d867291dec833196645a6b24d1f199a975f7b9dd29c2978728922006b  user_media_processor.cc                             passes 640x480 at 30 as the default
+Chromium 153.0.8010.36, elsewhere
+  f5a2a1c47aa55bc7101b672c9bb6ef7a89b658eb29f6d4b1f75e4eaa084191de  media/capture/video/linux/v4l2_capture_delegate.cc
+  ca3732dad47846413d7721555d71da074b26b34fa986f3da01b0636c5b4c9f06  media/capture/video/linux/video_capture_device_factory_linux.cc
+  ac4d3509d742f83926158b9fb0e001991a9b6670a214018e8670f3c377914d27  content/browser/renderer_host/media/video_capture_manager.cc
+WebRTC 9ea5afcad008b940468c2a15aec339592cf5a935 (the revision Chromium 153 pins)
+  e376e34679d7ab4eaf9938eb633e24f212034981d0c0dabb3b3f7a5df6bd9e79  modules/video_capture/linux/pipewire_session.cc     lists sizes from PipeWire's published list
+PipeWire 1.6.11
+  0745ba660bbbf4e3499861674d12d7b14e1d559e64a6bbacda7d9afdeb3e6bcb  src/pipewire/impl-port.c
+  3699792e732ec7a212045c532289db9b677241500cb5d4653cce20e569b43b55  src/pipewire/stream.c
+  38afe9dd082643a9a8d1dd344ca32efa2cb7d34714e613d829940ac5edb75ce9  spa/include/spa/pod/filter.h
+
+Upstream driver tip read on 22 December 2026: https://github.com/aurora-silicon/linux/tree/51b03d7365c8
+  cc05d265be27e8bc2420f4cf773f4ed054c4225fa975490c09fa9068efeaf8e9  drivers/media/platform/apple/isp/isp-cam.c
+  318ba678fc64b1af37548d5d89eca5511a06b795ff38fbe35f3c3091c4a4bfdb  drivers/media/platform/apple/isp/isp-drv.c
+  79e2b0055fef028f1658d2ca7cf7b4cc2d6ff33c9c430316908d5c17816fdc5f  arch/arm64/boot/dts/apple/t6050-j716c.dts
+  50bae39f7a0127926d2e0e412928049cce50835ce88c491ba66a689efdada274  arch/arm64/boot/dts/apple/t6050-j714s.dts
+Upstream report: https://github.com/aurora-silicon/linux/pull/1835

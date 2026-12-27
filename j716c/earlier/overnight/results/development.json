@@ -1,0 +1,92 @@
+{
+  "rows": [
+    {
+      "key": "A-0",
+      "ms": 1174.468221,
+      "cost": 61.0356653698237,
+      "compile_ms": 1162.817363,
+      "peak": 41.837
+    },
+    {
+      "key": "B-1",
+      "ms": 525.751288,
+      "cost": 55.36523807491676,
+      "compile_ms": 515.6754,
+      "peak": 41.821
+    },
+    {
+      "key": "B-2",
+      "ms": 525.846941,
+      "cost": 55.42269907256524,
+      "compile_ms": 515.670665,
+      "peak": 41.79
+    },
+    {
+      "key": "A-3",
+      "ms": 1121.79641,
+      "cost": 62.51852932533359,
+      "compile_ms": 1110.368196,
+      "peak": 41.728
+    },
+    {
+      "key": "B-4",
+      "ms": 576.199243,
+      "cost": 55.76607595775546,
+      "compile_ms": 565.970272,
+      "peak": 41.728
+    },
+    {
+      "key": "A-5",
+      "ms": 1173.051811,
+      "cost": 60.917633326573586,
+      "compile_ms": 1161.581068,
+      "peak": 41.806
+    },
+    {
+      "key": "A-6",
+      "ms": 1122.924059,
+      "cost": 60.34569514984993,
+      "compile_ms": 1111.362929,
+      "peak": 41.821
+    },
+    {
+      "key": "B-7",
+      "ms": 524.233935,
+      "cost": 54.348430871909436,
+      "compile_ms": 515.55573,
+      "peak": 41.696
+    }
+  ],
+  "inputs": {
+    "cpubench.c": "51d499360fa5637becf70b39e41215f24df3b9ffb957e38370788cbf6f7bb86f",
+    "membench.c": "fd57bfd5f499683becf9cec1919f47d726c32d65a108b41fecc66b9448f5d34f",
+    "storbench.c": "f9da01334e613632caab514dad28982320fcc2bdbe393198c1c325422ea41c7b",
+    "layout.c": "bb6520745f37123c04845c0416428d65cbdcb5c529ae621d5a6730dac6957239"
+  },
+  "binaries": {
+    "cpubench": "4f91fc3b790eac0c4605a21aed11548989e5fcdcdfc39e9844621e41a2b38f65",
+    "membench": "e5f0befcbbb3e20c4522d019ad0e336a00f3218a3f058d783c39e5dae8877dd8",
+    "storbench": "50b91b0fcf1d06ea9f0128dacd1493de95eabeb9d712d25e4bd35ba2b4b14ebb",
+    "layout": "228e6ce90253ad15bc87c7c5b59a9dcbeeec9e5fac8f000bb8c78fda0c66c34e"
+  },
+  "checks": [
+    "stream_copy",
+    "stream_scale",
+    "stream_add",
+    "stream_triad"
+  ],
+  "medians": {
+    "A": {
+      "ms": 1147.987935,
+      "cost": 60.97664934819864,
+      "compile_ms": 1136.4719985,
+      "peak": 41.8135
+    },
+    "B": {
+      "ms": 525.7991145000001,
+      "cost": 55.393968573741,
+      "compile_ms": 515.6730325,
+      "peak": 41.759
+    }
+  }
+}
