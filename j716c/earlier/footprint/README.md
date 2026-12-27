@@ -56,7 +56,7 @@ An [alternative using mmap](results/madvise.json) was slower and was discarded.
 
 ### Desktop and game meter
 
-[The sampler](https://github.com/nickyrice04/eyelinux/blob/main/desktop/stats/src/stats.c) checks device-open events at
+The sampler checks device-open events at
 its existing update interval. This avoids repeatedly inspecting every
 process and file descriptor on an unchanged desktop. A full check remains
 every 60 seconds for transferred descriptors, or every 10 seconds without a
@@ -75,7 +75,7 @@ no visible client and correctly reports unavailable (`-1`).
 The prepared kernel's M5 driver
 uses `render`, `compute` and `tiling`. The current one uses `vertex`,
 `fragment` and `compute`. Both the meter and the idle probe handle both
-formats. Tests for the newer format use [fixtures](https://github.com/nickyrice04/eyelinux/blob/main/desktop/stats/test/discovery.c).
+formats. Tests for the newer format use fixtures.
 Kernel 100 has not been started.
 
 ## Remaining idle cost

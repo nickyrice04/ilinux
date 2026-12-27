@@ -4,7 +4,7 @@
 
 **What you should actually do**
 
-1. Keep reduced motion on. When you walk away with Stay Awake on, use [eyelinux-away](https://github.com/nickyrice04/eyelinux/blob/main/desktop/away/README.md) or an empty workspace.
+1. Keep reduced motion on. When you walk away with Stay Awake on, use eyelinux-away or an empty workspace.
 2. Spend about 15 minutes unplugged on [the test contract](CONTRACT.md). There is no proper Linux battery reading with the screen on.
 3. Do not try a 60 Hz setting yet. Reasons below.
 
@@ -78,7 +78,7 @@ These are **model results, not savings**, in watts against staying at 120 Hz, us
 
 | Option | Evidence | Status |
 |---|---|---|
-| Dim from 240 to 120 when idle | about 1.6 W, **estimated** from the backlight reading. A second J716c gives nearly the same slope. | The [dimmer](https://github.com/nickyrice04/eyelinux/blob/main/desktop/dim/README.md) is installed. It has never been seen working on battery. |
+| Dim from 240 to 120 when idle | about 1.6 W, **estimated** from the backlight reading. A second J716c gives nearly the same slope. | The dimmer is installed. It has never been seen working on battery. |
 | Let the Wi-Fi and SD links sleep | 0.82–0.89 W, measured on battery by the [upstream author](https://github.com/aurora-silicon/linux/pull/6512) on another J716c | [Built for 79](../../clk79/README.md), never booted here. It is the best still-screen lead and needs its own supervised visit. |
 
 Neither changes colors or pointer feel. Dimming does change brightness.

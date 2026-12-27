@@ -50,7 +50,7 @@ git apply --check summit/resilience/headroom/embedded-health.patch
 git apply --check summit/resilience/headroom/ui/eyelinux-ui.patch
 ```
 
-The [recipe](embed.py) verifies the original launcher and sampler, then reproduces the integrated health checker with SHA-256 `2d1d50853bc4212238a752a774db7cc1870f6c1dcf6350de6edb1344bf046fb3`. Both diffs passed the application check on the current tree. The install and rollback process remains the standard [launcher deployment](https://github.com/nickyrice04/eyelinux/blob/main/apps/eyelinux/README.md). The Qt build, appearance, accessibility and a real patched launcher check remain open.
+The [recipe](embed.py) verifies the original launcher and sampler, then reproduces the integrated health checker with SHA-256 `2d1d50853bc4212238a752a774db7cc1870f6c1dcf6350de6edb1344bf046fb3`. Both diffs passed the application check on the current tree. The install and rollback process remains the standard launcher deployment. The Qt build, appearance, accessibility and a real patched launcher check remain open.
 
 ### Earlier proposal
 

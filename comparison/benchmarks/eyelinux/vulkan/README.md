@@ -116,7 +116,7 @@ first and checks every materialized stage. Relative L2 must stay at or below
 
 ## Correctness results
 
-On 2026-12-12, [job 115](https://github.com/nickyrice04/eyelinux/blob/main/virtualization/jobs/115-eyelinux/run.sh)
+On 2026-12-12, job 115
 passed all six schedules on both inputs in the offline ARM64 VM. The software
 device reported Vulkan 1.4.354, subgroup width 4 and 64-bit timestamp queries.
 Each cell gives the maximum error across the checked stages and replays.

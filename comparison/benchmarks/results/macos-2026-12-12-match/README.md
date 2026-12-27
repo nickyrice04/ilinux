@@ -1,6 +1,6 @@
 # M5 Max · macOS reference for the next Linux visit
 
-**Begin with the [native visit](https://github.com/nickyrice04/eyelinux/blob/main/native/boot/linux-agent-next.md).** Keep the first observations for startup, trackpad and the passive sound check. Linux work can continue on the same healthy desktop. [Measure the stock configuration](../../match/README.md) before testing a candidate. The [experiment queue](../../match/EXPERIMENTS.md) includes the commands, paired comparisons, rejection criteria and return notes. No additional files from macOS are required for the first controls.
+**Begin with the native visit.** Keep the first observations for startup, trackpad and the passive sound check. Linux work can continue on the same healthy desktop. [Measure the stock configuration](../../match/README.md) before testing a candidate. The [experiment queue](../../match/EXPERIMENTS.md) includes the commands, paired comparisons, rejection criteria and return notes. No additional files from macOS are required for the first controls.
 
 ## What to try first
 

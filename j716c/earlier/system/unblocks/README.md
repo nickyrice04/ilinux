@@ -46,7 +46,7 @@ Both keep the same exclusive lock and still exit with status 1 when refused. Tim
 | Shots and Eyelinux Media | Each locks only its own installed file. The same `Errno 11` text could appear if you start one while it is being removed or switched. I left this alone. |
 | `eyelinux-balanced` | Uses the shared lock and already gives the readable message |
 
-That readable message says "retry later", which is wrong for a paused command. I did not change it because other active tools check the exact contents of [`session_lock.py`](https://github.com/nickyrice04/eyelinux/blob/main/ai/reuse/session_lock.py).
+That readable message says "retry later", which is wrong for a paused command. I did not change it because other active tools check the exact contents of `session_lock.py`.
 
 ## Linux and macOS
 

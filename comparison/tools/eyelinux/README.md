@@ -7,7 +7,7 @@ an update.
 
 ## First observations
 
-[The Linux agent task](https://github.com/nickyrice04/eyelinux/blob/main/native/boot/linux-agent-next.md) runs the survey before GPU work.
+The Linux agent task runs the survey before GPU work.
 A standalone run uses `python3 -I -B tools/eyelinux/survey.py`. It reads the configured sleep and
 lid policy through systemd-analyze, checks that both module trees and the cleanup mask remain,
 compares power and panel settings at each end, samples SMC rails once per second for 65 seconds
@@ -61,7 +61,7 @@ after a forced kill. The initial curve is a hypothesis, not measured comfort or 
 
 ## Build and verification
 
-The [VM wrapper](https://github.com/nickyrice04/eyelinux/blob/main/tools/vm-check.sh) needs two sibling directories on the Mac.
+The VM wrapper needs two sibling directories on the Mac.
 `ilinux-publish` supplies the shared VM lock and `apple-silicon-linux-research`
 supplies the existing disposable ARM guest. Run from the Eyelinux checkout root.
 
@@ -71,7 +71,7 @@ tools/vm-check.sh
 
 The wrapper prints a fresh directory under `build/` for each run. It checks both
 the completion marker and the final `exit=0` in `job/out/run.log` inside that directory.
-[Job 115](https://github.com/nickyrice04/eyelinux/blob/main/virtualization/jobs/115-eyelinux/run.sh) runs tests, verifies the same GGUF checksum as macOS, runs the
+Job 115 runs tests, verifies the same GGUF checksum as macOS, runs the
 routed shader against software Vulkan in correctness-only mode, builds three packages with
 makepkg, and tests the example [ALPM hook](00-eyelinux-guard.hook) in a disposable scratch
 root. [ALPM hook syntax](https://man.archlinux.org/man/alpm-hooks.5.en) supports both package

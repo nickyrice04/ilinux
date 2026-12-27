@@ -28,7 +28,7 @@ I found no `-ffast-math` in the CPU benchmark builds I searched. Three averages 
 - One-thread arithmetic had a median of 110.54 GFLOP/s in one session and 99.17 in the next. The 81.0% figure pools both.
 - Programs that choose their own loop count record different parts of the clock ramp. Use fixed work.
 
-[THERMALS.md](https://github.com/nickyrice04/eyelinux/blob/main/apps/parity/THERMALS.md) and [NEON.md](https://github.com/nickyrice04/eyelinux/blob/main/apps/parity/NEON.md) mainly cover fans, graphics and model work. I found no other CPU media loop in them.
+THERMALS.md and NEON.md mainly cover fans, graphics and model work. I found no other CPU media loop in them.
 
 ## Where cycles are still wasted
 
@@ -110,7 +110,7 @@ taskset -c 2 nice -n 19 prlimit --as=402653184 --cpu=45 --core=0 --fsize=8388608
 4. **Time the filter.** Generate eight `yuv444p12le` frames in memory, loop them a fixed number of times through `colorspace` to the null output, and subtract a run without the filter. Use one and four filter threads. Balance the order over at least eight groups. Hold the CPU profile and affinity constant, and record clocks and system energy. Cap memory and keep files off `/dev/shm`, as the [incident notes](../../resilience/README.md) advise.
 5. **Repeat the full export.** Keep the simplest version within noise of the fastest. I suggest requiring at least 3% off total time with identical frames.
 
-Adoption is a separate decision. Studio [pins the private FFmpeg by digest](https://github.com/nickyrice04/eyelinux/blob/main/apps/media/runtime.py), so a new binary needs a new pin. Only Apple ProRes `edit` and `proxy` jobs use that binary. Reviews and CPU jobs use the system FFmpeg, so **the 4:2:0 NEON code would not reach them today**. Shots has its own colour converter and is unaffected.
+Adoption is a separate decision. Studio pins the private FFmpeg by digest, so a new binary needs a new pin. Only Apple ProRes `edit` and `proxy` jobs use that binary. Reviews and CPU jobs use the system FFmpeg, so **the 4:2:0 NEON code would not reach them today**. Shots has its own colour converter and is unaffected.
 
 ## Provenance and limits
 

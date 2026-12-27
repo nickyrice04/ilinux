@@ -80,7 +80,7 @@ There is no macOS CPU figure for this work to compare against.
 - **Limit check.** It rereads the frequency tables each second. Six of its nine reads look constant, but it is the enforcement step.
 - **Second fan reading.** The status file reads both fans again just after fan control does. Sharing the values would save two SMC requests a cycle but would change what is reported when a fan fails.
 
-The [CPU requester patch](https://github.com/nickyrice04/eyelinux/blob/main/ai/efficiency/idle/README.md) covers a different program and does not overlap.
+The CPU requester patch covers a different program and does not overlap.
 
 ## Before installing
 

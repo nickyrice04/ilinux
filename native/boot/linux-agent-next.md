@@ -2,11 +2,11 @@
 
 **Focus 2, trackpad, idle sound and M5 Max performance.** The first visit is complete.
 Wait for the owner to choose a v10 session. No restart is requested.
-The owner may have armed the revised [Focus trial](https://github.com/nickyrice04/eyelinux/blob/c2ec4ad98608d9e1501f1d766f9cb4bc2f127b71/native/boot/README.md)
+The owner may have armed the revised Focus trial
 on the same v10 kernel. Either start works. Record what appeared, keep the
 default untouched and never promote or repeat the trial.
 The hardware project remains in `~/ilinux`. The optimization and desktop work
-now lives in [Eyelinux](https://github.com/nickyrice04/eyelinux). Do not resume the
+now lives in Eyelinux. Do not resume the
 earlier Touch ID task or change the Secure Enclave, speakers, boot, sleep, firmware,
 packages or power policy.
 
@@ -46,8 +46,8 @@ test ! -e ~/eyelinux-focus2 && git clone --depth 1 --branch main https://github.
 The verified Eyelinux revision is `c2ec4ad98608d9e1501f1d766f9cb4bc2f127b71`.
 Check the origin and revision locally before tests. If the origin check
 fails, preserve the existing checkout and use the separate clone above.
-Review any later changes against the [tested checklist](https://github.com/nickyrice04/eyelinux/blob/c2ec4ad98608d9e1501f1d766f9cb4bc2f127b71/native/boot/linux-agent-next.md)
-and [Mac evidence](https://github.com/nickyrice04/eyelinux/blob/c2ec4ad98608d9e1501f1d766f9cb4bc2f127b71/benchmarks/results/macos-2026-12-12-match/README.md).
+Review any later changes against the tested checklist
+and Mac evidence.
 Use the chosen checkout path for every command, including examples below.
 
 ```bash
@@ -90,10 +90,10 @@ limit, record partial results and leave a clear next experiment.
 
 For desktop performance, compare timer scheduling with compositor feedback
 in a separate test client. Measure actual presentation where available.
-Review the [90-minute Mac battery study](https://github.com/nickyrice04/eyelinux/blob/c2ec4ad98608d9e1501f1d766f9cb4bc2f127b71/benchmarks/results/macos-2026-12-13-battery/README.md).
+Review the 90-minute Mac battery study.
 After the AC pilot, finish any optional visual preparation and qualify
 the mixed CPU/GPU test on AC. Then let the machine cool. With the owner
-handling the charger, offer the [one-minute battery comparisons](https://github.com/nickyrice04/eyelinux/blob/c2ec4ad98608d9e1501f1d766f9cb4bc2f127b71/benchmarks/match/battery/README.md).
+handling the charger, offer the one-minute battery comparisons.
 Start with quiet, build, build, quiet in separate periods. Compare the
 verified repeats with the matching Mac windows. Record elapsed time, joules,
 delivered work and deadline misses. If the desktop differs, compare the same

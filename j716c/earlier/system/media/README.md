@@ -10,7 +10,7 @@ The patches here fix that in private copies. Nothing is installed, and `INCIDENT
 |---|---|---|
 | Launcher killed, for example out of memory | Encoder keeps running and its file keeps growing | Nothing links the encoder to its launcher |
 | Terminal closed during Studio, Shots or Export | Partial movie stays in a hidden folder | SIGHUP ends Python before cleanup. FFmpeg 9.0.2 does not handle it either |
-| `kill` on Export | Encoder keeps running and the partial movie stays | [Export](https://github.com/nickyrice04/eyelinux/blob/main/apps/parity/src/share.py) has no SIGTERM handler |
+| `kill` on Export | Encoder keeps running and the partial movie stays | Export has no SIGTERM handler |
 | Export or Filter to an exFAT drive | The whole encode finishes, then fails and is deleted | exFAT has no hard links, and only Studio has a fallback |
 | Power loss just after Export or Filter says "Saved" | The named movie could be incomplete | Neither writes the file to disk before publishing. This is from reading the code, not a test |
 

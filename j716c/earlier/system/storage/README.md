@@ -23,7 +23,7 @@ Both commands contain identical checking code and the same manifest pin. The God
 | Godot export templates | 2.02 GB | 2.02 GB |
 | **Total of these three** | **15.93 GB** | **8.67 GB** |
 
-Smaller checks are left out. The [saved timing](https://github.com/nickyrice04/eyelinux/blob/main/apps/eyelinux/README.md#installation-check-timing) of 15.1–16.9 CPU seconds is from before the C# kit was added. It showed no disk reads or writes, because the files were already in memory.
+Smaller checks are left out. The saved timing of 15.1–16.9 CPU seconds is from before the C# kit was added. It showed no disk reads or writes, because the files were already in memory.
 
 ## The fix
 

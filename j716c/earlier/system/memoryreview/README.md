@@ -49,7 +49,7 @@ Growth is 40 MiB/s, 1,000 MiB/s and 300 MiB/s. The reload column is the worst of
 - **Copying the Mac behavior is not enough.** One tab every five seconds is too slow for quick growth. ChromeOS already discards to a target.
 - **Stall notices cost nothing while idle but come late.** The result depends on my guess that stalls begin at 1 GiB free. At 2 GiB it lost nothing, and at 256 MiB it lost four tabs.
 - **Rejected: the extension.** Chromium's discard call for extensions skips the typed-text protection (line 251).
-- **Nothing here helps at incident speed.** At 5,900 MiB/s every strategy lost the job. The [job limits](https://github.com/nickyrice04/eyelinux/blob/main/ai/efficiency/budget/README.md) remain the answer for that.
+- **Nothing here helps at incident speed.** At 5,900 MiB/s every strategy lost the job. The job limits remain the answer for that.
 
 ## What you can do now
 

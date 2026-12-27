@@ -1,6 +1,6 @@
 # The same work on macOS and Linux
 
-Benchmarks and reference measurements from this Mac. They lived in [Eyelinux](https://github.com/nickyrice04/eyelinux/tree/c2ec4ad98608d9e1501f1d766f9cb4bc2f127b71) until December 27, 2026, where their history remains.
+Benchmarks and reference measurements from this Mac. They moved here from the owner's private Eyelinux repository on December 27, 2026.
 
 | Folder | What |
 |---|---|

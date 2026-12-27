@@ -1,6 +1,6 @@
 # Apps pause while the lid is closed on battery
 
-**Since December 24 the switch is "Keep working when closed", not Stay Awake: see [lid](https://github.com/nickyrice04/eyelinux/blob/main/desktop/lid/README.md). Where this page says Stay Awake, read that.**
+**Since December 24 the switch is "Keep working when closed", not Stay Awake: see lid. Where this page says Stay Awake, read that.**
 
 **What you will notice.** With Stay Awake off, closing the lid on battery locks the screen as before, and a minute later the
 apps stop running. Open the lid and everything continues where it was. The Mac itself stays awake, because real sleep is not

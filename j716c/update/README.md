@@ -44,7 +44,7 @@ Everything as before, `../check-all.sh` all green, no refused drawings. Two thin
 | Wrong | Cause | Repair |
 |---|---|---|
 | DSH Local refused to start ("Vulkan driver version") | Its check pinned the exact files of the old system, and the private driver missed `libdisplay-info.so.3` | `driver/repair.py apply`: checks the private driver, this Mac, the kernel and that every library loads. `undo` returns the old files |
-| The background video button did nothing | The new Omarchy locks and moves the background link itself | New `eyelinux-jade` ([jade/README.md](https://github.com/nickyrice04/eyelinux/blob/main/apps/jade/README.md)) |
+| The background video button did nothing | The new Omarchy locks and moves the background link itself | New `eyelinux-jade` (jade/README.md) |
 
 Also repaired: `neural/copy-text` (one word changed in Omarchy's script; its shortcut now replaces Omarchy's new Activity shortcut on purpose), `opencode` (its launcher called itself forever because the new `mise` looks in another folder; same version installed again), the launcher hash in `summit/desktop/test/blender_private.sh`.
 

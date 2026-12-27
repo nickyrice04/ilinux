@@ -6,13 +6,12 @@ kernel, drivers, boot chain, installation and recovery for native Omarchy
 (SoC `t6050`, board `J716c`). It is an experimental system for one machine.
 Read the hardware notes before using any of its procedures.
 
-**[Eyelinux](https://github.com/nickyrice04/eyelinux) is the companion project** for taste: changes to
-stock Omarchy, the theme, the boot film, the owner's apps and local AI. What anybody with this Mac
-needs is here, what one person likes is there.
+What anybody with this Mac needs is here. The owner's personal side (theme, boot film, own apps) is
+called Eyelinux and lives in a private repository, so some pages mention files you can't open.
 
-The project is unaffiliated with Apple, Asahi Linux and Omarchy. It builds on
-Asahi Linux's work (m1n1 and the Asahi kernel tree, both pinned by commit) and
-on Omarchy's configuration, and sends nothing upstream. It was developed with
+The project is unaffiliated with Apple, Asahi Linux, Aurora and Omarchy, and builds on
+their work: **[CREDITS](CREDITS.md) names the people and projects behind it.** Fixes that help
+others are offered to the projects that accept them. It was developed with
 AI coding agents (Claude and Codex) under the rules in [`AGENTS.md`](AGENTS.md). Every
 claim in the documents is labelled Confirmed, Likely, Hypothesis or Unknown and
 tied to a measurement, a log or a primary source.
@@ -116,9 +115,10 @@ host key and travels between the two Macs privately), videos and raw target
 output, serial numbers, UUIDs, chip IDs, nonces and MAC addresses (the device
 tree extractor in `hardware/scripts/` strips them), VM images, model weights,
 and anything decompiled from Apple's software. Reverse-engineering notes
-record findings and their evidence, not Apple's code. Asahi Linux's
-clean-room policy still applies to anything meant for upstream, which this
-project does not send.
+record findings and their evidence, not Apple's code. Anything offered to
+another project follows that project's own rules on sources and on AI-assisted
+work. Projects that don't accept AI-assisted work, Asahi Linux among them, are
+not sent any.
 
 The macOS baseline can be reproduced on any Mac with Xcode:
 
@@ -139,7 +139,7 @@ are GPL-2.0; the virglrenderer and Mesa patches are MIT; code that follows m1n1
 says so in its header and keeps m1n1's licence, which each native package
 includes as `m1n1-LICENSE`. The original tools, benchmarks, scripts and
 documents are under the MIT licence in [`LICENSE`](LICENSE); [`NOTICE`](NOTICE)
-lists the per-directory licences.
+lists the per-directory licences, and [`CREDITS.md`](CREDITS.md) the authors.
 
 This is a personal research project. There is no support, no release
 schedule and no promise that anything here will work on another machine.

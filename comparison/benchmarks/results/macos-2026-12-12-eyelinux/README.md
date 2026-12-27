@@ -4,7 +4,7 @@ December 12, 2026 · M5 Max 16-inch, 40 GPU cores, 128 GB · macOS 26.6.2
 on AC, power mode 2 · MLX 0.32.3, mlx-lm 0.32.0 · Qwen4 35B A3B oQ8e,
 greedy text, no reasoning or speculation, padded stream gates, SSD-backed n-grams.
 
-The [video study](https://github.com/nickyrice04/eyelinux/blob/main/research/eyelinux-evidence/qwen4-dec12.md) suggested measuring
+The video study suggested measuring
 the cost of a completed task. This small controlled test isolates prompt reuse.
 It makes no calls to external tools or agents.
 

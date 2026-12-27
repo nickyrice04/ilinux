@@ -62,7 +62,7 @@ The closest Linux match to Apple's page checks is [fs-verity](https://docs.kerne
 ## Other launch paths, from source only
 
 * **Eyelinux window.** Its app buttons work before the device snapshot finishes. I found no launch delay there.
-* **Games.** The x86 launchers hash a 32–35 MB translator, an estimated 18–20 ms. `eyelinux-x64-prepared` also hashes the game and its saved code, about 70 ms of the 427 ms start in the [earlier test](https://github.com/nickyrice04/eyelinux/blob/main/apps/launchers/prepared-command.txt). I left these alone because the installers pin that shared block of code.
+* **Games.** The x86 launchers hash a 32–35 MB translator, an estimated 18–20 ms. `eyelinux-x64-prepared` also hashes the game and its saved code, about 70 ms of the 427 ms start in the earlier test. I left these alone because the installers pin that shared block of code.
 * **Steam.** The start script waits for the audio service, for up to three tries of 2 s each. Normal cost is unmeasured.
 
 ## Still needs a physical check

@@ -14,7 +14,7 @@ The runner originally generated 12 frames at
 headerless video with no output frame cap or explicit synchronization mode.
 The later `-r 24` applied only to the quality check's inputs.
 
-The [project source notes](https://github.com/nickyrice04/eyelinux/blob/main/apps/media/playback/SOURCES.md) identify mpv 0.41.0
+The project source notes identify mpv 0.41.0
 and FFmpeg 9.0.2. Their upstream behavior explains how correct timestamps can
 still produce an oversized file.
 

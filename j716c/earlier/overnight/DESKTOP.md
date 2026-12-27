@@ -2,9 +2,9 @@
 
 ## Leaving work running
 
-**A locked and blanked session continued running the jobs.** On this Mac, Stay Awake skips the normal idle lock and the dimmer. The setting was on for most of the testing. A spare workspace leaves the session unlocked. Use it only when you actively want the display and session to stay up. [The timed option](https://github.com/nickyrice04/eyelinux/blob/main/desktop/away/README.md) listens for idle and resume notifications. It never captures keystrokes.
+**A locked and blanked session continued running the jobs.** On this Mac, Stay Awake skips the normal idle lock and the dimmer. The setting was on for most of the testing. A spare workspace leaves the session unlocked. Use it only when you actively want the display and session to stay up. The timed option listens for idle and resume notifications. It never captures keystrokes.
 
-The [battery dimmer](https://github.com/nickyrice04/eyelinux/blob/main/desktop/dim/README.md) was already enabled but had started before the session supplied its Wayland environment. The corrected order passed systemd verification. The service was active with zero restarts, and AC brightness stayed at 240/600. A new login and a battery discharge are separate observations. The old unit is in the backup.
+The battery dimmer was already enabled but had started before the session supplied its Wayland environment. The corrected order passed systemd verification. The service was active with zero restarts, and AC brightness stayed at 240/600. A new login and a battery discharge are separate observations. The old unit is in the backup.
 
 **Leaving the working assistant visible was expensive.** The [two desktop trials](results/desktop.json) each alternated eight 25-second measurements, with eight seconds for each transition to settle. The display stayed at 120 Hz and the same brightness throughout. With a transfer running the medians were 24.70 W visible and 9.09 W on an empty workspace. After the transfer, the corresponding medians were **23.21 W and 7.82 W**, a 66% reduction. The second trial saved 14.68–16.23 W across its four pairs. The assistant's CPU time fell from 38.9% of one core to 1.3% and the compositor's from 3.7% to 0.1%.
 

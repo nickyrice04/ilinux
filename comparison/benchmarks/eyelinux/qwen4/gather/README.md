@@ -61,7 +61,7 @@ touch new rows. Repeated rows here isolate packing cost.
 
 ## Linux ARM64 guest
 
-**Measured in [job 115](https://github.com/nickyrice04/eyelinux/blob/main/virtualization/jobs/115-eyelinux/run.sh)**, kernel
+**Measured in job 115**, kernel
 `7.1.6-vzrun2`, Python 3.14.8. Each test used 128 tokens, one lane, default advice,
 five alternating pairs. Each output digest matched the Mac for the same data.
 

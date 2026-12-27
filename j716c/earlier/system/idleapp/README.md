@@ -21,7 +21,7 @@ These counts and times come from running the real `theme.cpp` on a simulated clo
 
 ## What was wrong
 
-The app has one repeating timer, in [theme.cpp](https://github.com/nickyrice04/eyelinux/blob/main/apps/eyelinux/src/theme.cpp). Every 15 seconds it starts `hyprctl` to read the corner rounding, whether or not the window can be seen. Each start costs 2.1–2.7 ms of CPU (measured with the installed `hyprctl` and a pretend Hyprland).
+The app has one repeating timer, in theme.cpp. Every 15 seconds it starts `hyprctl` to read the corner rounding, whether or not the window can be seen. Each start costs 2.1–2.7 ms of CPU (measured with the installed `hyprctl` and a pretend Hyprland).
 
 There is a second, less obvious cause. The app watches `~/.local/state/omarchy` for theme changes, and the clipboard history is saved in the same folder. **Each text copy in any app therefore makes Eyelinux reload its theme and start `hyprctl` once** (trace with the installed clipboard helper and made-up text).
 
@@ -92,7 +92,7 @@ Each command runs on CPU 3 inside a sandbox with no network, session, `/run` or 
 
 2. **Check by hand** with the window open: switch theme, including one with an intro video. Choose sharp and rounded corners. Lock, sleep, unlock. Plug in and unplug a display.
 3. **Confirm the silence.** With the window in the background for a minute, it should start no `hyprctl`, including when you copy text.
-4. **Undo:** `git apply -R` with the same patch. After deployment, use the launcher's [restore](https://github.com/nickyrice04/eyelinux/blob/main/apps/eyelinux/README.md#owner-local-installation).
+4. **Undo:** `git apply -R` with the same patch. After deployment, use the launcher's restore.
 
 ## Worth a look next
 

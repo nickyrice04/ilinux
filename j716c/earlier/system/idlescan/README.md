@@ -80,10 +80,10 @@ I confirmed the watcher from the installed files and login configuration. I did 
 
 | Installed item | Idle behavior | Decision |
 |---|---|---|
-| [Camera strip](https://github.com/nickyrice04/eyelinux/blob/main/desktop/cutout/README.md) and `local.jade` | No repeating timers | Leave alone |
-| CPU requester and thermal manager | 7.5 and 7.8 ms of CPU per second in [earlier runs](https://github.com/nickyrice04/eyelinux/blob/main/ai/efficiency/idle/README.md) | Larger steady cost, but tied to safety and response. A smaller requester patch is already staged. |
-| [Battery dimmer](https://github.com/nickyrice04/eyelinux/blob/main/desktop/dim/dim.c) | None until it dims on battery, then one check a second until input, power or brightness changes, including after the lock | Good next target. The kernel reports both charger and brightness changes as events. |
-| [Eyelinux app](https://github.com/nickyrice04/eyelinux/blob/main/apps/eyelinux/src/theme.cpp) | Runs `hyprctl` every 15 s while its window is open | Refresh on focus and config changes instead. Listening to Hyprland's events would wake it for every title. |
+| Camera strip and `local.jade` | No repeating timers | Leave alone |
+| CPU requester and thermal manager | 7.5 and 7.8 ms of CPU per second in earlier runs | Larger steady cost, but tied to safety and response. A smaller requester patch is already staged. |
+| Battery dimmer | None until it dims on battery, then one check a second until input, power or brightness changes, including after the lock | Good next target. The kernel reports both charger and brightness changes as events. |
+| Eyelinux app | Runs `hyprctl` every 15 s while its window is open | Refresh on focus and config changes instead. Listening to Hyprland's events would wake it for every title. |
 | Omarchy battery warning | One check inside the shell every 30 s | Small. The [earlier survey](../../sleep/desktopidle/DESKTOPIDLE.md) missed this timer and the watcher. |
 
 The 112 graphics messages per second in that survey remain unexplained. Nothing here attributes them to the watcher.

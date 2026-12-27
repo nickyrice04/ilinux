@@ -12,7 +12,7 @@ The [step 1 candidate](../appstart/README.md) is sound at its core. Both launche
 |---|---|---|
 | **Default keymap**, 459 KB of Python run at every windowed start | Still compiled each time. About 68 ms, estimated from source size. | `presets` is missing from [`FOLDERS`](../appstart/bytecode.py), line 29. Blender loads the keymap [only with a window](https://github.com/blender/blender/blob/v5.2.3/source/blender/windowmanager/intern/wm.cc#L423), so the saved background launches never included it. |
 | **Our graphics lab** | No effect, so a before and after test there would wrongly show no gain | `apps.py` line 47 builds its own environment. Its launcher routes run in a sandbox without the compiled folder. |
-| **Shots movie projects** (`--vse`) | No effect | [`vse.py`](https://github.com/nickyrice04/eyelinux/blob/main/apps/media/shots/vse.py) line 36 starts Blender without a launcher |
+| **Shots movie projects** (`--vse`) | No effect | `vse.py` line 36 starts Blender without a launcher |
 | **Your own add-ons** that already have compiled files | Slower. Python ignores those files and compiles the add-on each time. | The step 1 README notes this. A test confirms it. |
 | **Files added by an update** | Compiled each time, and `verify` does not list them | Test |
 
@@ -21,7 +21,7 @@ Two undo problems matter more:
 * **Undo and verify refuse to run once the system moves to Python 3.15** (line 136), while the launchers keep using the folder.
 * **Undo refuses when a compiled file is damaged.** A file cut short makes Blender's import fail, so this is when undo is needed most. Deleting the folder's `ready` file by hand gets Blender starting again.
 
-Step 1 also changes two launchers whose hashes are recorded in places its README does not list: [`pins.json`](../../bridge79/graphics/pins.json) (both launchers) and [`blender_private.sh`](https://github.com/nickyrice04/eyelinux/blob/main/apps/launchers/test/blender_private.sh).
+Step 1 also changes two launchers whose hashes are recorded in places its README does not list: [`pins.json`](../../bridge79/graphics/pins.json) (both launchers) and `blender_private.sh`.
 
 ## The three options
 

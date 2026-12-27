@@ -2,7 +2,7 @@
 
 ## Two different tests
 
-The owner's [Qwen4 35B client](https://github.com/nickyrice04/eyelinux/blob/main/ai/qwen/README.md) runs a trained checkpoint through a dedicated **Vulkan** implementation. The last [audited daily test](../adaptive/RESULTS.md#confirming-operation-after-installing-automatic-scaling) measured 56.94 tokens/s on Linux versus 70.66 on the Mac. It protects performance during GPU work by holding the CPU ceilings at stock, then releases them at the prompt. The CPU tests on this page leave that client alone.
+The owner's Qwen4 35B client runs a trained checkpoint through a dedicated **Vulkan** implementation. The last [audited daily test](../adaptive/RESULTS.md#confirming-operation-after-installing-automatic-scaling) measured 56.94 tokens/s on Linux versus 70.66 on the Mac. It protects performance during GPU work by holding the CPU ceilings at stock, then releases them at the prompt. The CPU tests on this page leave that client alone.
 
 For a CPU workload I used the existing local llama.cpp build, b10280, commit 61881b1f7, with a generated **1B Q4_0** GGUF. These weights exercise real code paths. They cannot show answer quality or predict speed on the 35B checkpoint. All prompts are sequences generated locally from a fixed seed. The [driver](apps/decode.cpp) requests zero GPU layers and no offload of operations or attention buffers. It checks the backend and 2,048-position context, evaluates every prompt and scans every output logit for finite values and the next greedy token. [Validation](apps/decode.py) compares the input and every chosen token across policy changes. It also compares hashes of complete score vectors at three positions for equal worker counts. Plausible text is never treated as a correctness test.
 

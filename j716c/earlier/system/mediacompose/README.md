@@ -65,7 +65,7 @@ Use real FFmpeg on tiny software-only clips.
 
 ## Release
 
-**The installed Shots is 2.2, built from [its own tree](https://github.com/nickyrice04/eyelinux/tree/main/apps/media/shots/experiments/candidates/animation/media), not from `summit/media/shots`.** Patching only the main sources would never reach it. The same diff fits the 2.2 and 2.3 trees. Make a new versioned tree, because the existing ones are pinned.
+**The installed Shots is 2.2, built from its own tree, not from `summit/media/shots`.** Patching only the main sources would never reach it. The same diff fits the 2.2 and 2.3 trees. Make a new versioned tree, because the existing ones are pinned.
 
 `build.py pins` first reproduces the installed hashes, then predicts the new ones. They hold only for this exact diff.
 

@@ -142,7 +142,7 @@ checked 5,407 samples including the leading and trailing brackets. Exactly
 occurred. The phase integrals sum to the full trace integral. The individual
 samples, Apple files, binaries, model and movie stay local.
 
-Start the [next Linux visit](https://github.com/nickyrice04/eyelinux/blob/main/native/boot/linux-agent-next.md) with
+Start the next Linux visit with
 startup, input and sound observations, then the AC pilot. For the
 [short battery periods](../../match/battery/README.md) compare quiet and
 build first. Use `reference60` in the aggregate data to compare equal windows.

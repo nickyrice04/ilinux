@@ -2,7 +2,7 @@
 
 [December 13 measurements](../../results/macos-2026-12-13-battery/README.md) ·
 [AC tests and short desktop crossover](../README.md) ·
-[Linux session checklist](https://github.com/nickyrice04/eyelinux/blob/main/native/boot/linux-agent-next.md)
+Linux session checklist
 
 The 90-minute reference includes the open desktop, a local article, silent
 video, short builds, local inference, a CPU/GPU service test and recovery.

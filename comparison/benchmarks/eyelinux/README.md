@@ -70,7 +70,7 @@ and the [game comparison](games/README.md) for a second use of the power integra
 
 ## Linux and the M5
 
-Use [native.sh](native.sh) as in the [handoff](https://github.com/nickyrice04/eyelinux/blob/main/native/boot/linux-agent-next.md).
+Use [native.sh](native.sh) as in the handoff.
 The GPU test includes our [routed kernel](routed.comp). It selects eight of 16 matrices
 and computes 768 dot products of width 2,048 for each. It compares one invocation per row
 to 32 cooperating invocations. Half scales and biases share a word for the benchmark.
@@ -91,7 +91,7 @@ Keep it in a separate environment from upstream mlx. No channel switches or syst
 replacement. Leave MLX_PYTHON unset until that environment and its dependencies are verified.
 Test the fixture through [mlx-lm](https://github.com/ml-explore/mlx-lm) first. The installed
 0.32.0 has no qwen4_moe class. Longer context, hybrid caches, n-gram lookup, MTP and the
-Neural Engine remain unverified. See the [model study](https://github.com/nickyrice04/eyelinux/blob/main/research/eyelinux-evidence/models.md).
+Neural Engine remain unverified. See the model study.
 
 The GGUF control uses [llama.cpp](https://github.com/ggml-org/llama.cpp) and the existing
 synthetic generator with deterministic SHAKE-256 bytes. Regenerate older random fixtures.
@@ -122,7 +122,7 @@ and its importance depends on how much of a real workload it occupies.
 | High idle draw | Record PSTR, display rail and deep idle residency. Test the sampler on/off/on. The earlier brightness settings were uncontrolled, so no power ratio is calculated. |
 
 All variants run in user space. No driver or system settings change. Keep
-[private analysis](https://github.com/nickyrice04/eyelinux/blob/main/native/boot/research-lab.md) on this laptop. For any unexplained gap, send
+private analysis on this laptop. For any unexplained gap, send
 back the workload, versions, units and a specific hypothesis. Test the
 hypothesis with original code and fresh measurements. A boot or kernel
 change still needs separate verification.

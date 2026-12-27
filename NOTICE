@@ -24,3 +24,5 @@ The Releases contain Linux kernel images built from the AsahiLinux/linux tree
 at the commit named in README.md plus the patches above, with the kernel
 configuration shipped alongside; the corresponding source is that tree and
 this repository.
+
+CREDITS.md names the authors of the work this repository builds on or includes.

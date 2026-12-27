@@ -44,7 +44,7 @@ The app's two game-file tests pass (242 checks) with stand-in launchers. Five de
 
 ## Memory ordering by launcher
 
-This comes from the [saved measurements](https://github.com/nickyrice04/eyelinux/blob/main/apps/launchers/ORDERING.md) and the launcher source. I ran no new ordering tests.
+This comes from the saved measurements and the launcher source. I ran no new ordering tests.
 
 | Launcher | x86 ordering |
 |---|---|

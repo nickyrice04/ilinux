@@ -533,7 +533,7 @@ CPU 15 increased draw rate **15.2%** and upload rate **31.3%**. The higher rates
 
 ## Local Qwen4 inference
 
-The following numbers predate the choice of 3,696 MHz for CPU bursts. The [installed client](https://github.com/nickyrice04/eyelinux/blob/main/ai/qwen/README.md) uses the same Qwen4-35B-A3B-oQ8e-mtp revision as the Mac. After Linux reassigned a Btrfs device number, the client refused the old receipt. I repeated the full audit of all 22 files, 62,059,263,408 bytes and 3,260 tensors. The client now checks the filesystem and subvolume identifier across boots as well as file identities and timestamps. The interactive client also releases the CPU restriction at the input prompt. It retakes it and checks stock limits before answering. Keeping an idle prompt open therefore leaves other CPU tasks eligible for automatic scaling. It still retains the model in memory.
+The following numbers predate the choice of 3,696 MHz for CPU bursts. The installed client uses the same Qwen4-35B-A3B-oQ8e-mtp revision as the Mac. After Linux reassigned a Btrfs device number, the client refused the old receipt. I repeated the full audit of all 22 files, 62,059,263,408 bytes and 3,260 tensors. The client now checks the filesystem and subvolume identifier across boots as well as file identities and timestamps. The interactive client also releases the CPU restriction at the input prompt. It retakes it and checks stock limits before answering. Keeping an idle prompt open therefore leaves other CPU tasks eligible for automatic scaling. It still retains the model in memory.
 
 I tested two alternatives to the current GPU program. Neither is installed. Both used the same 128-position input fixture and 64 output steps for one and four independent requests. For each alternative, the hashes of **79,462,400 model scores** and the resulting token IDs matched the Linux reference. This verifies the tested outputs only.
 
@@ -598,7 +598,7 @@ The [regression suite](regression.py) passed 385 checks in 25 runs. This include
 
 ### Reference versions and battery limits
 
-The Linux checkout matches [eyelinux at c2ec4ad](https://github.com/nickyrice04/eyelinux/commit/c2ec4ad98608d9e1501f1d766f9cb4bc2f127b71) and the iLinux checkout matches [ilinux at 6629ef2](https://github.com/nickyrice04/ilinux/commit/6629ef2a38e6f62a94128690898369f14e0d4e18). These commits include a 90-minute macOS battery series and the short Linux comparison protocol. The Mac went from 99% to 68% over a specific mixture of activities. Its total-system sensor integrated to 28.73 Wh while the more slowly updated pack readings gave 31.97 Wh.
+The Linux checkout matches eyelinux at c2ec4ad and the iLinux checkout matches [ilinux at 6629ef2](https://github.com/nickyrice04/ilinux/commit/6629ef2a38e6f62a94128690898369f14e0d4e18). These commits include a 90-minute macOS battery series and the short Linux comparison protocol. The Mac went from 99% to 68% over a specific mixture of activities. Its total-system sensor integrated to 28.73 Wh while the more slowly updated pack readings gave 31.97 Wh.
 
 All the performance trials in this report used AC. Desktop power on AC cannot be used to infer what the Linux battery percentage would have been at the end of that sequence. A battery comparison will need matching tasks and brightness, gauge endpoints and the same system power channel, with the original battery limits in force.
 

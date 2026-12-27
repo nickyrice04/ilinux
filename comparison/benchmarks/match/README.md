@@ -1,6 +1,6 @@
 # Measure one change on the M5 Max
 
-Start with [the native visit](https://github.com/nickyrice04/eyelinux/blob/main/native/boot/linux-agent-next.md), including the startup observations, pointer and listening checks. Use a healthy desktop on the internal panel and AC. Keep the original firmware, thermal daemon, display mode, governor and CPU limits. Stop on a login, display, fan, thermal or power issue. Follow the owner's command approval process. Nothing here needs administrator rights, networking, reinstallation or a restart.
+Start with the native visit, including the startup observations, pointer and listening checks. Use a healthy desktop on the internal panel and AC. Keep the original firmware, thermal daemon, display mode, governor and CPU limits. Stop on a login, display, fan, thermal or power issue. Follow the owner's command approval process. Nothing here needs administrator rights, networking, reinstallation or a restart.
 
 The [Mac reference](../results/macos-2026-12-12-match/README.md) describes synthetic workloads, conditions, known differences and measurements. The [experiment queue](EXPERIMENTS.md) puts the short tests first. Comparing two versions **within Linux** is the main test. The Mac is a separate target. Store all raw data, code under test and intermediate results locally in ignored build directories. Review only original source and summarized, non-sensitive results for publication.
 

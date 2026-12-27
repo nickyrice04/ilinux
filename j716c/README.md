@@ -2,7 +2,7 @@
 
 Board `J716c`, chip `T6050`, 18 cores, 40-core GPU, 128 GB. State of December 27, 2026: Omarchy 4.6 on Arch Linux ARM, kernel `7.3.0-1-58-ARCH` from [Aurora](https://github.com/aurora-silicon/linux).
 
-**If you run Omarchy on this exact Mac, start here.** Each folder is one part: a `README.md` with the reason and the measurements, and usually `apply.sh`, `check.sh` and `undo.sh`. What suits one person's taste is in [Eyelinux](https://github.com/nickyrice04/eyelinux) instead. [Every part and what is left](GAPS.md).
+**If you run Omarchy on this exact Mac, start here.** Each folder is one part: a `README.md` with the reason and the measurements, and usually `apply.sh`, `check.sh` and `undo.sh`. [Every part and what is left](GAPS.md). [Who made what this builds on](../CREDITS.md).
 
 ## Installed and in daily use
 

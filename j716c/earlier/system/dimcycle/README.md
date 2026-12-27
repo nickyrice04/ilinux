@@ -35,7 +35,7 @@ These come from a [replay](replay.py) of the real source, not from the running M
 | Stuck dim after a display change | Not found. The dimmer compares the requested level, which the build 58 driver keeps while the panel is off. Failed restores retry every second. | Leave alone |
 | Video plus charger change | Correct. Video start restores brightness at once, and dimming waits 90 s after it ends. | Leave alone |
 | Charger pulled while already idle | The panel stays bright until it turns off. That costs at most about 0.1 Wh each time. | Not worth more code |
-| One-second check while dimmed | It continues after the panel turns off. It should cost under 0.1% of one core, because it does less than one tick of the [CPU requester](https://github.com/nickyrice04/eyelinux/blob/main/ai/efficiency/idle/README.md), which averages 0.75 ms. | Leave alone. Kernel events could replace it, but would add more code than they save. |
+| One-second check while dimmed | It continues after the panel turns off. It should cost under 0.1% of one core, because it does less than one tick of the CPU requester, which averages 0.75 ms. | Leave alone. Kernel events could replace it, but would add more code than they save. |
 | Abrupt brightness steps | The build 58 driver has a 250 ms fade for new levels. | Nothing to do |
 
 ## Compared with macOS

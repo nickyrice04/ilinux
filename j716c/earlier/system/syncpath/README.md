@@ -67,7 +67,7 @@ After a tool finishes, DSH saves its session log before preparing the next step,
 | One tool step | 5 | **4** | 3 |
 | Ten tool steps | 32 | **22** | 21 |
 
-**Estimated saving: 6–7 ms per tool step, or 60–70 ms over ten.** That is one saved Linux sync each time, taken from the table above. A [saved local run](https://github.com/nickyrice04/eyelinux/blob/main/apps/parity/AI.md) took about 640 ms to its first token, so this is about 1% of a step. DSH itself was not timed.
+**Estimated saving: 6–7 ms per tool step, or 60–70 ms over ten.** That is one saved Linux sync each time, taken from the table above. A saved local run took about 640 ms to its first token, so this is about 1% of a step. DSH itself was not timed.
 
 **Integration decision.** Keep the patch staged. A few milliseconds saved per tool step do not justify deferring persistence for cancelled or failed steps. Reconsider if a measured workload shows a larger gain and the last-result recovery test passes.
 

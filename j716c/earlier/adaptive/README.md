@@ -33,7 +33,7 @@ The extra allowance requires two busy samples, all three minima at 300 MHz, a te
 
 Use `eyelinux-cpu --single off` to disable only the extra allowance, or `eyelinux-cpu --single 3696` to restore the [selected setting](RESULTS.md#selecting-the-daily-single-thread-ceiling). Turning off early checks also disables the extra allowance. With `eyelinux-cpu stock`, neither boost applies, even if the selected allowance still appears in status. Scripts in [light](light) use an expiring test selection and check that the prior choice was restored.
 
-The [interactive Qwen client](https://github.com/nickyrice04/eyelinux/blob/main/ai/qwen/README.md) yields control of the CPU while waiting for typed input. It retakes the inhibitor and verifies the original limits before each answer. Piped documents, other stock-only clients and manual CPU trials retain their own guards. An open idle prompt still holds model memory.
+The interactive Qwen client yields control of the CPU while waiting for typed input. It retakes the inhibitor and verifies the original limits before each answer. Piped documents, other stock-only clients and manual CPU trials retain their own guards. An open idle prompt still holds model memory.
 
 ### Response timing
 

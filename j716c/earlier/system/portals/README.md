@@ -49,7 +49,7 @@ B only shortens the wait. The real fix is for the portal to keep working while t
 
 ## File dialogs
 
-- **Choosing and cancelling worked** in the project's [earlier private test](https://github.com/nickyrice04/eyelinux/blob/main/apps/launchers/portal-results.txt). Cancel returned no file, and unusual names survived.
+- **Choosing and cancelling worked** in the project's earlier private test. Cancel returned no file, and unusual names survived.
 - **The dialog will change with a later portal update.** `main` adds its own file dialog, and Omarchy's settings put that portal first. Only the GTK dialog has been tested here, and Omarchy's floating-window rule names only that one. C keeps it.
 - **Chromium's "All files" hides names without a dot,** such as `Makefile` or `LICENSE`, because it asks for `*.*`. This is still true on Chromium's `main`.
 - **Apps we isolate ourselves:** the portal gives Flatpak and Snap apps access to the chosen file. An app started with plain `bwrap` gets only the normal path. If its sandbox doesn't include that folder, choosing works and opening fails.

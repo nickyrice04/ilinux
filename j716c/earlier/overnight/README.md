@@ -41,7 +41,7 @@ The launcher acceptance tests in [qwen/accept.py](qwen/accept.py) are a separate
 
 ### Undoing one change
 
-- To remove the two new launchers, close them and remove only `~/.local/bin/eyelinux-qwen` and `~/.local/bin/eyelinux-away`. The [model guide](https://github.com/nickyrice04/eyelinux/blob/main/ai/qwen/README.md) identifies the separate 62 GB checkpoint. No daemon keeps the model loaded.
+- To remove the two new launchers, close them and remove only `~/.local/bin/eyelinux-qwen` and `~/.local/bin/eyelinux-away`. The model guide identifies the separate 62 GB checkpoint. No daemon keeps the model loaded.
 - To undo just the GGUF batching implementation, close any local clients first. The files in before/reuse-live are the version immediately before the optimized implementation. Restoring its corresponding files in `~/Projects/eyelinux/reuse` keeps the first-run lock repair. The main backup also contains the earlier version predating that repair. Avoid overwriting later work when restoring.
 - The enabled dimmer's saved unit and ordering rollback are described above. There is no compiler, scheduler, kernel, model-service, firmware, storage, autostart or CPU policy override to remove.
 

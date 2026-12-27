@@ -1,6 +1,6 @@
 # Native Linux experiments for Astra
 
-Use the [visit checklist](https://github.com/nickyrice04/eyelinux/blob/main/native/boot/linux-agent-next.md) and [runner](README.md). The user chooses when to enter Linux and which command groups to authorize. Stay in the same healthy session. Keep the original v10 paths usable. The first objective is one **verified, reversible improvement to a real task**. Leave proposals with unresolved tradeoffs as separate opt-in experiments.
+Use the visit checklist and [runner](README.md). The user chooses when to enter Linux and which command groups to authorize. Stay in the same healthy session. Keep the original v10 paths usable. The first objective is one **verified, reversible improvement to a real task**. Leave proposals with unresolved tradeoffs as separate opt-in experiments.
 
 ## Before spending the session
 
