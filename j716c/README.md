@@ -20,6 +20,7 @@ Board `J716c`, chip `T6050`, 18 cores, 40-core GPU, 128 GB. State of December 27
 | Trackpad | [palm](palm/README.md) | Ignores resting palms |
 | Time at startup | [clocktime](clocktime/README.md) | From the Mac's own clock, also without a network |
 | Drive | [disk](disk/README.md) | Every file checked once a month |
+| Graphics driver | [refresh](refresh/README.md) | Mesa 27 of December 23, tested before it came with the December 24 update. Blender needs its Vulkan mode with it |
 | Updates | [update](update/README.md) | Updates Omarchy without touching the kernel and startup files |
 
 `check-all.sh` asks all of them at once and changes nothing. In a fresh clone several lines say `BAD`, because they compare with built programs and samples that are not in Git. Build a part first (`mkdir -p work && ./build.sh` for the clock controller). [installed](installed/README.md) holds the system files as they are on the Mac.
@@ -34,7 +35,7 @@ Board `J716c`, chip `T6050`, 18 cores, 40-core GPU, 128 GB. State of December 27
 
 ## Measured and left alone
 
-[Wake-up times](wake/README.md), [desktop under GPU load](gpu/README.md), [newer graphics driver](refresh/README.md), [headset](headset/README.md), [battery](battery/README.md), [Linux against macOS](versus/README.md). Older studies, mostly never installed: [earlier](earlier/README.md).
+[Wake-up times](wake/README.md), [desktop under GPU load](gpu/README.md), [headset](headset/README.md), [battery](battery/README.md), [Linux against macOS](versus/README.md). Older studies, mostly never installed: [earlier](earlier/README.md).
 
 ## Before you use any of it
 
