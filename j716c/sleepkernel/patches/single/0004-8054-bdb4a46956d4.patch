@@ -1,0 +1,55 @@
+From ed23acc2518a62e0d33c664e8dae43f8f49cbbf2 Mon Sep 17 00:00:00 2001
+From: eyelinux <eyelinux@localhost>
+Date: Sun, 27 Dec 2026 18:00:00 -0500
+Subject: [PATCH 4/9] 8054-bdb4a46956d4
+
+---
+ drivers/gpu/drm/aurora/queue.rs | 11 ++++++++---
+ 1 file changed, 8 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/gpu/drm/aurora/queue.rs b/drivers/gpu/drm/aurora/queue.rs
+index 1d8ba9a..1aa2b08 100644
+--- a/drivers/gpu/drm/aurora/queue.rs
++++ b/drivers/gpu/drm/aurora/queue.rs
+@@ -14092,7 +14092,8 @@ fn prepare_sksm_pool_unlocked(
+         Ok(())
+     }
+     /// Claims both engines for a submit (`[compute, render]`);
+-    /// [`Queue::prepare_kick_unlocked`] gives back the one it does not use.
++    /// [`Queue::prepare_kick_unlocked`] gives back the one it does not use. The idle shrink holds
++    /// both while it unmaps what it took ([`Queue::run_tvb_idle_shrink`]).
+     fn claim_g17p_submit(&self) -> [Option<G17pCompPoolClaim<'_>>; 2] {
+         [&self.g17p_comp_pool_claimed, &self.g17p_render_claimed].map(|c| {
+             c.fetch_add(1, Ordering::AcqRel);
+@@ -14563,7 +14564,7 @@ fn run_tvb_idle_shrink(&self) {
+         let mut discarded: [Option<KVec<GrownObj>>; RENDER_PAIRS_MAX] = [None, None];
+         let mut next_ms: Option<u32> = None;
+         let mut any_shrunk = false;
+-        {
++        let unmap_claim = {
+             let Some(mut g) = self.inner.try_lock() else {
+                 if pressed {
+                     self.tvb_pressure_shrink.store(true, Ordering::Release);
+@@ -14741,7 +14742,10 @@ fn run_tvb_idle_shrink(&self) {
+             if any_shrunk {
+                 inner.want_tvb_promote = false;
+             }
+-        }
++            // Claimed under `self.inner`, as a park checks it: a graph parked before its ranges
++            // are unmapped could go to another queue of this VM, which maps the same ranges.
++            self.claim_g17p_submit()
++        };
+         // Discard reclaimed bulk objects and TVB extensions strictly outside `self.inner`
+         // (while still holding `_kick_guard`) to preserve lock ordering with `self.vm.inner`.
+         let mut drop_g17p_comp_claim = false;
+@@ -14769,6 +14773,7 @@ fn run_tvb_idle_shrink(&self) {
+                 ext.discard(&self.vm);
+             }
+         }
++        drop(unmap_claim);
+         drop(_kick_guard);
+         if let Some(ms) = next_ms {
+             self.arm_tvb_idle_work(ms);
+-- 
+2.98.0
+

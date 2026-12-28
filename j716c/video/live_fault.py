@@ -148,7 +148,7 @@ def browser(d):
     for i,p in enumerate(r['pages']): note(browser='its decoder process was killed' if i==0 else 'a good clip afterwards',**p)
     note(browser_run='killed decoder process',log=r['log'][:12],**tidy(r))
 def main():
-    os.umask(0o077); need(os.geteuid()!=0,'run as the desktop user'); need(L.R['kernel']=='7.3.0-1-58-ARCH','written for kernel 58'); ok=True; desk=Desktop()
+    os.umask(0o077); need(os.geteuid()!=0,'run as the desktop user'); need(L.R['kernel'] in('7.3.0-1-58-ARCH','7.3.0-1-100-eye1-ARCH'),'not written for this kernel'); ok=True; desk=Desktop()
     for n,h in PINS['files'].items(): need(hashlib.sha256((H/n).read_bytes()).hexdigest()==h,n+' changed since it was reviewed')
     L.panel=L.PANEL.read_text()
     for s in(signal.SIGINT,signal.SIGTERM,signal.SIGHUP): signal.signal(s,signal.default_int_handler)

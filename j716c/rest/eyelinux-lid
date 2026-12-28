@@ -17,6 +17,9 @@ panel() (
 )
 case "${1-}" in
   close)
+    # Keyboard light off now, and until the lid opens. Sound off now, unless the Mac is to keep working.
+    systemctl --user kill --kill-whom=main -s USR1 eyelinux-kbdlight.service 2>/dev/null
+    omarchy-hw-external-monitors || eyelinux-closed is || { command -v eyelinux-quiet >/dev/null && eyelinux-quiet off & }
     # Request the lock directly from the switch event. On this Mac the lock
     # surface can wake a display blanked before the session becomes secure.
     if ! omarchy-hw-external-monitors; then
@@ -30,12 +33,14 @@ case "${1-}" in
       done
     fi
     panel close
-    # On battery with Stay Awake off, pause apps after a minute. Undo: summit/rollout/rest/undo.sh
+    # Then real sleep, or a pause of all apps where the kernel cannot sleep. Undo: summit/rollout/rest/undo.sh
     command -v eyelinux-rest >/dev/null && eyelinux-rest arm
     ;;
   open)
     command -v eyelinux-rest >/dev/null && eyelinux-rest thaw stop
     panel open
+    systemctl --user kill --kill-whom=main -s USR2 eyelinux-kbdlight.service 2>/dev/null
+    command -v eyelinux-quiet >/dev/null && eyelinux-quiet on
     ;;
   *) exit 2 ;;
 esac

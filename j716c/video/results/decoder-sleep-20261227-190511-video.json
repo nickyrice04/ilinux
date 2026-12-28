@@ -1,0 +1,103 @@
+{
+ "rehearsal": false,
+ "kernel": "7.3.0-1-100-eye1-ARCH",
+ "at": 1798416311.4408727,
+ "steps": [
+  {
+   "t": 0.3,
+   "exact": "h264-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "why": "libva-v4l2request: detected 1 Request API decoder\nlibva-v4l2request: decoding h264 via /dev/video19 [avd] (media /dev/media1)\nlibva-v4l2request: using CAPTURE format NV12 (1920x1088)",
+   "wall": 0.35,
+   "irqs": 81
+  },
+  {
+   "t": 0.7,
+   "exact": "vp9-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "why": "libva-v4l2request: detected 1 Request API decoder\nlibva-v4l2request: decoding vp9 via /dev/video19 [avd] (media /dev/media1)\nlibva-v4l2request: using CAPTURE format NV12 (1920x1088)",
+   "wall": 0.35,
+   "irqs": 158
+  },
+  {
+   "t": 4.2,
+   "film": "playing film, before",
+   "at": [
+    1.483333,
+    2.983333
+   ],
+   "decoder": "vaapi",
+   "dropped": 5,
+   "fps": 60.0
+  },
+  {
+   "t": 24.0,
+   "sleep": "video",
+   "code": 1
+  },
+  {
+   "t": 24.0,
+   "result": "LOOK",
+   "stop": [],
+   "look": [
+    "unknown warning: Bluetooth: hci0: HCI Enhanced Setup Synchronous Connection command is advertised, but not supported."
+   ],
+   "asleep_s": 31.14
+  },
+  {
+   "t": 25.5,
+   "film": "playing film, after",
+   "at": [
+    0.05,
+    1.55
+   ],
+   "decoder": "vaapi",
+   "dropped": 5,
+   "fps": 60.0
+  },
+  {
+   "t": 27.3,
+   "film": "paused film, after",
+   "at": [
+    0.267,
+    1.767
+   ],
+   "decoder": "vaapi",
+   "dropped": 0,
+   "fps": 60.000002
+  },
+  {
+   "t": 27.7,
+   "exact": "h264-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "why": "libva-v4l2request: detected 1 Request API decoder\nlibva-v4l2request: decoding h264 via /dev/video19 [avd] (media /dev/media1)\nlibva-v4l2request: using CAPTURE format NV12 (1920x1088)",
+   "wall": 0.35,
+   "irqs": 81
+  },
+  {
+   "t": 28.1,
+   "exact": "vp9-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "why": "libva-v4l2request: detected 1 Request API decoder\nlibva-v4l2request: decoding vp9 via /dev/video19 [avd] (media /dev/media1)\nlibva-v4l2request: using CAPTURE format NV12 (1920x1088)",
+   "wall": 0.35,
+   "irqs": 158
+  },
+  {
+   "t": 28.1,
+   "decoder_said": []
+  }
+ ],
+ "wrong": []
+}

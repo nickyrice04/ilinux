@@ -1,13 +1,13 @@
-# Apps pause while the lid is closed on battery
+# Apps pause while the lid is closed
 
-**Since December 24 the switch is "Keep working when closed", not Stay Awake: see lid. Where this page says Stay Awake, read that.**
+**Since December 27 this is the second choice.** On our own kernel the Mac really sleeps when you close the lid ([sleepkernel](../sleepkernel/README.md), "Daily sleep").
+Apps are paused in its place on kernel 58, or when real sleep is not possible. The switch is "Keep working when closed" (lid).
 
-**What you will notice.** With Stay Awake off, closing the lid on battery locks the screen as before, and a minute later the
-apps stop running. Open the lid and everything continues where it was. The Mac itself stays awake, because real sleep is not
-safe on this kernel yet. **While Stay Awake is on, nothing changes.**
+**What you will notice.** Closing the lid locks the screen, the sound stops at once, and two seconds later the apps stop running, **also with the charger**.
+Open the lid and everything continues where it was; music and films stay paused.
 
-It does not pause anything when: the charger or an external screen is connected, sound is playing or recording, or a program
-asked the system to stay awake. Services such as audio, speaker protection, Wi-Fi, the bar and the lock are never paused.
+It does not pause anything when an external screen is connected, "Keep working when closed" is on, or a program holds a sleep lock.
+Services such as audio, speaker protection, Wi-Fi, the bar and the lock are never paused.
 
 | Test | Result |
 |---|---|
@@ -19,8 +19,8 @@ asked the system to stay awake. Services such as audio, speaker protection, Wi-F
 **What it should save:** about 1.4 W. The idle Mac drew 6.95 W without apps and about 8.4 W with Orca and an idle agent open. With
 the lid closed it drew 2.0 to 2.2 W on December 16. **Not measured yet:** a real lid close with this installed.
 
-**What can go wrong.** Downloads, builds and agents in a terminal stop while the lid is closed. Turn on Stay Awake first if they
-should continue (`omarchy toggle idle`). Servers may drop connections during a long pause, as they do with sleep.
+**What can go wrong.** Downloads, builds and agents in a terminal stop while the lid is closed. Turn on "Keep working when closed" first if they
+should continue. Servers may drop connections during a long pause, as they do with sleep.
 A program started from Hyprland directly instead of the app launcher is not paused.
 Builds that [eyelinux-yield](../load/yield/README.md) moved to the background are paused too (since 20:27).
 

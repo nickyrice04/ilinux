@@ -1,0 +1,178 @@
+From aaffbba09f1d21ddd4972fd2a933b04420b1adac Mon Sep 17 00:00:00 2001
+From: eyelinux <eyelinux@localhost>
+Date: Sun, 27 Dec 2026 18:00:00 -0500
+Subject: [PATCH 7/9] 8054-776b9f5339e3 (tests placed by hand)
+
+---
+ drivers/gpu/drm/aurora/aurora_core.rs | 33 ++++++++++++++++++
+ drivers/gpu/drm/aurora/file.rs        | 49 +++++++++++++++++++++++++--
+ drivers/gpu/drm/aurora/queue.rs       |  4 +--
+ 3 files changed, 81 insertions(+), 5 deletions(-)
+
+diff --git a/drivers/gpu/drm/aurora/aurora_core.rs b/drivers/gpu/drm/aurora/aurora_core.rs
+index 2b47b0c..03e734f 100644
+--- a/drivers/gpu/drm/aurora/aurora_core.rs
++++ b/drivers/gpu/drm/aurora/aurora_core.rs
+@@ -6788,6 +6788,39 @@ fn test_process_pool_shares() {
+             !Q::Queue.kept(), !Q::SksmRenderGraph.kept());
+     }
+     #[test]
++    fn test_second_render_graphs_leave_first_ones_their_share() {
++        use file::QuotaKind::{SksmRenderGraph as First, SksmSecondGraph as Second};
++        let quota = ok!(file::FileQuota::new(ok!(chip::select_t6050(0x0b04_1100, 0x0011_040a))));
++        let (desktop, program) = (1usize, 2usize);
++        let mut held = KVec::new();
++        let mut take = |process: usize, kind| -> bool {
++            quota.claim_as(process, None, kind)
++                .is_ok_and(|claim| held.push(claim, GFP_KERNEL).is_ok())
++        };
++        for _ in 0..2 { checks!(take(desktop, First), take(desktop, Second)); }
++        /* One program with a context per window, each with two graphs while the share allows it.
++         * The second graphs of the first windows must not cost the later ones their first. */
++        let mut seconds = 0;
++        for _ in 0..26 {
++            checks!(take(program, First)); seconds += u32::from(take(program, Second));
++        }
++        eqs!(seconds => 12);
++        /* First graphs alone still leave the others their part of the 32. */
++        checks!(!take(program, First), !take(program, Second), take(desktop, First));
++    }
++    #[test]
++    fn test_quarantined_second_graph_counts_as_first() {
++        use file::QuotaKind::{SksmRenderGraph as First, SksmSecondGraph as Second};
++        let quota = ok!(file::FileQuota::new(ok!(chip::select_t6050(0x0b04_1100, 0x0011_040a))));
++        let claim = ok!(quota.claim(Second));
++        eqs!(quota.held(Second) => 1, quota.held(First) => 0);
++        let claim = claim.quarantined().quarantined();
++        eqs!(quota.held(Second) => 0, quota.held(First) => 1);
++        drop(claim); eqs!(quota.held(First) => 0);
++        let claim = ok!(quota.claim(First)).quarantined();
++        eqs!(quota.held(First) => 1); drop(claim); eqs!(quota.held(First) => 0);
++    }
++    #[test]
+     fn test_killed_sched_page_parked_per_context() {
+         use crate::fw::{FwObj, KilledSchedPages, SKSM_COMP_QID_BASE};
+         let page = |va: u64| { let mut p = FwObj::empty(); p.gpu_va = va; p };
+diff --git a/drivers/gpu/drm/aurora/file.rs b/drivers/gpu/drm/aurora/file.rs
+index cbac5a5..6f4fa28 100644
+--- a/drivers/gpu/drm/aurora/file.rs
++++ b/drivers/gpu/drm/aurora/file.rs
+@@ -58,6 +58,9 @@ pub(crate) enum QuotaKind {
+     ClassicRenderPair,
+     /// A live `Vm` object created via `VM_CREATE` (bounds unqueued VM allocations).
+     VmObject,
++    /// A queue's second SKSM render graph, only there for speed: it has to fit into the share
++    /// beside the first ones, but never counts against one of them.
++    SksmSecondGraph,
+ }
+ 
+ impl QuotaKind {
+@@ -69,7 +72,7 @@ pub(crate) const fn kept(self) -> bool {
+     }
+ }
+ 
+-const QUOTA_KINDS: usize = 5;
++const QUOTA_KINDS: usize = 6;
+ 
+ /// Entries of the device's pools one process holds.
+ struct ProcessShare {
+@@ -80,6 +83,17 @@ struct ProcessShare {
+     held: [u32; QUOTA_KINDS],
+ }
+ 
++impl ProcessShare {
++    /// The entries that count when a process asks for one more of `kind`.
++    fn counted(&self, kind: QuotaKind) -> u32 {
++        let first = match kind {
++            QuotaKind::SksmSecondGraph => self.held[QuotaKind::SksmRenderGraph as usize],
++            _ => 0,
++        };
++        self.held[kind as usize] + first
++    }
++}
++
+ /// Entries kept free for the other processes once one process holds half of a `pool`.
+ #[inline]
+ pub(crate) const fn share_reserve(pool: u32) -> u32 {
+@@ -127,6 +141,7 @@ pub(crate) fn new(spec: &ChipSpec) -> Result<Arc<Self>> {
+                     crate::fw::SKSM_RENDER_GRAPH_SLOTS as u32,
+                     crate::fw::CLASSIC_RENDER_MAX_PAIRS as u32,
+                     MAX_DEVICE_VMS,
++                    crate::fw::SKSM_RENDER_GRAPH_SLOTS as u32,
+                 ],
+                 processes <- new_mutex!(KVec::new()),
+             }),
+@@ -155,11 +170,21 @@ pub(crate) fn held(&self, kind: QuotaKind) -> u32 {
+     /// refuses it. The entry is given back when the returned claim is dropped.
+     pub(crate) fn claim(self: &Arc<Self>, kind: QuotaKind) -> Result<QuotaClaim> {
+         let (key, mm) = current_key();
++        self.claim_as(key, mm, kind)
++    }
++
++    /// As [`FileQuota::claim`], for the process `key` names.
++    pub(crate) fn claim_as(
++        self: &Arc<Self>,
++        key: usize,
++        mm: Option<ARef<Mm>>,
++        kind: QuotaKind,
++    ) -> Result<QuotaClaim> {
+         let k = kind as usize;
+         let mut procs = self.processes.lock();
+-        let total = procs.iter().map(|p| p.held[k]).sum::<u32>();
++        let total = procs.iter().map(|p| p.counted(kind)).sum::<u32>();
+         let idx = procs.iter().position(|p| p.key == key);
+-        let held = idx.map_or(0, |i| procs[i].held[k]);
++        let held = idx.map_or(0, |i| procs[i].counted(kind));
+         if !may_take(held, total, self.pools[k], kind.kept()) {
+             return Err(ENOSPC);
+         }
+@@ -193,6 +218,24 @@ pub(crate) struct QuotaClaim {
+     kind: QuotaKind,
+ }
+ 
++impl QuotaClaim {
++    /// The claim of a graph that goes into the quarantine. A second render graph cannot come back
++    /// for a first one from there, so it counts as one from now on.
++    pub(crate) fn quarantined(mut self) -> Self {
++        if self.kind == QuotaKind::SksmSecondGraph {
++            let mut procs = self.quota.processes.lock();
++            if let Some(p) = procs.iter_mut().find(|p| p.key == self.key) {
++                let second = &mut p.held[QuotaKind::SksmSecondGraph as usize];
++                *second = second.saturating_sub(1);
++                p.held[QuotaKind::SksmRenderGraph as usize] += 1;
++            }
++            drop(procs);
++            self.kind = QuotaKind::SksmRenderGraph;
++        }
++        self
++    }
++}
++
+ impl Drop for QuotaClaim {
+     fn drop(&mut self) {
+         let gone = {
+diff --git a/drivers/gpu/drm/aurora/queue.rs b/drivers/gpu/drm/aurora/queue.rs
+index 939bb1e..2c47430 100644
+--- a/drivers/gpu/drm/aurora/queue.rs
++++ b/drivers/gpu/drm/aurora/queue.rs
+@@ -13484,7 +13484,7 @@ fn update_bl_target(
+                     && g.render_sibling_claimed
+             };
+             if want_rsib {
+-                if let Ok(claim) = self.quota.claim(QuotaKind::SksmRenderGraph) {
++                if let Ok(claim) = self.quota.claim(QuotaKind::SksmSecondGraph) {
+                     if let Ok(mut sib) = self.build_render_sibling(ddev, claim) {
+                         let sized = self.presize_new_render_sibling(
+                             ddev, &mut sib.graph, &render_targets, need_m5_mesh, max_m5_rend,
+@@ -15040,7 +15040,7 @@ fn release_sksm_render_of(
+         );
+         sr.quarantine_rgen = fw.reset_generation();
+         sr.pinned_vm = Some(vm.clone());
+-        sr.quarantine_claim = claim.take();
++        sr.quarantine_claim = claim.take().map(QuotaClaim::quarantined);
+         fw.quarantine_sksm_render_graph(slot_id, sr);
+         true
+     }
+-- 
+2.98.0
+

@@ -1,0 +1,42 @@
+From 39e42a8106e70e95c3638e80f2c7e65ac310ce73 Mon Sep 17 00:00:00 2001
+From: eyelinux <eyelinux@localhost>
+Date: Sun, 27 Dec 2026 18:00:00 -0500
+Subject: [PATCH 5/9] 8054-1f27b6f0c637
+
+---
+ drivers/gpu/drm/aurora/queue.rs | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/drivers/gpu/drm/aurora/queue.rs b/drivers/gpu/drm/aurora/queue.rs
+index 1aa2b08..939bb1e 100644
+--- a/drivers/gpu/drm/aurora/queue.rs
++++ b/drivers/gpu/drm/aurora/queue.rs
+@@ -6067,6 +6067,13 @@ pub(crate) fn vacate_open_g17p_render_pools(
+     (vacated_len, next_wait_ns.map(|ns| Delta::from_nanos(ns as i64)))
+ }
+ 
++/// Whether a queue's second render graph has to stay for now ([`Queue::reclaim_render_siblings`]).
++/// Without its bulk memory (`has_bulk`), a submit may be mapping the graph's fixed ranges, or the
++/// idle shrink unmapping them, outside the queue lock. Both hold the render claim (`claimed`).
++pub(crate) const fn render_sibling_pinned(has_bulk: bool, claimed: bool) -> bool {
++    !has_bulk && claimed
++}
++
+ /// [`Queue::qid`] of a queue that holds no compute QID.
+ pub(crate) const NO_QID: u32 = u32::MAX;
+ 
+@@ -14796,6 +14803,11 @@ fn reclaim_render_siblings(&self) {
+                     let taken = match q.inner.try_lock() {
+                         Some(mut g)
+                             if g.render_sibling.is_some() == bound && !q.render_busy(&g, 1)
++                                && !g.render_sibling.as_ref().is_some_and(|sib| {
++                                    render_sibling_pinned(
++                                        sib.graph.bulk.is_some(), q.g17p_claimed(true),
++                                    )
++                                })
+                                 && (q.spec.is_m5_family() || !g.kept_any()) => {
+                             // Kept stamps stay in flight until take_set. It queues
+                             // the replay under this same lock before releasing it.
+-- 
+2.98.0
+

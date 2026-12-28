@@ -1,0 +1,20 @@
+From 00e8c36e05494aca866c0002b64ad64c01d4d655 Mon Sep 17 00:00:00 2001
+From: eyelinux <eyelinux@localhost>
+Date: Sun, 27 Dec 2026 18:00:00 -0500
+Subject: [PATCH 9/9] version file of the package
+
+---
+ localversion.10-pkgrel | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 localversion.10-pkgrel
+
+diff --git a/localversion.10-pkgrel b/localversion.10-pkgrel
+new file mode 100644
+index 0000000..9e5419f
+--- /dev/null
++++ b/localversion.10-pkgrel
+@@ -0,0 +1 @@
++-1-100
+-- 
+2.98.0
+

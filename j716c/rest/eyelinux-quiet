@@ -1,0 +1,40 @@
+#!/usr/bin/python3 -I
+"""Silence for a closed lid.  off: players pause (and stay paused, as on a Mac), every other app is unplugged from speakers and microphone, so the
+sound card can close. on: plugs the same apps in again. The speaker protection and its own streams are never touched. status: apps connected now."""
+import json, os, subprocess as sp, sys
+STATE = os.path.join(os.environ["XDG_RUNTIME_DIR"], "eyelinux-quiet.json")
+def run(*c):
+    try: return sp.run(c, capture_output=True, text=True, timeout=5)
+    except (OSError, sp.SubprocessError): return sp.CompletedProcess(c, 1, "", "")
+def links():
+    """(id, out port, in port, app) of every link with an app's own stream at one end. Streams of the sound system itself carry node.link-group."""
+    try: d = json.loads(run("pw-dump", "-N").stdout)
+    except ValueError: return []
+    p = {o["id"]: (o.get("info") or {}).get("props") or {} for o in d}
+    app = {i: q.get("application.name") or q.get("node.name", "?") for i, q in p.items() if q.get("media.class") in ("Stream/Output/Audio", "Stream/Input/Audio") and "node.link-group" not in q}
+    out = []
+    for o in d:
+        if o["type"] == "PipeWire:Interface:Link":
+            a, b = o["info"]["output-node-id"], o["info"]["input-node-id"]
+            if a in app or b in app: out.append((o["id"], o["info"]["output-port-id"], o["info"]["input-port-id"], app.get(a) or app.get(b)))
+    return out
+def pause():
+    for l in run("busctl", "--user", "list", "--acquired", "--no-legend").stdout.splitlines():
+        n = l.split()[0] if l.split() else ""
+        if n.startswith("org.mpris.MediaPlayer2.") and "Playing" in run("busctl", "--user", "--timeout=1", "get-property", n, "/org/mpris/MediaPlayer2", "org.mpris.MediaPlayer2.Player", "PlaybackStatus").stdout:
+            run("busctl", "--user", "--timeout=1", "call", n, "/org/mpris/MediaPlayer2", "org.mpris.MediaPlayer2.Player", "Pause"); print("paused", n[23:])
+def main():
+    w = sys.argv[1] if len(sys.argv) == 2 else ""
+    if w == "off":
+        pause(); cut = links(); old = json.load(open(STATE)) if os.path.exists(STATE) else []
+        if cut:
+            with open(STATE, "w") as f: json.dump(old + [c[1:] for c in cut], f)
+        for c in cut: run("pw-link", "-d", str(c[0]))
+        if cut: print("unplugged", *sorted({c[3] for c in cut}))
+    elif w == "on":
+        if not os.path.exists(STATE): return
+        for o, i, name in json.load(open(STATE)): run("pw-link", str(o), str(i))   # an app that ended meanwhile is simply not there
+        os.unlink(STATE)
+    elif w == "status": print(*sorted({c[3] for c in links()}) or ["no app uses the sound"], sep="\n")
+    else: print(__doc__); sys.exit(2)
+main()

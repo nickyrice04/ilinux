@@ -1,7 +1,8 @@
 """Root side of live-fault.sh. Like live_bind.py, with three differences: complaints that damaged video is supposed to cause are
 reported but do not stop the test; it adds the two fixed device names and removes them again; and if the decoder is already on
-because it has been installed, it leaves binding, names and firmware alone and only watches the kernel log."""
-import hashlib,json,os,re,select,signal,sys,tempfile,time
+because it has been installed, it leaves binding, names and firmware alone and only watches the kernel log. If it is installed
+but off (a kernel not checked yet), it uses the installed firmware and names, and lets go of the decoder again at the end."""
+import hashlib,json,os,re,select,signal,subprocess,sys,tempfile,time
 from pathlib import Path
 SHA='585f0a54c47078cb1c8c5928d7937dbcb99391aab53cec8f712af30c15071d5f'; SIZE=73728; LIMIT=316
 NAME='2309080000.avd'; DRV=Path('/sys/bus/platform/drivers/avd'); DEV=Path('/sys/bus/platform/devices')/NAME; LINK=DEV/'driver'
@@ -70,6 +71,14 @@ def bind(blob):
             if PARAM.read_bytes()==want+b'\n': put(PARAM,b'\0')
             need(PARAM.read_bytes()==b'\n','search path not restored')
     need(LINK.resolve()==DRV,'bind failed')
+FW=Path('/usr/lib/firmware/apple/avd-fw-v5-t2.bin')
+def load():
+    """Installed but off: the driver finds firmware and names by itself. Loading it also binds it."""
+    need(hashlib.sha256(FW.read_bytes()).hexdigest()==SHA and PARAM.read_bytes()==b'\n','the installed firmware is not the checked one')
+    if DRV.exists(): put(DRV/'bind',NAME.encode())
+    else: subprocess.run(['/usr/bin/modprobe','apple_avd'],check=True,timeout=15,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL)
+    need(LINK.is_symlink() and LINK.resolve()==DRV,'bind failed'); end=time.monotonic()+5
+    while not all(map(os.path.exists,NAMES.values())): need(time.monotonic()<end,'the fixed device names did not appear'); time.sleep(.1)
 def name(on):
     for kind,link in NAMES.items():
         link=Path(link)
@@ -88,7 +97,7 @@ def release():
         time.sleep(.2)
     return False   # still open somewhere: leave it bound rather than pull it from under a client
 def main():
-    os.umask(0o077); need(os.geteuid()==0 and os.uname().release=='7.3.0-1-58-ARCH','wrong kernel or user')
+    os.umask(0o077); need(os.geteuid()==0 and os.uname().release in('7.3.0-1-58-ARCH','7.3.0-1-100-eye1-ARCH'),'wrong kernel or user')
     need(b'apple,j716c' in Path('/proc/device-tree/compatible').read_bytes().split(b'\0'),'wrong machine')
     for s in(signal.SIGHUP,signal.SIGINT,signal.SIGTERM): signal.signal(s,signal.SIG_IGN)
     blob=sys.stdin.buffer.read(SIZE); need(len(blob)==SIZE,'short firmware')
@@ -106,7 +115,9 @@ def main():
             if judge(msg,level): bad=bad or msg
     here=LINK.is_symlink(); count=Count(judge,guard()); say(before=domain(),installed=here,guard=count.n)
     try:
-        if not here: bind(blob); time.sleep(.5); name(True)
+        if here: pass
+        elif FW.exists(): load()
+        else: bind(blob); time.sleep(.5); name(True)
         why=count(log)
         if why: raise RuntimeError('kernel message at bind: '+why)
         say(bound=True); end=time.monotonic()+LIMIT; tick=0

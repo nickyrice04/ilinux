@@ -5,10 +5,10 @@
 # Safe to run again. Refuses if it finds something at a target that is not ours.
 source "$(dirname "$(readlink -f "$0")")/common.sh"; [ $# -gt 0 ] || set -- decoder mpv; parts "$@"
 part=all; pinned || stop "a file here differs from the reviewed one (install/SHA256SUMS)"
-[ -n "$TREE" ] || { sudo -n true 2>/dev/null || sudo true; [ "$(uname -r)" = $REL ] || stop "checked only with kernel $REL"; }
+[ -n "$TREE" ] || { sudo -n true 2>/dev/null || sudo true; [[ " $RELS " = *" $(uname -r) "* ]] || stop "checked only with the kernels $RELS"; }
 put() {
   local s t m p
-  while IFS=: read -r s t m p; do [ ! -e "$TREE$t" ] && [ ! -L "$TREE$t" ] || same "$s" "$t" || stop "$t already exists and is not ours"; done < <(mine)
+  while IFS=: read -r s t m p; do [ ! -e "$TREE$t" ] && [ ! -L "$TREE$t" ] || same "$s" "$t" || old "$t" || stop "$t already exists and is not ours"; done < <(mine)
   while IFS=: read -r s t m p; do same "$s" "$t" || root install -D -m "$m" "$s" "$TREE$t"; done < <(mine)
 }
 decoder() {

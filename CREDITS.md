@@ -17,6 +17,7 @@ Most of what makes Omarchy run on this Mac was written by other people. This rep
 | Where | Whose work |
 |---|---|
 | [j716c/palm](j716c/palm/README.md) | Backport of two Aurora changes by Erik Bourget: [fd4732dc6](https://github.com/aurora-silicon/linux/commit/fd4732dc6) (the palm limits for this model) and [22d10b60c](https://github.com/aurora-silicon/linux/commit/22d10b60c) |
+| [j716c/sleepkernel/patches](j716c/sleepkernel/patches) | Fixes for Aurora's kernel, combined for one build: Ryan Murray ([#7555](https://github.com/aurora-silicon/linux/pull/7555)), DjDeveloperr ([#8120](https://github.com/aurora-silicon/linux/pull/8120)) and BL3IP ([#8054](https://github.com/aurora-silicon/linux/pull/8054)). [#8834](https://github.com/aurora-silicon/linux/pull/8834) is ours. The files say `eyelinux` as sender because they were made again for this build. GPL-2.0 |
 | [j716c/earlier/sleep/external](j716c/earlier/sleep/external) | Backport of Aurora changes by Erik Bourget (164e76d6e) and Ryan Murray (77dcdb878) |
 | [j716c/earlier/sleep/wlan](j716c/earlier/sleep/wlan) | Port of a Wi-Fi power saving change in Aurora by Erik Bourget, [95fa57581](https://github.com/aurora-silicon/linux/commit/95fa57581) |
 | [j716c/neural](j716c/neural/README.md) | Built around [Vane](https://github.com/aurora-silicon/vane), the Neural Engine compiler. MIT, Copyright (c) 2026 Bartosz Nitka |

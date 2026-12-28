@@ -1,0 +1,116 @@
+From 9648ce7ea5371473a8367c3f23ee9a0586053a6e Mon Sep 17 00:00:00 2001
+From: eyelinux <eyelinux@localhost>
+Date: Sun, 27 Dec 2026 18:00:00 -0500
+Subject: [PATCH 3/9] 8834
+
+---
+ .../media/platform/apple/isp/isp-cam-test.c   | 36 +++++++++++++++++++
+ drivers/media/platform/apple/isp/isp-cam.c    |  8 ++++-
+ drivers/media/platform/apple/isp/isp-cam.h    |  1 +
+ drivers/media/platform/apple/isp/isp-drv.c    |  5 +++
+ 4 files changed, 49 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/media/platform/apple/isp/isp-cam-test.c b/drivers/media/platform/apple/isp/isp-cam-test.c
+index 013e76f..ce17a64 100644
+--- a/drivers/media/platform/apple/isp/isp-cam-test.c
++++ b/drivers/media/platform/apple/isp/isp-cam-test.c
+@@ -1065,6 +1065,41 @@ static void isp_test_call_size_capabilities(struct kunit *test)
+ 	KUNIT_EXPECT_EQ(test, isp->presets[8].output_dim.y, 1536);
+ }
+ 
++/* A deferred start adds the call sizes at probe, then detects the camera. */
++static void isp_test_call_sizes_before_detection(struct kunit *test)
++{
++	struct apple_isp *isp = isp_test_capture_alloc(test);
++	struct isp_sensor_config cached = {};
++	struct cmd_ch_camera_config *cfg = (void *)cached.reply;
++	struct isp_preset source = {
++		.input_dim = { 3040, 5760 },
++		.output_dim = { 1920, 1080 }, .crop_size = { 1920, 1080 },
++	};
++	const struct isp_preset *before;
++	int num;
++
++	isp->presets = &source;
++	isp->num_presets = 1;
++	KUNIT_ASSERT_EQ(test, isp_add_call_sizes(isp), 0);
++	before = isp->presets;
++	num = isp->num_presets;
++	KUNIT_EXPECT_GT(test, num, 1);
++
++	cfg->in_width = 3040;
++	cfg->in_height = 5760;
++	cfg->in_width2 = 3040;
++	cfg->in_height2 = 2880;
++	isp->sensor_configs = &cached;
++	isp->num_sensor_configs = 1;
++	KUNIT_ASSERT_EQ(test, isp_add_call_sizes(isp), 0);
++
++	/* Same sizes in the same order, and only the uncropped frame is new. */
++	KUNIT_ASSERT_EQ(test, isp->num_presets, num + 1);
++	KUNIT_EXPECT_MEMEQ(test, isp->presets, before, num * sizeof(*before));
++	KUNIT_EXPECT_EQ(test, isp->presets[num].output_dim.x, 3040);
++	KUNIT_EXPECT_EQ(test, isp->presets[num].output_dim.y, 2880);
++}
++
+ static void isp_test_sensor_names(struct kunit *test)
+ {
+ 	struct apple_isp *isp = isp_test_capture_alloc(test);
+@@ -2155,6 +2190,7 @@ static struct kunit_case isp_cam_test_cases[] = {
+ 	KUNIT_CASE(isp_test_call_crop_bounds),
+ 	KUNIT_CASE(isp_test_call_size_table),
+ 	KUNIT_CASE(isp_test_call_size_capabilities),
++	KUNIT_CASE(isp_test_call_sizes_before_detection),
+ 	KUNIT_CASE(isp_test_uncropped_frame_bounds),
+ 	KUNIT_CASE(isp_test_setfile_failure_stops_setup),
+ 	KUNIT_CASE(isp_test_optional_setfile_continues_setup),
+diff --git a/drivers/media/platform/apple/isp/isp-cam.c b/drivers/media/platform/apple/isp/isp-cam.c
+index 1c09a10..439afc4 100644
+--- a/drivers/media/platform/apple/isp/isp-cam.c
++++ b/drivers/media/platform/apple/isp/isp-cam.c
+@@ -538,7 +538,13 @@ static unsigned int isp_append_size(struct isp_preset *presets, unsigned int num
+ 	return num;
+ }
+ 
+-static int isp_add_call_sizes(struct apple_isp *isp)
++/*
++ * The call sizes follow from the presets alone; the uncropped frame needs the
++ * sensor configs too. With a deferred start this runs at probe, before the
++ * video device is registered, and again once the camera is detected. Sizes
++ * already in the list are not added twice.
++ */
++int isp_add_call_sizes(struct apple_isp *isp)
+ {
+ 	unsigned int sources = isp->num_presets, num = sources;
+ 	struct isp_preset *presets;
+diff --git a/drivers/media/platform/apple/isp/isp-cam.h b/drivers/media/platform/apple/isp/isp-cam.h
+index 3ceb718..2d1886a 100644
+--- a/drivers/media/platform/apple/isp/isp-cam.h
++++ b/drivers/media/platform/apple/isp/isp-cam.h
+@@ -13,6 +13,7 @@
+ /* The nominal capture rate, in frames per second */
+ #define ISP_FRAME_RATE_DEFAULT 30
+ 
++int isp_add_call_sizes(struct apple_isp *isp);
+ int apple_isp_detect_camera(struct apple_isp *isp);
+ bool apple_isp_init_desk_view(struct apple_isp *isp);
+ /* The faster rate a size may stream at, frames per second; 0: none */
+diff --git a/drivers/media/platform/apple/isp/isp-drv.c b/drivers/media/platform/apple/isp/isp-drv.c
+index 3556b9c..d7f96b5 100644
+--- a/drivers/media/platform/apple/isp/isp-drv.c
++++ b/drivers/media/platform/apple/isp/isp-drv.c
+@@ -1275,6 +1275,11 @@ static int apple_isp_probe(struct platform_device *pdev)
+ 			dev_err(dev, "failed to detect camera: %d\n", err);
+ 			goto disable_rpm;
+ 		}
++	} else {
++		/* Clients may list the sizes before the first stream detects it. */
++		err = isp_add_call_sizes(isp);
++		if (err)
++			goto disable_rpm;
+ 	}
+ 
+ 	err = apple_isp_setup_video(isp);
+-- 
+2.98.0
+

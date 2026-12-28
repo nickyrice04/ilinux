@@ -1,0 +1,81 @@
+{
+ "rehearsal": true,
+ "kernel": "7.3.0-1-100-eye1-ARCH",
+ "at": 1798415774.4500072,
+ "steps": [
+  {
+   "t": 0.4,
+   "exact": "h264-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "wall": 0.37
+  },
+  {
+   "t": 0.7,
+   "exact": "vp9-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "wall": 0.37
+  },
+  {
+   "t": 4.2,
+   "film": "playing film, before",
+   "at": [
+    1.35,
+    2.85
+   ],
+   "decoder": "no",
+   "dropped": 5,
+   "fps": 60.0
+  },
+  {
+   "t": 8.0,
+   "film": "playing film, after",
+   "at": [
+    2.033333,
+    0.4
+   ],
+   "decoder": "no",
+   "dropped": -5,
+   "fps": 60.0
+  },
+  {
+   "t": 9.8,
+   "film": "paused film, after",
+   "at": [
+    0.133,
+    1.633
+   ],
+   "decoder": "no",
+   "dropped": 0,
+   "fps": 60.000002
+  },
+  {
+   "t": 10.3,
+   "exact": "h264-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "wall": 0.37
+  },
+  {
+   "t": 10.7,
+   "exact": "vp9-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "wall": 0.39
+  },
+  {
+   "t": 10.7,
+   "decoder_said": []
+  }
+ ],
+ "wrong": []
+}

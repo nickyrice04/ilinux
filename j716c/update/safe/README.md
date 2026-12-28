@@ -11,6 +11,7 @@ Use Omarchy's normal update: the update icon in the bar, or `omarchy update`. Th
 | Next start | Compares the desktop with before: bar, dock, full-screen strip, screen, every shortcut, browser, ten default apps. A message says "as before" or lists what differs |
 | No desktop within 90 s | The old system and the old desktop settings come back by themselves |
 | Black screen although everything runs | Turn the Mac off and on; the third unfinished start goes back. Normal restarts and signing out do not count |
+| The copy is from before our own kernel | Going back also chooses kernel 58, because that copy has no drivers for the new one |
 | Something else is worse | `eyelinux-update back`: system and desktop settings as before the update. Documents, projects and browser stay as they are now |
 
 Restart after an update before starting the next one; it says so if forgotten.

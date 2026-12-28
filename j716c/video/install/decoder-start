@@ -5,7 +5,7 @@
 dir=/var/lib/eyelinux-video; dev=/sys/bus/platform/devices/2309080000.avd; drv=/sys/bus/platform/drivers/avd
 fw=/usr/lib/firmware/apple/avd-fw-v5-t2.bin; sum=585f0a54c47078cb1c8c5928d7937dbcb99391aab53cec8f712af30c15071d5f
 [ "$1" = reset ] && { rm -f "$dir/tries"; echo "count cleared, the next start tries again"; exit 0; }
-[ "$(uname -r)" = 7.3.0-1-58-ARCH ] || { echo "off: checked only with kernel 58, video plays in software"; exit 0; }
+case $(uname -r) in 7.3.0-1-58-ARCH|7.3.0-1-100-eye1-ARCH) ;; *) echo "off: not checked with this kernel, video plays in software"; exit 0 ;; esac
 [ -d "$dev" ] || { echo "off: no decoder on this machine"; exit 0; }
 echo "$sum  $fw" | sha256sum --quiet -c - 2>/dev/null || { echo "off: the firmware file is missing or changed"; exit 0; }
 n=$(cat "$dir/tries" 2>/dev/null); case $n in ''|*[!0-9]*) n=0 ;; esac

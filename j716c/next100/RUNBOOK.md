@@ -1,6 +1,6 @@
 # One supervised start of kernel 100, ending with the first real sleep
 
-**58 stays installed and stays the default.** Kernel 100 starts once. Every restart after it, wanted or not, is 58 again. Nothing below has been run yet. Lines marked **✎** write to the boot partition: each needs the owner's yes on the day, and the script asks again. Why 100: [DECISION.md](DECISION.md). What is lost during the visit: [PARTS.md](PARTS.md).
+**58 stays installed and stays the default.** Kernel 100 starts once. Every restart after it, wanted or not, is 58 again. **Done on December 27, 2026: it slept 7 of 7 times, 0.28 W with the lid closed.** What came of it: [our own kernel for daily sleep](../sleepkernel/README.md). Lines marked **✎** write to the boot partition: each needs the owner's yes on the day, and the script asks again. Why 100: [DECISION.md](DECISION.md). What is lost during the visit: [PARTS.md](PARTS.md).
 
 **Before the day.** A copy of important files on another disk. Battery at 80% or more. No system update between `stage` and `remove`. For the visit nothing is plugged in: no charger, dock, screen, USB device or memory card.
 
@@ -38,6 +38,8 @@
 | `timed` | **Real sleep.** The clock wakes it after 30 seconds. Wi-Fi and Bluetooth are off during this and the next two steps | then try keys, trackpad, sound, finger |
 | `owner` | Real sleep, 2 minutes at most | after 20 seconds press a key. No reaction in 5 seconds: press power **briefly** |
 | `lid` | Close the lid within 90 seconds, open it after 10 minutes. **Do not touch the charger while it is closed** | read the power figure. Good is well below today's 1.97 W with the lid closed |
+| `long` | The same with a 2-hour alarm, added on the day: the battery counter jumps around a wake, so 10 minutes say nothing about power. `gauge.py` records it before and after | close the lid within 90 seconds, leave it 1 to 2 hours |
+| `power` | The same with a 30-minute alarm, reading `charge_counter`. The steps before it read `energy_now`, an estimate that moves with the load: their watt figures are worthless | close the lid within 90 seconds, leave it 15 minutes |
 
 **Stop rule.** `STOP` means no more sleep in this start: after a refused sleep the next one can reset the Mac ([#7528](https://github.com/aurora-silicon/linux/issues/7528)). `LOOK` means an unknown message or an early wake: the coordinator reads it, and only then `accept STEP`. The script never repeats a step and refuses any other order.
 

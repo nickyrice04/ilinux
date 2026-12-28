@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Keyboard light off after a short time without input, back on the first key
 // or touch. Event driven: no wakeups while idle, five one-second checks after
-// a wake. Based on ../../../../dim/dim.c.
+// a wake. SIGUSR1: the lid closed, dark until SIGUSR2. Based on ../../../../dim/dim.c.
 #define _GNU_SOURCE
 #include <errno.h>
 #include <fcntl.h>
@@ -109,11 +109,20 @@ static int monitor(struct app *a, int signals, unsigned seconds) {
         if (k < 0 && errno == EINTR) continue;
         if (k < 0) break;
         if (k == 0) { light_check(&a->light); continue; }
-        if (f[1].revents) { status = 0; break; }
+        if (f[1].revents) {
+            struct signalfd_siginfo s;
+            if (read(signals, &s, sizeof(s)) == sizeof(s) && (s.ssi_signo == SIGUSR1 || s.ssi_signo == SIGUSR2)) {
+                (s.ssi_signo == SIGUSR1 ? light_hold : light_release)(&a->light);
+                continue;
+            }
+            status = 0;
+            break;
+        }
         if (f[0].revents & (POLLERR | POLLHUP | POLLNVAL)) break;
         if ((f[0].revents & POLLIN) && wl_display_dispatch(d) < 0) break;
     }
 done:
+    a->light.held = false;
     light_on(&a->light);
     if (n) ext_idle_notification_v1_destroy(n);
     if (a->seat) wl_seat_destroy(a->seat);
@@ -155,6 +164,7 @@ int main(int argc, char **argv) {
     }
     sigset_t set;
     sigemptyset(&set);
+    sigaddset(&set, SIGUSR1); sigaddset(&set, SIGUSR2);
     sigaddset(&set, SIGINT); sigaddset(&set, SIGHUP); sigaddset(&set, SIGTERM); sigaddset(&set, SIGPIPE);
     sigprocmask(SIG_BLOCK, &set, NULL);
     int signals = signalfd(-1, &set, SFD_CLOEXEC);

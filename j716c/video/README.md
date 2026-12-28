@@ -43,6 +43,16 @@ jumped with the same picture as in software, two calls ran, the decoder driver c
 - Upstream switched the reset off for the J616C, where the machine hangs after it (#2450). On this Mac it has worked 13 times.
 - **Chromium is out.** Its separate, locked-down decoder process is built for ChromeOS only since a version between 153 and 159 (`media/media_options.gni`: `enable_oop_video_decoder = is_chromeos && ...`, tag 159.0.8154.112). On Linux the graphics process would decode, and that one runs without a filter on this laptop, so damaged web video would meet an unprotected process. Not done. Our part for Chromium stays uninstalled; videos in the browser play in software as before. Open again if the graphics process gets its filter, or Linux gets the separate process back. `--player` leaves Chromium out of both tests.
 
+## December 27: our own kernel eye1
+
+**On for mpv since December 27, 19:04, on `7.3.0-1-100-eye1-ARCH` too.** The start script knows both kernels. Eye1's driver is newer (sleep, checks of damaged video); chip, firmware file and reset rules are the same.
+1. **Good clips passed on the chip**, 18:55 (`results/live-ordinary-20261227-185435.json`): the whole mpv row of the table, exact pictures, nothing dropped, no complaint of the driver. Aurora's 307 tests of the driver pass too.
+2. **Damaged video passed**, with the owner's go-ahead (`results/live-fault-20261227-190043.json`, 200 s): 9 resets that all worked, 3 rests, exact pictures after each, mpv went on in software. The desktop answered within 1.6 ms.
+3. **Installed**, `./check.sh` clean. The warnings it counts in that start come from the damaged clips.
+4. **Sleep with the decoder at work passed** (`./decoder-sleep.sh video-devices`, then `video`): a 4K60 film playing, another paused. Both went on in hardware after 31 s of real sleep (keyboard or trackpad woke it before the alarm), exact pictures, no word from the decoder.
+
+The way back: `work/before-eye1/`.
+
 ## If something fails
 - **At the start of a video or in the middle**: mpv changes to software by itself. Seen on the chip.
 - **At the start of the laptop**: if two starts in a row hang or crash within 20 seconds of turning the decoder on, it stays off. To try again: `sudo /usr/local/lib/eyelinux-video/decoder-start reset`. A different kernel or firmware file also leaves it off.
@@ -52,5 +62,5 @@ jumped with the same picture as in software, two calls ran, the decoder driver c
 `./undo.sh` removes everything and puts the settings back; `./undo.sh chromium` only that part. No restart needed.
 
 ## Not tested
-Sleep and wake with the decoder on. A real start of the laptop with it. Long sessions, DRM video (Netflix), real video calls.
+A start of eye1 with the decoder on. A long sleep with it. Long sessions, DRM video (Netflix), real video calls.
 File manager previews of `.ts` and `.mpg` files may use the decoder by themselves. ProRes is left alone.

@@ -1,0 +1,9 @@
+[Unit]
+Description=Allow deep sleep on kernels that passed the tests on this Mac (Eyelinux)
+ConditionPathExists=/etc/eyelinux/sleep-kernels
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/lib/eyelinux/sleep-allow
+[Install]
+WantedBy=multi-user.target

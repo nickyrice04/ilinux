@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """One step of the first deep sleep tests on kernel 100. DANGER: every step except "check" can hang the Mac.
 Then the kernel's own timer resets it after 120 s, and the next start is build 58. Nothing is retried.
-Steps, in this order, each once: devices, platform, timed, owner, lid. Any surprise ends sleep tests for this boot.
+Steps, in this order, each once: devices, platform, timed, owner, lid, long, power. Any surprise ends sleep tests for this boot.
 Everything it changes for a step (pm_test, the wake alarm, Wi-Fi and Bluetooth) lives in memory and is put back."""
 import glob, json, os, re, signal, subprocess, sys, time
 
-ORDER = ["devices", "platform", "timed", "owner", "lid"]
-ALARM = {"devices": 60, "platform": 60, "timed": 30, "owner": 120, "lid": 900}   # seconds until the clock wakes it
+ORDER = ["devices", "platform", "timed", "owner", "lid", "long", "power"]
+REAL, LID = ("timed", "owner", "lid", "long", "power"), ("lid", "long", "power")   # really sleeps; with the lid closed. "long" and "power" are "lid" again
+ALARM = {"devices": 60, "platform": 60, "timed": 30, "owner": 120, "lid": 900, "long": 7200, "power": 1800}   # seconds until the clock wakes it
 KERNELS = {"7.3.0-1-100-ARCH"}
 QUIET_KB, QUIET_S, QUIET_TRIES = 2048, 5, 12   # the drive must be quiet before each sleep (linux #3338)
 # Words that end the tests at once, whatever the rest says.
@@ -15,6 +16,9 @@ STOP = [r"refused", r"veto", r"suspend entry \(s2idle\)", r"falling back to s2id
 # Seen on the same model after a deep sleep that worked (linux #8050, #8053). Reported, but no reason to stop.
 KNOWN = [r"failed to restore PCIe L1SS after sleep: -5", r"unmap buffer \d+ address mismatch", r"releasing buffer \d+ while still mapped", r"AFK\[ep:\w+\]: unable to match service",
          r"current common clock configuration is inconsistent"]
+# "platform" turns back before the power chip is told to stop. Its driver then always writes this on the normal way out (pmp-export.c of build 100,
+# apple_pmp_resume_early). Only in this step, only this line, at most once: a person still has to accept it. A crash has a line of its own.
+TURNED_BACK = {"platform": r"^apple_pmp \S+: sleep refused before the commit: firmware never stopped$"}
 NOTE = r"back from sleep|wake (record|events|status)|woken for|suspend (entry|exit)|dark wake|PM: (resume|suspend) of devices complete"
 
 
@@ -65,6 +69,11 @@ def set_alarm(mac, clock, seconds):
     if left is None or not seconds - 3 <= left <= seconds + 1: raise Stop(f"the wake alarm was not taken: {left} s instead of {seconds}")
 
 
+def battery(mac):
+    """uAh really used, and uV. Never charge_now or energy_now: those are estimates that move by 100 mAh with the load, also upwards in a sleep."""
+    return [int(mac.read("/sys/class/power_supply/macsmc-battery/" + n, "0") or 0) for n in ("charge_counter", "voltage_now")]
+
+
 def lid_closed(mac): return mac.run("busctl", "get-property", "org.freedesktop.login1", "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "LidClosed") == "b true"
 
 
@@ -110,14 +119,15 @@ def before(mac, step, done):
     need(not [p for p in mac.glob("/sys/class/drm/card*-*/status") if "eDP" not in p and open(p).read().strip() == "connected"], "an external screen is connected")
     need(int(mac.read("/sys/class/power_supply/macsmc-battery/capacity", "0") or 0) >= 40, "the battery is below 40%")
     need(not [p for p in mac.glob("/proc/asound/card*/pcm*/sub*/status") if "RUNNING" in open(p).read()], "sound is playing or recording")
-    if step not in ("check", "lid"): need(not lid_closed(mac), "the lid is closed")
+    if step not in ("check", *LID): need(not lid_closed(mac), "the lid is closed")
     return bad
 
 
 def judge(step, a, b, new, slept, woke_early):
     """What the step showed. Anything here means: no more sleep in this boot."""
-    bad = [f"kernel: {m}" for _, m in new if any(re.search(p, m) for p in STOP)]
-    other = [f"unknown warning: {m}" for p, m in new if p <= 4 and f"kernel: {m}" not in bad and not any(re.search(k, m) for k in KNOWN)]
+    turned = [m for _, m in new if step in TURNED_BACK and re.search(TURNED_BACK[step], m)][:1]
+    bad = [f"kernel: {m}" for i, (_, m) in enumerate(new) if any(re.search(p, m) for p in STOP) and not (turned and m == turned[0] and m not in [x for _, x in new[:i]])]
+    other = [f"expected when the test turns back: {m}" for m in turned] + [f"unknown warning: {m}" for p, m in new if p <= 4 and f"kernel: {m}" not in bad and not any(re.search(k, m) for k in KNOWN)]
     if sum("suspend entry (deep)" in m for _, m in new) != 1: bad.append("the kernel did not start exactly one deep sleep")
     if not any("suspend exit" in m for _, m in new): bad.append("the kernel did not report the end of the sleep")
     if a["stats"]["fail"] != b["stats"]["fail"]: bad.append(f"the kernel counts a failed sleep: {b['stats']}")
@@ -126,12 +136,12 @@ def judge(step, a, b, new, slept, woke_early):
     for k, text in (("cpus", "processor cores"), ("net", "Wi-Fi")):
         if a[k] != b[k]: bad.append(f"changed after waking, {text}: {a[k]} -> {b[k]}")
     if a["backlight"].keys() != b["backlight"].keys(): bad.append("the screen's brightness control is gone")
-    elif a["backlight"] != b["backlight"] and step != "lid": other.append(f"screen brightness changed: {a['backlight']} -> {b['backlight']}")
+    elif a["backlight"] != b["backlight"] and step not in LID: other.append(f"screen brightness changed: {a['backlight']} -> {b['backlight']}")
     if a["clocks"].keys() != b["clocks"].keys(): bad.append("the clock groups of the processor changed")
     if a["services"] != b["services"]: bad.append(f"services: {a['services']} -> {b['services']}")
     extra = sorted(set(b["failed_units"]) - set(a["failed_units"]))
     if extra: bad.append(f"services failed: {extra}")
-    if step in ("timed", "owner", "lid"):
+    if step in REAL:
         if not any("back from sleep" in m for _, m in new): bad.append("the Mac did not really sleep")
         elif woke_early: other.append(f"it woke after {slept:.1f} s, earlier than anyone asked")
     return bad, other
@@ -195,8 +205,8 @@ def put_back(parts):
 def step(mac, name, folder, done):
     bad = before(mac, name, done)
     if bad: raise Stop("; ".join(bad))
-    clock, real = rtc(mac), name in ("timed", "owner", "lid"); were = radio_state(mac); silent = {"wifi": {n: [False, False] for n in were["wifi"]}, "bluetooth": False}
-    if name == "lid":
+    clock, real = rtc(mac), name in REAL; were = radio_state(mac); silent = {"wifi": {n: [False, False] for n in were["wifi"]}, "bluetooth": False}
+    if name in LID:
         for _ in range(90):
             if lid_closed(mac): break
             mac.wait(1)
@@ -223,11 +233,12 @@ def step(mac, name, folder, done):
         other_alarm = mac.read(clock + "/wakealarm", "unreadable")
         if other_alarm: raise Stop(f"another wake alarm is already set, or it cannot be read: {other_alarm}")
         parts.append(("the wake alarm", lambda: mac.write(clock + "/wakealarm", "0")))
+        c = battery(mac)
         set_alarm(mac, clock, ALARM[name])   # last of all: nothing slow may come between the alarm and the sleep
         t = mac.clocks(); tried = True
         try: mac.write("/sys/power/state", "mem")
         except OSError as e: error = str(e)
-        u = mac.clocks()
+        u = mac.clocks(); d = battery(mac)
     except (Stop, OSError) as e:
         why = str(e)
         if tried: raise
@@ -241,13 +252,13 @@ def step(mac, name, folder, done):
     mac.wait(5)
     b, new = state(mac), messages(mac)[seen:]
     asleep = (u[0] - t[0]) - (u[1] - t[1])
-    early = {"timed": asleep < ALARM["timed"] - 5, "owner": asleep < 3, "lid": lid_closed(mac) and asleep < ALARM["lid"] - 30}.get(name, False)
+    early = {"timed": asleep < ALARM["timed"] - 5, "owner": asleep < 3, **{n: lid_closed(mac) and asleep < ALARM[n] - 30 for n in LID}}.get(name, False)
     bad, other = judge(name, a, b, new, asleep, early)
     if error: bad.insert(0, f"the kernel returned: {error}")
     bad += lost
-    used = a["energy_uwh"] - b["energy_uwh"]
+    used = (c[0] - d[0]) * (c[1] + d[1]) / 2e9 if c[0] and d[0] else 0   # mWh
     record.update(result="STOP" if bad else "LOOK" if other else "PASS", stop=bad, look=other, known=sorted({m for _, m in new if any(re.search(k, m) for k in KNOWN)}), away_s=round(u[0] - t[0], 2), asleep_s=round(asleep, 2),
-                  energy_mwh=used / 1000, watt=round(used / 1e6 * 3600 / asleep, 3) if asleep > 300 and used > 0 else None,
+                  counter=[c, d], energy_mwh=round(used, 3), watt=round(used / 1e3 * 3600 / asleep, 3) if asleep > 300 and used > 0 else None,
                   wake=[m for _, m in new if re.search(NOTE, m)][:40], before=a, after=b, log=[f"<{p}> {m}" for p, m in new][:2000])
     save(folder, file, record)
     return record
@@ -270,7 +281,7 @@ def main(argv, mac=None, base=None):
         for d in done: print(d["step"], d["result"], d.get("asleep_s"), "s asleep", d.get("watt"), "W", *d.get("stop", []), *d.get("look", []), sep="  ")
         return 0
     if argv[1] == "check":
-        bad = before(mac, "check", done); print("ready for: " + (ORDER[len(done)] if len(done) < 5 else "nothing more") if not bad else "NOT READY\n  " + "\n  ".join(bad)); return 1 if bad else 0
+        bad = before(mac, "check", done); print("ready for: " + (ORDER[len(done)] if len(done) < len(ORDER) else "nothing more") if not bad else "NOT READY\n  " + "\n  ".join(bad)); return 1 if bad else 0
     if argv[1] == "accept":   # someone read the unknown warnings of the last step and found them harmless
         if not done or done[-1]["result"] != "LOOK" or argv[2:] != [done[-1]["step"]]: print("nothing to accept"); return 1
         done[-1].update(result="PASS", accepted=done[-1]["look"]); save(folder, f"{len(done)}-{done[-1]['step']}.json", done[-1]); print("accepted"); return 0

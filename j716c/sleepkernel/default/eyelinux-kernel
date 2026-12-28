@@ -1,0 +1,8 @@
+#!/bin/sh
+# Which kernel starts: our own (new) or 58 (old). If a start of the new one fails, the Mac comes up with the old one by itself.
+#   eyelinux-kernel        what runs, what starts next, whether both are complete
+#   eyelinux-kernel new    the new one from the next start on
+#   eyelinux-kernel old    the old one from the next start on
+case "$#:${1:-status}" in 0:status | 1:status | 1:new | 1:old) ;; *) sed -n 2,5p "$0"; exit 2 ;; esac
+[ "$(id -u)" = 0 ] || exec sudo -- "$0" "$@"
+exec /usr/local/lib/eyelinux/kernel/choice.py "${1:-status}"

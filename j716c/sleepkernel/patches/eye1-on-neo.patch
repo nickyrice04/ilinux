@@ -1,0 +1,1209 @@
+diff --git a/drivers/gpu/drm/aurora/aurora_core.rs b/drivers/gpu/drm/aurora/aurora_core.rs
+index 2b47b0c..03e734f 100644
+--- a/drivers/gpu/drm/aurora/aurora_core.rs
++++ b/drivers/gpu/drm/aurora/aurora_core.rs
+@@ -6788,6 +6788,39 @@ fn test_process_pool_shares() {
+             !Q::Queue.kept(), !Q::SksmRenderGraph.kept());
+     }
+     #[test]
++    fn test_second_render_graphs_leave_first_ones_their_share() {
++        use file::QuotaKind::{SksmRenderGraph as First, SksmSecondGraph as Second};
++        let quota = ok!(file::FileQuota::new(ok!(chip::select_t6050(0x0b04_1100, 0x0011_040a))));
++        let (desktop, program) = (1usize, 2usize);
++        let mut held = KVec::new();
++        let mut take = |process: usize, kind| -> bool {
++            quota.claim_as(process, None, kind)
++                .is_ok_and(|claim| held.push(claim, GFP_KERNEL).is_ok())
++        };
++        for _ in 0..2 { checks!(take(desktop, First), take(desktop, Second)); }
++        /* One program with a context per window, each with two graphs while the share allows it.
++         * The second graphs of the first windows must not cost the later ones their first. */
++        let mut seconds = 0;
++        for _ in 0..26 {
++            checks!(take(program, First)); seconds += u32::from(take(program, Second));
++        }
++        eqs!(seconds => 12);
++        /* First graphs alone still leave the others their part of the 32. */
++        checks!(!take(program, First), !take(program, Second), take(desktop, First));
++    }
++    #[test]
++    fn test_quarantined_second_graph_counts_as_first() {
++        use file::QuotaKind::{SksmRenderGraph as First, SksmSecondGraph as Second};
++        let quota = ok!(file::FileQuota::new(ok!(chip::select_t6050(0x0b04_1100, 0x0011_040a))));
++        let claim = ok!(quota.claim(Second));
++        eqs!(quota.held(Second) => 1, quota.held(First) => 0);
++        let claim = claim.quarantined().quarantined();
++        eqs!(quota.held(Second) => 0, quota.held(First) => 1);
++        drop(claim); eqs!(quota.held(First) => 0);
++        let claim = ok!(quota.claim(First)).quarantined();
++        eqs!(quota.held(First) => 1); drop(claim); eqs!(quota.held(First) => 0);
++    }
++    #[test]
+     fn test_killed_sched_page_parked_per_context() {
+         use crate::fw::{FwObj, KilledSchedPages, SKSM_COMP_QID_BASE};
+         let page = |va: u64| { let mut p = FwObj::empty(); p.gpu_va = va; p };
+diff --git a/drivers/gpu/drm/aurora/file.rs b/drivers/gpu/drm/aurora/file.rs
+index cbac5a5..6f4fa28 100644
+--- a/drivers/gpu/drm/aurora/file.rs
++++ b/drivers/gpu/drm/aurora/file.rs
+@@ -58,6 +58,9 @@ pub(crate) enum QuotaKind {
+     ClassicRenderPair,
+     /// A live `Vm` object created via `VM_CREATE` (bounds unqueued VM allocations).
+     VmObject,
++    /// A queue's second SKSM render graph, only there for speed: it has to fit into the share
++    /// beside the first ones, but never counts against one of them.
++    SksmSecondGraph,
+ }
+ 
+ impl QuotaKind {
+@@ -69,7 +72,7 @@ pub(crate) const fn kept(self) -> bool {
+     }
+ }
+ 
+-const QUOTA_KINDS: usize = 5;
++const QUOTA_KINDS: usize = 6;
+ 
+ /// Entries of the device's pools one process holds.
+ struct ProcessShare {
+@@ -80,6 +83,17 @@ struct ProcessShare {
+     held: [u32; QUOTA_KINDS],
+ }
+ 
++impl ProcessShare {
++    /// The entries that count when a process asks for one more of `kind`.
++    fn counted(&self, kind: QuotaKind) -> u32 {
++        let first = match kind {
++            QuotaKind::SksmSecondGraph => self.held[QuotaKind::SksmRenderGraph as usize],
++            _ => 0,
++        };
++        self.held[kind as usize] + first
++    }
++}
++
+ /// Entries kept free for the other processes once one process holds half of a `pool`.
+ #[inline]
+ pub(crate) const fn share_reserve(pool: u32) -> u32 {
+@@ -127,6 +141,7 @@ pub(crate) fn new(spec: &ChipSpec) -> Result<Arc<Self>> {
+                     crate::fw::SKSM_RENDER_GRAPH_SLOTS as u32,
+                     crate::fw::CLASSIC_RENDER_MAX_PAIRS as u32,
+                     MAX_DEVICE_VMS,
++                    crate::fw::SKSM_RENDER_GRAPH_SLOTS as u32,
+                 ],
+                 processes <- new_mutex!(KVec::new()),
+             }),
+@@ -155,11 +170,21 @@ pub(crate) fn held(&self, kind: QuotaKind) -> u32 {
+     /// refuses it. The entry is given back when the returned claim is dropped.
+     pub(crate) fn claim(self: &Arc<Self>, kind: QuotaKind) -> Result<QuotaClaim> {
+         let (key, mm) = current_key();
++        self.claim_as(key, mm, kind)
++    }
++
++    /// As [`FileQuota::claim`], for the process `key` names.
++    pub(crate) fn claim_as(
++        self: &Arc<Self>,
++        key: usize,
++        mm: Option<ARef<Mm>>,
++        kind: QuotaKind,
++    ) -> Result<QuotaClaim> {
+         let k = kind as usize;
+         let mut procs = self.processes.lock();
+-        let total = procs.iter().map(|p| p.held[k]).sum::<u32>();
++        let total = procs.iter().map(|p| p.counted(kind)).sum::<u32>();
+         let idx = procs.iter().position(|p| p.key == key);
+-        let held = idx.map_or(0, |i| procs[i].held[k]);
++        let held = idx.map_or(0, |i| procs[i].counted(kind));
+         if !may_take(held, total, self.pools[k], kind.kept()) {
+             return Err(ENOSPC);
+         }
+@@ -193,6 +218,24 @@ pub(crate) struct QuotaClaim {
+     kind: QuotaKind,
+ }
+ 
++impl QuotaClaim {
++    /// The claim of a graph that goes into the quarantine. A second render graph cannot come back
++    /// for a first one from there, so it counts as one from now on.
++    pub(crate) fn quarantined(mut self) -> Self {
++        if self.kind == QuotaKind::SksmSecondGraph {
++            let mut procs = self.quota.processes.lock();
++            if let Some(p) = procs.iter_mut().find(|p| p.key == self.key) {
++                let second = &mut p.held[QuotaKind::SksmSecondGraph as usize];
++                *second = second.saturating_sub(1);
++                p.held[QuotaKind::SksmRenderGraph as usize] += 1;
++            }
++            drop(procs);
++            self.kind = QuotaKind::SksmRenderGraph;
++        }
++        self
++    }
++}
++
+ impl Drop for QuotaClaim {
+     fn drop(&mut self) {
+         let gone = {
+diff --git a/drivers/gpu/drm/aurora/fw.rs b/drivers/gpu/drm/aurora/fw.rs
+index 87ac705..914c7bb 100644
+--- a/drivers/gpu/drm/aurora/fw.rs
++++ b/drivers/gpu/drm/aurora/fw.rs
+@@ -5288,6 +5288,8 @@ pub(crate) struct Firmware {
+     held_kills: Mutex<KVec<HeldKill>>,
+     kill_beside_at: AtomicU64,
+     sksm_queues: AtomicU32,
++    /// Queues that wait for their first render graph (`Queue::park_retry`).
++    first_graph_waits: AtomicU32,
+     #[pin]
+     render_sibling_owners: Mutex<KVec<crate::queue::SiblingOwner>>,
+     #[pin]
+@@ -5953,6 +5955,7 @@ pub(crate) fn boot(
+                 sksm_quarantine_waiting: QuarantineWaiting::new(),
+                 held_kills <- new_mutex!(KVec::new()),
+                 kill_beside_at: AtomicU64::new(0), sksm_queues: AtomicU32::new(0),
++                first_graph_waits: AtomicU32::new(0),
+                 render_sibling_owners <- new_mutex!(KVec::new()),
+                 g17p_comp_pool_owners <- new_mutex!(KVec::new()),
+                 g17p_render_pool_owners <- new_mutex!(KVec::new()),
+@@ -12267,6 +12270,8 @@ pub(crate) fn note_sksm_queue(&self, open: bool) {
+         } else { self.sksm_queues.fetch_sub(1, Ordering::Relaxed); }
+     }
+ 
++    pub(crate) fn first_graph_waits(&self) -> &AtomicU32 { &self.first_graph_waits }
++
+     pub(crate) fn render_sibling_owners(&self) -> &Mutex<KVec<crate::queue::SiblingOwner>> {
+         &self.render_sibling_owners
+     }
+diff --git a/drivers/gpu/drm/aurora/queue.rs b/drivers/gpu/drm/aurora/queue.rs
+index 1d8ba9a..cf672ae 100644
+--- a/drivers/gpu/drm/aurora/queue.rs
++++ b/drivers/gpu/drm/aurora/queue.rs
+@@ -6067,6 +6067,13 @@ pub(crate) fn vacate_open_g17p_render_pools(
+     (vacated_len, next_wait_ns.map(|ns| Delta::from_nanos(ns as i64)))
+ }
+ 
++/// Whether a queue's second render graph has to stay for now ([`Queue::reclaim_render_siblings`]).
++/// Without its bulk memory (`has_bulk`), a submit may be mapping the graph's fixed ranges, or the
++/// idle shrink unmapping them, outside the queue lock. Both hold the render claim (`claimed`).
++pub(crate) const fn render_sibling_pinned(has_bulk: bool, claimed: bool) -> bool {
++    !has_bulk && claimed
++}
++
+ /// [`Queue::qid`] of a queue that holds no compute QID.
+ pub(crate) const NO_QID: u32 = u32::MAX;
+ 
+@@ -6107,6 +6114,19 @@ pub(crate) enum Park {
+     Qid,
+ }
+ 
++/// Whether what `park` names can come back from a queue that keeps working: a render graph, where
++/// queues hold a second one (`pairs`).
++pub(crate) const fn second_graph_serves(park: Park, pairs: usize) -> bool {
++    matches!(park, Park::Render) && pairs > 1
++}
++
++/// The render graphs a queue starts work on: also its second one if it has it (`claimed`), unless
++/// a queue waits for its first (`awaited`). That lets the second ones run dry, so that
++/// [`Queue::reclaim_render_siblings`] finds an idle one also among queues that never rest.
++pub(crate) const fn usable_render_pairs(claimed: bool, awaited: bool) -> usize {
++    if claimed && !awaited { 2 } else { 1 }
++}
++
+ /// When `q` (`g` its locked state) last used what `park` names, if it holds it and may give it
+ /// back now: under the gates [`vacate_open_g17p_render_pools`] uses for a pool, on an open queue
+ /// with no submit claim and no backlog whose graph is drained and whose stamps all retired, with
+@@ -7849,7 +7869,7 @@ pub(crate) fn new(
+         q.inner.lock().classic_comp = classic_comp;
+         if !q.spec.is_classic_or_tier3() {
+             q.fw.note_sksm_queue(true);
+-            if q.render_pairs > 1 { q.reclaim_render_siblings(); }
++            if q.render_pairs > 1 { q.reclaim_render_siblings(crate::fw::SKSM_RENDER_GRAPH_SLOTS); }
+         }
+         crate::shim::vma_allow(q.ring_bo.as_raw(), owner_file)?;
+         crate::shim::vma_allow(q.progress_bo.as_raw(), owner_file)?;
+@@ -12992,7 +13012,9 @@ fn pick_render_pair(
+         } else if !g.render_sibling_claimed && pairs[0].0 == 0 {
+             g.render_sibling_claimed = self.try_claim_render_sibling();
+         }
+-        let held = if g.render_sibling_claimed { 2 } else { 1 };
++        let held = usable_render_pairs(
++            g.render_sibling_claimed, self.fw.first_graph_waits().load(Ordering::Acquire) != 0,
++        );
+         let spread = spread && g.render_sibling.is_some();
+         let mut pair =
+             render_pair(&pairs[..held], render_depth(true, RENDER_PAIRS_MAX), join, spread);
+@@ -13477,7 +13499,7 @@ fn update_bl_target(
+                     && g.render_sibling_claimed
+             };
+             if want_rsib {
+-                if let Ok(claim) = self.quota.claim(QuotaKind::SksmRenderGraph) {
++                if let Ok(claim) = self.quota.claim(QuotaKind::SksmSecondGraph) {
+                     if let Ok(mut sib) = self.build_render_sibling(ddev, claim) {
+                         let sized = self.presize_new_render_sibling(
+                             ddev, &mut sib.graph, &render_targets, need_m5_mesh, max_m5_rend,
+@@ -14092,7 +14114,8 @@ fn prepare_sksm_pool_unlocked(
+         Ok(())
+     }
+     /// Claims both engines for a submit (`[compute, render]`);
+-    /// [`Queue::prepare_kick_unlocked`] gives back the one it does not use.
++    /// [`Queue::prepare_kick_unlocked`] gives back the one it does not use. The idle shrink holds
++    /// both while it unmaps what it took ([`Queue::run_tvb_idle_shrink`]).
+     fn claim_g17p_submit(&self) -> [Option<G17pCompPoolClaim<'_>>; 2] {
+         [&self.g17p_comp_pool_claimed, &self.g17p_render_claimed].map(|c| {
+             c.fetch_add(1, Ordering::AcqRel);
+@@ -14157,19 +14180,28 @@ fn compute_qid(&self) -> Result<u32> {
+     /// as long as a submit may wait for the GPU (`wait_timeout_ms`, at least
+     /// `G17P_PRESSURE_WAIT_NS`): with more clients rendering at once than slots, they take
+     /// turns instead of failing.
++    ///
++    /// Where queues hold a second render graph, an idle one of any queue goes back first.
+     fn park_retry<T>(
+         &self, park: Park, full: impl Fn() -> bool, mut take: impl FnMut() -> Result<T>,
+     ) -> Result<T> {
+         let wait_ns = (u64::from(self.wait_timeout_ms()) * 1_000_000).max(G17P_PRESSURE_WAIT_NS);
+         let deadline = fence::now_ns().saturating_add(wait_ns);
++        let siblings = second_graph_serves(park, self.render_pairs);
++        let mut awaited = None;
+         let mut turn = None;
+         let mut not_full = 0u32;
+         loop {
+             let e = match take() {
+-                Err(e) if e == ENOSPC && self.fw.is_g17p() => e,
++                Err(e) if e == ENOSPC && (siblings || self.fw.is_g17p()) => e,
+                 res => return res,
+             };
+             if !self.fw.is_healthy() || self.vm.is_faulted() { return Err(e); }
++            if siblings && awaited.is_none() {
++                let waits = self.fw.first_graph_waits();
++                waits.fetch_add(1, Ordering::AcqRel);
++                awaited = Some(G17pCompPoolClaim(waits));
++            }
+             if turn.is_none() { turn = self.fw.sksm_park_turn().try_lock(); }
+             let parked = match park_retry_step(full(), turn.is_some(), &mut not_full) {
+                 ParkStep::Retry => continue,
+@@ -14178,7 +14210,10 @@ fn park_retry<T>(
+                 ParkStep::Park => {
+                     /* Parking releases a graph: a firmware request, never while it sleeps. */
+                     let Some(_gate) = self.fw.try_enter_kick_gate() else { return Err(e); };
+-                    park_idle_queue(&self.fw, core::ptr::from_ref(self), park)
++                    /* One second graph at a time: a GPU restart waits for the gate. */
++                    if siblings { self.reclaim_render_siblings(1); }
++                    (siblings && !full())
++                        || park_idle_queue(&self.fw, core::ptr::from_ref(self), park)
+                 }
+             };
+             if !parked {
+@@ -14563,7 +14598,7 @@ fn run_tvb_idle_shrink(&self) {
+         let mut discarded: [Option<KVec<GrownObj>>; RENDER_PAIRS_MAX] = [None, None];
+         let mut next_ms: Option<u32> = None;
+         let mut any_shrunk = false;
+-        {
++        let unmap_claim = {
+             let Some(mut g) = self.inner.try_lock() else {
+                 if pressed {
+                     self.tvb_pressure_shrink.store(true, Ordering::Release);
+@@ -14741,7 +14776,10 @@ fn run_tvb_idle_shrink(&self) {
+             if any_shrunk {
+                 inner.want_tvb_promote = false;
+             }
+-        }
++            // Claimed under `self.inner`, as a park checks it: a graph parked before its ranges
++            // are unmapped could go to another queue of this VM, which maps the same ranges.
++            self.claim_g17p_submit()
++        };
+         // Discard reclaimed bulk objects and TVB extensions strictly outside `self.inner`
+         // (while still holding `_kick_guard`) to preserve lock ordering with `self.vm.inner`.
+         let mut drop_g17p_comp_claim = false;
+@@ -14769,12 +14807,15 @@ fn run_tvb_idle_shrink(&self) {
+                 ext.discard(&self.vm);
+             }
+         }
++        drop(unmap_claim);
+         drop(_kick_guard);
+         if let Some(ms) = next_ms {
+             self.arm_tvb_idle_work(ms);
+         }
+     }
+-    fn reclaim_render_siblings(&self) {
++    /// Gives idle second render graphs back while the open queues want more graphs than there are,
++    /// at most `max` of them.
++    fn reclaim_render_siblings(&self, max: usize) {
+         type Reclaimed = (RenderSibling, Arc<Vm>, Arc<Firmware>);
+         let mut reclaimed: KVec<Reclaimed> =
+             KVec::with_capacity(crate::fw::SKSM_RENDER_GRAPH_SLOTS, GFP_KERNEL).unwrap_or_default();
+@@ -14783,15 +14824,28 @@ fn reclaim_render_siblings(&self) {
+             let mut owners = self.fw.render_sibling_owners().lock();
+             'outer: for bound in [false, true] {
+                 let mut i = 0;
+-                while i < owners.len() && self.fw.render_pair_demand(owners.len())
+-                        > crate::fw::SKSM_RENDER_GRAPH_SLOTS {
++                while i < owners.len() && reclaimed.len() < max
++                    && self.fw.render_pair_demand(owners.len()) > crate::fw::SKSM_RENDER_GRAPH_SLOTS
++                {
+                     // SAFETY: a queue in the list stays alive while it is there (`SiblingOwner`),
+                     // and the list's lock is held.
+                     let q = unsafe { &*owners[i].0 };
+                     let taken = match q.inner.try_lock() {
+                         Some(mut g)
+                             if g.render_sibling.is_some() == bound && !q.render_busy(&g, 1)
++                                && !g.render_sibling.as_ref().is_some_and(|sib| {
++                                    render_sibling_pinned(
++                                        sib.graph.bulk.is_some(), q.g17p_claimed(true),
++                                    )
++                                })
+                                 && (q.spec.is_m5_family() || !g.kept_any()) => {
++                            // The firmware may still have to read an install item of a graph that
++                            // has no work yet.
++                            if g.render_sibling.as_ref().is_some_and(|s| !s.graph.items_consumed())
++                            {
++                                i += 1;
++                                continue;
++                            }
+                             // Kept stamps stay in flight until take_set. It queues
+                             // the replay under this same lock before releasing it.
+                             g.render_sibling_claimed = false;
+@@ -15023,7 +15077,7 @@ fn release_sksm_render_of(
+         );
+         sr.quarantine_rgen = fw.reset_generation();
+         sr.pinned_vm = Some(vm.clone());
+-        sr.quarantine_claim = claim.take();
++        sr.quarantine_claim = claim.take().map(QuotaClaim::quarantined);
+         fw.quarantine_sksm_render_graph(slot_id, sr);
+         true
+     }
+@@ -15453,6 +15507,32 @@ fn test_g17p_parking_gate() {
+         assert!(!crate::fw::Firmware::spec_is_g17p(crate::chip::lookup_by_id(0x8142).unwrap()));
+     }
+     #[test]
++    fn test_first_graph_outranks_second_ones() {
++        /* The M5 Max waits for a second graph to come back, the M5 Pro has none. */
++        let serves = |cores_id, core_id| {
++            let pairs = crate::chip::select_t6050(cores_id, core_id).unwrap().render_pairs();
++            [Park::Render, Park::Qid].map(|park| second_graph_serves(park, pairs))
++        };
++        assert_eq!(serves(0x0b04_1100, 0x0011_040a), [true, false]);
++        assert_eq!(serves(0x0b03_1100, 0x0011_020a), [false, false]);
++        /* While a queue waits, a busy client starts nothing on its second graph, so it runs dry.
++         * It fills its first one as a queue does that never had a second. */
++        let depth = render_depth(true, 2);
++        let busy = [(depth, 5, true), (1, 6, true)];
++        assert_eq!(render_pair(&busy[..usable_render_pairs(true, false)], depth, None, true), 1);
++        assert_eq!(render_pair(&busy[..usable_render_pairs(true, true)], depth, None, true), 0);
++        assert_eq!(render_pair(&busy[..usable_render_pairs(true, true)], depth, Some(1), true), 0);
++        assert_eq!([usable_render_pairs(false, false), usable_render_pairs(false, true)], [1, 1]);
++        /* The idle shrink took a second graph's bulk memory, or a submit brings it back: the
++         * graph stays for now. With nothing being mapped it goes back, also from a queue that
++         * submits. */
++        assert_eq!(
++            [(false, true), (false, false), (true, true), (true, false)]
++                .map(|(has_bulk, claimed)| render_sibling_pinned(has_bulk, claimed)),
++            [true, false, false, false],
++        );
++    }
++    #[test]
+     fn test_tvb_defer_ignores_eagain_race() {
+         assert!(!should_defer_tvb(&Ok(()), 20, 20));
+         assert!(!should_defer_tvb(&Err(EAGAIN), 20, 20));
+diff --git a/drivers/media/platform/apple/isp/isp-cam-test.c b/drivers/media/platform/apple/isp/isp-cam-test.c
+index 013e76f..ce17a64 100644
+--- a/drivers/media/platform/apple/isp/isp-cam-test.c
++++ b/drivers/media/platform/apple/isp/isp-cam-test.c
+@@ -1065,6 +1065,41 @@ static void isp_test_call_size_capabilities(struct kunit *test)
+ 	KUNIT_EXPECT_EQ(test, isp->presets[8].output_dim.y, 1536);
+ }
+ 
++/* A deferred start adds the call sizes at probe, then detects the camera. */
++static void isp_test_call_sizes_before_detection(struct kunit *test)
++{
++	struct apple_isp *isp = isp_test_capture_alloc(test);
++	struct isp_sensor_config cached = {};
++	struct cmd_ch_camera_config *cfg = (void *)cached.reply;
++	struct isp_preset source = {
++		.input_dim = { 3040, 5760 },
++		.output_dim = { 1920, 1080 }, .crop_size = { 1920, 1080 },
++	};
++	const struct isp_preset *before;
++	int num;
++
++	isp->presets = &source;
++	isp->num_presets = 1;
++	KUNIT_ASSERT_EQ(test, isp_add_call_sizes(isp), 0);
++	before = isp->presets;
++	num = isp->num_presets;
++	KUNIT_EXPECT_GT(test, num, 1);
++
++	cfg->in_width = 3040;
++	cfg->in_height = 5760;
++	cfg->in_width2 = 3040;
++	cfg->in_height2 = 2880;
++	isp->sensor_configs = &cached;
++	isp->num_sensor_configs = 1;
++	KUNIT_ASSERT_EQ(test, isp_add_call_sizes(isp), 0);
++
++	/* Same sizes in the same order, and only the uncropped frame is new. */
++	KUNIT_ASSERT_EQ(test, isp->num_presets, num + 1);
++	KUNIT_EXPECT_MEMEQ(test, isp->presets, before, num * sizeof(*before));
++	KUNIT_EXPECT_EQ(test, isp->presets[num].output_dim.x, 3040);
++	KUNIT_EXPECT_EQ(test, isp->presets[num].output_dim.y, 2880);
++}
++
+ static void isp_test_sensor_names(struct kunit *test)
+ {
+ 	struct apple_isp *isp = isp_test_capture_alloc(test);
+@@ -2155,6 +2190,7 @@ static struct kunit_case isp_cam_test_cases[] = {
+ 	KUNIT_CASE(isp_test_call_crop_bounds),
+ 	KUNIT_CASE(isp_test_call_size_table),
+ 	KUNIT_CASE(isp_test_call_size_capabilities),
++	KUNIT_CASE(isp_test_call_sizes_before_detection),
+ 	KUNIT_CASE(isp_test_uncropped_frame_bounds),
+ 	KUNIT_CASE(isp_test_setfile_failure_stops_setup),
+ 	KUNIT_CASE(isp_test_optional_setfile_continues_setup),
+diff --git a/drivers/media/platform/apple/isp/isp-cam.c b/drivers/media/platform/apple/isp/isp-cam.c
+index 1c09a10..439afc4 100644
+--- a/drivers/media/platform/apple/isp/isp-cam.c
++++ b/drivers/media/platform/apple/isp/isp-cam.c
+@@ -538,7 +538,13 @@ static unsigned int isp_append_size(struct isp_preset *presets, unsigned int num
+ 	return num;
+ }
+ 
+-static int isp_add_call_sizes(struct apple_isp *isp)
++/*
++ * The call sizes follow from the presets alone; the uncropped frame needs the
++ * sensor configs too. With a deferred start this runs at probe, before the
++ * video device is registered, and again once the camera is detected. Sizes
++ * already in the list are not added twice.
++ */
++int isp_add_call_sizes(struct apple_isp *isp)
+ {
+ 	unsigned int sources = isp->num_presets, num = sources;
+ 	struct isp_preset *presets;
+diff --git a/drivers/media/platform/apple/isp/isp-cam.h b/drivers/media/platform/apple/isp/isp-cam.h
+index 3ceb718..2d1886a 100644
+--- a/drivers/media/platform/apple/isp/isp-cam.h
++++ b/drivers/media/platform/apple/isp/isp-cam.h
+@@ -13,6 +13,7 @@
+ /* The nominal capture rate, in frames per second */
+ #define ISP_FRAME_RATE_DEFAULT 30
+ 
++int isp_add_call_sizes(struct apple_isp *isp);
+ int apple_isp_detect_camera(struct apple_isp *isp);
+ bool apple_isp_init_desk_view(struct apple_isp *isp);
+ /* The faster rate a size may stream at, frames per second; 0: none */
+diff --git a/drivers/media/platform/apple/isp/isp-drv.c b/drivers/media/platform/apple/isp/isp-drv.c
+index 3556b9c..d7f96b5 100644
+--- a/drivers/media/platform/apple/isp/isp-drv.c
++++ b/drivers/media/platform/apple/isp/isp-drv.c
+@@ -1275,6 +1275,11 @@ static int apple_isp_probe(struct platform_device *pdev)
+ 			dev_err(dev, "failed to detect camera: %d\n", err);
+ 			goto disable_rpm;
+ 		}
++	} else {
++		/* Clients may list the sizes before the first stream detects it. */
++		err = isp_add_call_sizes(isp);
++		if (err)
++			goto disable_rpm;
+ 	}
+ 
+ 	err = apple_isp_setup_video(isp);
+diff --git a/drivers/pci/controller/pcie-apple-test.c b/drivers/pci/controller/pcie-apple-test.c
+index f9e161f..5237c0d 100644
+--- a/drivers/pci/controller/pcie-apple-test.c
++++ b/drivers/pci/controller/pcie-apple-test.c
+@@ -442,6 +442,119 @@ static void apple_pcie_l1ss_dark_resuspend_test(struct kunit *test)
+ 	KUNIT_EXPECT_EQ(test, saved->cl_ctl2, 0x29U);
+ }
+ 
++/*
++ * After a T6050 deep sleep whose wake warm-reset the radio, only function 0
++ * answers in ROM until the endpoint driver removes the stale functions and
++ * rescans after thaw. L1SS restore skips that link cleanly (-ENODEV) instead
++ * of failing with -EIO on the retired secondary functions, while sibling ports
++ * and non-warm-reset wakes keep normal L1SS restoration.
++ */
++static void apple_pcie_l1ss_t6050_warm_reset_test(struct kunit *test)
++{
++	struct apple_pcie_test_cfg cfg = {
++		.ctl1 = PCI_L1SS_CTL1_L1SS_MASK,
++		.lnkctl = PCI_EXP_LNKCTL_ASPM_L1,
++	};
++	struct pci_host_bridge *bridge;
++	struct apple_pcie *pcie;
++	struct apple_pcie_port *port;
++	struct pci_bus *root_bus, *bus0, *bus1;
++	struct pci_dev *rp0, *fn0, *fn1, *rp1, *ep1;
++	struct apple_pcie_hib_l1ss *saved;
++	struct apple_pcie_l1ss_restore_ctx ctx = {};
++
++	bridge = kunit_kzalloc(test, sizeof(*bridge) + sizeof(*pcie), GFP_KERNEL);
++	KUNIT_ASSERT_NOT_NULL(test, bridge);
++	pcie = pci_host_bridge_priv(bridge);
++	INIT_LIST_HEAD(&pcie->ports);
++	INIT_LIST_HEAD(&pcie->hib_l1ss);
++	INIT_LIST_HEAD(&pcie->hib_l1ss_pending);
++	INIT_LIST_HEAD(&pcie->hib_l1ss_rpm);
++	mutex_init(&pcie->hib_l1ss_lock);
++	INIT_WORK(&pcie->hib_l1ss_work, apple_pcie_test_noop_work);
++
++	root_bus = kunit_kzalloc(test, sizeof(*root_bus), GFP_KERNEL);
++	bus0 = kunit_kzalloc(test, sizeof(*bus0), GFP_KERNEL);
++	bus1 = kunit_kzalloc(test, sizeof(*bus1), GFP_KERNEL);
++	port = kunit_kzalloc(test, sizeof(*port), GFP_KERNEL);
++	saved = kunit_kzalloc(test, sizeof(*saved), GFP_KERNEL);
++	KUNIT_ASSERT_NOT_NULL(test, root_bus);
++	KUNIT_ASSERT_NOT_NULL(test, bus0);
++	KUNIT_ASSERT_NOT_NULL(test, bus1);
++	KUNIT_ASSERT_NOT_NULL(test, port);
++	KUNIT_ASSERT_NOT_NULL(test, saved);
++
++	INIT_LIST_HEAD(&root_bus->devices);
++	INIT_LIST_HEAD(&bus0->devices);
++	INIT_LIST_HEAD(&bus1->devices);
++	root_bus->ops = &apple_pcie_test_cfg_ops;
++	bus0->ops = &apple_pcie_test_cfg_ops;
++	bus1->ops = &apple_pcie_test_cfg_ops;
++	root_bus->sysdata = &cfg;
++	bus0->sysdata = &cfg;
++	bus1->sysdata = &cfg;
++	bridge->bus = root_bus;
++
++	rp0 = apple_pcie_test_fn(test, root_bus, PCI_DEVFN(0, 0),
++				 PCI_EXP_TYPE_ROOT_PORT);
++	rp0->subordinate = bus0;
++	bus0->self = rp0;
++	fn0 = apple_pcie_test_fn(test, bus0, PCI_DEVFN(0, 0),
++				 PCI_EXP_TYPE_ENDPOINT);
++	fn1 = apple_pcie_test_fn(test, bus0, PCI_DEVFN(0, 1),
++				 PCI_EXP_TYPE_ENDPOINT);
++
++	rp1 = apple_pcie_test_fn(test, root_bus, PCI_DEVFN(1, 0),
++				 PCI_EXP_TYPE_ROOT_PORT);
++	rp1->subordinate = bus1;
++	bus1->self = rp1;
++	ep1 = apple_pcie_test_fn(test, bus1, PCI_DEVFN(0, 0),
++				 PCI_EXP_TYPE_ENDPOINT);
++
++	port->idx = 0;
++	list_add_tail(&port->entry, &pcie->ports);
++	pcie->t6050_port = port;
++	pcie->t6050_woke = true;
++	pcie->t6050_warm_done = true;
++	pcie->t6050_reset_slot = 0;
++	WRITE_ONCE(pcie->t6050_retired_fns, BIT(1) | BIT(2));
++
++	saved->pcie = pcie;
++	saved->parent = rp0;
++	saved->child = fn0;
++	saved->hw_cleared = true;
++	ctx.saved = saved;
++
++	/* Warm-reset radio link returns -ENODEV without touching hardware. */
++	KUNIT_EXPECT_EQ(test, apple_pcie_hib_restore_l1ss_link(&ctx, true), -ENODEV);
++	KUNIT_EXPECT_EQ(test, cfg.writes, 0U);
++
++	/* Even with hw_cleared == false (dark-wake re-suspend), skip core ASPM recheck. */
++	saved->hw_cleared = false;
++	KUNIT_EXPECT_EQ(test, apple_pcie_hib_restore_l1ss_link(&ctx, true), -ENODEV);
++	KUNIT_EXPECT_EQ(test, cfg.writes, 0U);
++	saved->hw_cleared = true;
++
++	/* Sibling port is unaffected by the radio port's warm reset. */
++	KUNIT_EXPECT_FALSE(test, apple_pcie_t6050_link_warm_reset(pcie, rp1, ep1));
++
++	/* Keep-alive sleep does not skip restore; a silent function still reports -EIO. */
++	pcie->t6050_keep_alive = true;
++	KUNIT_EXPECT_FALSE(test, apple_pcie_t6050_link_warm_reset(pcie, rp0, fn0));
++	KUNIT_EXPECT_EQ(test, apple_pcie_hib_restore_l1ss_link(&ctx, true), -EIO);
++	pcie->t6050_keep_alive = false;
++
++	/* Removing retired functions and function 0 clears t6050_retired_fns. */
++	apple_pcie_hib_l1ss_pci_notify(&pcie->hib_l1ss_pci_nb,
++				       BUS_NOTIFY_DEL_DEVICE, &fn1->dev);
++	KUNIT_EXPECT_EQ(test, READ_ONCE(pcie->t6050_retired_fns), (u8)BIT(2));
++	KUNIT_EXPECT_TRUE(test, apple_pcie_t6050_link_warm_reset(pcie, rp0, fn0));
++	apple_pcie_hib_l1ss_pci_notify(&pcie->hib_l1ss_pci_nb,
++				       BUS_NOTIFY_DEL_DEVICE, &fn0->dev);
++	KUNIT_EXPECT_EQ(test, READ_ONCE(pcie->t6050_retired_fns), (u8)0);
++	KUNIT_EXPECT_FALSE(test, apple_pcie_t6050_link_warm_reset(pcie, rp0, fn0));
++}
++
+ static struct kunit_case apple_pcie_sleep_test_cases[] = {
+ 	KUNIT_CASE(apple_pcie_remove_quiesces_neo_sleep_test),
+ 	KUNIT_CASE(apple_pcie_remove_quiesces_t6050_sleep_test),
+@@ -454,6 +567,7 @@ static struct kunit_case apple_pcie_sleep_test_cases[] = {
+ 	KUNIT_CASE(apple_pcie_t8112_s2r_noirq_match_test),
+ 	KUNIT_CASE(apple_pcie_t8103_pciec_s2idle_hold_test),
+ 	KUNIT_CASE(apple_pcie_l1ss_dark_resuspend_test),
++	KUNIT_CASE(apple_pcie_l1ss_t6050_warm_reset_test),
+ 	{}
+ };
+ 
+diff --git a/drivers/pci/controller/pcie-apple.c b/drivers/pci/controller/pcie-apple.c
+index 63dc0b0..7a6b0b8 100644
+--- a/drivers/pci/controller/pcie-apple.c
++++ b/drivers/pci/controller/pcie-apple.c
+@@ -7057,7 +7057,7 @@ static int apple_pcie_t6050_pm_notify(struct notifier_block *nb, unsigned long a
+ 	/* A suspend that never shuts the link down gives no reset: the last wake's doesn't count */
+ 	pcie->t6050_warm_done = false;
+ 	pcie->t6050_link_up = 0;
+-	pcie->t6050_retired_fns = 0;
++	WRITE_ONCE(pcie->t6050_retired_fns, 0);
+ 	pcie->t6050_reset_before_sleep = false;
+ 	pcie->t6050_keep_alive = false;
+ 	/*
+@@ -7354,7 +7354,7 @@ void apple_pcie_t6050_sleep_reset(struct pci_dev *control, u8 retired_fns)
+ 
+ 	if (pcie && pcie->t6050_warm.count) {
+ 		pcie->t6050_reset_slot = PCI_SLOT(control->devfn);
+-		pcie->t6050_retired_fns = retired_fns;
++		WRITE_ONCE(pcie->t6050_retired_fns, retired_fns);
+ 		pcie->t6050_keep_alive = false;
+ 		pcie->t6050_reset_before_sleep = true;
+ 	}
+@@ -7373,7 +7373,7 @@ void apple_pcie_t6050_sleep_keep_alive(struct pci_dev *bridge)
+ 
+ 	if (pcie) {
+ 		pcie->t6050_keep_alive = true;
+-		pcie->t6050_retired_fns = 0;
++		WRITE_ONCE(pcie->t6050_retired_fns, 0);
+ 		pcie->t6050_reset_before_sleep = false;
+ 	}
+ }
+@@ -7409,7 +7409,7 @@ static bool apple_pcie_t6050_config_unavailable(struct pci_host_bridge *bridge,
+ 	       !READ_ONCE(pcie->t6050_down) && rp && rp->bus == bridge->bus &&
+ 	       apple_pcie_port_from_root(pcie, rp) == pcie->t6050_port &&
+ 	       PCI_SLOT(dev->devfn) == pcie->t6050_reset_slot &&
+-	       (pcie->t6050_retired_fns & BIT(PCI_FUNC(dev->devfn)));
++	       (READ_ONCE(pcie->t6050_retired_fns) & BIT(PCI_FUNC(dev->devfn)));
+ }
+ 
+ /* In the noirq suspend, the link just shut down for the sleep. */
+@@ -9922,6 +9922,29 @@ static bool apple_pcie_hib_link_present(struct pci_dev *parent,
+ 	return false;
+ }
+ 
++/*
++ * After a T6050 deep sleep whose wake warm-reset the radio, only function 0
++ * answers in ROM until the endpoint driver removes the stale functions and
++ * rescans after thaw. Skipping L1SS restore on that link avoids reading the
++ * retired secondary functions (-EIO) and lets the fresh enumeration restore
++ * L1SS once operational firmware boots.
++ */
++static bool apple_pcie_t6050_link_warm_reset(struct apple_pcie *pcie,
++					     struct pci_dev *parent,
++					     struct pci_dev *child)
++{
++	struct pci_host_bridge *bridge = pci_host_bridge_from_priv(pcie);
++
++	if (!pcie->t6050_port || !pcie->t6050_woke || !pcie->t6050_warm_done ||
++	    pcie->t6050_keep_alive || pcie->t6050_lost ||
++	    READ_ONCE(pcie->t6050_down) || !READ_ONCE(pcie->t6050_retired_fns))
++		return false;
++
++	return bridge && parent->bus == bridge->bus &&
++	       parent->devfn == PCI_DEVFN(pcie->t6050_port->idx, 0) &&
++	       PCI_SLOT(child->devfn) == pcie->t6050_reset_slot;
++}
++
+ /*
+  * Pin runtime PM on each L1SS link's upstream port and downstream functions
+  * before draining in-flight transitions outside PCI locks so no runtime
+@@ -10399,6 +10422,9 @@ static int apple_pcie_hib_restore_l1ss_link(void *data, bool core_managed)
+ 	u32 id;
+ 	int ret;
+ 
++	if (apple_pcie_t6050_link_warm_reset(pcie, parent, child))
++		return -ENODEV;
++
+ 	if (!saved->hw_cleared)
+ 		return 0;
+ 
+@@ -10780,6 +10806,22 @@ static int apple_pcie_hib_l1ss_pci_notify(struct notifier_block *nb,
+ 		return NOTIFY_DONE;
+ 
+ 	mutex_lock(&pcie->hib_l1ss_lock);
++	if (pcie->t6050_port && pdev->bus && pdev->bus->self) {
++		struct pci_host_bridge *bridge = pci_host_bridge_from_priv(pcie);
++		struct pci_dev *rp = pdev->bus->self;
++
++		if (bridge && rp->bus == bridge->bus &&
++		    rp->devfn == PCI_DEVFN(pcie->t6050_port->idx, 0) &&
++		    PCI_SLOT(pdev->devfn) == pcie->t6050_reset_slot) {
++			u8 retired = READ_ONCE(pcie->t6050_retired_fns);
++
++			if (!PCI_FUNC(pdev->devfn))
++				WRITE_ONCE(pcie->t6050_retired_fns, 0);
++			else if (retired & BIT(PCI_FUNC(pdev->devfn)))
++				WRITE_ONCE(pcie->t6050_retired_fns,
++					   retired & ~BIT(PCI_FUNC(pdev->devfn)));
++		}
++	}
+ 	list_for_each_entry_safe(saved, tmp, &pcie->hib_l1ss, entry) {
+ 		if (saved->parent != pdev && saved->child != pdev)
+ 			continue;
+diff --git a/drivers/soc/apple/pmp-export.c b/drivers/soc/apple/pmp-export.c
+index eb0ed93..80f7b70 100644
+--- a/drivers/soc/apple/pmp-export.c
++++ b/drivers/soc/apple/pmp-export.c
+@@ -26,6 +26,23 @@ static struct device *pmp_device;
+ static bool pmp_asleep;
+ /* Terminal hibernation restore failure: keep the bridge failed closed. */
+ static bool pmp_restore_failed;
++/* The firmware has crashed. Nothing restarts it before a reboot. */
++static bool pmp_crashed;
++
++/* From the RTKit crash callback, so without pmp_lock. */
++void apple_pmp_firmware_crashed(void)
++{
++	WRITE_ONCE(pmp_crashed, true);
++}
++
++/*
++ * A crashed PMP can't take part in a deep sleep: on T6050 the next one after a crash reset the
++ * SoC. Suspend-to-idle leaves the PMP alone, so the sleep goes there instead.
++ */
++static bool apple_pmp_vetoes_deep(struct device *dev)
++{
++	return READ_ONCE(pmp_crashed);
++}
+ 
+ /*
+  * After a hibernation restore the boot loader has cold-restarted the PMP
+@@ -113,6 +130,8 @@ static struct notifier_block apple_pmp_pm_nb = {
+ 
+ int apple_pmp_register(struct device *dev, const void *data)
+ {
++	int ret;
++
+ 	scoped_guard(mutex, &pmp_lock) {
+ 		if (pmp_data)
+ 			return -EBUSY;
+@@ -120,6 +139,13 @@ int apple_pmp_register(struct device *dev, const void *data)
+ 		pmp_device = dev;
+ 		pmp_restore_failed = false;
+ 	}
++	ret = devm_apple_sleep_deep_veto(dev, apple_pmp_vetoes_deep);
++	if (ret) {
++		guard(mutex)(&pmp_lock);
++		pmp_data = NULL;
++		pmp_device = NULL;
++		return ret;
++	}
+ 	/*
+ 	 * Outside pmp_lock: the notifier chain's lock is taken around the
+ 	 * callback, which takes pmp_lock, so nesting them here would invert the
+@@ -465,6 +491,9 @@ static int apple_pmp_suspend_late(struct device *dev)
+ 		return 0;
+ 	if (pmp_restore_failed)
+ 		return -EIO;
++	/* Crashed since the sleep began, or in the dark wake that this suspend follows. */
++	if (READ_ONCE(pmp_crashed))
++		return dev_err_probe(dev, -EIO, "firmware has crashed: refusing the sleep\n");
+ 	if (pmp_asleep)
+ 		return 0;
+ 	if (apple_pmp_stop_late(dev)) {
+diff --git a/drivers/soc/apple/pmp.rs b/drivers/soc/apple/pmp.rs
+index 22d730a..97d3b9b 100644
+--- a/drivers/soc/apple/pmp.rs
++++ b/drivers/soc/apple/pmp.rs
+@@ -1284,6 +1284,8 @@ fn recv_message(data: <Self::Data as ForeignOwnable>::Borrowed<'_>, ep: u8, msg:
+     }
+ 
+     fn crashed(data: <Self::Data as ForeignOwnable>::Borrowed<'_>, _crashlog: Option<&[u8]>) {
++        // SAFETY: only sets a flag, from any context.
++        unsafe { bindings::apple_pmp_firmware_crashed() };
+         data.fail_display(EIO);
+         // SAFETY: `data.dev.as_raw()` is a live `struct device *` for the lifetime of `PmpData`.
+         unsafe { bindings::apple_pmp_report_mark_crashed(data.dev.as_raw()) };
+diff --git a/include/linux/soc/apple/pmp.h b/include/linux/soc/apple/pmp.h
+index 509430a..12f0830 100644
+--- a/include/linux/soc/apple/pmp.h
++++ b/include/linux/soc/apple/pmp.h
+@@ -35,6 +35,8 @@ static inline int apple_pmp_t602x_agx_vote(bool enable)
+ bool apple_pmp_keep_bound(void);
+ int apple_pmp_register(struct device *dev, const void *data);
+ void apple_pmp_unregister(const void *data);
++/* The firmware crashed: no deep sleep from now on. Any context. */
++void apple_pmp_firmware_crashed(void);
+ int apple_pmp_send_power_command(const void *data, u8 command,
+ 				u16 device_id, u32 enabled);
+ extern const struct dev_pm_ops apple_pmp_pm_ops;
+diff --git a/localversion.10-pkgrel b/localversion.10-pkgrel
+new file mode 100644
+index 0000000..9e5419f
+--- /dev/null
++++ b/localversion.10-pkgrel
+@@ -0,0 +1 @@
++-1-100
+diff --git a/tools/asahi/display26-tests.py b/tools/asahi/display26-tests.py
+index dc28ace..17e21bc 100644
+--- a/tools/asahi/display26-tests.py
++++ b/tools/asahi/display26-tests.py
+@@ -137,6 +137,8 @@ int main(void) {
+               'static inline void apple_sleep_coproc_set_ready(struct device *d, bool r) { assert(!"no system sleep here"); }\n'
+               'static inline bool apple_sleep_coproc_stopped(struct device *d) { assert(!"no system sleep here"); return false; }\n'
+               'static inline bool apple_sleep_commit_stops_coprocs(void) { assert(!"no system sleep here"); return false; }\n'
++              'static inline int devm_apple_sleep_deep_veto(struct device *d, bool (*v)(struct device *))\n'
++              '{ (void)d; (void)v; return 0; }\n'
+               'static inline bool apple_sleep_dry_run(void) { assert(!"no system sleep here"); return false; }\n'
+               'static inline int apple_sleep_coproc_wake_error(struct device *d) { assert(!"no system sleep here"); return -EIO; }\n')
+         write(tmp, 'linux/soc/apple/pmp-display.h', '#include <stdbool.h>\nbool apple_pmp_display_retained_board(void);\n')
+@@ -155,6 +157,7 @@ int main(void) {
+ #include <string.h>
+ #include <linux/types.h>
+ #define READ_ONCE(x) (x)
++#define WRITE_ONCE(x,v) ((x)=(v))
+ enum dl_dev_state { DL_DEV_NO_DRIVER, DL_DEV_DRIVER_BOUND, DL_DEV_UNBINDING };
+ struct dev_links_info { enum dl_dev_state status; };
+ struct device_node { int id; };
+diff --git a/tools/asahi/pciec-policy-tests.py b/tools/asahi/pciec-policy-tests.py
+index aa40875..7821be6 100644
+--- a/tools/asahi/pciec-policy-tests.py
++++ b/tools/asahi/pciec-policy-tests.py
+@@ -176,6 +176,9 @@ typedef uint32_t u32;
+ #define PM_SUSPEND_TO_IDLE 1
+ #define PM_SUSPEND_MEM 3
+ #define PCI_VENDOR_ID           0x00
++#define PCI_DEVFN(slot, func)   ((((slot) & 0x1f) << 3) | ((func) & 0x07))
++#define PCI_SLOT(devfn)         (((devfn) >> 3) & 0x1f)
++#define PCI_FUNC(devfn)         ((devfn) & 0x07)
+ #define PCI_PM_CTRL             4
+ #define PCI_PM_CTRL_STATE_MASK  0x0003
+ #define PCI_PM_CTRL_NO_SOFT_RESET 0x0008
+@@ -430,7 +433,10 @@ struct apple_pcie {
+     struct apple_dart_cio *cio_dart;
+     bool cio_prepared, neo_sleep_armed, t6050_down;
+     unsigned int managed_sids;
+-    void *t6050_port, *t6050_dart, *piodma_supplier;
++    struct apple_pcie_port *t6050_port;
++    void *t6050_dart, *piodma_supplier;
++    bool t6050_woke, t6050_warm_done, t6050_keep_alive, t6050_lost;
++    u8 t6050_reset_slot, t6050_retired_fns;
+     u32 t6050_parked;
+ };
+ static bool s2idle_keep_link = true;
+@@ -1163,7 +1169,7 @@ int main(void)
+ 
+     u8 rc_regs[0x100];
+     struct apple_pcie_port p0, p1;
+-    int dummy_port = 1, dummy_dart = 1;
++    int dummy_dart = 1;
+ 
+     #define RESET_ADOPTED() do {         reset_host(&dev, &pcie, &pd, t6050_adopt, NULL);         memset(rc_regs, 0, sizeof(rc_regs));         pcie.base = rc_regs;         writel(CORE_RC_CTL_RUN, rc_regs + CORE_RC_CTL);         writel(CORE_RC_STAT_READY, rc_regs + CORE_RC_STAT);         memset(&p0, 0, sizeof(p0));         p0.idx = 0;         writel(PORT_STATUS_READY, p0.regs + PORT_STATUS);         writel(PORT_LINKSTS_UP, p0.regs + PORT_LINKSTS);         list_add_tail(&p0.entry, &pcie.ports);         memset(&p1, 0, sizeof(p1));         p1.idx = 1;         writel(PORT_STATUS_READY, p1.regs + PORT_STATUS);         writel(PORT_LINKSTS_UP, p1.regs + PORT_LINKSTS);         list_add_tail(&p1.entry, &pcie.ports);     } while (0)
+ 
+@@ -1231,7 +1237,7 @@ int main(void)
+     RESET_ADOPTED();
+     pm_suspend_target_state = PM_SUSPEND_MEM;
+     suspend_via_firmware = true;
+-    pcie.t6050_port = &dummy_port;
++    pcie.t6050_port = &p0;
+     assert(apple_pcie_prepare(&dev) == -EBUSY && radio_prepare_calls == 0 && warn_calls == 1);
+ 
+     RESET_ADOPTED();
+@@ -1243,7 +1249,7 @@ int main(void)
+     RESET_ADOPTED();
+     pm_suspend_target_state = PM_SUSPEND_MEM;
+     suspend_via_firmware = true;
+-    pcie.t6050_port = &dummy_port;
++    pcie.t6050_port = &p0;
+     pcie.t6050_dart = &dummy_dart;
+     assert(apple_pcie_prepare(&dev) == 0 && radio_prepare_calls == 1 && warn_calls == 0);
+ 
+@@ -2325,6 +2331,119 @@ int main(void)
+         }
+     }
+ 
++    /*
++     * T6050 deep sleep whose wake warm-reset the radio: only function 0
++     * answers in ROM until rewake_worker removes the stale functions and
++     * rescans. L1SS restore must skip that link cleanly (-ENODEV) without
++     * warning (-5) or queueing retry work, keep any sibling port working,
++     * handle dark-wake re-suspend cleanly, and clear t6050_retired_fns when
++     * the stale functions are removed so later cycles restore L1SS normally.
++     */
++    for (int managed = 0; managed < 2; managed++) {
++        RESET_L1SS(true);
++        pcie.hw = t6050_adopt;
++        suspend_via_firmware = true;
++        memset(&p0, 0, sizeof(p0));
++        p0.idx = 0;
++        pcie.t6050_port = &p0;
++        pcie.t6050_dart = &dummy_dart;
++        if (managed)
++            ATTACH_LINK(link0, &rp0, &fn0, ALL_L1_STATES, ALL_L1_STATES, ALL_L1_STATES, 0);
++        else
++            aspm_disabled = true;
++
++        assert(apple_pcie_prepare(&dev) == 0);
++        if (managed) {
++            /* centauri_t6050_quiesce() holds ROM out of L0s/L1. */
++            link0.aspm_sleep_disable |= PCIE_LINK_STATE_L0S | PCIE_LINK_STATE_L1;
++            link0.aspm_enabled = 0;
++        }
++        /* Wake warm-reset leaves fn0 in ROM and retires fn1/fn2. */
++        pcie.t6050_woke = true;
++        pcie.t6050_warm_done = true;
++        pcie.t6050_keep_alive = false;
++        pcie.t6050_reset_slot = 0;
++        pcie.t6050_retired_fns = BIT(1) | BIT(2);
++        fn1.lnkctl = 0xffff;
++        queued_works = 0;
++        apple_pcie_complete(&dev);
++        assert(warn_calls == 0);
++        assert(queued_works == 0);
++        assert(list_empty(&pcie.hib_l1ss) && list_empty(&pcie.hib_l1ss_pending));
++        assert(atomic_read(&pcie.hib_l1ss_pending_cnt) == 0);
++        assert((rp0.cfg[(0x150 + PCI_L1SS_CTL1) >> 2] & PCI_L1SS_CTL1_L1SS_MASK) == 0);
++        assert((fn0.cfg[(0x160 + PCI_L1SS_CTL1) >> 2] & PCI_L1SS_CTL1_L1SS_MASK) == 0);
++        if (managed)
++            assert(link0.aspm_sleep_disable == (PCIE_LINK_STATE_L0S | PCIE_LINK_STATE_L1));
++        /* Sibling port rp1 <-> ep1 still restores L1SS normally. */
++        assert(rp1.cfg[(0x150 + PCI_L1SS_CTL1) >> 2] == 0x0000005f);
++        assert(ep1.cfg[(0x160 + PCI_L1SS_CTL1) >> 2] == 0x0000005f);
++        assert(rp0.refs == 1 && fn0.refs == 1 && fn1.refs == 1 && rp1.refs == 1 && ep1.refs == 1);
++        assert(rp0.dev.rpm_usage == 0 && fn0.dev.rpm_usage == 0 && fn1.dev.rpm_usage == 0);
++
++        /*
++         * Dark-wake re-suspend: L1SS is already off (hw_cleared == false).
++         * Even if aspm_l1ss_resync is armed on rp0, complete() must return
++         * -ENODEV before core ASPM tries to touch retired fn1.
++         */
++        assert(apple_pcie_prepare(&dev) == 0);
++        assert(apple_pcie_suspend(&dev) == 0);
++        if (managed)
++            rp0.aspm_l1ss_resync = 1;
++        fn1.lnkctl_write_calls = 0;
++        queued_works = 0;
++        apple_pcie_complete(&dev);
++        assert(warn_calls == 0 && queued_works == 0);
++        assert(fn1.lnkctl_write_calls == 0 && fn1.lnkctl == 0xffff);
++        assert(list_empty(&pcie.hib_l1ss) && list_empty(&pcie.hib_l1ss_pending));
++        if (managed) {
++            assert(rp0.aspm_l1ss_resync == 0);
++            assert(link0.aspm_sleep_disable == (PCIE_LINK_STATE_L0S | PCIE_LINK_STATE_L1));
++        }
++
++        /*
++         * Removing the stale functions clears t6050_retired_fns so a later
++         * cycle on the freshly rescanned device restores L1SS even without
++         * PM_SUSPEND_PREPARE clearing t6050_woke/t6050_warm_done.
++         */
++        assert(apple_pcie_hib_l1ss_pci_notify(&pcie.hib_l1ss_pci_nb,
++                                              BUS_NOTIFY_DEL_DEVICE, &fn1.dev) == NOTIFY_DONE);
++        assert(pcie.t6050_retired_fns == BIT(2));
++        assert(apple_pcie_hib_l1ss_pci_notify(&pcie.hib_l1ss_pci_nb,
++                                              BUS_NOTIFY_DEL_DEVICE, &fn0.dev) == NOTIFY_DONE);
++        assert(pcie.t6050_retired_fns == 0);
++
++        /* Freshly rescanned device with L1SS active restores normally. */
++        rp0.cfg[(0x150 + PCI_L1SS_CTL1) >> 2] = 0x000000ff;
++        fn0.cfg[(0x160 + PCI_L1SS_CTL1) >> 2] = 0x000000ff;
++        fn1.lnkctl = 0x0043;
++        if (managed) {
++            link0.aspm_sleep_disable = 0;
++            link0.aspm_enabled = ALL_L1_STATES;
++            link0.aspm_hw_l1ss = PCIE_LINK_STATE_L1SS;
++        }
++        assert(apple_pcie_prepare(&dev) == 0);
++        apple_pcie_complete(&dev);
++        assert(warn_calls == 0);
++        assert(rp0.cfg[(0x150 + PCI_L1SS_CTL1) >> 2] == 0x000000ff);
++        assert(fn0.cfg[(0x160 + PCI_L1SS_CTL1) >> 2] == 0x000000ff);
++        if (managed)
++            assert(link0.aspm_sleep_disable == 0 && link0.aspm_enabled == ALL_L1_STATES);
++
++        /* Keep-alive sleep does NOT skip restore and still catches a real -EIO. */
++        pcie.t6050_keep_alive = true;
++        pcie.t6050_warm_done = false;
++        assert(apple_pcie_prepare(&dev) == 0);
++        fn1.lnkctl = 0xffff;
++        apple_pcie_complete(&dev);
++        assert(warn_calls == 1 && atomic_read(&pcie.hib_l1ss_pending_cnt) == 1);
++        fn1.lnkctl = 0x0043;
++        run_queued_work();
++        assert(list_empty(&pcie.hib_l1ss_pending) && atomic_read(&pcie.hib_l1ss_pending_cnt) == 0);
++        assert(rp0.cfg[(0x150 + PCI_L1SS_CTL1) >> 2] == 0x000000ff);
++        assert(fn0.cfg[(0x160 + PCI_L1SS_CTL1) >> 2] == 0x000000ff);
++    }
++
+     #undef ALL_L1_STATES
+     #undef ATTACH_LINK
+     #undef RESET_L1SS
+@@ -3704,6 +3823,7 @@ static void apple_pcie_hib_l1ss_work_fn(struct work_struct *work);
+                                  'apple_pcie_hib_merge_aspm',
+                                  'apple_pcie_hib_orig_fn_lnkctl',
+                                  'apple_pcie_hib_link_present',
++                                 'apple_pcie_t6050_link_warm_reset',
+                                  'apple_pcie_hib_rpm_add',
+                                  'apple_pcie_hib_rpm_pin_cb',
+                                  'apple_pcie_hib_rpm_release',
+@@ -4146,6 +4266,22 @@ static void apple_pcie_hib_l1ss_work_fn(struct work_struct *work);
+             '\tif (!live) {\n'
+             '\t\t/* Already off: only take over what the pending record puts back. */\n'
+             '\t\tsaved->active = false;'),
++        'drop-t6050-warm-reset-skip': (
++            '\tif (apple_pcie_t6050_link_warm_reset(pcie, parent, child))\n'
++            '\t\treturn -ENODEV;',
++            ''),
++        'check-t6050-warm-reset-after-hw-cleared': (
++            '\tif (apple_pcie_t6050_link_warm_reset(pcie, parent, child))\n'
++            '\t\treturn -ENODEV;\n\n'
++            '\tif (!saved->hw_cleared)\n'
++            '\t\treturn 0;',
++            '\tif (!saved->hw_cleared)\n'
++            '\t\treturn 0;\n\n'
++            '\tif (apple_pcie_t6050_link_warm_reset(pcie, parent, child))\n'
++            '\t\treturn -ENODEV;'),
++        'drop-t6050-retired-clear-on-del': (
++            '\tif (pcie->t6050_port && pdev->bus && pdev->bus->self) {',
++            '\tif (false && pcie->t6050_port && pdev->bus && pdev->bus->self) {'),
+     }
+     s2idle_cases = {'s2idle-production': s2idle_code}
+     for name, edits in s2idle_muts.items():
+diff --git a/tools/asahi/pmp-crashed-sleep-tests.py b/tools/asahi/pmp-crashed-sleep-tests.py
+new file mode 100755
+index 0000000..a9e06e3
+--- /dev/null
++++ b/tools/asahi/pmp-crashed-sleep-tests.py
+@@ -0,0 +1,134 @@
++#!/usr/bin/env python3
++# SPDX-License-Identifier: GPL-2.0-only OR MIT
++"""A crashed PMP turns a deep sleep into a light one, or refuses it when it's too late.
++
++The crash hook, the veto, its registration and the late suspend callback are
++extracted from pmp-export.c; the sleep driver, the firmware and the locks are
++stubs. Each mutation must fail the same checks.
++"""
++from pathlib import Path
++import subprocess
++import tempfile
++
++ROOT = Path(__file__).resolve().parents[2]
++SOURCE = (ROOT / "drivers/soc/apple/pmp-export.c").read_text()
++
++
++def function(signature):
++    start = SOURCE.index(signature)
++    end = SOURCE.index("{", start) + 1
++    depth = 1
++    while depth:
++        depth += (SOURCE[end] == "{") - (SOURCE[end] == "}")
++        end += 1
++    return SOURCE[start:end] + "\n"
++
++
++STUBS = r"""
++#include <assert.h>
++#include <errno.h>
++#include <stdbool.h>
++#include <stddef.h>
++#include <stdint.h>
++typedef uint32_t u32;
++struct device { int unused; };
++struct notifier_block { int unused; };
++struct apple_pmp_commit_stop { size_t count; };
++#define READ_ONCE(x) (x)
++#define WRITE_ONCE(x, v) ((x) = (v))
++#define guard(x) (void)
++#define scoped_guard(...)
++#define dev_warn(dev, ...) ((void)(dev))
++#define dev_err(dev, ...) ((void)(dev))
++#define dev_info(dev, ...) ((void)(dev))
++#define dev_err_probe(dev, e, ...) ((void)(dev), (e))
++static int idled, notifiers, veto_ret;
++static bool via_firmware = true;
++static struct device pmp, *pmp_device;
++static const void *pmp_data;
++static struct notifier_block apple_pmp_pm_nb;
++static bool (*vetoes)(struct device *dev);
++static int devm_apple_sleep_deep_veto(struct device *d, bool (*v)(struct device *dev))
++{ (void)d; if (veto_ret) return veto_ret; vetoes = v; return 0; }
++static void register_pm_notifier(struct notifier_block *nb) { (void)nb; notifiers++; }
++static bool pmp_asleep, pmp_restore_failed, pmp_crashed;
++static int pmp_lock;
++static struct apple_pmp_commit_stop pmp_commit;
++static bool pm_suspend_via_firmware(void) { return via_firmware; }
++static void apple_pmp_report_wake(struct device *d, bool l) { (void)d; (void)l; }
++static void apple_pmp_report_sleep(struct device *d, bool c) { (void)d; (void)c; }
++static bool apple_pmp_stop_late(struct device *d) { (void)d; return false; }
++static bool apple_sleep_dry_run(void) { return false; }
++static bool apple_sleep_commit_stops_coprocs(void) { return true; }
++static bool apple_pmp_commit_available(struct device *d) { (void)d; return true; }
++static int apple_pmp_commit_prepare(struct device *d) { (void)d; idled++; return 0; }
++static int apple_pmp_sleep(const void *d) { (void)d; idled++; return 0; }
++static int apple_pmp_sleep_prepare(const void *d, struct apple_pmp_commit_stop *c)
++{ (void)d; (void)c; return 0; }
++"""
++
++CHECKS = r"""
++int main(void)
++{
++	/* No veto, no PMP: the probe fails, and nothing is left registered. */
++	veto_ret = -ENOMEM;
++	assert(apple_pmp_register(&pmp, &pmp) == -ENOMEM && !pmp_data && !pmp_device && !notifiers);
++	veto_ret = 0;
++	assert(apple_pmp_register(&pmp, &pmp) == 0 && pmp_data && pmp_device && notifiers == 1);
++
++	/* Healthy: deep sleep is allowed, and the PMP idles for it. */
++	assert(vetoes && !vetoes(&pmp));
++	assert(apple_pmp_suspend_late(&pmp) == 0 && idled == 1 && pmp_asleep);
++	pmp_asleep = false;
++
++	/* Crashed in the dark wake: the veto isn't asked again, the late callback refuses. */
++	apple_pmp_firmware_crashed();
++	assert(apple_pmp_suspend_late(&pmp) == -EIO && idled == 1 && !pmp_asleep);
++
++	/* Every later deep sleep is vetoed, and the light one in its place goes through. */
++	assert(vetoes(&pmp) && vetoes(&pmp));
++	via_firmware = false;
++	assert(apple_pmp_suspend_late(&pmp) == 0 && idled == 1);
++
++	/* Crashed between its start and the registration: still known. */
++	pmp_data = NULL;
++	assert(apple_pmp_register(&pmp, &pmp) == 0 && vetoes(&pmp));
++	return 0;
++}
++"""
++
++MUTATIONS = {
++    "crash not recorded": ("WRITE_ONCE(pmp_crashed, true)", "(void)0"),
++    "veto never given": ("return READ_ONCE(pmp_crashed)", "return false"),
++    "veto always given": ("return READ_ONCE(pmp_crashed)", "return true"),
++    "veto not registered": ("devm_apple_sleep_deep_veto(dev, apple_pmp_vetoes_deep)", "0"),
++    "failed registration left behind": ("pmp_data = NULL;", ""),
++    "crash forgotten at registration": ("pmp_data = data;", "pmp_data = data; pmp_crashed = false;"),
++    "late callback doesn't check": ("if (READ_ONCE(pmp_crashed))", "if (0)"),
++    "light sleep refused too": ("if (!pm_suspend_via_firmware())\n\t\treturn 0;", ""),
++}
++
++
++def passes(code, tmp):
++    (tmp / "t.c").write_text(STUBS + code + CHECKS)
++    subprocess.run(["cc", "-std=gnu11", "-Wall", "-Wextra", "-Werror", "-Wno-unused",
++                    "-fsanitize=address,undefined", "-o", tmp / "t", tmp / "t.c"], check=True)
++    return subprocess.run([tmp / "t"], capture_output=True).returncode == 0
++
++
++def main():
++    code = (function("void apple_pmp_firmware_crashed(") +
++            function("static bool apple_pmp_vetoes_deep(") +
++            function("int apple_pmp_register(") +
++            function("static int apple_pmp_suspend_late("))
++    with tempfile.TemporaryDirectory(prefix="pmp-crashed-") as directory:
++        tmp = Path(directory)
++        assert passes(code, tmp), "production code fails its checks"
++        for name, (old, new) in MUTATIONS.items():
++            assert code.count(old) == 1, f"{name}: {old!r} found {code.count(old)} times"
++            assert not passes(code.replace(old, new), tmp), f"not caught: {name}"
++    print(f"ok: 1 production run, {len(MUTATIONS)} mutations caught")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/tools/asahi/run-host-tests.py b/tools/asahi/run-host-tests.py
+index 15f1e61..5165169 100755
+--- a/tools/asahi/run-host-tests.py
++++ b/tools/asahi/run-host-tests.py
+@@ -533,6 +533,7 @@ ASAHI_TESTS = {
+     'dptx-set-active-lane-count-tests.py': [([], PASS)] + mutations(
+         '--mutation', ['drop-fixed-phy', 'skip-all-unexpected'], []),
+     'dcpext26-wire-tests.py': [([], PASS)],
++    'pmp-crashed-sleep-tests.py': [([], PASS)],
+     'pmp-native26-tests.py': [([], PASS)],
+ 
+ 

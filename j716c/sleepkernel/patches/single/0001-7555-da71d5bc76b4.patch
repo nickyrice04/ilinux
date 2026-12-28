@@ -1,0 +1,259 @@
+From e775be896731214324faff742e0d3e5937769c20 Mon Sep 17 00:00:00 2001
+From: eyelinux <eyelinux@localhost>
+Date: Sun, 27 Dec 2026 18:00:00 -0500
+Subject: [PATCH 1/9] 7555-da71d5bc76b4
+
+---
+ drivers/soc/apple/pmp-export.c         |  25 +++++
+ drivers/soc/apple/pmp.rs               |   2 +
+ include/linux/soc/apple/pmp.h          |   2 +
+ tools/asahi/pmp-crashed-sleep-tests.py | 141 +++++++++++++++++++++++++
+ tools/asahi/run-host-tests.py          |   1 +
+ 5 files changed, 171 insertions(+)
+ create mode 100755 tools/asahi/pmp-crashed-sleep-tests.py
+
+diff --git a/drivers/soc/apple/pmp-export.c b/drivers/soc/apple/pmp-export.c
+index eb0ed93..ba4a96a 100644
+--- a/drivers/soc/apple/pmp-export.c
++++ b/drivers/soc/apple/pmp-export.c
+@@ -26,6 +26,14 @@ static struct device *pmp_device;
+ static bool pmp_asleep;
+ /* Terminal hibernation restore failure: keep the bridge failed closed. */
+ static bool pmp_restore_failed;
++/* The firmware has crashed. Nothing restarts it before a reboot. */
++static bool pmp_crashed;
++
++/* From the RTKit crash callback, so without pmp_lock. */
++void apple_pmp_firmware_crashed(void)
++{
++	WRITE_ONCE(pmp_crashed, true);
++}
+ 
+ /*
+  * After a hibernation restore the boot loader has cold-restarted the PMP
+@@ -59,6 +67,19 @@ static struct device *pmp_dart(struct device *pmp)
+ static int apple_pmp_pm_notify(struct notifier_block *nb, unsigned long action,
+ 			       void *unused)
+ {
++	/*
++	 * A crashed PMP can't take part in a deep sleep: on T6050 the next one after a crash
++	 * reset the SoC. Refuse it here, before tasks freeze and devices suspend, so nothing
++	 * has to be brought back. Suspend-to-idle leaves the PMP alone and stays available.
++	 */
++	if (action == PM_SUSPEND_PREPARE && READ_ONCE(pmp_crashed) &&
++	    !pm_suspend_default_s2idle() && !pm_suspend_no_platform()) {
++		guard(mutex)(&pmp_lock);
++		if (pmp_device)
++			dev_warn(pmp_device,
++				 "firmware has crashed: deep sleep refused until a reboot\n");
++		return notifier_from_errno(-EBUSY);
++	}
+ 	if (action == PM_HIBERNATION_PREPARE) {
+ 		/* The boot loader relocks this DART; reimport at POST_HIBERNATION. */
+ 		scoped_guard(mutex, &pmp_lock) {
+@@ -119,6 +140,7 @@ int apple_pmp_register(struct device *dev, const void *data)
+ 		pmp_data = data;
+ 		pmp_device = dev;
+ 		pmp_restore_failed = false;
++		WRITE_ONCE(pmp_crashed, false);
+ 	}
+ 	/*
+ 	 * Outside pmp_lock: the notifier chain's lock is taken around the
+@@ -465,6 +487,9 @@ static int apple_pmp_suspend_late(struct device *dev)
+ 		return 0;
+ 	if (pmp_restore_failed)
+ 		return -EIO;
++	/* Crashed since the sleep began, or in the dark wake that this suspend follows. */
++	if (READ_ONCE(pmp_crashed))
++		return dev_err_probe(dev, -EIO, "firmware has crashed: refusing the sleep\n");
+ 	if (pmp_asleep)
+ 		return 0;
+ 	if (apple_pmp_stop_late(dev)) {
+diff --git a/drivers/soc/apple/pmp.rs b/drivers/soc/apple/pmp.rs
+index 22d730a..97d3b9b 100644
+--- a/drivers/soc/apple/pmp.rs
++++ b/drivers/soc/apple/pmp.rs
+@@ -1284,6 +1284,8 @@ fn recv_message(data: <Self::Data as ForeignOwnable>::Borrowed<'_>, ep: u8, msg:
+     }
+ 
+     fn crashed(data: <Self::Data as ForeignOwnable>::Borrowed<'_>, _crashlog: Option<&[u8]>) {
++        // SAFETY: only sets a flag, from any context.
++        unsafe { bindings::apple_pmp_firmware_crashed() };
+         data.fail_display(EIO);
+         // SAFETY: `data.dev.as_raw()` is a live `struct device *` for the lifetime of `PmpData`.
+         unsafe { bindings::apple_pmp_report_mark_crashed(data.dev.as_raw()) };
+diff --git a/include/linux/soc/apple/pmp.h b/include/linux/soc/apple/pmp.h
+index 509430a..cc55a5d 100644
+--- a/include/linux/soc/apple/pmp.h
++++ b/include/linux/soc/apple/pmp.h
+@@ -35,6 +35,8 @@ static inline int apple_pmp_t602x_agx_vote(bool enable)
+ bool apple_pmp_keep_bound(void);
+ int apple_pmp_register(struct device *dev, const void *data);
+ void apple_pmp_unregister(const void *data);
++/* The firmware crashed: deep sleep is refused from now on. Any context. */
++void apple_pmp_firmware_crashed(void);
+ int apple_pmp_send_power_command(const void *data, u8 command,
+ 				u16 device_id, u32 enabled);
+ extern const struct dev_pm_ops apple_pmp_pm_ops;
+diff --git a/tools/asahi/pmp-crashed-sleep-tests.py b/tools/asahi/pmp-crashed-sleep-tests.py
+new file mode 100755
+index 0000000..ebc6ebf
+--- /dev/null
++++ b/tools/asahi/pmp-crashed-sleep-tests.py
+@@ -0,0 +1,141 @@
++#!/usr/bin/env python3
++# SPDX-License-Identifier: GPL-2.0-only OR MIT
++"""A crashed PMP refuses deep sleep, and only deep sleep.
++
++The crash hook, the PM notifier and the late suspend callback are extracted from
++pmp-export.c; the PM core, the firmware and the locks are stubs. Each mutation
++must fail the same checks.
++"""
++from pathlib import Path
++import subprocess
++import tempfile
++
++ROOT = Path(__file__).resolve().parents[2]
++SOURCE = (ROOT / "drivers/soc/apple/pmp-export.c").read_text()
++
++
++def function(signature):
++    start = SOURCE.index(signature)
++    end = SOURCE.index("{", start) + 1
++    depth = 1
++    while depth:
++        depth += (SOURCE[end] == "{") - (SOURCE[end] == "}")
++        end += 1
++    return SOURCE[start:end] + "\n"
++
++
++STUBS = r"""
++#include <assert.h>
++#include <errno.h>
++#include <stdbool.h>
++#include <stddef.h>
++#include <stdint.h>
++typedef uint32_t u32;
++struct device { int unused; };
++struct notifier_block { int unused; };
++struct apple_pmp_commit_stop { size_t count; };
++enum { PM_HIBERNATION_PREPARE = 1, PM_POST_HIBERNATION, PM_SUSPEND_PREPARE, PM_POST_SUSPEND,
++       PM_POST_RESTORE = 6 };
++#define NOTIFY_DONE 0
++#define notifier_from_errno(e) (e)
++#define READ_ONCE(x) (x)
++#define WRITE_ONCE(x, v) ((x) = (v))
++#define guard(x) (void)
++#define scoped_guard(...)
++#define dev_warn(dev, ...) ((void)(dev), warnings++)
++#define dev_err(dev, ...) ((void)(dev))
++#define dev_info(dev, ...) ((void)(dev))
++#define dev_err_probe(dev, e, ...) ((void)(dev), (e))
++static int warnings, idled;
++static bool s2idle, no_platform, via_firmware = true;
++static struct device pmp, *pmp_device = &pmp;
++static const void *pmp_data = &pmp;
++static bool pmp_asleep, pmp_restore_failed, pmp_crashed;
++static int pmp_lock;
++static struct apple_pmp_commit_stop pmp_commit;
++static bool pm_suspend_default_s2idle(void) { return s2idle; }
++static bool pm_suspend_no_platform(void) { return no_platform; }
++static bool pm_suspend_via_firmware(void) { return via_firmware; }
++static bool pm_hibernate_restored_cold(void) { return false; }
++static struct device *pmp_dart(struct device *d) { return d; }
++static void put_device(struct device *d) { (void)d; }
++static int apple_dart_display_restore(struct device *d) { (void)d; return 0; }
++static void apple_dart_display_unpowered(struct device *d) { (void)d; }
++static void apple_pmp_fail_restore(const void *d, int e) { (void)d; (void)e; }
++static int apple_pmp_restore(const void *d) { (void)d; return 0; }
++static void apple_pmp_report_wake(struct device *d, bool l) { (void)d; (void)l; }
++static void apple_pmp_report_sleep(struct device *d, bool c) { (void)d; (void)c; }
++static bool apple_pmp_stop_late(struct device *d) { (void)d; return false; }
++static bool apple_sleep_dry_run(void) { return false; }
++static bool apple_sleep_commit_stops_coprocs(void) { return true; }
++static bool apple_pmp_commit_available(struct device *d) { (void)d; return true; }
++static int apple_pmp_commit_prepare(struct device *d) { (void)d; idled++; return 0; }
++static int apple_pmp_sleep(const void *d) { (void)d; idled++; return 0; }
++static int apple_pmp_sleep_prepare(const void *d, struct apple_pmp_commit_stop *c)
++{ (void)d; (void)c; return 0; }
++"""
++
++CHECKS = r"""
++int main(void)
++{
++	struct notifier_block nb;
++
++	/* Healthy: nothing refused. */
++	assert(apple_pmp_pm_notify(&nb, PM_SUSPEND_PREPARE, NULL) == NOTIFY_DONE);
++	assert(apple_pmp_suspend_late(&pmp) == 0 && idled == 1 && pmp_asleep);
++	pmp_asleep = false;
++
++	/* Crashed in the dark wake: the notifier doesn't run again, the late callback refuses. */
++	apple_pmp_firmware_crashed();
++	assert(apple_pmp_suspend_late(&pmp) == -EIO && idled == 1 && !pmp_asleep);
++
++	/* The next deep sleep is refused at once, and says so. */
++	assert(apple_pmp_pm_notify(&nb, PM_SUSPEND_PREPARE, NULL) == -EBUSY && warnings == 1);
++	pmp_device = NULL;
++	assert(apple_pmp_pm_notify(&nb, PM_SUSPEND_PREPARE, NULL) == -EBUSY && warnings == 1);
++	pmp_device = &pmp;
++
++	/* The end of a sleep, suspend-to-idle and the core's own tests aren't. */
++	assert(apple_pmp_pm_notify(&nb, PM_POST_SUSPEND, NULL) == NOTIFY_DONE);
++	s2idle = true;
++	assert(apple_pmp_pm_notify(&nb, PM_SUSPEND_PREPARE, NULL) == NOTIFY_DONE);
++	via_firmware = false;
++	assert(apple_pmp_suspend_late(&pmp) == 0 && idled == 1);
++	s2idle = false;
++	no_platform = true;
++	assert(apple_pmp_pm_notify(&nb, PM_SUSPEND_PREPARE, NULL) == NOTIFY_DONE);
++	return 0;
++}
++"""
++
++MUTATIONS = {
++    "crash not recorded": ("WRITE_ONCE(pmp_crashed, true)", "(void)0"),
++    "notifier doesn't refuse": ("return notifier_from_errno(-EBUSY)", "return NOTIFY_DONE"),
++    "s2idle refused too": ("!pm_suspend_default_s2idle() && ", ""),
++    "refused after the sleep": ("action == PM_SUSPEND_PREPARE && ", ""),
++    "late callback doesn't check": ("if (READ_ONCE(pmp_crashed))", "if (0)"),
++}
++
++
++def passes(code, tmp):
++    (tmp / "t.c").write_text(STUBS + code + CHECKS)
++    subprocess.run(["cc", "-std=gnu11", "-Wall", "-Wextra", "-Werror", "-Wno-unused",
++                    "-fsanitize=address,undefined", "-o", tmp / "t", tmp / "t.c"], check=True)
++    return subprocess.run([tmp / "t"], capture_output=True).returncode == 0
++
++
++def main():
++    code = (function("void apple_pmp_firmware_crashed(") +
++            function("static int apple_pmp_pm_notify(") +
++            function("static int apple_pmp_suspend_late("))
++    with tempfile.TemporaryDirectory(prefix="pmp-crashed-") as directory:
++        tmp = Path(directory)
++        assert passes(code, tmp), "production code fails its checks"
++        for name, (old, new) in MUTATIONS.items():
++            assert code.count(old) == 1, f"{name}: {old!r} found {code.count(old)} times"
++            assert not passes(code.replace(old, new), tmp), f"not caught: {name}"
++    print(f"ok: 1 production run, {len(MUTATIONS)} mutations caught")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/tools/asahi/run-host-tests.py b/tools/asahi/run-host-tests.py
+index 15f1e61..5165169 100755
+--- a/tools/asahi/run-host-tests.py
++++ b/tools/asahi/run-host-tests.py
+@@ -533,6 +533,7 @@ ASAHI_TESTS = {
+     'dptx-set-active-lane-count-tests.py': [([], PASS)] + mutations(
+         '--mutation', ['drop-fixed-phy', 'skip-all-unexpected'], []),
+     'dcpext26-wire-tests.py': [([], PASS)],
++    'pmp-crashed-sleep-tests.py': [([], PASS)],
+     'pmp-native26-tests.py': [([], PASS)],
+ 
+ 
+-- 
+2.98.0
+

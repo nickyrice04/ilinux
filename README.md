@@ -19,7 +19,7 @@ tied to a measurement, a log or a primary source.
 ## Run Omarchy on this Mac (December 27, 2026)
 
 **Start with [j716c](j716c/README.md).** It lists what is installed and in daily use on the 16-inch
-M5 Max: clocks and heat, camera, video, memory, trackpad, updates and the prepared kernel for sleep.
+M5 Max: the kernel and real sleep, clocks and heat, camera, video, memory, trackpad and updates.
 Each part has its reason, its measurements and a way back.
 
 | Folder | What |
@@ -29,7 +29,8 @@ Each part has its reason, its measurements and a way back.
 | [`j716c/earlier/`](j716c/earlier/README.md) | Studies that were mostly not installed |
 | Everything else | The bring-up from October to December: first boots, installation, VM track |
 
-**Sleep stays off** on the installed kernel 58. The [v10 hardware report](research/software-roadmap-2026-12-11.md)
+**Closing the lid sleeps** since December 27, on [our own build](j716c/sleepkernel/README.md) of Aurora's kernel.
+On kernel 58, which stays as the fallback, sleep is off because it hung this Mac. The [v10 hardware report](research/software-roadmap-2026-12-11.md)
 describes the first accelerated desktop on the internal SSD.
 
 ## First native desktop (2026-10-16)

@@ -1,0 +1,15 @@
+[Unit]
+Description=Our own kernel as the usual one, kernel 58 if a start fails (Eyelinux)
+After=local-fs.target dbus.service eyelinux-update-early.service
+RequiresMountsFor=/boot/efi /var/lib
+ConditionPathExists=/var/lib/eyelinux-kernel/want
+
+[Service]
+Type=exec
+ExecStart=/usr/local/lib/eyelinux/kernel/choice.py start
+# An ordinary shutdown soon after the start may still write the marker.
+KillMode=mixed
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

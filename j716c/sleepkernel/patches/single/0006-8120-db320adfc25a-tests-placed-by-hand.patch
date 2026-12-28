@@ -1,0 +1,453 @@
+From 9d29fed3584d543a74db2eeb5b1449a9ab2ce9ee Mon Sep 17 00:00:00 2001
+From: eyelinux <eyelinux@localhost>
+Date: Sun, 27 Dec 2026 18:00:00 -0500
+Subject: [PATCH 6/9] 8120-db320adfc25a (tests placed by hand)
+
+---
+ drivers/pci/controller/pcie-apple-test.c | 114 ++++++++++++++++++
+ drivers/pci/controller/pcie-apple.c      |  50 +++++++-
+ tools/asahi/pciec-policy-tests.py        | 144 ++++++++++++++++++++++-
+ 3 files changed, 300 insertions(+), 8 deletions(-)
+
+diff --git a/drivers/pci/controller/pcie-apple-test.c b/drivers/pci/controller/pcie-apple-test.c
+index f9e161f..5237c0d 100644
+--- a/drivers/pci/controller/pcie-apple-test.c
++++ b/drivers/pci/controller/pcie-apple-test.c
+@@ -442,6 +442,119 @@ static void apple_pcie_l1ss_dark_resuspend_test(struct kunit *test)
+ 	KUNIT_EXPECT_EQ(test, saved->cl_ctl2, 0x29U);
+ }
+ 
++/*
++ * After a T6050 deep sleep whose wake warm-reset the radio, only function 0
++ * answers in ROM until the endpoint driver removes the stale functions and
++ * rescans after thaw. L1SS restore skips that link cleanly (-ENODEV) instead
++ * of failing with -EIO on the retired secondary functions, while sibling ports
++ * and non-warm-reset wakes keep normal L1SS restoration.
++ */
++static void apple_pcie_l1ss_t6050_warm_reset_test(struct kunit *test)
++{
++	struct apple_pcie_test_cfg cfg = {
++		.ctl1 = PCI_L1SS_CTL1_L1SS_MASK,
++		.lnkctl = PCI_EXP_LNKCTL_ASPM_L1,
++	};
++	struct pci_host_bridge *bridge;
++	struct apple_pcie *pcie;
++	struct apple_pcie_port *port;
++	struct pci_bus *root_bus, *bus0, *bus1;
++	struct pci_dev *rp0, *fn0, *fn1, *rp1, *ep1;
++	struct apple_pcie_hib_l1ss *saved;
++	struct apple_pcie_l1ss_restore_ctx ctx = {};
++
++	bridge = kunit_kzalloc(test, sizeof(*bridge) + sizeof(*pcie), GFP_KERNEL);
++	KUNIT_ASSERT_NOT_NULL(test, bridge);
++	pcie = pci_host_bridge_priv(bridge);
++	INIT_LIST_HEAD(&pcie->ports);
++	INIT_LIST_HEAD(&pcie->hib_l1ss);
++	INIT_LIST_HEAD(&pcie->hib_l1ss_pending);
++	INIT_LIST_HEAD(&pcie->hib_l1ss_rpm);
++	mutex_init(&pcie->hib_l1ss_lock);
++	INIT_WORK(&pcie->hib_l1ss_work, apple_pcie_test_noop_work);
++
++	root_bus = kunit_kzalloc(test, sizeof(*root_bus), GFP_KERNEL);
++	bus0 = kunit_kzalloc(test, sizeof(*bus0), GFP_KERNEL);
++	bus1 = kunit_kzalloc(test, sizeof(*bus1), GFP_KERNEL);
++	port = kunit_kzalloc(test, sizeof(*port), GFP_KERNEL);
++	saved = kunit_kzalloc(test, sizeof(*saved), GFP_KERNEL);
++	KUNIT_ASSERT_NOT_NULL(test, root_bus);
++	KUNIT_ASSERT_NOT_NULL(test, bus0);
++	KUNIT_ASSERT_NOT_NULL(test, bus1);
++	KUNIT_ASSERT_NOT_NULL(test, port);
++	KUNIT_ASSERT_NOT_NULL(test, saved);
++
++	INIT_LIST_HEAD(&root_bus->devices);
++	INIT_LIST_HEAD(&bus0->devices);
++	INIT_LIST_HEAD(&bus1->devices);
++	root_bus->ops = &apple_pcie_test_cfg_ops;
++	bus0->ops = &apple_pcie_test_cfg_ops;
++	bus1->ops = &apple_pcie_test_cfg_ops;
++	root_bus->sysdata = &cfg;
++	bus0->sysdata = &cfg;
++	bus1->sysdata = &cfg;
++	bridge->bus = root_bus;
++
++	rp0 = apple_pcie_test_fn(test, root_bus, PCI_DEVFN(0, 0),
++				 PCI_EXP_TYPE_ROOT_PORT);
++	rp0->subordinate = bus0;
++	bus0->self = rp0;
++	fn0 = apple_pcie_test_fn(test, bus0, PCI_DEVFN(0, 0),
++				 PCI_EXP_TYPE_ENDPOINT);
++	fn1 = apple_pcie_test_fn(test, bus0, PCI_DEVFN(0, 1),
++				 PCI_EXP_TYPE_ENDPOINT);
++
++	rp1 = apple_pcie_test_fn(test, root_bus, PCI_DEVFN(1, 0),
++				 PCI_EXP_TYPE_ROOT_PORT);
++	rp1->subordinate = bus1;
++	bus1->self = rp1;
++	ep1 = apple_pcie_test_fn(test, bus1, PCI_DEVFN(0, 0),
++				 PCI_EXP_TYPE_ENDPOINT);
++
++	port->idx = 0;
++	list_add_tail(&port->entry, &pcie->ports);
++	pcie->t6050_port = port;
++	pcie->t6050_woke = true;
++	pcie->t6050_warm_done = true;
++	pcie->t6050_reset_slot = 0;
++	WRITE_ONCE(pcie->t6050_retired_fns, BIT(1) | BIT(2));
++
++	saved->pcie = pcie;
++	saved->parent = rp0;
++	saved->child = fn0;
++	saved->hw_cleared = true;
++	ctx.saved = saved;
++
++	/* Warm-reset radio link returns -ENODEV without touching hardware. */
++	KUNIT_EXPECT_EQ(test, apple_pcie_hib_restore_l1ss_link(&ctx, true), -ENODEV);
++	KUNIT_EXPECT_EQ(test, cfg.writes, 0U);
++
++	/* Even with hw_cleared == false (dark-wake re-suspend), skip core ASPM recheck. */
++	saved->hw_cleared = false;
++	KUNIT_EXPECT_EQ(test, apple_pcie_hib_restore_l1ss_link(&ctx, true), -ENODEV);
++	KUNIT_EXPECT_EQ(test, cfg.writes, 0U);
++	saved->hw_cleared = true;
++
++	/* Sibling port is unaffected by the radio port's warm reset. */
++	KUNIT_EXPECT_FALSE(test, apple_pcie_t6050_link_warm_reset(pcie, rp1, ep1));
++
++	/* Keep-alive sleep does not skip restore; a silent function still reports -EIO. */
++	pcie->t6050_keep_alive = true;
++	KUNIT_EXPECT_FALSE(test, apple_pcie_t6050_link_warm_reset(pcie, rp0, fn0));
++	KUNIT_EXPECT_EQ(test, apple_pcie_hib_restore_l1ss_link(&ctx, true), -EIO);
++	pcie->t6050_keep_alive = false;
++
++	/* Removing retired functions and function 0 clears t6050_retired_fns. */
++	apple_pcie_hib_l1ss_pci_notify(&pcie->hib_l1ss_pci_nb,
++				       BUS_NOTIFY_DEL_DEVICE, &fn1->dev);
++	KUNIT_EXPECT_EQ(test, READ_ONCE(pcie->t6050_retired_fns), (u8)BIT(2));
++	KUNIT_EXPECT_TRUE(test, apple_pcie_t6050_link_warm_reset(pcie, rp0, fn0));
++	apple_pcie_hib_l1ss_pci_notify(&pcie->hib_l1ss_pci_nb,
++				       BUS_NOTIFY_DEL_DEVICE, &fn0->dev);
++	KUNIT_EXPECT_EQ(test, READ_ONCE(pcie->t6050_retired_fns), (u8)0);
++	KUNIT_EXPECT_FALSE(test, apple_pcie_t6050_link_warm_reset(pcie, rp0, fn0));
++}
++
+ static struct kunit_case apple_pcie_sleep_test_cases[] = {
+ 	KUNIT_CASE(apple_pcie_remove_quiesces_neo_sleep_test),
+ 	KUNIT_CASE(apple_pcie_remove_quiesces_t6050_sleep_test),
+@@ -454,6 +567,7 @@ static struct kunit_case apple_pcie_sleep_test_cases[] = {
+ 	KUNIT_CASE(apple_pcie_t8112_s2r_noirq_match_test),
+ 	KUNIT_CASE(apple_pcie_t8103_pciec_s2idle_hold_test),
+ 	KUNIT_CASE(apple_pcie_l1ss_dark_resuspend_test),
++	KUNIT_CASE(apple_pcie_l1ss_t6050_warm_reset_test),
+ 	{}
+ };
+ 
+diff --git a/drivers/pci/controller/pcie-apple.c b/drivers/pci/controller/pcie-apple.c
+index 63dc0b0..7a6b0b8 100644
+--- a/drivers/pci/controller/pcie-apple.c
++++ b/drivers/pci/controller/pcie-apple.c
+@@ -7057,7 +7057,7 @@ static int apple_pcie_t6050_pm_notify(struct notifier_block *nb, unsigned long a
+ 	/* A suspend that never shuts the link down gives no reset: the last wake's doesn't count */
+ 	pcie->t6050_warm_done = false;
+ 	pcie->t6050_link_up = 0;
+-	pcie->t6050_retired_fns = 0;
++	WRITE_ONCE(pcie->t6050_retired_fns, 0);
+ 	pcie->t6050_reset_before_sleep = false;
+ 	pcie->t6050_keep_alive = false;
+ 	/*
+@@ -7354,7 +7354,7 @@ void apple_pcie_t6050_sleep_reset(struct pci_dev *control, u8 retired_fns)
+ 
+ 	if (pcie && pcie->t6050_warm.count) {
+ 		pcie->t6050_reset_slot = PCI_SLOT(control->devfn);
+-		pcie->t6050_retired_fns = retired_fns;
++		WRITE_ONCE(pcie->t6050_retired_fns, retired_fns);
+ 		pcie->t6050_keep_alive = false;
+ 		pcie->t6050_reset_before_sleep = true;
+ 	}
+@@ -7373,7 +7373,7 @@ void apple_pcie_t6050_sleep_keep_alive(struct pci_dev *bridge)
+ 
+ 	if (pcie) {
+ 		pcie->t6050_keep_alive = true;
+-		pcie->t6050_retired_fns = 0;
++		WRITE_ONCE(pcie->t6050_retired_fns, 0);
+ 		pcie->t6050_reset_before_sleep = false;
+ 	}
+ }
+@@ -7409,7 +7409,7 @@ static bool apple_pcie_t6050_config_unavailable(struct pci_host_bridge *bridge,
+ 	       !READ_ONCE(pcie->t6050_down) && rp && rp->bus == bridge->bus &&
+ 	       apple_pcie_port_from_root(pcie, rp) == pcie->t6050_port &&
+ 	       PCI_SLOT(dev->devfn) == pcie->t6050_reset_slot &&
+-	       (pcie->t6050_retired_fns & BIT(PCI_FUNC(dev->devfn)));
++	       (READ_ONCE(pcie->t6050_retired_fns) & BIT(PCI_FUNC(dev->devfn)));
+ }
+ 
+ /* In the noirq suspend, the link just shut down for the sleep. */
+@@ -9922,6 +9922,29 @@ static bool apple_pcie_hib_link_present(struct pci_dev *parent,
+ 	return false;
+ }
+ 
++/*
++ * After a T6050 deep sleep whose wake warm-reset the radio, only function 0
++ * answers in ROM until the endpoint driver removes the stale functions and
++ * rescans after thaw. Skipping L1SS restore on that link avoids reading the
++ * retired secondary functions (-EIO) and lets the fresh enumeration restore
++ * L1SS once operational firmware boots.
++ */
++static bool apple_pcie_t6050_link_warm_reset(struct apple_pcie *pcie,
++					     struct pci_dev *parent,
++					     struct pci_dev *child)
++{
++	struct pci_host_bridge *bridge = pci_host_bridge_from_priv(pcie);
++
++	if (!pcie->t6050_port || !pcie->t6050_woke || !pcie->t6050_warm_done ||
++	    pcie->t6050_keep_alive || pcie->t6050_lost ||
++	    READ_ONCE(pcie->t6050_down) || !READ_ONCE(pcie->t6050_retired_fns))
++		return false;
++
++	return bridge && parent->bus == bridge->bus &&
++	       parent->devfn == PCI_DEVFN(pcie->t6050_port->idx, 0) &&
++	       PCI_SLOT(child->devfn) == pcie->t6050_reset_slot;
++}
++
+ /*
+  * Pin runtime PM on each L1SS link's upstream port and downstream functions
+  * before draining in-flight transitions outside PCI locks so no runtime
+@@ -10399,6 +10422,9 @@ static int apple_pcie_hib_restore_l1ss_link(void *data, bool core_managed)
+ 	u32 id;
+ 	int ret;
+ 
++	if (apple_pcie_t6050_link_warm_reset(pcie, parent, child))
++		return -ENODEV;
++
+ 	if (!saved->hw_cleared)
+ 		return 0;
+ 
+@@ -10780,6 +10806,22 @@ static int apple_pcie_hib_l1ss_pci_notify(struct notifier_block *nb,
+ 		return NOTIFY_DONE;
+ 
+ 	mutex_lock(&pcie->hib_l1ss_lock);
++	if (pcie->t6050_port && pdev->bus && pdev->bus->self) {
++		struct pci_host_bridge *bridge = pci_host_bridge_from_priv(pcie);
++		struct pci_dev *rp = pdev->bus->self;
++
++		if (bridge && rp->bus == bridge->bus &&
++		    rp->devfn == PCI_DEVFN(pcie->t6050_port->idx, 0) &&
++		    PCI_SLOT(pdev->devfn) == pcie->t6050_reset_slot) {
++			u8 retired = READ_ONCE(pcie->t6050_retired_fns);
++
++			if (!PCI_FUNC(pdev->devfn))
++				WRITE_ONCE(pcie->t6050_retired_fns, 0);
++			else if (retired & BIT(PCI_FUNC(pdev->devfn)))
++				WRITE_ONCE(pcie->t6050_retired_fns,
++					   retired & ~BIT(PCI_FUNC(pdev->devfn)));
++		}
++	}
+ 	list_for_each_entry_safe(saved, tmp, &pcie->hib_l1ss, entry) {
+ 		if (saved->parent != pdev && saved->child != pdev)
+ 			continue;
+diff --git a/tools/asahi/pciec-policy-tests.py b/tools/asahi/pciec-policy-tests.py
+index aa40875..7821be6 100644
+--- a/tools/asahi/pciec-policy-tests.py
++++ b/tools/asahi/pciec-policy-tests.py
+@@ -176,6 +176,9 @@ typedef uint32_t u32;
+ #define PM_SUSPEND_TO_IDLE 1
+ #define PM_SUSPEND_MEM 3
+ #define PCI_VENDOR_ID           0x00
++#define PCI_DEVFN(slot, func)   ((((slot) & 0x1f) << 3) | ((func) & 0x07))
++#define PCI_SLOT(devfn)         (((devfn) >> 3) & 0x1f)
++#define PCI_FUNC(devfn)         ((devfn) & 0x07)
+ #define PCI_PM_CTRL             4
+ #define PCI_PM_CTRL_STATE_MASK  0x0003
+ #define PCI_PM_CTRL_NO_SOFT_RESET 0x0008
+@@ -430,7 +433,10 @@ struct apple_pcie {
+     struct apple_dart_cio *cio_dart;
+     bool cio_prepared, neo_sleep_armed, t6050_down;
+     unsigned int managed_sids;
+-    void *t6050_port, *t6050_dart, *piodma_supplier;
++    struct apple_pcie_port *t6050_port;
++    void *t6050_dart, *piodma_supplier;
++    bool t6050_woke, t6050_warm_done, t6050_keep_alive, t6050_lost;
++    u8 t6050_reset_slot, t6050_retired_fns;
+     u32 t6050_parked;
+ };
+ static bool s2idle_keep_link = true;
+@@ -1163,7 +1169,7 @@ int main(void)
+ 
+     u8 rc_regs[0x100];
+     struct apple_pcie_port p0, p1;
+-    int dummy_port = 1, dummy_dart = 1;
++    int dummy_dart = 1;
+ 
+     #define RESET_ADOPTED() do {         reset_host(&dev, &pcie, &pd, t6050_adopt, NULL);         memset(rc_regs, 0, sizeof(rc_regs));         pcie.base = rc_regs;         writel(CORE_RC_CTL_RUN, rc_regs + CORE_RC_CTL);         writel(CORE_RC_STAT_READY, rc_regs + CORE_RC_STAT);         memset(&p0, 0, sizeof(p0));         p0.idx = 0;         writel(PORT_STATUS_READY, p0.regs + PORT_STATUS);         writel(PORT_LINKSTS_UP, p0.regs + PORT_LINKSTS);         list_add_tail(&p0.entry, &pcie.ports);         memset(&p1, 0, sizeof(p1));         p1.idx = 1;         writel(PORT_STATUS_READY, p1.regs + PORT_STATUS);         writel(PORT_LINKSTS_UP, p1.regs + PORT_LINKSTS);         list_add_tail(&p1.entry, &pcie.ports);     } while (0)
+ 
+@@ -1231,7 +1237,7 @@ int main(void)
+     RESET_ADOPTED();
+     pm_suspend_target_state = PM_SUSPEND_MEM;
+     suspend_via_firmware = true;
+-    pcie.t6050_port = &dummy_port;
++    pcie.t6050_port = &p0;
+     assert(apple_pcie_prepare(&dev) == -EBUSY && radio_prepare_calls == 0 && warn_calls == 1);
+ 
+     RESET_ADOPTED();
+@@ -1243,7 +1249,7 @@ int main(void)
+     RESET_ADOPTED();
+     pm_suspend_target_state = PM_SUSPEND_MEM;
+     suspend_via_firmware = true;
+-    pcie.t6050_port = &dummy_port;
++    pcie.t6050_port = &p0;
+     pcie.t6050_dart = &dummy_dart;
+     assert(apple_pcie_prepare(&dev) == 0 && radio_prepare_calls == 1 && warn_calls == 0);
+ 
+@@ -2325,6 +2331,119 @@ int main(void)
+         }
+     }
+ 
++    /*
++     * T6050 deep sleep whose wake warm-reset the radio: only function 0
++     * answers in ROM until rewake_worker removes the stale functions and
++     * rescans. L1SS restore must skip that link cleanly (-ENODEV) without
++     * warning (-5) or queueing retry work, keep any sibling port working,
++     * handle dark-wake re-suspend cleanly, and clear t6050_retired_fns when
++     * the stale functions are removed so later cycles restore L1SS normally.
++     */
++    for (int managed = 0; managed < 2; managed++) {
++        RESET_L1SS(true);
++        pcie.hw = t6050_adopt;
++        suspend_via_firmware = true;
++        memset(&p0, 0, sizeof(p0));
++        p0.idx = 0;
++        pcie.t6050_port = &p0;
++        pcie.t6050_dart = &dummy_dart;
++        if (managed)
++            ATTACH_LINK(link0, &rp0, &fn0, ALL_L1_STATES, ALL_L1_STATES, ALL_L1_STATES, 0);
++        else
++            aspm_disabled = true;
++
++        assert(apple_pcie_prepare(&dev) == 0);
++        if (managed) {
++            /* centauri_t6050_quiesce() holds ROM out of L0s/L1. */
++            link0.aspm_sleep_disable |= PCIE_LINK_STATE_L0S | PCIE_LINK_STATE_L1;
++            link0.aspm_enabled = 0;
++        }
++        /* Wake warm-reset leaves fn0 in ROM and retires fn1/fn2. */
++        pcie.t6050_woke = true;
++        pcie.t6050_warm_done = true;
++        pcie.t6050_keep_alive = false;
++        pcie.t6050_reset_slot = 0;
++        pcie.t6050_retired_fns = BIT(1) | BIT(2);
++        fn1.lnkctl = 0xffff;
++        queued_works = 0;
++        apple_pcie_complete(&dev);
++        assert(warn_calls == 0);
++        assert(queued_works == 0);
++        assert(list_empty(&pcie.hib_l1ss) && list_empty(&pcie.hib_l1ss_pending));
++        assert(atomic_read(&pcie.hib_l1ss_pending_cnt) == 0);
++        assert((rp0.cfg[(0x150 + PCI_L1SS_CTL1) >> 2] & PCI_L1SS_CTL1_L1SS_MASK) == 0);
++        assert((fn0.cfg[(0x160 + PCI_L1SS_CTL1) >> 2] & PCI_L1SS_CTL1_L1SS_MASK) == 0);
++        if (managed)
++            assert(link0.aspm_sleep_disable == (PCIE_LINK_STATE_L0S | PCIE_LINK_STATE_L1));
++        /* Sibling port rp1 <-> ep1 still restores L1SS normally. */
++        assert(rp1.cfg[(0x150 + PCI_L1SS_CTL1) >> 2] == 0x0000005f);
++        assert(ep1.cfg[(0x160 + PCI_L1SS_CTL1) >> 2] == 0x0000005f);
++        assert(rp0.refs == 1 && fn0.refs == 1 && fn1.refs == 1 && rp1.refs == 1 && ep1.refs == 1);
++        assert(rp0.dev.rpm_usage == 0 && fn0.dev.rpm_usage == 0 && fn1.dev.rpm_usage == 0);
++
++        /*
++         * Dark-wake re-suspend: L1SS is already off (hw_cleared == false).
++         * Even if aspm_l1ss_resync is armed on rp0, complete() must return
++         * -ENODEV before core ASPM tries to touch retired fn1.
++         */
++        assert(apple_pcie_prepare(&dev) == 0);
++        assert(apple_pcie_suspend(&dev) == 0);
++        if (managed)
++            rp0.aspm_l1ss_resync = 1;
++        fn1.lnkctl_write_calls = 0;
++        queued_works = 0;
++        apple_pcie_complete(&dev);
++        assert(warn_calls == 0 && queued_works == 0);
++        assert(fn1.lnkctl_write_calls == 0 && fn1.lnkctl == 0xffff);
++        assert(list_empty(&pcie.hib_l1ss) && list_empty(&pcie.hib_l1ss_pending));
++        if (managed) {
++            assert(rp0.aspm_l1ss_resync == 0);
++            assert(link0.aspm_sleep_disable == (PCIE_LINK_STATE_L0S | PCIE_LINK_STATE_L1));
++        }
++
++        /*
++         * Removing the stale functions clears t6050_retired_fns so a later
++         * cycle on the freshly rescanned device restores L1SS even without
++         * PM_SUSPEND_PREPARE clearing t6050_woke/t6050_warm_done.
++         */
++        assert(apple_pcie_hib_l1ss_pci_notify(&pcie.hib_l1ss_pci_nb,
++                                              BUS_NOTIFY_DEL_DEVICE, &fn1.dev) == NOTIFY_DONE);
++        assert(pcie.t6050_retired_fns == BIT(2));
++        assert(apple_pcie_hib_l1ss_pci_notify(&pcie.hib_l1ss_pci_nb,
++                                              BUS_NOTIFY_DEL_DEVICE, &fn0.dev) == NOTIFY_DONE);
++        assert(pcie.t6050_retired_fns == 0);
++
++        /* Freshly rescanned device with L1SS active restores normally. */
++        rp0.cfg[(0x150 + PCI_L1SS_CTL1) >> 2] = 0x000000ff;
++        fn0.cfg[(0x160 + PCI_L1SS_CTL1) >> 2] = 0x000000ff;
++        fn1.lnkctl = 0x0043;
++        if (managed) {
++            link0.aspm_sleep_disable = 0;
++            link0.aspm_enabled = ALL_L1_STATES;
++            link0.aspm_hw_l1ss = PCIE_LINK_STATE_L1SS;
++        }
++        assert(apple_pcie_prepare(&dev) == 0);
++        apple_pcie_complete(&dev);
++        assert(warn_calls == 0);
++        assert(rp0.cfg[(0x150 + PCI_L1SS_CTL1) >> 2] == 0x000000ff);
++        assert(fn0.cfg[(0x160 + PCI_L1SS_CTL1) >> 2] == 0x000000ff);
++        if (managed)
++            assert(link0.aspm_sleep_disable == 0 && link0.aspm_enabled == ALL_L1_STATES);
++
++        /* Keep-alive sleep does NOT skip restore and still catches a real -EIO. */
++        pcie.t6050_keep_alive = true;
++        pcie.t6050_warm_done = false;
++        assert(apple_pcie_prepare(&dev) == 0);
++        fn1.lnkctl = 0xffff;
++        apple_pcie_complete(&dev);
++        assert(warn_calls == 1 && atomic_read(&pcie.hib_l1ss_pending_cnt) == 1);
++        fn1.lnkctl = 0x0043;
++        run_queued_work();
++        assert(list_empty(&pcie.hib_l1ss_pending) && atomic_read(&pcie.hib_l1ss_pending_cnt) == 0);
++        assert(rp0.cfg[(0x150 + PCI_L1SS_CTL1) >> 2] == 0x000000ff);
++        assert(fn0.cfg[(0x160 + PCI_L1SS_CTL1) >> 2] == 0x000000ff);
++    }
++
+     #undef ALL_L1_STATES
+     #undef ATTACH_LINK
+     #undef RESET_L1SS
+@@ -3704,6 +3823,7 @@ static void apple_pcie_hib_l1ss_work_fn(struct work_struct *work);
+                                  'apple_pcie_hib_merge_aspm',
+                                  'apple_pcie_hib_orig_fn_lnkctl',
+                                  'apple_pcie_hib_link_present',
++                                 'apple_pcie_t6050_link_warm_reset',
+                                  'apple_pcie_hib_rpm_add',
+                                  'apple_pcie_hib_rpm_pin_cb',
+                                  'apple_pcie_hib_rpm_release',
+@@ -4146,6 +4266,22 @@ static void apple_pcie_hib_l1ss_work_fn(struct work_struct *work);
+             '\tif (!live) {\n'
+             '\t\t/* Already off: only take over what the pending record puts back. */\n'
+             '\t\tsaved->active = false;'),
++        'drop-t6050-warm-reset-skip': (
++            '\tif (apple_pcie_t6050_link_warm_reset(pcie, parent, child))\n'
++            '\t\treturn -ENODEV;',
++            ''),
++        'check-t6050-warm-reset-after-hw-cleared': (
++            '\tif (apple_pcie_t6050_link_warm_reset(pcie, parent, child))\n'
++            '\t\treturn -ENODEV;\n\n'
++            '\tif (!saved->hw_cleared)\n'
++            '\t\treturn 0;',
++            '\tif (!saved->hw_cleared)\n'
++            '\t\treturn 0;\n\n'
++            '\tif (apple_pcie_t6050_link_warm_reset(pcie, parent, child))\n'
++            '\t\treturn -ENODEV;'),
++        'drop-t6050-retired-clear-on-del': (
++            '\tif (pcie->t6050_port && pdev->bus && pdev->bus->self) {',
++            '\tif (false && pcie->t6050_port && pdev->bus && pdev->bus->self) {'),
+     }
+     s2idle_cases = {'s2idle-production': s2idle_code}
+     for name, edits in s2idle_muts.items():
+-- 
+2.98.0
+

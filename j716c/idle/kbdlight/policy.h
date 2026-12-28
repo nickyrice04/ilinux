@@ -14,6 +14,7 @@ struct light {
     int before;   // > 0 while we hold the light off
     int recheck;  // seconds left to watch for the lock screen putting 0 back
     int last;     // level we brought back
+    bool held;    // the lid is closed: dark whatever the keys and trackpad report
 };
 
 static void light_off(struct light *l) {
@@ -29,7 +30,7 @@ static void light_off(struct light *l) {
 }
 
 static void light_on(struct light *l) {
-    if (!l->before) return;
+    if (!l->before || l->held) return;
     int now = level_get(), before = l->before;
     if (now > 0) {                  // someone chose a level meanwhile: keep it
         puts("Level changed by hand, kept");
@@ -59,5 +60,17 @@ static void light_check(struct light *l) {
     } else if (now != l->last) {
         l->recheck = 0;             // changed by hand
     }
+}
+
+// Lid closed, and open again. After opening, the lock screen can put its 0 back
+// as late as the unlock, so watch for a minute.
+static void light_hold(struct light *l) {
+    if (l->apply) l->held = true;
+    light_off(l);
+}
+static void light_release(struct light *l) {
+    l->held = false;
+    light_on(l);
+    if (l->recheck) l->recheck = 60;
 }
 #endif

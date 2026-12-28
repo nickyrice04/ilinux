@@ -1,0 +1,28 @@
+#!/bin/bash
+# Radios off before deep sleep, back on afterwards: a wake by the radio followed by a refused sleep is what upsets the power chip (linux #7528),
+# and all sleeps tested on this Mac had them off. Called by systemd-suspend.service (sleep-radios.conf). "off" failing means: no sleep.
+# Wi-Fi: NetworkManager leaves the network before a sleep and joins again after it, but keeps the device up: it is taken down here. After a real sleep
+# the kernel makes the device anew. NetworkManager only starts once this script is done, so Bluetooth, which takes 4 s, comes back in a unit of its own.
+set -u
+R=${SLEEP_ROOT:-}; S=$R/run/eyelinux-sleep-radios
+blue() { timeout 5 bluetoothctl show 2>/dev/null | sed -n 's/^[[:space:]]*Powered: //p'; }
+up() { [ $(( $(cat "$1/flags") & 1 )) = 1 ]; }
+wait_blue() { local i; for i in {1..20}; do [ "$(blue)" = "$1" ] && return 0; sleep .5; done; return 1; }
+case ${1-} in
+  off)
+    systemctl stop eyelinux-bluetooth-on.service 2>/dev/null   # a new sleep before Bluetooth was back: it still counts as on
+    [ -e "$S/bluetooth" ] && was=yes || was=; rm -rf "$S"; mkdir -p "$S"
+    b=$(blue); [ -n "$was" ] && { : > "$S/bluetooth"; b=yes; }; case $b in yes|no) ;; *) echo "the state of Bluetooth cannot be read, so no sleep"; exit 1;; esac
+    if [ "$b" = yes ]; then : > "$S/bluetooth"; timeout 10 bluetoothctl power off >/dev/null 2>&1; wait_blue no || { echo "Bluetooth did not go off, so no sleep"; exit 1; }; fi
+    for w in "$R"/sys/class/net/wl*; do
+      [ -e "$w/flags" ] || continue; n=${w##*/}
+      for i in 1 2; do up "$w" || break; sleep .5; done
+      if up "$w"; then : > "$S/wifi-$n"; ip link set "$n" down; sleep 1; up "$w" && { echo "Wi-Fi did not go off, so no sleep"; exit 1; }; fi
+    done; exit 0 ;;
+  on)
+    [ -d "$S" ] || exit 0; bad=0
+    for f in "$S"/wifi-*; do n=${f##*/wifi-}; [ -e "$f" ] && [ -e "$R/sys/class/net/$n" ] && { ip link set "$n" up || bad=1; }; rm -f "$f"; done
+    if [ -e "$S/bluetooth" ]; then systemd-run --quiet --no-block --collect --unit=eyelinux-bluetooth-on "$(readlink -f "$0")" bluetooth || bad=1; fi; exit $bad ;;
+  bluetooth) for i in 1 2 3; do timeout 10 bluetoothctl power on >/dev/null 2>&1; wait_blue yes && { rm -f "$S/bluetooth"; exit 0; }; done; echo "Bluetooth did not come back"; exit 1 ;;
+  *) echo "usage: sleep-radios off|on"; exit 2 ;;
+esac

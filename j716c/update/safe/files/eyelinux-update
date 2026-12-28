@@ -61,7 +61,10 @@ swap() { # one atomic step: the copy gets the name the Mac starts, the present s
   local w s; w=$(cat $V/last 2>/dev/null); s=${w#@before-}; top || return 1; [ -n "$s" ] && [ -x "$TOP/$w/usr/lib/systemd/systemd" ] || { log "no copy to return to"; return 1; }
   if ls $TOP/@/var/lib/aurora-sep-*.bin >/dev/null 2>&1; then echo "@after-$s" > "$TOP/$w/var/lib/eyelinux-update/fetch-touchid"; elif ! ls "$TOP/$w"/var/lib/aurora-sep-*.bin >/dev/null 2>&1; then rm -f "$TOP/$w/etc/ilinux/touchid-on"; fi
   mkdir -p "$TOP/$w/var/lib/eyelinux-update"; echo "$(date '+%F %T') $1" > "$TOP/$w/var/lib/eyelinux-update/returned"; rm -f "$TOP/$w/var/lib/eyelinux-update/"{watch,tries,phase}; settings_back
-  rm -f $V/{watch,tries}; log "returning to $w: $1"; sync; mv --exchange --no-target-directory $TOP/@ "$TOP/$w" || { log "the swap was refused"; return 1; }; mv --no-target-directory "$TOP/$w" "$TOP/@after-$s"; sync; }
+  rm -f $V/{watch,tries}; log "returning to $w: $1"; sync; mv --exchange --no-target-directory $TOP/@ "$TOP/$w" || { log "the swap was refused"; return 1; }; mv --no-target-directory "$TOP/$w" "$TOP/@after-$s"; sync; old_kernel; }
+old_kernel() { # a copy from before our own kernel has no drivers for it: then kernel 58 starts next (summit/rollout/sleepkernel/default)
+  local k=${KERNEL_TOOL:-/usr/local/bin/eyelinux-kernel} p=${KERNEL_PLAN:-/usr/local/lib/eyelinux/kernel/plan.json} r; [ -x "$k" ] && r=$(python3 -Ic 'import json,sys; print(json.load(open(sys.argv[1]))["release"])' "$p" 2>/dev/null) || return 0
+  [ -d "$TOP/@/usr/lib/modules/$r" ] || { "$k" old >/dev/null 2>&1 && log "the old kernel starts next, this copy is from before the new one" || log "the start could not be set to the old kernel"; }; return 0; }
 restart() { export SYSTEMCTL_SKIP_AUTO_SOFT_REBOOT=1; systemctl --no-block reboot; sleep 40; systemctl --force reboot; sleep 20; systemctl --force --force reboot; }
 
 early() { # at every start, before drivers: count unfinished tries after an update, and bring Touch ID's current store along after a return

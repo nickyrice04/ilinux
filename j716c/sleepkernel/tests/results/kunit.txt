@@ -1,0 +1,10 @@
+2026-12-27 18:21:31
+ok   aurora              110 s  Testing complete. Ran 554 tests: passed: 554
+ok   isp                  68 s  Testing complete. Ran 114 tests: passed: 114
+ok   apple-sleep          58 s  Testing complete. Ran 66 tests: passed: 65, skipped: 1
+ok   apple-pmp            53 s  Testing complete. Ran 18 tests: passed: 18
+ok   apple-pmp-start      57 s  Testing complete. Ran 67 tests: passed: 67
+ok   apple-pmp-misc       63 s  Testing complete. Ran 88 tests: passed: 88
+ok   rtkit                64 s  Testing complete. Ran 88 tests: passed: 87, skipped: 1
+ok   centauri-t6050       81 s  Testing complete. Ran 44 tests: passed: 44
+ok   hci-bcm4377          66 s  Testing complete. Ran 36 tests: passed: 36

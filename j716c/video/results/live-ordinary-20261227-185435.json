@@ -1,0 +1,369 @@
+{
+ "rehearsal": false,
+ "kernel": "7.3.0-1-100-eye1-ARCH",
+ "at": 1798415675.9329722,
+ "steps": [
+  {
+   "t": 0.1,
+   "driver": {
+    "before": {
+     "current_state": "on",
+     "active_time": "1574659 ms",
+     "total_idle_time": "27 ms",
+     "runtime": "unsupported"
+    },
+    "installed": false,
+    "guard": 0
+   }
+  },
+  {
+   "t": 0.2,
+   "driver": {
+    "kernel": "avd 2309080000.avd: booting hw version: 40020",
+    "level": 6
+   }
+  },
+  {
+   "t": 0.2,
+   "driver": {
+    "kernel": "avd 2309080000.avd: using open-queue transport (15 frames in flight)",
+    "level": 6
+   }
+  },
+  {
+   "t": 0.2,
+   "driver": {
+    "bound": true
+   }
+  },
+  {
+   "t": 0.6,
+   "exact": "h264-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "why": "libva-v4l2request: detected 1 Request API decoder\nlibva-v4l2request: decoding h264 via /dev/video19 [avd] (media /dev/media1)\nlibva-v4l2request: using CAPTURE format NV12 (1920x1088)",
+   "wall": 0.39,
+   "irqs": 81
+  },
+  {
+   "t": 0.9,
+   "exact": "vp9-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "why": "libva-v4l2request: detected 1 Request API decoder\nlibva-v4l2request: decoding vp9 via /dev/video19 [avd] (media /dev/media1)\nlibva-v4l2request: using CAPTURE format NV12 (1920x1088)",
+   "wall": 0.37,
+   "irqs": 158
+  },
+  {
+   "t": 0.9,
+   "healthy": true,
+   "after": "start"
+  },
+  {
+   "t": 4.8,
+   "mpv": "play, pause, go on, two jumps",
+   "off_by": [
+    [
+     0.0,
+     1
+    ],
+    [
+     0.0,
+     0
+    ]
+   ],
+   "clip": "h264-1080p60.mp4",
+   "dropped": 0,
+   "paused": true,
+   "resumed": true,
+   "decoder": "vaapi"
+  },
+  {
+   "t": 5.2,
+   "driver": {
+    "domain": {
+     "current_state": "on",
+     "active_time": "1577795 ms",
+     "total_idle_time": "2009 ms",
+     "runtime": "active"
+    }
+   }
+  },
+  {
+   "t": 8.2,
+   "mpv": "play, pause, go on, two jumps",
+   "off_by": [
+    [
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0
+    ]
+   ],
+   "clip": "hevc-2160p60.mp4",
+   "dropped": 0,
+   "paused": true,
+   "resumed": true,
+   "decoder": "vaapi"
+  },
+  {
+   "t": 10.2,
+   "driver": {
+    "domain": {
+     "current_state": "on",
+     "active_time": "1581069 ms",
+     "total_idle_time": "3742 ms",
+     "runtime": "active"
+    }
+   }
+  },
+  {
+   "t": 11.8,
+   "mpv": "play, pause, go on, two jumps",
+   "off_by": [
+    [
+     0.0,
+     1
+    ],
+    [
+     0.0,
+     1
+    ]
+   ],
+   "clip": "hevc10-1080p60.mp4",
+   "dropped": 0,
+   "paused": true,
+   "resumed": true,
+   "decoder": "vaapi"
+  },
+  {
+   "t": 15.6,
+   "mpv": "play, pause, go on, two jumps",
+   "off_by": [
+    [
+     0.0,
+     1
+    ],
+    [
+     0.0,
+     0
+    ]
+   ],
+   "clip": "vp9-2160p60.webm",
+   "dropped": 0,
+   "paused": true,
+   "resumed": true,
+   "decoder": "vaapi"
+  },
+  {
+   "t": 15.6,
+   "driver": {
+    "domain": {
+     "current_state": "off-0",
+     "active_time": "1583492 ms",
+     "total_idle_time": "6328 ms",
+     "runtime": "suspended"
+    }
+   }
+  },
+  {
+   "t": 18.8,
+   "mpv": "play, pause, go on, two jumps",
+   "off_by": [
+    [
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     1
+    ]
+   ],
+   "clip": "vp9p2-1080p60.webm",
+   "dropped": 0,
+   "paused": true,
+   "resumed": true,
+   "decoder": "vaapi"
+  },
+  {
+   "t": 20.2,
+   "driver": {
+    "domain": {
+     "current_state": "on",
+     "active_time": "1586612 ms",
+     "total_idle_time": "8216 ms",
+     "runtime": "active"
+    }
+   }
+  },
+  {
+   "t": 22.0,
+   "mpv": "play, pause, go on, two jumps",
+   "off_by": [
+    [
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0
+    ]
+   ],
+   "clip": "av1-1080p60.webm",
+   "dropped": 0,
+   "paused": true,
+   "resumed": true,
+   "decoder": "vaapi"
+  },
+  {
+   "t": 25.3,
+   "mpv": "play, pause, go on, two jumps",
+   "off_by": [
+    [
+     0.0,
+     0
+    ],
+    [
+     0.0,
+     0
+    ]
+   ],
+   "clip": "av1p10-1080p60.webm",
+   "dropped": 0,
+   "paused": true,
+   "resumed": true,
+   "decoder": "vaapi"
+  },
+  {
+   "t": 25.4,
+   "driver": {
+    "domain": {
+     "current_state": "off-0",
+     "active_time": "1589128 ms",
+     "total_idle_time": "10708 ms",
+     "runtime": "suspended"
+    }
+   }
+  },
+  {
+   "t": 28.8,
+   "mpv": "play, pause, go on, two jumps",
+   "off_by": [
+    [
+     0.0,
+     1
+    ],
+    [
+     0.0,
+     0
+    ]
+   ],
+   "clip": "grain-1080p60.webm",
+   "dropped": 0,
+   "paused": true,
+   "resumed": true,
+   "decoder": "no"
+  },
+  {
+   "t": 29.1,
+   "exact": "h264-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "why": "libva-v4l2request: detected 1 Request API decoder\nlibva-v4l2request: decoding h264 via /dev/video19 [avd] (media /dev/media1)\nlibva-v4l2request: using CAPTURE format NV12 (1920x1088)",
+   "wall": 0.37,
+   "irqs": 81
+  },
+  {
+   "t": 29.5,
+   "exact": "vp9-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "why": "libva-v4l2request: detected 1 Request API decoder\nlibva-v4l2request: decoding vp9 via /dev/video19 [avd] (media /dev/media1)\nlibva-v4l2request: using CAPTURE format NV12 (1920x1088)",
+   "wall": 0.37,
+   "irqs": 158
+  },
+  {
+   "t": 29.5,
+   "healthy": true,
+   "after": "mpv"
+  },
+  {
+   "t": 29.9,
+   "exact": "h264-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "why": "libva-v4l2request: detected 1 Request API decoder\nlibva-v4l2request: decoding h264 via /dev/video19 [avd] (media /dev/media1)\nlibva-v4l2request: using CAPTURE format NV12 (1920x1088)",
+   "wall": 0.41,
+   "irqs": 81
+  },
+  {
+   "t": 30.2,
+   "driver": {
+    "domain": {
+     "current_state": "on",
+     "active_time": "1590710 ms",
+     "total_idle_time": "14135 ms",
+     "runtime": "active"
+    }
+   }
+  },
+  {
+   "t": 30.3,
+   "exact": "vp9-1080p60",
+   "frames": 60,
+   "want": 60,
+   "same": 60,
+   "verdict": "exact",
+   "why": "libva-v4l2request: detected 1 Request API decoder\nlibva-v4l2request: decoding vp9 via /dev/video19 [avd] (media /dev/media1)\nlibva-v4l2request: using CAPTURE format NV12 (1920x1088)",
+   "wall": 0.37,
+   "irqs": 158
+  },
+  {
+   "t": 30.3,
+   "healthy": true,
+   "after": "everything"
+  },
+  {
+   "t": 31.4,
+   "driver": {
+    "guard": 0,
+    "drains": 0
+   }
+  },
+  {
+   "t": 31.4,
+   "driver": {
+    "released": true,
+    "path_ok": true,
+    "after": {
+     "current_state": "off-0",
+     "active_time": "1590895 ms",
+     "total_idle_time": "15121 ms",
+     "runtime": "unsupported"
+    }
+   }
+  }
+ ],
+ "player_only": true,
+ "complete": true,
+ "wrong": [],
+ "desktop": {
+  "asked": 126,
+  "worst_ms": 0.5,
+  "slower_than_100ms": 0
+ },
+ "restored": true,
+ "seconds": 31.4
+}
