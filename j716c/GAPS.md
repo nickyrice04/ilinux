@@ -33,6 +33,7 @@ The loop ends when nothing in the last column is work Claude can still do. Numbe
 | Files | [Every file checked](disk/README.md) monthly; hourly copies of the home folder since December 26, 24 hours and 7 days | No backup on another drive. macOS has Time Machine for that | an external drive |
 | Battery ageing | 95% of design after 79 cycles, kept at 100% on the charger | A limit at 80%: `charge_control_end_threshold` exists, not tried | owner's choice |
 | Time at startup | [Taken from the Mac's own clock](clocktime/README.md) instead of the last shutdown | See it work at the next restart | done |
+| Dictation | Live words in the text box since December 28, in Omarchy and in Orca's mic button, on the local model Cohere Transcribe 2. Tried by the owner | The change to Orca has to be applied again after an Orca update | done |
 | Screen HDR, HDMI port | Not in kernel 58 | HDR checked upstream on this model December 25 (#8249, kernel 7.4) | later kernel |
 | External screens, docks | Untested | Needs the hardware | owner |
 
